@@ -1056,6 +1056,7 @@ local enUS = not ns.IS_GERMAN and {
     ["Rezepte: %d bekannt von %d · geteilt haben %d von %d Handwerkern"] = "Recipes: %d known of %d · shared by %d of %d crafters",
     ["Rezepte des Spiels werden gesammelt …"] = "Collecting the recipes of the game …",
     ["Das Spiel hat die Nachricht gerade abgelehnt. Warte kurz und schick sie noch einmal."] = "The game rejected the message just now. Wait a moment and send it again.",
+    ["Im Kampf in Schlachtfeld oder Begegnung sperrt das Spiel Addon-Nachrichten. Schick sie nach dem Kampf noch einmal."] = "In combat in a battleground or encounter the game blocks addon messages. Send it again after combat.",
     ["AUKTIONSHAUS"] = "AUCTION HOUSE",
     ["HÄNDLER"] = "VENDOR",
     ["IM AUKTIONSHAUS NACHSEHEN"] = "CHECK THE AUCTION HOUSE",

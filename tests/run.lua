@@ -1184,6 +1184,24 @@ test("Chat-Budget: nur für Tester; sonst wird nichts zurückgehalten", function
     ns.Feature, C_ChatInfo = oldFeature, oldChat
 end)
 
+test("Chat: in der Chat-Sperre (PvP/Begegnung im Kampf) nichts senden, auch nicht Getipptes", function()
+    local oldChat, sent = C_ChatInfo, {}
+    C_ChatInfo = { SendChatMessage = function(text) sent[#sent + 1] = text end,
+                   InChatMessagingLockdown = function() return true end }
+    W.Advance(10)
+    local ok, why = ns.SendChat("hallo", "WHISPER", nil, "Jemand", true)
+    eq(ok, false, "gesperrt"); eq(why, "lockdown")
+    eq(#sent, 0, "Spiel nicht aufgerufen (sonst ADDON_ACTION_BLOCKED)")
+    if not ns.Whisper then W.Load("GuildPrideWhisper.lua") end
+    local printed
+    local oldPrint = ns.Print
+    ns.Print = function(t) printed = t end
+    eq(ns.Whisper.Send("Jemand", "hallo"), false)
+    eq(printed, ns.L["Im Kampf in Schlachtfeld oder Begegnung sperrt das Spiel Addon-Nachrichten. Schick sie nach dem Kampf noch einmal."])
+    eq(#sent, 0)
+    ns.Print, C_ChatInfo = oldPrint, oldChat
+end)
+
 test("Einführung: Stufen-Frage (Light/Medium/Max) beim Einloggen für alle", function()
     if not ns.IntroDue then W.Load("GuildPrideIntro.lua") end
     eq(ns.IntroDue(0), true, "neue Spieler: ganze Tour")

@@ -122,7 +122,17 @@ function ns.ChatBudget()
     if not BudgetOn() then return math.max(1, math.floor(chatTokens)) end
     return math.floor(chatTokens)
 end
+-- Chat-Sperre (Kampf im Schlachtfeld oder in einer Begegnung): Addons dürfen dann gar keine
+-- Chatzeile schicken, auch nicht aus einem Klick. Ein Versuch löst ADDON_ACTION_BLOCKED aus,
+-- pcall hilft dagegen nicht – also vorher fragen.
+function ns.ChatLocked()
+    local f = C_ChatInfo and C_ChatInfo.InChatMessagingLockdown
+    if not f then return false end
+    local ok, locked = pcall(f)
+    return ok and locked == true
+end
 function ns.SendChat(text, kind, lang, target, own)
+    if ns.ChatLocked() then return false, "lockdown" end
     ChatRefill()
     if not own and chatTokens < 1 and BudgetOn() then return false, "wait" end
     local send = (C_ChatInfo and C_ChatInfo.SendChatMessage) or SendChatMessage

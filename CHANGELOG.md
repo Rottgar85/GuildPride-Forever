@@ -1,5 +1,13 @@
 # GuildPride Changelog
 
+## 2.48.1
+
+**Deutsch**
+- Behoben: Flüstern aus dem Messenger im Kampf im Schlachtfeld oder in einer Begegnung löste eine Fehlermeldung aus. Das Spiel sperrt dann Addon-Nachrichten; GuildPride sagt jetzt Bescheid und der Text bleibt im Feld, bis du ihn nach dem Kampf schickst
+
+**English**
+- Fixed: whispering from the Messenger during combat in a battleground or encounter caused an error. The game blocks addon messages then; GuildPride now tells you and keeps the text in the box until you send it after combat
+
 ## 2.48.0
 
 **Deutsch**

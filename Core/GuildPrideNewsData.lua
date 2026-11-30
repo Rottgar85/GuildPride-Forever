@@ -2,6 +2,9 @@
 -- ERZEUGT aus CHANGELOG.md mit: python .github/build-news.py (bei jeder Version neu erzeugen)
 local ADDON, ns = ...
 ns.NEWS = {
+    { version = "2.48.1",
+      de = { "Behoben: Flüstern aus dem Messenger im Kampf im Schlachtfeld oder in einer Begegnung löste eine Fehlermeldung aus. Das Spiel sperrt dann Addon-Nachrichten; GuildPride sagt jetzt Bescheid und der Text bleibt im Feld, bis du ihn nach dem Kampf schickst" },
+      en = { "Fixed: whispering from the Messenger during combat in a battleground or encounter caused an error. The game blocks addon messages then; GuildPride now tells you and keeps the text in the box until you send it after combat" } },
     { version = "2.48.0",
       de = { "|cffffd100Schlankerer Start für neue Spieler|r: Wer die Einführung schließt, ohne eine Stufe zu wählen, startet mit Medium (mit Buff-Food- und Erholungs-Erinnerung) statt mit allem. Wer GuildPride schon nutzt oder eine Stufe gewählt hat, behält seine Einstellungen", "|cffffd100Messenger|r: Nachrichten gehen seltener verloren. Loggt der Absender später ein, schickt er noch nicht zugestellte Nachrichten an Empfänger nach, die dann gerade online sind (höchstens 20 je Empfänger)", "Stabiler: Die Sprungleiste in den Einstellungen ist abgesichert" },
       en = { "|cffffd100Leaner start for new players|r: closing the intro without choosing a tier now starts you on Medium (with buff food and rest reminders) instead of everything. If you already use GuildPride or have chosen a tier, your settings stay as they are", "|cffffd100Messenger|r: fewer lost messages. When the sender logs in later, they resend undelivered messages to recipients who are online at that moment (at most 20 per recipient)", "More stable: the jump bar in the settings is protected" } },
@@ -17,7 +20,4 @@ ns.NEWS = {
     { version = "2.45.1",
       de = { "Behoben: Oben rechts im Gildenfenster lag die Lupe (Suche) über dem Nachrichten-Knopf; jetzt stehen alle Knöpfe sauber nebeneinander" },
       en = { "Fixed: at the top right of the guild window the magnifier (search) covered the messages button; all buttons now sit neatly side by side" } },
-    { version = "2.45.0",
-      de = { "|cffffd100Tester|r: Der Entwickler kann einzelne Spieler einladen, neue Funktionen vor allen anderen zu testen. Nur mit deinem Ja, jederzeit abschaltbar (|cffe6e0da/gp tester aus|r oder Einstellungen › Teilen)" },
-      en = { "|cffffd100Testers|r: the developer can invite individual players to try new features before everyone else. Only with your yes, can be turned off at any time (|cffe6e0da/gp tester off|r or Settings › Sharing)" } },
 }

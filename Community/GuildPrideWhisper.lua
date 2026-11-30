@@ -98,6 +98,10 @@ function Wh.Send(key, text)
     if text == "" then return false end
     local target = DB().target[key] or key
     local head, rest = Cut(text)
+    if ns.ChatLocked() then   -- der Text bleibt im Feld stehen
+        ns.Print(L["Im Kampf in Schlachtfeld oder Begegnung sperrt das Spiel Addon-Nachrichten. Schick sie nach dem Kampf noch einmal."])
+        return false
+    end
     if not pcall(SendChat, head, "WHISPER", nil, target) then
         ns.Print(L["Das Spiel hat die Nachricht gerade abgelehnt. Warte kurz und schick sie noch einmal."])
         return false

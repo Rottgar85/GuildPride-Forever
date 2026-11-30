@@ -128,7 +128,9 @@ function C.Lines()
     end)
     for _, x in ipairs(vers) do out[#out + 1] = ("  %s: %d"):format(x.v, x.n) end
     out[#out + 1] = " "
-    out[#out + 1] = "|cff888888Gezählt wird je Account, wer online war, während du online warst (Gilde oder offener Kanal).|r"
+    -- zwei Zeilen: in einer wird der Hinweis im Fenster mit „…“ abgeschnitten
+    out[#out + 1] = "|cff888888Gezählt wird je Account, wer online war,|r"
+    out[#out + 1] = "|cff888888während du online warst (Gilde oder offener Kanal).|r"
     return out
 end
 
