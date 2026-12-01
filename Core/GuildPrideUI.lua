@@ -309,89 +309,37 @@ local content = CreateFrame("Frame", nil, frame)
 content:SetPoint("TOPLEFT", SIDEBAR + 14, -HEADER - 12)
 content:SetPoint("BOTTOMRIGHT", -14, 14)
 
--- Kompaktes Menü: mehrere Reiter teilen sich einen Platz in der Seitenleiste,
--- oben auf der Seite schaltet eine Leiste zwischen ihnen um. Schlüssel = feste
--- Standard-Ordnung der Reiter (10 Übersicht, 30 Events, 45 Wünsche, 50 Umfragen,
--- 55 Handwerk, 60 Meilensteine, 65 Ziele). Gruppensuche (40), Handwerk (55) und Gildeninfo (70)
--- haben eigene Plätze.
--- Der erste Schlüssel ist der Gastgeber.
-local GROUPS = {
-    { host = "10", label = L["Übersicht"], keys = { "10", "60", "65" } },
-    { host = "30", label = L["Planen"],    keys = { "30", "45", "50", "57", "58" } },
-}
-local groupOf = {}
-for _, g in ipairs(GROUPS) do for _, k in ipairs(g.keys) do groupOf[k] = g end end
-local function Compact() return not GuildPrideDB or GuildPrideDB.compactMenu ~= false end
-local function GroupOf(tab) return tab and Compact() and groupOf[tab.key] or nil end
--- Reiter, der im kompakten Menü keinen eigenen Platz in der Seitenleiste hat
-local function IsGuest(tab) local g = GroupOf(tab); return g ~= nil and g.host ~= tab.key end
+-- Seitenleiste: jeder Eintrag ist genau eine Seite, keine Unterseiten. Selten Gebrauchtes
+-- steht als Kachel unter „Mehr“ (Schlüssel 75). Schlüssel = feste Standard-Ordnung der Reiter
+-- (45 Wünsche, 50 Umfragen, 57 Offene Dungeons, 58 Werkzeuge, 60 Meilensteine, 65 Ziele, 85 Aktivität).
+local MORE = "75"
+local MORE_KEYS = { "45", "50", "57", "58", "60", "65", "85" }
+local inMore = {}
+for _, k in ipairs(MORE_KEYS) do inMore[k] = true end
+-- Reiter ohne eigenen Platz in der Seitenleiste (Kachel unter „Mehr“)
+local function IsGuest(tab) return tab ~= nil and inMore[tab.key] == true end
 local function TabByKey(key) for _, t in ipairs(tabs) do if t.key == key then return t end end end
 
--- Umschaltleiste oben auf gruppierten Seiten
-local switchBar = CreateFrame("Frame", nil, content)
-switchBar:SetPoint("TOPLEFT"); switchBar:SetPoint("TOPRIGHT")
-switchBar:SetHeight(26)
-switchBar:Hide()
-switchBar.buttons = {}
-local TabHiddenFwd, SelectTabFwd
-local function ShowSwitchBar(g, selectedTab)
-    if not g then switchBar:Hide() return end
-    local n = 0
-    for _, key in ipairs(g.keys) do
-        local t = TabByKey(key)
-        if t and not TabHiddenFwd(t) then
-            n = n + 1
-            local b = switchBar.buttons[n]
-            if not b then
-                b = CreateFrame("Button", nil, switchBar, "UIPanelButtonTemplate")
-                b:SetHeight(24)
-                if ns.SkinButton then ns.SkinButton(b) end   -- GuildPride-Design statt Blizzard-Rot
-                switchBar.buttons[n] = b
-            end
-            local e = GuildPrideDB and GuildPrideDB.menu and GuildPrideDB.menu[t.key]
-            -- Gastgeber: dessen eigener Name (der umbenannte gilt für die ganze Gruppe)
-            local name = t.key ~= g.host and e and type(e.name) == "string" and e.name ~= "" and e.name or t.defaultLabel
-            b:SetText(name .. (t.badge and (" |cffff8c40" .. t.badge .. "|r") or ""))
-            b:SetScript("OnClick", function() PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB); SelectTabFwd(t.id) end)
-            -- aktive Unterseite wie im Chat/Liste-Umschalter hervorheben
-            if b.gpBg then b.gpBg:SetTexture(MEDIA .. (t == selectedTab and "nav_active" or "nav")) end
-            b:SetNormalFontObject(t == selectedTab and GPFont_ButtonActive or GPFont_Button)
-            b:Show()
-        end
-    end
-    for i = n + 1, #switchBar.buttons do switchBar.buttons[i]:Hide() end
-    switchBar.count = n
-    switchBar:Layout()
-    switchBar:SetShown(n > 1)
-    return n > 1
-end
--- Knöpfe teilen sich die Breite (höchstens 130 px): fünf Planen-Seiten passten
--- mit fester Breite nicht ins Fenster; beim Größerziehen neu verteilen
-function switchBar:Layout()
-    local n = self.count or 0
-    if n == 0 then return end
-    local gap = 6
-    local width = self:GetWidth()
-    if not width or width <= 0 then width = content:GetWidth() or 0 end
-    local w = math.min(130, math.floor((width - (n - 1) * gap) / n))
-    if w < 40 then w = 40 end
-    for i = 1, n do
-        local b = self.buttons[i]
-        b:ClearAllPoints()
-        b:SetPoint("LEFT", (i - 1) * (w + gap), 0)
-        b:SetWidth(w)
-        local fs = b:GetFontString()
-        if fs then fs:SetWidth(w - 8); fs:SetWordWrap(false) end
-    end
-end
-switchBar:SetScript("OnSizeChanged", function(self) self:Layout() end)
+-- Auf einer Seite unter „Mehr“: oben links zurück zu den Kacheln
+local moreBack = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
+moreBack:SetSize(110, 24)
+moreBack:SetPoint("TOPLEFT")
+if ns.SkinButton then ns.SkinButton(moreBack) end
+moreBack:SetText("‹ " .. L["Mehr"])
+moreBack:Hide()
+local SelectTabFwd
+moreBack:SetScript("OnClick", function()
+    PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
+    local host = TabByKey(MORE)
+    if host then SelectTabFwd(host.id) end
+end)
 
 local function MarkTabs()
     local t = ns.Theme()
     local sel = tabs[frame.selected or 0]
-    local selGroup = GroupOf(sel)
+    local guest = IsGuest(sel)
     for i, tab in ipairs(tabs) do
-        local on = i == frame.selected or (selGroup ~= nil and selGroup.host == tab.key)
+        local on = i == frame.selected or (guest and tab.key == MORE)
         tab.bgTex:SetTexture(MEDIA .. (on and "nav_active" or "nav"))
         if on then tab.text:SetTextColor(t.button[1], t.button[2], t.button[3])
         else tab.text:SetTextColor(0.82, 0.79, 0.76) end
@@ -402,8 +350,8 @@ ns.OnThemeChanged(MarkTabs)
 
 local function SelectTab(id)
     local tab = tabs[id]
-    local g = GroupOf(tab)
-    local bar = ShowSwitchBar(g, tab)
+    local bar = IsGuest(tab)
+    moreBack:SetShown(bar)
     for i, page in ipairs(pages) do
         if i == id then
             page:ClearAllPoints()
@@ -417,10 +365,8 @@ local function SelectTab(id)
     end
     frame.selected = id
     if ns.Usage and tabs[id] then ns.Usage.Count("tab:" .. tabs[id].key) end
-    if g then g.last = tab.key end
     MarkTabs()
-    local host = g and TabByKey(g.host)
-    pageTitle:SetText(host and host.label or (tab and tab.label) or "")
+    pageTitle:SetText(tab and tab.label or "")
     if pages[id] and pages[id].Refresh then pages[id]:Refresh() end
 end
 SelectTabFwd = SelectTab
@@ -448,24 +394,30 @@ local function TabHidden(tab)
     if need and ns.TierAllows and not ns.TierAllows(need) then return true end
     if IsFixed(tab) then return false end
     local e = MenuEntry(tab)
-    return e and e.hide and true or false
+    if e and e.hide then return true end
+    -- „Mehr“ ohne eine einzige sichtbare Kachel: weg
+    if tab.key == MORE then
+        for _, key in ipairs(MORE_KEYS) do
+            local t = TabByKey(key)
+            if t and not TabHidden(t) then return false end
+        end
+        return true
+    end
+    return false
 end
-TabHiddenFwd = TabHidden
 
 local function ApplyTabText(tab)
     local e = MenuEntry(tab)
     local name = e and type(e.name) == "string" and e.name ~= "" and e.name or nil
-    local g = GroupOf(tab)
     local badge = tab.badge
-    if g and g.host == tab.key then
-        -- Gastgeber: Gruppenname, Hinweis eines beliebigen Mitglieds
-        for _, key in ipairs(g.keys) do
+    if tab.key == MORE then
+        -- „Mehr“ zeigt den Hinweis einer beliebigen Kachel (z. B. neue Umfrage)
+        for _, key in ipairs(MORE_KEYS) do
             local t = TabByKey(key)
             if not badge and t and t.badge and not TabHidden(t) then badge = t.badge end
         end
     end
-    -- Standardname, wie er gerade gilt (Gastgeber im kompakten Menü: Gruppenname)
-    tab.shownDefault = (g and g.host == tab.key) and g.label or tab.defaultLabel
+    tab.shownDefault = tab.defaultLabel
     tab.label = name or tab.shownDefault
     tab.text:SetText(tab.label .. (badge and ("  |cffff8c40" .. badge .. "|r") or ""))
 end
@@ -595,16 +547,6 @@ local function AddTab(label, order)
     tab.id = id
     tab:SetScript("OnClick", function()
         PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
-        -- Gruppe: zuletzt benutzte Unterseite (falls noch sichtbar)
-        local g = GroupOf(tab)
-        local last = g and g.last and TabByKey(g.last)
-        if last and not TabHidden(last) then SelectTab(last.id) return end
-        if g and TabHidden(tab) then
-            for _, key in ipairs(g.keys) do
-                local t = TabByKey(key)
-                if t and not TabHidden(t) then SelectTab(t.id) return end
-            end
-        end
         SelectTab(id)
     end)
     tabs[id] = tab
@@ -633,10 +575,13 @@ function ns.SetTabBadge(page, text)
     if not tab then return end
     tab.badge = text
     ApplyTabText(tab)
-    local g = GroupOf(tab)
-    local host = g and TabByKey(g.host)
-    if host and host ~= tab then ApplyTabText(host) end
-    if g and switchBar:IsShown() and GroupOf(tabs[frame.selected or 0]) == g then ShowSwitchBar(g, tabs[frame.selected]) end
+    if IsGuest(tab) then
+        local host = TabByKey(MORE)
+        if host then
+            ApplyTabText(host)
+            if frame.selected == host.id and pages[host.id].Refresh then pages[host.id]:Refresh() end
+        end
+    end
 end
 
 -- Abschnitts-Überschrift mit Kupferlinie
@@ -2013,10 +1958,72 @@ end
 
 -- Für andere Module freigeben
 -- Teile des Fensters für die wählbaren Layouts (GuildPrideLayout.lua)
+---------------------------------------------------------------------
+-- „Mehr“: selten Gebrauchtes als Kacheln mit kurzer Erklärung.
+-- Die Kacheln entstehen beim Öffnen, weil die Seiten aus anderen Dateien erst später kommen.
+---------------------------------------------------------------------
+do   -- eigener Block (Grenze von 200 lokalen Variablen)
+    local DESC = {
+        ["45"] = L["Items, die du suchst – die Gilde sieht es im Tooltip"],
+        ["50"] = L["Abstimmen und eigene Umfragen starten"],
+        ["57"] = L["Welche Dungeons Gildenmitglieder noch brauchen"],
+        ["58"] = L["Raid-Bereitschaft, Boss-Notizen, Materialliste und mehr"],
+        ["60"] = L["Erfolge, Bosse und Rekorde der Gilde"],
+        ["65"] = L["Gemeinsame Ziele der Gilde mit Fortschritt"],
+        ["85"] = L["Wer wie lange offline ist und wer zu Events kommt"],
+    }
+    local more = AddTab(L["Mehr"], 75)
+    local hint = more:CreateFontString(nil, "OVERLAY", "GPFont_Muted")
+    hint:SetPoint("TOPLEFT", 4, -4)
+    hint:SetText(L["Seltener gebraucht – ein Klick öffnet die Seite."])
+    local cards = {}
+    local function Card(i)
+        local c = cards[i]
+        if c then return c end
+        c = CreateFrame("Button", nil, more)
+        c:SetSize(300, 58)
+        local b = c:CreateTexture(nil, "BACKGROUND"); b:SetAllPoints(); ns.DarkBg(b, 0.45)
+        local edge = c:CreateTexture(nil, "BORDER"); edge:SetPoint("TOPLEFT"); edge:SetPoint("BOTTOMLEFT"); edge:SetWidth(3)
+        Paint(edge, "ember")
+        local hl = c:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); Paint(hl, "glow", 0.12)
+        c.name = c:CreateFontString(nil, "OVERLAY", "GPFont_TextBold")
+        c.name:SetPoint("TOPLEFT", 14, -10)
+        Paint(c.name, "button")
+        c.desc = c:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
+        c.desc:SetPoint("TOPLEFT", 14, -32); c.desc:SetWidth(278)
+        c.desc:SetJustifyH("LEFT"); c.desc:SetWordWrap(false)
+        cards[i] = c
+        return c
+    end
+    -- sichtbare Seiten unter „Mehr“ in fester Reihenfolge
+    function ns.MoreKeys()
+        local out = {}
+        for _, key in ipairs(MORE_KEYS) do
+            local t = TabByKey(key)
+            if t and not TabHidden(t) then out[#out + 1] = key end
+        end
+        return out
+    end
+    function more:Refresh()
+        local keys = ns.MoreKeys()
+        for i, key in ipairs(keys) do
+            local t = TabByKey(key)
+            local c = Card(i)
+            c:ClearAllPoints()
+            c:SetPoint("TOPLEFT", ((i - 1) % 2) * 312, -28 - math.floor((i - 1) / 2) * 68)
+            c.name:SetText(t.label .. (t.badge and ("  |cffff8c40" .. t.badge .. "|r") or ""))
+            c.desc:SetText(DESC[key] or "")
+            c:SetScript("OnClick", function() PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB); SelectTab(t.id) end)
+            c:Show()
+        end
+        for i = #keys + 1, #cards do cards[i]:Hide() end
+    end
+end
+
 ns.UIParts = { frame = frame, bg = bg, side = side, header = header, crestGlow = crestGlow,
     factionLogo = factionLogo, versionText = versionText, title = title, subtitle = subtitle,
     pageTitle = pageTitle, close = close, discord = discord, content = content, tabs = tabs,
-    LayoutTabs = LayoutTabs, MarkTabs = MarkTabs }
+    LayoutTabs = LayoutTabs, MarkTabs = MarkTabs, moreBack = moreBack }
 ns.AddTab = AddTab
 ns.MenuEntry = MenuEntry   -- für GuildPrideSettingsUI.lua
 ns.SelectTab = SelectTab

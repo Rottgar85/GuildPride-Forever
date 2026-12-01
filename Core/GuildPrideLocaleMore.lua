@@ -5,7 +5,7 @@
 -- sollten die Texte gegenlesen. Platzhalter (%s, %d) müssen gleich bleiben (tests/gilde2.lua prüft es).
 local ADDON, ns = ...
 
-local ASK = "In GuildPride ist ein Fehler aufgetreten. Dürfen solche Fehler automatisch im Spiel an den Entwickler von GuildPride gehen? Dann werden sie schneller behoben.\n\nGesendet werden nur Fehlertext (kann selten einen Spielernamen enthalten), Stelle im Code, Versionen von GuildPride und WoW, die Spielsprache und die Umstände (Kampf, Instanzart, offene GuildPride-Fenster). Deinen Charakternamen speichert er nicht, nur einen daraus berechneten Zählcode.\n\nDu kannst das jederzeit ändern: Einstellungen › Teilen."
+local ASK = "In GuildPride ist ein Fehler aufgetreten. Dürfen solche Fehler automatisch im Spiel an den Entwickler von GuildPride gehen? Dann werden sie schneller behoben.\n\nGesendet werden nur Fehlertext (kann selten einen Spielernamen enthalten), Stelle im Code, Versionen von GuildPride und WoW, die Spielsprache und die Umstände (Kampf, Instanzart, offene GuildPride-Fenster). Deinen Charakternamen speichert er nicht, nur einen daraus berechneten Zählcode.\n\nDu kannst das jederzeit ändern: Einstellungen › Allgemein."
 
 local M = {}
 ns.MORE_LOCALES = M

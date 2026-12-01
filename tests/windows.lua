@@ -285,6 +285,63 @@ guard("Einstellungen: das Wichtige zuerst, Rest auf Wunsch, jeder Abschnitt vert
     GuildPrideDB.testerId = nil
     ns.SettingsShowAll(false); assert(not GuildPrideDB.settingsAll and not lost.cb:IsShown(), "wieder kurz")
 end)
+guard("Scales: Schalter stehen unter Komfort, schreiben in ScalesDB, Optionen führen in die Einstellungen", function()
+    local oldDB = ScalesDB
+    ScalesDB = { tooltip = true, bagArrows = true, bagDown = true, bagOther = true, withCharacter = false }
+    local head, found = nil, {}
+    for _, o in ipairs(ns.SettingOptions) do
+        if o.header then head = o.header end
+        if o.key and o.key:find("^scales") then found[o.key] = o; assert(head == ns.L["Komfort"], o.key .. " unter Komfort") end
+    end
+    for _, k in ipairs({ "scalesTooltip", "scalesArrows", "scalesDown", "scalesOther", "scalesCharButton", "scalesWithChar" }) do
+        assert(found[k], "Schalter fehlt: " .. k)
+    end
+    assert(ns.OptGet(found.scalesTooltip) == true and ns.OptGet(found.scalesWithChar) == false, "liest ScalesDB")
+    ns.OptSet(found.scalesTooltip, false); assert(ScalesDB.tooltip == false, "schreibt ScalesDB")
+    ns.OptSet(found.scalesCharButton, false); assert(ScalesDB.charButtonHide == true, "Knopf aus = charButtonHide")
+    assert(GuildPrideDB.scalesTooltip == nil, "nichts doppelt in GuildPrideDB")
+    ScalesDB = nil
+    assert(ns.OptGet(found.scalesTooltip) == false, "ohne ScalesDB kein Absturz")
+    ScalesDB = oldDB
+    assert(rawget(_G, "ScalesOptionsFrame") == nil, "kein eigenes Optionsfenster mehr")
+    ns.Scales.Options.Toggle()
+    assert(ns.CurrentTabKey() == "90", "Scales-Optionen öffnen die GuildPride-Einstellungen")
+end)
+guard("Aufgeräumt: wenige Einstellungs-Abschnitte, Seitenleiste ohne Unterseiten, Seltenes unter „Mehr“", function()
+    local L = ns.L
+    local heads = {}
+    for _, o in ipairs(ns.SettingOptions) do
+        if o.header then heads[#heads + 1] = o.header end
+        assert(o.key ~= "compactMenu", "Schalter „Kompaktes Menü“ gibt es nicht mehr")
+    end
+    assert(table.concat(heads, ",") == table.concat({ L["Allgemein"], L["Hinweise"], L["Gilde"], L["Komfort"], L["Handwerk"], L["Auktionshaus"] }, ","),
+        "Abschnitte: " .. table.concat(heads, ","))
+    -- Seitenleiste: jeder Eintrag ist genau eine Seite, die seltenen stehen unter „Mehr“
+    local side = {}
+    for _, t in ipairs(ns.MenuTabs()) do side[t.key] = true end
+    for _, k in ipairs({ "10", "20", "30", "40", "70", "75" }) do assert(side[k], "in der Seitenleiste: " .. k) end
+    for _, k in ipairs({ "45", "50", "57", "58", "60", "65", "85" }) do assert(not side[k], "nicht in der Seitenleiste: " .. k) end
+    local more = ns.MoreKeys()
+    assert(table.concat(more, ",") == "45,50,57,58,60,65", "Kacheln unter Mehr: " .. table.concat(more, ","))
+    -- Kachel öffnet die Seite, zurück geht es zu „Mehr“
+    local byKey = {}
+    for id, t in pairs(ns.UIParts.tabs) do byKey[t.key] = id end
+    ns.OpenTab({ tabId = byKey["45"] })
+    assert(ns.CurrentTabKey() == "45", "Wünsche offen")
+    assert(ns.UIParts.moreBack:IsShown(), "Zurück-Knopf sichtbar")
+    ns.UIParts.moreBack.scripts.OnClick(ns.UIParts.moreBack)
+    assert(ns.CurrentTabKey() == "75", "zurück auf Mehr")
+    assert(not ns.UIParts.moreBack:IsShown(), "auf Mehr selbst kein Zurück-Knopf")
+    ns.OpenTab({ tabId = byKey["30"] })
+    assert(not ns.UIParts.moreBack:IsShown(), "Events ohne Zurück-Knopf")
+    -- alle Kacheln ausgeblendet: „Mehr“ verschwindet
+    local old = GuildPrideDB.menu
+    GuildPrideDB.menu = {}
+    for _, k in ipairs(more) do GuildPrideDB.menu[k] = { hide = true } end
+    assert(ns.TabHidden(ns.UIParts.tabs[byKey["75"]]), "leeres Mehr ist weg")
+    GuildPrideDB.menu = old
+    ns.MenuChanged()
+end)
 guard("Stufen: bei Light verschwindet alles andere aus Menüs, Einstellungen, Suche und Befehlen", function()
     local oldPreset = GuildPrideDB.preset
     local L = ns.L

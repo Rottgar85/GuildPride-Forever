@@ -2,7 +2,7 @@
 
 **Your guild, front and center.** GuildPride replaces the default guild window with a fully styled guild hub – and adds what WoW Forever is missing: ship, zeppelin and Deeprun Tram timers, a rare scanner, a full auction house, a crafting window, raid tools, Discord sync and DKP. Works for any guild and is made **only for WoW Forever**. For Retail and Classic, use the regular GuildPride addon.
 
-*Version 2.48.1 · Deutsche Beschreibung weiter unten.*
+*Version 2.49.0 · Deutsche Beschreibung weiter unten.*
 
 ---
 
@@ -28,7 +28,7 @@
 ### NEW in 2.42 and 2.43
 
 - **2.43:** tools as tiles, `/gp help` with all commands, jump bar in the settings, multi-line boss notes, material list by name with guild bank stock, fewer messages at login.
-- **Tools page** under *Plan*: raid readiness, guild quests, boss notes, material list, loot history, group cooldowns, mentors, quiz, album and event statistics – see *Tools* below.
+- **Tools page** under *More*: raid readiness, guild quests, boss notes, material list, loot history, group cooldowns, mentors, quiz, album and event statistics – see *Tools* below.
 - **Search everything** – magnifier at the top of the guild window or `/gp search`: members, events, settings, commands, boss notes and recipes.
 - **Tiers** – `/gp tier light`, `medium` or `max` turns on only what you need. Plus a larger font and colours for colour blindness.
 - **Error reports only with your yes**, an error report that only counts GuildPride errors, and much less memory for auction prices.
@@ -55,7 +55,7 @@
 - **Polls** – up to 6 answers and an optional duration.
 - **Wishlist** – mark items as normal, high or BiS; the item tooltip shows who in the guild wants it (with DKP), and an epic drop shows who in the group wants it.
 
-### Tools (under *Plan*)
+### Tools (under *More*)
 
 - **Raid readiness** (`/gp ready`) – leader and assistants see durability, well fed, potions and elixirs of the group, problems first.
 - **Guild quests** (`/gp quests`) – who is online and has the same quest, your zone first; a click invites up to four.
@@ -92,7 +92,7 @@
 
 ### Scales
 
-- **Scales built in** (`/scales`) – simulates your character (DPS, HPS, mitigation) and shows on every item whether it is an upgrade, with arrows in your bags and a line in the tooltip, plus a weapon comparison.
+- **Scales built in** (`/scales`) – simulates your character (DPS, HPS, mitigation) and rates every item like Pawn with its own values per class and talent tree (crit and hit %, weapon DPS, spell damage, healing), with arrows in your bags and a line in the tooltip, plus a weapon comparison.
 
 ### Discord & DKP
 
@@ -105,10 +105,10 @@
 - **Guild data** (milestones, events, polls, DKP, chat, alts) is only exchanged with members of **your** guild, over a hidden channel protected by a random key of the guild leadership. A new key is created when someone leaves.
 - **Shared with everyone on the server using GuildPride, always:** ship timetables, rare sightings and auction house prices – no guild names, own faction only.
 - **Only with the server-wide group finder switched on:** group finder listings.
-- **Can be turned off:** guild quests share only the numbers of your quests with your guild; raid readiness (durability, well fed, number of potions) goes only to the leader and assistants of your own group who are in your guild; cooldowns share when you used an important spell in a group, only with your guild (Settings › Sharing).
-- **Error reports only with your yes:** if GuildPride runs into a Lua error, you are asked once whether such errors may go to the developer inside the game. Sent are only the error text (may rarely contain a player name), the place in the code, versions, game language and circumstances (combat, instance type, open GuildPride windows) – never chat, notes, gold or your addon list. The developer does not store character names, only a counting code. Without a yes nothing is sent; you can change it at any time under Settings › Sharing.
-- **Testers only with their yes:** the developer can invite players to see new features earlier. After your yes your GuildPride tells the developer, when they are online, that you are testing, your version and the name of the character you are playing; only the invited name is stored, and your error reports (if allowed) are marked “tester”. `/gp tester off` or Settings › Sharing ends it.
-- **Usage counters only with your yes:** you are asked once whether the developer may learn which features you use. Counted are only opened tabs, GuildPride windows and /gp commands plus changed switches – never contents, chat, gold or names. At most once a day; only a counting code is stored. Without a yes nothing is counted; you can change it at any time under Settings › Sharing.
+- **Can be turned off:** guild quests share only the numbers of your quests with your guild; raid readiness (durability, well fed, number of potions) goes only to the leader and assistants of your own group who are in your guild; cooldowns share when you used an important spell in a group, only with your guild (Settings › General).
+- **Error reports only with your yes:** if GuildPride runs into a Lua error, you are asked once whether such errors may go to the developer inside the game. Sent are only the error text (may rarely contain a player name), the place in the code, versions, game language and circumstances (combat, instance type, open GuildPride windows) – never chat, notes, gold or your addon list. The developer does not store character names, only a counting code. Without a yes nothing is sent; you can change it at any time under Settings › General.
+- **Testers only with their yes:** the developer can invite players to see new features earlier. After your yes your GuildPride tells the developer, when they are online, that you are testing, your version and the name of the character you are playing; only the invited name is stored, and your error reports (if allowed) are marked “tester”. `/gp tester off` or Settings › General ends it.
+- **Usage counters only with your yes:** you are asked once whether the developer may learn which features you use. Counted are only opened tabs, GuildPride windows and /gp commands plus changed switches – never contents, chat, gold or names. At most once a day; only a counting code is stored. Without a yes nothing is counted; you can change it at any time under Settings › General.
 - Everything that arrives is checked and limited – no injected colour or link codes, no flooding. Guild data is stored per guild.
 - **One-click backup** (`/gp backup`): keeps the last 5 states, automatically once a week.
 
@@ -140,7 +140,7 @@
 ### NEU in 2.42 und 2.43
 
 - **2.43:** Werkzeuge als Kacheln, `/gp hilfe` mit allen Befehlen, Sprungleiste in den Einstellungen, mehrzeilige Boss-Notizen, Materialliste nach Namen mit Bestand der Gildenbank, weniger Nachrichten beim Einloggen.
-- **Seite „Werkzeuge“** unter *Planen*: Raid-Bereitschaft, Quests der Gilde, Boss-Notizen, Materialliste, Loot-Verlauf, Abklingzeiten, Paten, Quiz, Album und Event-Auswertung – siehe *Werkzeuge* weiter unten.
+- **Seite „Werkzeuge“** unter *Mehr*: Raid-Bereitschaft, Quests der Gilde, Boss-Notizen, Materialliste, Loot-Verlauf, Abklingzeiten, Paten, Quiz, Album und Event-Auswertung – siehe *Werkzeuge* weiter unten.
 - **Suche über alles** – Lupe oben im Gildenfenster oder `/gp suche`: Mitglieder, Events, Einstellungen, Befehle, Boss-Notizen und Rezepte.
 - **Stufen** – `/gp stufe light`, `medium` oder `max` schaltet nur an, was du brauchst. Dazu größere Schrift und Farben für Farbenblinde.
 - **Fehlerberichte nur mit deinem Ja**, ein Fehlerbericht, der nur noch GuildPride-Fehler zählt, und viel weniger Speicher für Auktionspreise.
@@ -167,7 +167,7 @@
 - **Umfragen** – bis zu 6 Antworten und wahlweise Laufzeit.
 - **Wunschliste** – Items als normal, hoch oder BiS markieren; im Item-Tooltip steht, wer in der Gilde es sucht (mit DKP), bei einem epischen Drop, wer in der Gruppe es sich wünscht.
 
-### Werkzeuge (unter *Planen*)
+### Werkzeuge (unter *Mehr*)
 
 - **Raid-Bereitschaft** (`/gp bereit`) – Leiter und Assistenten sehen Haltbarkeit, „Satt“, Tränke und Elixiere der Gruppe, Probleme zuerst.
 - **Quests der Gilde** (`/gp quests`) – wer online ist und dieselbe Quest hat, deine Zone zuerst; ein Klick lädt bis zu vier ein.
@@ -204,7 +204,7 @@
 
 ### Scales
 
-- **Scales eingebaut** (`/scales`) – simuliert deinen Charakter (DPS, HPS, Mitigation) und zeigt an jedem Item, ob es ein Upgrade ist, mit Pfeilen in den Taschen und einer Zeile im Tooltip, dazu ein Waffenvergleich.
+- **Scales eingebaut** (`/scales`) – simuliert deinen Charakter (DPS, HPS, Mitigation) und bewertet jedes Item wie Pawn mit eigenen Werten je Klasse und Talentbaum (Krit und Treffer in %, Waffen-DPS, Zauberschaden, Heilung), mit Pfeilen in den Taschen und einer Zeile im Tooltip, dazu ein Waffenvergleich.
 
 ### Discord & DKP
 
@@ -217,10 +217,10 @@
 - **Gildendaten** (Meilensteine, Events, Umfragen, DKP, Chat, Twinks) gehen nur an Mitglieder **eurer** Gilde, über einen versteckten Kanal, geschützt durch einen zufälligen Schlüssel der Gildenleitung. Verlässt jemand die Gilde, wird ein neuer Schlüssel erzeugt.
 - **Immer mit allen GuildPride-Spielern auf dem Server geteilt:** Schiffs-Fahrpläne, Rare-Sichtungen und Auktionshauspreise – ohne Gildennamen, nur eigene Fraktion.
 - **Nur mit eingeschalteter serverweiter Gruppensuche:** Gruppensuche-Einträge.
-- **Abschaltbar:** „Quests der Gilde“ teilt nur die Nummern deiner Quests mit deiner Gilde; die Raid-Bereitschaft (Haltbarkeit, satt, Zahl der Tränke) geht nur an Leiter und Assistenten deiner eigenen Gruppe, die in deiner Gilde sind; Abklingzeiten melden in einer Gruppe nur der Gilde, wann du einen wichtigen Zauber benutzt hast (Einstellungen › Teilen).
-- **Fehlerberichte nur mit deinem Ja:** Hat GuildPride einen Lua-Fehler, wirst du einmal gefragt, ob solche Fehler im Spiel an den Entwickler gehen dürfen. Gesendet werden nur Fehlertext (kann selten einen Spielernamen enthalten), Stelle im Code, Versionen, Spielsprache und Umstände (Kampf, Instanzart, offene GuildPride-Fenster) – nie Chat, Notizen, Gold oder deine Addon-Liste. Der Entwickler speichert keine Charakternamen, nur einen Zählcode. Ohne Ja wird nichts gesendet; ändern kannst du das jederzeit unter Einstellungen › Teilen.
-- **Tester nur mit ihrem Ja:** Der Entwickler kann Spieler einladen, neue Funktionen früher zu sehen. Nach deinem Ja meldet dein GuildPride dem Entwickler, wenn er online ist, dass du mittestest, deine Version und den Namen des Charakters, der gerade spielt; gespeichert wird nur der eingeladene Name, und deine Fehlerberichte (falls erlaubt) bekommen den Vermerk „Tester“. `/gp tester aus` oder Einstellungen › Teilen beendet es.
-- **Nutzungszähler nur mit deinem Ja:** du wirst einmal gefragt, ob der Entwickler erfahren darf, welche Funktionen du benutzt. Gezählt werden nur geöffnete Reiter, GuildPride-Fenster und /gp-Befehle sowie geänderte Schalter – nie Inhalte, Chat, Gold oder Namen. Höchstens einmal am Tag; gespeichert wird nur ein Zählcode. Ohne Ja wird nichts gezählt; ändern kannst du das jederzeit unter Einstellungen › Teilen.
+- **Abschaltbar:** „Quests der Gilde“ teilt nur die Nummern deiner Quests mit deiner Gilde; die Raid-Bereitschaft (Haltbarkeit, satt, Zahl der Tränke) geht nur an Leiter und Assistenten deiner eigenen Gruppe, die in deiner Gilde sind; Abklingzeiten melden in einer Gruppe nur der Gilde, wann du einen wichtigen Zauber benutzt hast (Einstellungen › Allgemein).
+- **Fehlerberichte nur mit deinem Ja:** Hat GuildPride einen Lua-Fehler, wirst du einmal gefragt, ob solche Fehler im Spiel an den Entwickler gehen dürfen. Gesendet werden nur Fehlertext (kann selten einen Spielernamen enthalten), Stelle im Code, Versionen, Spielsprache und Umstände (Kampf, Instanzart, offene GuildPride-Fenster) – nie Chat, Notizen, Gold oder deine Addon-Liste. Der Entwickler speichert keine Charakternamen, nur einen Zählcode. Ohne Ja wird nichts gesendet; ändern kannst du das jederzeit unter Einstellungen › Allgemein.
+- **Tester nur mit ihrem Ja:** Der Entwickler kann Spieler einladen, neue Funktionen früher zu sehen. Nach deinem Ja meldet dein GuildPride dem Entwickler, wenn er online ist, dass du mittestest, deine Version und den Namen des Charakters, der gerade spielt; gespeichert wird nur der eingeladene Name, und deine Fehlerberichte (falls erlaubt) bekommen den Vermerk „Tester“. `/gp tester aus` oder Einstellungen › Allgemein beendet es.
+- **Nutzungszähler nur mit deinem Ja:** du wirst einmal gefragt, ob der Entwickler erfahren darf, welche Funktionen du benutzt. Gezählt werden nur geöffnete Reiter, GuildPride-Fenster und /gp-Befehle sowie geänderte Schalter – nie Inhalte, Chat, Gold oder Namen. Höchstens einmal am Tag; gespeichert wird nur ein Zählcode. Ohne Ja wird nichts gezählt; ändern kannst du das jederzeit unter Einstellungen › Allgemein.
 - Alles, was ankommt, wird geprüft und begrenzt – keine eingeschleusten Farb- oder Link-Codes, kein Fluten. Gildendaten werden je Gilde getrennt gespeichert.
 - **Datensicherung per Knopfdruck** (`/gp sicherung`): die letzten 5 Stände, einmal pro Woche automatisch.
 

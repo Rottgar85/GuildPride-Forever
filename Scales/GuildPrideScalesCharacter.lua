@@ -1,4 +1,4 @@
--- Scales am Charakterfenster: ein Knopf oben am Charakterfenster, und das Scales-Fenster
+-- Scales am Charakterfenster: ein Knopf unten neben den Reitern des Charakterfensters, und das Scales-Fenster
 -- dockt rechts daneben an. Ersetzt den früheren Minimap-Knopf (ns.Minimap bleibt als Name,
 -- damit Init und Optionen unverändert weiterlaufen).
 local ADDON, GP = ...
@@ -28,11 +28,33 @@ local function Open()
   ns.UI.frame:Show()
 end
 
+-- Unten neben den Reitern (Charakter, Ruf, Fertigkeiten …): rechts an den letzten sichtbaren
+-- Reiter. Welche Reiter da sind, ändert sich (Tier beim Jäger), darum bei jedem Öffnen neu.
+-- Die Blizzard-Reiter selbst werden nur gelesen, nie verändert (kein Taint).
+local function LastTab()
+  local last
+  for i = 1, 8 do
+    local tab = _G["CharacterFrameTab" .. i]
+    if tab and tab.IsShown and tab:IsShown() then last = tab end
+  end
+  return last
+end
+function M.Place()
+  if not button then return end
+  button:ClearAllPoints()
+  local tab = LastTab()
+  if tab then
+    button:SetPoint("LEFT", tab, "RIGHT", 4, 0)
+  else
+    button:SetPoint("TOPRIGHT", CharacterFrame, "BOTTOMRIGHT", -8, 2)
+  end
+end
+
 local function Create()
   if button or not CharacterFrame then return end
   button = CreateFrame("Button", "GuildPrideScalesCharButton", CharacterFrame, "UIPanelButtonTemplate")
-  button:SetSize(74, 22)
-  button:SetPoint("TOPRIGHT", CharacterFrame, "TOPRIGHT", -26, -28)
+  button:SetSize(74, 24)
+  M.Place()
   button:SetText("Scales")
   if GP.SkinButton then GP.SkinButton(button) end
   button:SetFrameLevel(CharacterFrame:GetFrameLevel() + 20)
@@ -50,6 +72,7 @@ local function Create()
 
   -- Mit dem Charakterfenster öffnen (abschaltbar) und immer mit ihm schließen
   CharacterFrame:HookScript("OnShow", function()
+    M.Place()
     if ScalesDB.withCharacter ~= false then Open() end
   end)
   CharacterFrame:HookScript("OnHide", function()

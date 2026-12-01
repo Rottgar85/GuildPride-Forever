@@ -1,7 +1,7 @@
 -- GuildPride: Nutzungs-Statistik (was wird benutzt, was nicht) für den Entwickler
 --
 -- Nur mit Zustimmung (GuildPrideDB.usageShare: nil = noch nicht gefragt, true, false; Schalter unter
--- Einstellungen › Teilen). Ohne Ja wird nichts gezählt und nichts gesendet. Gezählt wird nur, welche
+-- Einstellungen › Allgemein). Ohne Ja wird nichts gezählt und nichts gesendet. Gezählt wird nur, welche
 -- Reiter, GuildPride-Fenster und /gp-Befehle geöffnet wurden (nie, was darin steht), dazu welche
 -- Schalter vom Standard abweichen. Höchstens einmal am Tag, per Flüstern an den Entwickler, auf dem
 -- Weg des Fehler-Versands (GuildPrideErrorShare.lua: DVA -> DVU -> DVK).
@@ -282,7 +282,7 @@ local function BuildAsk()
     if ns.Paint then ns.Paint(title, "heading") end
     local text = ask:CreateFontString(nil, "OVERLAY", "GPFont_Text")
     text:SetPoint("TOPLEFT", 14, -40); text:SetWidth(392); text:SetJustifyH("LEFT")
-    text:SetText(L["Darf GuildPride dem Entwickler mitteilen, welche Funktionen du benutzt? So sieht er, was sich lohnt und was weg kann.\n\nGezählt wird nur, welche Reiter, GuildPride-Fenster und /gp-Befehle du öffnest und welche Schalter du geändert hast – nie Inhalte, Chat, Gold oder Namen. Höchstens einmal am Tag, im Spiel an den Entwickler; gespeichert wird dort nur ein Zählcode statt deines Namens.\n\nDu kannst das jederzeit ändern: Einstellungen › Teilen."])
+    text:SetText(L["Darf GuildPride dem Entwickler mitteilen, welche Funktionen du benutzt? So sieht er, was sich lohnt und was weg kann.\n\nGezählt wird nur, welche Reiter, GuildPride-Fenster und /gp-Befehle du öffnest und welche Schalter du geändert hast – nie Inhalte, Chat, Gold oder Namen. Höchstens einmal am Tag, im Spiel an den Entwickler; gespeichert wird dort nur ein Zählcode statt deines Namens.\n\nDu kannst das jederzeit ändern: Einstellungen › Allgemein."])
     local function Button(label, yes, ...)
         local b = CreateFrame("Button", nil, ask, "UIPanelButtonTemplate")
         if ns.SkinButton then ns.SkinButton(b) end

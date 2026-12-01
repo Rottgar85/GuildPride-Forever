@@ -1337,5 +1337,7 @@ test("Forever: wer geschützte Werte abfragt, prüft sie auch (Abklingzeiten, Bu
     eq(table.concat(bad, ", "), "")
 end)
 
+require("scales")(test, eq, W, ns)
+
 print(("\n%d bestanden, %d fehlgeschlagen"):format(passed, failed))
 if failed > 0 then os.exit(1) end

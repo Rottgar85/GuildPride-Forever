@@ -1,5 +1,27 @@
 # GuildPride Changelog
 
+## 2.49.0
+
+**Deutsch**
+- **Aufgeräumtes Gildenfenster**: Jeder Eintrag in der Seitenleiste ist jetzt genau eine Seite, ohne Umschaltleiste oben. Seltener Gebrauchtes (Umfragen, Wünsche, Offene Dungeons, Werkzeuge, Meilensteine, Ziele, für Offiziere Aktivität) steht unter dem neuen Eintrag „Mehr“ als Kacheln mit kurzer Erklärung, „‹ Mehr“ führt zurück
+- **Übersichtlichere Einstellungen**: 6 statt 11 Abschnitte (Allgemein, Hinweise, Gilde, Komfort, Handwerk, Auktionshaus), die Sprungleiste passt in eine Zeile. Reisen und Buffs stehen jetzt unter Komfort und damit auch in /gp qol, die Datenschutz-Schalter unter Allgemein
+- Der Schalter „Kompaktes Menü“ fällt weg
+- **Scales**: Die Schalter für den Item-Vergleich stehen jetzt in den GuildPride-Einstellungen unter Komfort (und in /gp qol), das eigene Optionsfenster fällt weg. „Einstellungen“ im Scales-Fenster und /scales options führen dorthin. Die Sprache folgt dem Spiel, die eigene Sprachwahl fällt weg. Leere Ausrüstungsplätze nehmen im Scales-Fenster keine Zeile mehr ein
+- **Scales bewertet Items wie Pawn**: eigene Werte je Klasse und Talentbaum statt eines Profils je Rolle. 1 % Krit oder Treffer zählt jetzt so viel wie in Classic (vorher fast nichts), Waffen-DPS zählt stärker, Zauberer bewerten Zauberschaden vor Intelligenz, Heiler reine Heilung, Krieger auch Beweglichkeit und Schurken auch Stärke. Zauberkrit, Zaubertreffer und Schulschaden (Feuer, Frost …) sind eigene Werte. Dadurch erscheinen schwächere Items nicht mehr als stärker
+- Schmuckstücke bekommen wie bei Pawn keinen Pfeil mehr. Ihre Effekte wurden bisher aus der Itemstufe geschätzt und ließen schwache Schmuckstücke stark aussehen
+- Der Scales-Knopf sitzt jetzt unten neben den Reitern des Charakterfensters statt oben in der Titelleiste
+- Neu: /scales item zeigt, welche Werte das zuletzt gezeigte Item hat und wie Scales sie bewertet
+
+**English**
+- **Tidier guild window**: every sidebar entry is now exactly one page, without a switch bar at the top. Pages used less often (polls, wishes, open dungeons, tools, milestones, goals, and activity for officers) are tiles with a short description under the new entry "More"; "‹ More" takes you back
+- **Clearer settings**: 6 sections instead of 11 (General, Notifications, Guild, Comfort, Crafting, Auction house), and the jump bar fits on one line. Travel and buffs are now under Comfort and therefore also in /gp qol; the privacy switches are under General
+- The "Compact menu" switch is gone
+- **Scales**: the item comparison switches are now in the GuildPride settings under Comfort (and in /gp qol); the separate options window is gone. "Settings" in the Scales window and /scales options take you there. The language follows the game; the separate language choice is gone. Empty equipment slots no longer take up a row in the Scales window
+- **Scales rates items like Pawn**: its own values per class and talent tree instead of one profile per role. 1% crit or hit now counts as much as in Classic (it used to count for almost nothing), weapon DPS counts more, casters rate spell damage above intellect, healers rate pure healing, warriors also value agility and rogues also strength. Spell crit, spell hit and school damage (fire, frost …) are separate values. Weaker items no longer show up as stronger
+- Like Pawn, trinkets no longer get an arrow. Their effects used to be estimated from the item level, which made weak trinkets look strong
+- The Scales button now sits at the bottom next to the character window tabs instead of in the title bar
+- New: /scales item shows the values of the last item you looked at and how Scales rates them
+
 ## 2.48.1
 
 **Deutsch**

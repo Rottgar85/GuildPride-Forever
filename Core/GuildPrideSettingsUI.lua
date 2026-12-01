@@ -13,7 +13,7 @@ local frame = ns.GuildFrame
 local settingsPage = AddTab(L["Einstellungen"], 90)
 -- Die Seite ist länger als das Fenster: Inhalt in einem Scrollbereich
 local settingsScroll = ns.NewScroll(settingsPage)
-settingsScroll:SetPoint("TOPLEFT", 0, -78)   -- Platz für Suche und Sprungleiste
+settingsScroll:SetPoint("TOPLEFT", 0, -56)   -- Platz für Suche und Sprungleiste (eine Zeile)
 settingsScroll:SetPoint("BOTTOMRIGHT", -26, 0)
 local settings = CreateFrame("Frame", nil, settingsScroll)
 settings:SetSize(640, 1)
@@ -56,93 +56,77 @@ colorBtn:SetText(L["Eigene Farbe wählen …"])
 colorBtn:SetScript("OnClick", function() ns.PickCustomColor() end)
 colorBtn:Hide()
 
+-- Scales-Schalter: lesen und schreiben ScalesDB (gibt es erst nach dem Laden)
+local function ScalesField(k) return type(ScalesDB) == "table" and ScalesDB[k] == true end
+local function ScalesSet(k, v) if type(ScalesDB) == "table" then ScalesDB[k] = v and true or false end end
+local function ScalesChanged()
+    local S = ns.Scales
+    if S and S.Bags and S.Bags.QueueFullRefresh then ns.Try(S.Bags.QueueFullRefresh) end
+    if S and S.Minimap and S.Minimap.Apply then ns.Try(S.Minimap.Apply) end
+end
+
 local OPT_Y = -4   -- Style- und Layout-Auswahl gibt es seit 2.14 nicht mehr
 local options = {
     { header = L["Allgemein"] },
     { key = "replaceGuildFrame", label = L["Dieses Fenster statt Blizzard-Gildenfenster (J)"],
       changed = function() if ns.GuildWindowChoiceChanged then ns.GuildWindowChoiceChanged() end end },
-    { key = "tipDetails",    label = L["Item-Tooltip: alle Einzelheiten zeigen (sonst mit Umschalt)"] },
-    { key = "showItemID",    label = L["Item-ID im Item-Tooltip zeigen"] },
-    { key = "easyRead",      label = L["Besser lesbar: größere Schrift und hellere graue Texte"],
-      changed = function() if ns.ApplyReadable then ns.ApplyReadable() end end },
-    { key = "colorSafe",     label = L["Farben für Farbenblinde in Listen (Blau und Orange statt Grün und Rot)"] },
-    { key = "crestGuild",    label = L["Oben das Gildenwappen statt des Fraktionslogos zeigen"],
-      changed = function() if ns.UpdateCrestChoice then ns.UpdateCrestChoice() end end },
-    { key = "compactMenu",   label = L["Kompaktes Menü (Übersicht + Meilensteine, Events + Gruppensuche + Umfragen zusammen)"],
-      changed = function() if ns.MenuChanged then ns.MenuChanged() end end },
     { key = "minimap",       label = L["Minimap-Knopf anzeigen"],
       changed = function() if ns.UpdateMinimap then ns.UpdateMinimap() end end },
     { key = "guildTab",      label = L["Knopf am Blizzard-Gildenfenster anzeigen"],
       changed = function() if ns.UpdateGuildTab then ns.UpdateGuildTab() end end },
-    { header = L["Hinweise"] },
-    { key = "popup",         label = L["Meilenstein-Popups anzeigen"] },
-    { key = "sound",         label = L["Sounds abspielen"] },
-    { key = "memberAlerts",  label = L["Warnung bei Beitritt / Austritt"] },
-    { key = "helpAlerts",    label = L["Hinweis, wenn jemand Gruppe / Quest-Hilfe sucht"] },
-    { key = "albumShot",     label = L["Gildenalbum: beim ersten Sieg über einen Boss einen Screenshot machen"] },
-    { key = "wishTooltip",   label = L["Im Item-Tooltip zeigen, wer in der Gilde das Item sucht"] },
-    { key = "wishDropHint",  label = L["Bei einem Drop zeigen, wer in der Gruppe ihn sich wünscht"] },
-    { header = L["Teilen"] },
-    { key = "shareMilestones", label = L["Eigene Erfolge, Bosse, M+ und Reittiere mit der Gilde teilen"] },
-    { key = "raidReady",     label = L["Raid-Bereitschaft: Leitern und Assistenten deiner Gruppe Haltbarkeit, Buff-Food und Tränke melden"] },
-    { key = "cooldownShare", label = L["Abklingzeiten: eigene wichtige Zauber mit der Gilde teilen (nur in einer Gruppe)"] },
-    { key = "readyWindow",   label = L["Raid-Bereitschaft öffnen, wenn ich einen Bereitschaftscheck starte"] },
-    { key = "guildQuests",   label = L["Quests der Gilde: eigene Quests (nur die Nummern) mit der Gilde teilen"],
-      changed = function() if ns.GuildQuests then ns.GuildQuests.Changed() end end },
+    { key = "crestGuild",    label = L["Oben das Gildenwappen statt des Fraktionslogos zeigen"],
+      changed = function() if ns.UpdateCrestChoice then ns.UpdateCrestChoice() end end },
+    { key = "easyRead",      label = L["Besser lesbar: größere Schrift und hellere graue Texte"],
+      changed = function() if ns.ApplyReadable then ns.ApplyReadable() end end },
+    { key = "colorSafe",     label = L["Farben für Farbenblinde in Listen (Blau und Orange statt Grün und Rot)"] },
+    { key = "tipDetails",    label = L["Item-Tooltip: alle Einzelheiten zeigen (sonst mit Umschalt)"] },
+    { key = "showItemID",    label = L["Item-ID im Item-Tooltip zeigen"] },
+    { key = "plateColors",   label = L["Eigene Farben auf den Namensplaketten (nur für dich)"],
+      changed = function() if ns.Plates then ns.Plates.RefreshAll() end end },
     { key = "usageShare",    label = L["Dem Entwickler mitteilen, welche Funktionen ich benutze (nur Zähler, keine Inhalte)"],
       changed = function() if ns.Usage then ns.Usage.Changed() end end },
     { key = "errorShare",    label = L["GuildPride-Fehler automatisch an den Entwickler senden (Fehlertext, Versionen, Sprache, Umstände)"] },
     { key = "testFeatures",  label = L["Tester: neue Funktionen vor allen anderen sehen (meldet dem Entwickler, dass du mittestest)"],
       show = function() return type(GuildPrideDB) == "table" and GuildPrideDB.testerId ~= nil end,
       changed = function() if ns.Tester then ns.Tester.SwitchChanged() end end },
+    { header = L["Hinweise"] },
+    { key = "popup",         label = L["Meilenstein-Popups anzeigen"] },
+    { key = "sound",         label = L["Sounds abspielen"] },
+    { key = "memberAlerts",  label = L["Warnung bei Beitritt / Austritt"] },
+    { key = "helpAlerts",    label = L["Hinweis, wenn jemand Gruppe / Quest-Hilfe sucht"] },
+    { key = "publicAlerts",  label = L["Hinweis auch bei Einträgen vom Server"], public = true },
+    { key = "albumShot",     label = L["Gildenalbum: beim ersten Sieg über einen Boss einen Screenshot machen"] },
+    { key = "wishTooltip",   label = L["Im Item-Tooltip zeigen, wer in der Gilde das Item sucht"] },
+    { key = "wishDropHint",  label = L["Bei einem Drop zeigen, wer in der Gruppe ihn sich wünscht"] },
+    { key = "bossNotes",     label = L["Boss-Notizen beim Betreten einer Instanz zeigen"] },
+    { header = L["Gilde"] },
+    { key = "shareMilestones", label = L["Eigene Erfolge, Bosse, M+ und Reittiere mit der Gilde teilen"] },
+    { key = "raidReady",     label = L["Raid-Bereitschaft: Leitern und Assistenten deiner Gruppe Haltbarkeit, Buff-Food und Tränke melden"] },
+    { key = "readyWindow",   label = L["Raid-Bereitschaft öffnen, wenn ich einen Bereitschaftscheck starte"] },
+    { key = "cooldownShare", label = L["Abklingzeiten: eigene wichtige Zauber mit der Gilde teilen (nur in einer Gruppe)"] },
+    { key = "guildQuests",   label = L["Quests der Gilde: eigene Quests (nur die Nummern) mit der Gilde teilen"],
+      changed = function() if ns.GuildQuests then ns.GuildQuests.Changed() end end },
     { key = "mapShow",       label = L["Gildenmitglieder mit GuildPride auf der Weltkarte zeigen"],
       changed = function() if ns.MapShowChanged then ns.MapShowChanged() end end },
     { key = "mapShare",      label = L["Eigene Position auf der Weltkarte mit der Gilde teilen"],
       changed = function() if ns.MapShareChanged then ns.MapShareChanged() end end },
     { key = "publicLFG",     label = L["Serverweite Gruppensuche (Schiffe, Rares und Auktionshaus teilen immer)"], public = true,
       changed = function() if ns.PublicLFGChanged then ns.PublicLFGChanged() end end },
-    { key = "publicAlerts",  label = L["Hinweis auch bei Einträgen vom Server"], public = true },
-    { header = L["Auktionshaus"], tier = "max" },
-    { key = "ahTab",         label = L["GuildPride-Auktionshaus nutzen (aus = nur Blizzards Auktionshaus)"],
-      changed = function() if ns.AH and ns.AH.SetModernUI then ns.AH.SetModernUI(GuildPrideDB.ahTab) end end },
-    { key = "ahTooltip",     label = L["Auktionshauspreis im Item-Tooltip zeigen"] },
-    { key = "ahTooltipWithAuctionator", label = L["Tooltip-Preis auch zeigen, wenn Auctionator geladen ist"] },
-    { key = "ahTipSenders",  label = L["Tooltip: wie viele Spieler den Preis gemeldet haben"] },
-    { key = "ahTipTrend",    label = L["Tooltip: Preistrend der Woche"] },
-    { key = "ahTipHistory",  label = L["Tooltip: Preisverlauf (bis 30 Tage)"] },
-    { key = "ahTipVendor",   label = L["Tooltip: Händlerpreis"] },
-    { key = "ahTipCraft",    label = L["Tooltip: Herstellkosten und Gewinn"] },
-    { key = "bagMarks",      label = L["Farbmarke in den Taschen: grün Auktionshaus, gelb Händler, orange behalten, blau nachsehen"],
-      changed = function() if ns.Scales and ns.Scales.Bags and ns.Scales.Bags.QueueFullRefresh then ns.Scales.Bags.QueueFullRefresh() end end },
-    { key = "ahSellHint",    label = L["Verkaufs-Hinweis: Münze in den Taschen, wenn ein Preis gerade hoch ist"] },
-    { key = "ahMailSummary", label = L["Briefkasten: Auktionsbriefe zusammenfassen"] },
-    { header = L["Handwerk"], tier = "solo" },
-    { key = "craftCard",     label = L["Rezeptkarte am Berufsfenster (Skill-Up, Zutaten, Gewinn, Guide)"],
-      changed = function() if ns.CraftCard then ns.CraftCard.SetShown(GuildPrideDB.craftCard) end end },
-    { key = "craftHints",    label = L["Hinweise: Guide-Schritt geschafft, Rang-Limit, was du am Lehrer lernen solltest"] },
-    { key = "craftTooltip",  label = L["Item-Tooltip: Bestand deiner Charaktere und was dein Guide noch braucht"] },
-    { key = "craftBank",     label = L["Bank und Briefkasten: Knöpfe „Mats holen“, „Mats einlagern“, „Mats für Twink“"] },
-    { key = "craftNPCMap",   label = L["Lehrer und Händler des gewählten Berufs auf der Weltkarte"],
-      changed = function() if ns.RefreshMapPins then ns.RefreshMapPins(true) end end },
-    { key = "craftTips",     label = L["Tooltips: Baupläne, Beute-Berater; Alt-Klick auf Links trackt"] },
-    { key = "craftTrade",    label = L["Hinweis, wenn im Handelschannel jemand sucht, was du herstellen kannst"] },
-    { key = "craftNodes",    label = L["Eigene Sammelpunkte (Bergbau, Kräuter) auf der Weltkarte"],
-      changed = function() if ns.RefreshMapPins then ns.RefreshMapPins(true) end end },
-    { key = "craftFish",     label = L["Angel-Leiste, wenn du eine Angel trägst"],
-      changed = function() if ns.CraftFish then ns.CraftFish.Update() end end },
-    { key = "craftSell",     label = L["Verkaufs-Berater im Tooltip: Händler, Auktionshaus oder behalten"] },
-    { header = L["Reisen"], tier = "solo" },
-    { key = "transitUI",     label = L["Abfahrten an Anlegern und Bahnsteigen zeigen (wann Schiff, Zeppelin oder Bahn kommt)"],
-      changed = function() if ns.Transit and ns.Transit.SetWindow then ns.Transit.SetWindow(GuildPrideDB.transitUI) end end },
-    { key = "flightTimes",   label = L["Flugzeit am Flugmeister im Tooltip zeigen (lernt echte Zeiten beim Fliegen)"] },
-    { key = "flightUI",      label = L["Flug-Zähler im Flug zeigen (Restzeit bis zur Landung)"],
-      changed = function() if ns.Flight and ns.Flight.SetWindow then ns.Flight.SetWindow(GuildPrideDB.flightUI) end end },
-    { key = "mapNotes",      label = L["Notizzettel auf der Karte (Gilde blau, alle anderen weiß; gehen auf ~5 m auf)"],
-      changed = function() if ns.Zettel then ns.Zettel.Changed() end end },
-    { key = "mapNotesPublic", label = L["… auch Zettel für alle (weiß) zeigen, nicht nur die der Gilde"],
-      changed = function() if ns.Zettel then ns.Zettel.Changed() end end },
-    { key = "mapNotesMinimap", label = L["… Zettel in der Nähe auf der Minimap zeigen"],
-      changed = function() if ns.Zettel then ns.Zettel.Changed() end end },
+    { key = "welcome",       label = L["Neue Mitglieder automatisch im Gildenchat begrüßen"] },
+    { key = "welcomePack",   label = L["Willkommensfenster, wenn du einer Gilde beitrittst"] },
+    { key = "whisperEnabled", label = L["Flüster-Fenster von GuildPride benutzen (aus: Flüstern nur in Blizzards Chat)"],
+      changed = function() if ns.Messenger and ns.Messenger.Refresh then ns.Messenger.Refresh() end if ns.RefreshUI then ns.RefreshUI() end end },
+    { key = "whisperWindow", label = L["Messenger-Fenster geht auf, wenn dich jemand anflüstert"], show = function() return not GuildPrideDB or GuildPrideDB.whisperEnabled ~= false end },
+    { key = "whisperCombat", label = L["… auch im Kampf (sonst erst danach)"], show = function() return not GuildPrideDB or GuildPrideDB.whisperEnabled ~= false end },
+    { key = "whisperOutgoing", label = L["Selbst flüstern (/w, R, Namensmenü) im Messenger-Fenster"], show = function() return not GuildPrideDB or GuildPrideDB.whisperEnabled ~= false end },
+    { key = "whisperKnownOnly", label = L["… nur bei Gilde, Freunden und Gruppe"], show = function() return not GuildPrideDB or GuildPrideDB.whisperEnabled ~= false end },
+    { key = "discordBridge", label = L["Discord-Anbindung nutzen (Events, Anmeldungen, DKP an Discord)"] },
+    { key = "discordLinked", label = L["Mein Discord ist mit WoW verknüpft (Optionen > Soziales)"] },
+    { key = "discordViaGuild", label = L["Discord-Zeilen immer in den Gildenchat (sonst eigener Discord-Kanal der Gilde)"] },
+    { key = "discordShowRaw", label = L["Discord-Zeilen im Chat anzeigen"] },
+    { key = "ausweisAuto",   label = L["Meine Charaktere automatisch verknüpfen (BattleTag bleibt privat)"] },
+    { key = "groupAlts",     label = L["Twinks in der Mitgliederliste unter dem Main zusammenfassen"],
+      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
     { header = L["Komfort"], tier = "solo" },
     { key = "levelInfo",     label = L["Leveln: EP pro Stunde, Zeit bis zum nächsten Level und Ruhebonus (unter „Heute“, /gp leveln)"] },
     { key = "levelBar",      label = L["… als Balken anzeigen (verschiebbar, Rechtsklick blendet aus)"],
@@ -159,7 +143,6 @@ local options = {
     { key = "duelAllowKnown", label = L["… außer von Gilde und Freunden"] },
     { key = "hearthInfo",    label = L["Ruhestein: Ort und Abklingzeit unter „Heute“ und im Tooltip"] },
     { key = "chatLinks",     label = L["Webadressen aus dem Chat merken (/gp links zum Kopieren)"] },
-    { header = L["Buffs & Erholung"], tier = "solo" },
     { key = "buffFood",      label = L["Buff-Food-Fenster, wenn „Satt“ fehlt oder bald ausläuft (bestes Essen für deine Klasse)"],
       changed = function() if ns.Buffs then ns.Buffs.Check() end end },
     { key = "buffFoodGroupOnly", label = L["… nur in Instanzen und Gruppen erinnern (nicht beim Questen allein)"],
@@ -167,27 +150,61 @@ local options = {
     { key = "buffFoodReady", label = L["… beim Bereitschaftscheck erinnern, wenn „Satt“ fehlt oder unter 5 Min. hat"] },
     { key = "restReminder",  label = L["Schlafsack-/Lagerfeuer-Fenster, wenn „Gut erholt“ oder „Lagervorteile“ fehlt (beim Leveln)"],
       changed = function() if ns.Buffs then ns.Buffs.Check() end end },
-    { header = L["Namensplaketten"] },
-    { key = "plateColors",   label = L["Eigene Farben auf den Namensplaketten (nur für dich)"],
-      changed = function() if ns.Plates then ns.Plates.RefreshAll() end end },
-    { header = L["Gilde"] },
-    { key = "bossNotes",     label = L["Boss-Notizen beim Betreten einer Instanz zeigen"] },
-    { key = "welcome",       label = L["Neue Mitglieder automatisch im Gildenchat begrüßen"] },
-    { key = "welcomePack",   label = L["Willkommensfenster, wenn du einer Gilde beitrittst"] },
-    { key = "whisperEnabled", label = L["Flüster-Fenster von GuildPride benutzen (aus: Flüstern nur in Blizzards Chat)"],
-      changed = function() if ns.Messenger and ns.Messenger.Refresh then ns.Messenger.Refresh() end if ns.RefreshUI then ns.RefreshUI() end end },
-    { key = "whisperWindow", label = L["Messenger-Fenster geht auf, wenn dich jemand anflüstert"], show = function() return not GuildPrideDB or GuildPrideDB.whisperEnabled ~= false end },
-    { key = "whisperCombat", label = L["… auch im Kampf (sonst erst danach)"], show = function() return not GuildPrideDB or GuildPrideDB.whisperEnabled ~= false end },
-    { key = "whisperOutgoing", label = L["Selbst flüstern (/w, R, Namensmenü) im Messenger-Fenster"], show = function() return not GuildPrideDB or GuildPrideDB.whisperEnabled ~= false end },
-    { key = "whisperKnownOnly", label = L["… nur bei Gilde, Freunden und Gruppe"], show = function() return not GuildPrideDB or GuildPrideDB.whisperEnabled ~= false end },
-    { key = "discordBridge", label = L["Discord-Anbindung nutzen (Events, Anmeldungen, DKP an Discord)"] },
-    { key = "discordLinked", label = L["Mein Discord ist mit WoW verknüpft (Optionen > Soziales)"] },
-    { key = "discordViaGuild", label = L["Discord-Zeilen immer in den Gildenchat (sonst eigener Discord-Kanal der Gilde)"] },
-    { key = "discordShowRaw", label = L["Discord-Zeilen im Chat anzeigen"] },
-    { header = L["Twinks"] },
-    { key = "ausweisAuto",   label = L["Meine Charaktere automatisch verknüpfen (BattleTag bleibt privat)"] },
-    { key = "groupAlts",     label = L["Twinks in der Mitgliederliste unter dem Main zusammenfassen"],
-      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
+    { key = "transitUI",     label = L["Abfahrten an Anlegern und Bahnsteigen zeigen (wann Schiff, Zeppelin oder Bahn kommt)"],
+      changed = function() if ns.Transit and ns.Transit.SetWindow then ns.Transit.SetWindow(GuildPrideDB.transitUI) end end },
+    { key = "flightTimes",   label = L["Flugzeit am Flugmeister im Tooltip zeigen (lernt echte Zeiten beim Fliegen)"] },
+    { key = "flightUI",      label = L["Flug-Zähler im Flug zeigen (Restzeit bis zur Landung)"],
+      changed = function() if ns.Flight and ns.Flight.SetWindow then ns.Flight.SetWindow(GuildPrideDB.flightUI) end end },
+    { key = "mapNotes",      label = L["Notizzettel auf der Karte (Gilde blau, alle anderen weiß; gehen auf ~5 m auf)"],
+      changed = function() if ns.Zettel then ns.Zettel.Changed() end end },
+    { key = "mapNotesPublic", label = L["… auch Zettel für alle (weiß) zeigen, nicht nur die der Gilde"],
+      changed = function() if ns.Zettel then ns.Zettel.Changed() end end },
+    { key = "mapNotesMinimap", label = L["… Zettel in der Nähe auf der Minimap zeigen"],
+      changed = function() if ns.Zettel then ns.Zettel.Changed() end end },
+    -- Item-Vergleich (Scales): eigene Daten in ScalesDB, darum mit get/set statt GuildPrideDB[key]
+    { key = "scalesTooltip", label = L["Item-Vergleich (Scales): Wertung im Item-Tooltip zeigen"],
+      get = function() return ScalesField("tooltip") end, set = function(v) ScalesSet("tooltip", v) end, changed = ScalesChanged },
+    { key = "scalesArrows", label = L["… grüner Pfeil in den Taschen an Verbesserungen"],
+      get = function() return ScalesField("bagArrows") end, set = function(v) ScalesSet("bagArrows", v) end, changed = ScalesChanged },
+    { key = "scalesDown", label = L["… roter Pfeil an Verschlechterungen"],
+      get = function() return ScalesField("bagDown") end, set = function(v) ScalesSet("bagDown", v) end, changed = ScalesChanged },
+    { key = "scalesOther", label = L["… goldener Pfeil: besser für eine andere angehakte Spezialisierung"],
+      get = function() return ScalesField("bagOther") end, set = function(v) ScalesSet("bagOther", v) end, changed = ScalesChanged },
+    { key = "scalesCharButton", label = L["… Knopf „Scales“ am Charakterfenster"],
+      get = function() return type(ScalesDB) == "table" and not ScalesDB.charButtonHide end,
+      set = function(v) ScalesSet("charButtonHide", not v) end, changed = ScalesChanged },
+    { key = "scalesWithChar", label = L["… Scales-Fenster mit dem Charakterfenster öffnen"],
+      get = function() return type(ScalesDB) == "table" and ScalesDB.withCharacter ~= false end,
+      set = function(v) ScalesSet("withCharacter", v) end, changed = ScalesChanged },
+    { header = L["Handwerk"], tier = "solo" },
+    { key = "craftCard",     label = L["Rezeptkarte am Berufsfenster (Skill-Up, Zutaten, Gewinn, Guide)"],
+      changed = function() if ns.CraftCard then ns.CraftCard.SetShown(GuildPrideDB.craftCard) end end },
+    { key = "craftHints",    label = L["Hinweise: Guide-Schritt geschafft, Rang-Limit, was du am Lehrer lernen solltest"] },
+    { key = "craftTooltip",  label = L["Item-Tooltip: Bestand deiner Charaktere und was dein Guide noch braucht"] },
+    { key = "craftBank",     label = L["Bank und Briefkasten: Knöpfe „Mats holen“, „Mats einlagern“, „Mats für Twink“"] },
+    { key = "craftNPCMap",   label = L["Lehrer und Händler des gewählten Berufs auf der Weltkarte"],
+      changed = function() if ns.RefreshMapPins then ns.RefreshMapPins(true) end end },
+    { key = "craftTips",     label = L["Tooltips: Baupläne, Beute-Berater; Alt-Klick auf Links trackt"] },
+    { key = "craftTrade",    label = L["Hinweis, wenn im Handelschannel jemand sucht, was du herstellen kannst"] },
+    { key = "craftNodes",    label = L["Eigene Sammelpunkte (Bergbau, Kräuter) auf der Weltkarte"],
+      changed = function() if ns.RefreshMapPins then ns.RefreshMapPins(true) end end },
+    { key = "craftFish",     label = L["Angel-Leiste, wenn du eine Angel trägst"],
+      changed = function() if ns.CraftFish then ns.CraftFish.Update() end end },
+    { key = "craftSell",     label = L["Verkaufs-Berater im Tooltip: Händler, Auktionshaus oder behalten"] },
+    { header = L["Auktionshaus"], tier = "max" },
+    { key = "ahTab",         label = L["GuildPride-Auktionshaus nutzen (aus = nur Blizzards Auktionshaus)"],
+      changed = function() if ns.AH and ns.AH.SetModernUI then ns.AH.SetModernUI(GuildPrideDB.ahTab) end end },
+    { key = "ahTooltip",     label = L["Auktionshauspreis im Item-Tooltip zeigen"] },
+    { key = "ahTooltipWithAuctionator", label = L["Tooltip-Preis auch zeigen, wenn Auctionator geladen ist"] },
+    { key = "ahTipSenders",  label = L["Tooltip: wie viele Spieler den Preis gemeldet haben"] },
+    { key = "ahTipTrend",    label = L["Tooltip: Preistrend der Woche"] },
+    { key = "ahTipHistory",  label = L["Tooltip: Preisverlauf (bis 30 Tage)"] },
+    { key = "ahTipVendor",   label = L["Tooltip: Händlerpreis"] },
+    { key = "ahTipCraft",    label = L["Tooltip: Herstellkosten und Gewinn"] },
+    { key = "bagMarks",      label = L["Farbmarke in den Taschen: grün Auktionshaus, gelb Händler, orange behalten, blau nachsehen"],
+      changed = function() if ns.Scales and ns.Scales.Bags and ns.Scales.Bags.QueueFullRefresh then ns.Scales.Bags.QueueFullRefresh() end end },
+    { key = "ahSellHint",    label = L["Verkaufs-Hinweis: Münze in den Taschen, wenn ein Preis gerade hoch ist"] },
+    { key = "ahMailSummary", label = L["Briefkasten: Auktionsbriefe zusammenfassen"] },
 }
 -- Serverweite Gruppensuche: in Classic-Clients nicht möglich, Schalter weglassen
 for i = #options, 1, -1 do
@@ -211,7 +228,7 @@ end
 -- Der Rest steht hinter „… weitere“ am Abschnitt oder „Alle Einstellungen zeigen“.
 local TOP = {}
 for key in ([[replaceGuildFrame easyRead minimap popup helpAlerts shareMilestones raidReady cooldownShare guildQuests
-    usageShare errorShare testFeatures mapShow mapShare publicLFG ahTooltip bagMarks craftCard craftSell transitUI mapNotes buffFood restReminder levelInfo autoRepair
+    usageShare errorShare testFeatures mapShow mapShare publicLFG ahTooltip bagMarks craftCard craftSell transitUI mapNotes buffFood restReminder levelInfo autoRepair scalesTooltip
     plateColors whisperEnabled discordBridge ausweisAuto]]):gmatch("%a+") do TOP[key] = true end
 -- → sichtbare Zeilen in Reihenfolge, verborgene je Überschrift, verborgene insgesamt
 function ns.SettingsRows(list, all, open)
@@ -233,10 +250,18 @@ function ns.SettingsRows(list, all, open)
     return rows, more, hidden
 end
 local view = { open = {} }   -- aufgeklappte Abschnitte (nur bis zum Neuladen), query = Suchtext, footY, footH
-local function SetOption(opt, on)
-    GuildPrideDB[opt.key] = on and true or false
+-- Wert eines Schalters: meist GuildPrideDB[key], Schalter mit get/set haben eigene Daten (Scales)
+function ns.OptGet(opt)
+    if opt.get then return opt.get() and true or false end
+    return type(GuildPrideDB) == "table" and GuildPrideDB[opt.key] or false
+end
+function ns.OptSet(opt, on)
+    if opt.set then opt.set(on and true or false) else GuildPrideDB[opt.key] = on and true or false end
     if opt.changed then opt.changed() end
 end
+local SetOption = ns.OptSet
+local optByKey = {}
+for _, o in ipairs(options) do if o.key then optByKey[o.key] = o end end
 local checks = {}
 for _, opt in ipairs(options) do
   if opt.header then
@@ -378,18 +403,18 @@ end)
 end
 
 do
--- Sprungleiste: ein Knopf je Abschnitt, dazu „Menü & Größe“ ganz unten
+-- Sprungleiste: ein Knopf je Abschnitt (sechs), dazu „Menü & Größe“ ganz unten – passt in eine Zeile
 local n = 0
 local jumps = {}
 local function Jump(label, y, opt)
     local b = CreateFrame("Button", nil, settingsPage, "UIPanelButtonTemplate")
     if ns.SkinButton then ns.SkinButton(b) end
-    b:SetSize(102, 20)
-    b:SetPoint("TOPLEFT", 4 + (n % 6) * 106, -30 - math.floor(n / 6) * 23)
+    b:SetSize(88, 20)
+    b:SetPoint("TOPLEFT", 4 + (n % 7) * 91, -30 - math.floor(n / 7) * 23)
     b:SetText(label)
     jumps[#jumps + 1] = { b = b, opt = opt }
     local fs = b:GetFontString()
-    if fs then fs:SetWidth(96); fs:SetWordWrap(false) end
+    if fs then fs:SetWidth(84); fs:SetWordWrap(false) end
     b:SetScript("OnClick", function() view.ScrollTo(y()) end)
     n = n + 1
 end
@@ -404,7 +429,7 @@ function view.LayoutJumps()
         j.b:SetShown(on)
         if on then
             j.b:ClearAllPoints()
-            j.b:SetPoint("TOPLEFT", 4 + (i % 6) * 106, -30 - math.floor(i / 6) * 23)
+            j.b:SetPoint("TOPLEFT", 4 + (i % 7) * 91, -30 - math.floor(i / 7) * 23)
             i = i + 1
         end
     end
@@ -702,7 +727,7 @@ function settingsPage:Refresh()
     view.Layout()
     RefreshMenuRows()
     MarkStyle()
-    for key, cb in pairs(checks) do cb:SetChecked(GuildPrideDB[key]) end
+    for key, cb in pairs(checks) do cb:SetChecked(ns.OptGet(optByKey[key])) end
     for _, s in ipairs(steppers) do s.Show() end
     if not welcomeBox:HasFocus() then
         local w = GuildPrideDB.welcomeText
@@ -773,7 +798,7 @@ if (Settings and Settings.RegisterCanvasLayoutCategory) or InterfaceOptions_AddC
                 i = i + 1
             end
         end
-        for key, cb in pairs(panelChecks) do cb:SetChecked(GuildPrideDB[key]) end
+        for key, cb in pairs(panelChecks) do cb:SetChecked(ns.OptGet(optByKey[key])) end
     end)
     if Settings and Settings.RegisterCanvasLayoutCategory then
         local category = Settings.RegisterCanvasLayoutCategory(panel, "GuildPride")

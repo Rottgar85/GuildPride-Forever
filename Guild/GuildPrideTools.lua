@@ -1,4 +1,4 @@
--- GuildPride: Seite „Werkzeuge“ (unter „Planen“) – ein Knopf je Werkzeug mit kurzer Erklärung
+-- GuildPride: Seite „Werkzeuge“ (unter „Mehr“) – ein Knopf je Werkzeug mit kurzer Erklärung
 local ADDON, ns = ...
 local L = ns.L
 if not ns.AddTab then return end

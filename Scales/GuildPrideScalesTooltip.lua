@@ -18,7 +18,7 @@ local function Render(tooltip, link)
   -- Same verdict as the bag arrows and the preview, so they never disagree.
   local verdict, r = ns.Compare.Verdict(link)
   if not r then return end
-  local others = (not r.unusable) and ns.Compare.OtherSpecs(link) or {}
+  local others = (not r.unusable and not r.trinket) and ns.Compare.OtherSpecs(link) or {}
   tooltip:AddLine(" ")
   -- With other specs listed, the main line names the active spec so the lines can be told apart.
   if #others > 0 then
@@ -30,6 +30,9 @@ local function Render(tooltip, link)
     tooltip:AddDoubleLine(TAG, RED .. L.UNUSABLE_ARMOR .. "|r")
   elseif r.same then
     tooltip:AddDoubleLine(TAG, GREY .. L.EQUIPPED .. "|r")
+  elseif r.trinket then
+    -- wie Pawn: Schmuck-Effekte lassen sich nicht verlässlich in Punkte fassen
+    tooltip:AddDoubleLine(TAG, GREY .. L.TRINKET .. "|r")
   elseif r.empty and verdict == "up" then
     tooltip:AddDoubleLine(TAG, GREEN .. St.Icon(St.ARROW_UP, 12) .. " " .. L.EMPTY_SLOT .. "|r")
   else
@@ -61,6 +64,7 @@ end
 local function AddLines(tooltip, link)
   if not link or not ScalesDB or not ScalesDB.tooltip or done[tooltip] then return end
   if ns.C.IsSecret(link) then return end
+  ns.lastLink = link   -- für /scales item
   done[tooltip] = true
   -- A Scales error must never break the game's tooltip.
   local ok, err = pcall(Render, tooltip, link)

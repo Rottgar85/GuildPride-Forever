@@ -250,7 +250,7 @@ local function RefreshLeftPage()
     else
         evDay:SetText(""); evTime:SetText("–")
         evName:SetText(L["Kein Event geplant"])
-        evInfo:SetText(L["Unter „Planen“ kann jeder eins anlegen."])
+        evInfo:SetText(L["Unter „Events“ kann jeder eins anlegen."])
     end
     -- Chronik der Woche
     chHead:SetText(L["Chronik dieser Woche"])

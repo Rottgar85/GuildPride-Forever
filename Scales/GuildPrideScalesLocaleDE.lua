@@ -2,13 +2,15 @@ local ADDON, GP = ...
 -- Scales läuft in GuildPride in einem eigenen Unter-Namensraum (GP.Scales)
 GP.Scales = GP.Scales or {}
 local ns = GP.Scales
--- German texts. Core/Init.lua copies them into ns.L on a German client or when German was chosen
--- (/scales language de); English from enUS.lua stays the fallback for every key.
+-- Deutsche Texte. GuildPrideScalesInit.lua übernimmt sie auf deutschen Clients nach ns.L;
+-- Englisch aus GuildPrideScalesLocaleEN.lua bleibt der Ersatz für jeden Schlüssel.
 local L = {}
 ns.LocaleDE = L
 L.UPGRADE = "Verbesserung"
 L.DOWNGRADE = "Verschlechterung"
 L.SIDEGRADE = "Keine Änderung"
+L.TRINKET = "Schmuckstück: Effekte bewertet Scales nicht"
+L.ITEM_NONE = "Zeig erst mit der Maus auf ein Item, dann /scales item."
 L.VS_EQUIPPED = "ggü. angelegt"
 L.EMPTY_SLOT = "Platz leer - Verbesserung"
 L.DPS = "Schaden pro Sekunde"
@@ -22,8 +24,8 @@ L.EQUIPPED = "Angelegt"
 L.UNUSABLE_ARMOR = "Rüstungsklasse nicht tragbar"
 L.WRONG_ARMOR = "Nicht deine Rüstungsklasse"
 L.PREVIEW = "Wenn angelegt"
-L.HELP = "/scales - Fenster öffnen | /scales options - Optionen | /scales spec <1-4> - Spezialisierung setzen | /scales arrows - Taschenpfeile an/aus | /scales knopf | /scales language en/de/auto | /scales reset"
-L.OPTIONS = "Optionen"
+L.HELP = "/scales - Fenster öffnen | /scales options - Einstellungen | /scales spec <1-4> - Spezialisierung setzen | /scales arrows - Taschenpfeile an/aus | /scales knopf | /scales item - Werte des zuletzt gezeigten Items | /scales reset"
+L.OPTIONS = "Einstellungen"
 L.GEAR = "Ausrüstung"
 L.EMPTY = "leer"
 L.EHP = "Effektive Lebenspunkte"
@@ -47,22 +49,8 @@ L.ARCH_INT_DPS = "Intelligenz-Schaden"
 L.ARCH_INT_HEAL = "Intelligenz-Heilung"
 L.ARCH_STR_TANK = "Stärke-Tank"
 L.ARCH_AGI_TANK = "Beweglichkeits-Tank"
-L.OPT_TOOLTIP = "Bewertung im Item-Tooltip zeigen"
-L.OPT_ARROWS_UP = "Grüner Pfeil an Verbesserungen"
-L.OPT_ARROWS_DOWN = "Roter Pfeil an Verschlechterungen"
-L.OPT_MINIMAP = "Knopf am Charakterfenster zeigen"
-L.OPT_WITHCHAR = "Mit dem Charakterfenster öffnen"
-L.OPT_SPEC_HINT = "Falsche Spezialisierung erkannt? /scales spec 1-4 setzt sie, /scales reset schaltet zurück auf automatisch."
-L.MM_LEFT = "Linksklick: Fenster öffnen"
-L.MM_RIGHT = "Rechtsklick: Optionen"
-L.MM_DRAG = "Ziehen: Button verschieben"
 L.ACTIVE = "aktiv"
 L.ESTIMATE = "Schätzung"
 L.SPEC_ACTIVE = "Deine aktive Spezialisierung. Taschenpfeile und die Hauptzeile im Tooltip beziehen sich auf sie."
 L.SPEC_CLICK = "Klicken, um diese Spezialisierung im Fenster anzuzeigen."
 L.SPEC_TOOLTIP_CHECK = "Items im Tooltip auch für diese Spezialisierung vergleichen (eine Zeile mehr, wie bei Pawn)."
-L.OPT_ARROWS_OTHER = "Goldener Pfeil: besser für andere angehakte Spec"
-L.OPT_LANGUAGE = "Sprache"
-L.LANG_AUTO = "Automatisch"
-L.LANG_RELOAD = "Sprache gespeichert. Mit /reload wird sie übernommen."
-L.RELOAD = "Oberfläche jetzt neu laden"

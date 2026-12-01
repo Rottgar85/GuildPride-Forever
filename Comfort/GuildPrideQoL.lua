@@ -271,7 +271,9 @@ end
 
 local menu
 local ROW = 24
-local function Checked(key)
+local function Checked(o)
+    if ns.OptGet and o.get then return ns.OptGet(o) end   -- eigene Daten (Scales)
+    local key = o.key
     local v = GuildPrideDB[key]
     if v == nil then return ns.DEFAULTS and ns.DEFAULTS[key] == true or false end
     return v == true
@@ -306,16 +308,16 @@ local function BuildMenu()
         fs:SetWidth(sub and 470 or 490); fs:SetJustifyH("LEFT"); fs:SetWordWrap(false)
         fs:SetText(o.label)
         cb:SetScript("OnClick", function(self)
-            GuildPrideDB[o.key] = self:GetChecked() and true or false
-            if o.changed then ns.Try(o.changed) end
+            if ns.OptSet then ns.Try(ns.OptSet, o, self:GetChecked())
+            else GuildPrideDB[o.key] = self:GetChecked() and true or false; if o.changed then ns.Try(o.changed) end end
         end)
-        menu.checks[#menu.checks + 1] = { cb = cb, key = o.key }
+        menu.checks[#menu.checks + 1] = { cb = cb, opt = o }
     end
     local hint = menu:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("BOTTOMLEFT", 16, 12)
     hint:SetText(L["Dieselben Schalter stehen in den Einstellungen unter „Komfort“."])
     menu:SetScript("OnShow", function()
-        for _, c in ipairs(menu.checks) do c.cb:SetChecked(Checked(c.key)) end
+        for _, c in ipairs(menu.checks) do c.cb:SetChecked(Checked(c.opt)) end
     end)
     menu:Hide()
     return menu

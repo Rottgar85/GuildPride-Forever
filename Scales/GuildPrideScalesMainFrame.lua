@@ -51,7 +51,8 @@ function UI.Create()
   St.Header(f)
   f:Hide()
 
-  local ob = St.Button(f, L.OPTIONS, 70)
+  -- führt zu den Scales-Schaltern in den GuildPride-Einstellungen (Komfort)
+  local ob = St.Button(f, L.OPTIONS, 96)
   ob:SetPoint("TOPRIGHT", -28, -6)
   ob:SetScript("OnClick", function() ns.Options.Toggle() end)
 
@@ -221,20 +222,24 @@ function UI.Refresh()
   end
   f.score:SetText(string.format("%s |cffffffff%s|r", L.SCORE, fmt(r.gearScore)))
 
+  -- Nur belegte Plätze bekommen eine Zeile; das Fenster wird um die leeren kürzer
+  local n = 0
   for i, slot in ipairs(SLOTS) do
     local row, link = f.rows[i], GetInventoryItemLink("player", slot)
     row.invSlot = link and slot or nil
-    row.slot:SetText(_G[SLOT_NAMES[slot] .. "SLOT"] or SLOT_NAMES[slot])
     if link then
+      n = n + 1
+      row:ClearAllPoints(); row:SetPoint("TOPLEFT", 10, -(TOP + (n - 1) * RH))
+      row.slot:SetText(_G[SLOT_NAMES[slot] .. "SLOT"] or SLOT_NAMES[slot])
       row.icon:SetTexture(GetInventoryItemTexture("player", slot)); row.icon:Show()
       row.name:SetText(link)
       row.score:SetText(string.format("%.0f", ns.Compare.ItemScore(link, weights)))
+      row:Show()
     else
-      row.icon:Hide()
-      row.name:SetText(St.GREY .. L.EMPTY .. "|r")
-      row.score:SetText("")
+      row:Hide()
     end
   end
+  f:SetHeight(H - (#SLOTS - math.max(n, 1)) * RH)
 end
 
 -- Live "what if" line while hovering an item; no manual simulation needed.

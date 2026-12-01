@@ -5,19 +5,13 @@ local ns = GP.Scales
 local L = ns.L
 
 local defaults = { tooltip = true, bagArrows = true, bagDown = true, bagOther = true, minUpgradePct = 0.5,
-  customWeights = {}, minimap = { hide = false, angle = 225 }, language = "auto" }
+  customWeights = {}, minimap = { hide = false, angle = 225 } }
 
--- Language: "auto" follows the game client, "en" or "de" forces it. Applied once at load, so a change needs /reload.
+-- Sprache folgt dem Spiel wie in ganz GuildPride (früher eigene Wahl, ScalesDB.language bleibt unbeachtet)
 local function ApplyLanguage()
-  local lang = ScalesDB.language
-  if lang == "de" or (lang ~= "en" and GetLocale() == "deDE") then
+  if GetLocale() == "deDE" then
     for k, v in pairs(ns.LocaleDE) do L[k] = v end
   end
-end
-
-function ns.SetLanguage(lang)
-  ScalesDB.language = lang
-  print("|cff33ccffScales|r: " .. L.LANG_RELOAD)
 end
 
 function ns.UpdateWeights()
@@ -104,9 +98,24 @@ SlashCmdList.SCALES = function(msg)
   elseif cmd == "minimap" or cmd == "knopf" or cmd == "button" then
     ScalesDB.charButtonHide = not ScalesDB.charButtonHide
     ns.Minimap.Apply()
-  elseif cmd == "language" or cmd == "sprache" then
-    local lang = ({ en = "en", english = "en", de = "de", deutsch = "de", german = "de", auto = "auto" })[arg]
-    if lang then ns.SetLanguage(lang) else print("|cff33ccffScales|r: /scales language en | de | auto") end
+  elseif cmd == "item" then
+    -- Prüfen im Spiel: was GetItemStats für das zuletzt gezeigte Item liefert und was Scales daraus macht
+    local link = ns.lastLink
+    if not link then print("|cff33ccffScales|r: " .. L.ITEM_NONE); return end
+    local say = function(s) print("|cff33ccffScales|r " .. s) end
+    say(link)
+    local raw = ns.C.GetItemStats(link) or {}
+    local keys = {}
+    for k in pairs(raw) do keys[#keys + 1] = k end
+    table.sort(keys)
+    for _, k in ipairs(keys) do
+      local short = ns.Stats.keyMap[k]
+      say(string.format("  %s = %s  -> %s (%s)", k, tostring(raw[k]), short or "-",
+        short and tostring(ns.weights and ns.weights[short] or 0) or "nicht bewertet"))
+    end
+    local r = ns.Compare.Evaluate(link)
+    say(string.format("  Punkte %.1f  |  angelegt %.1f  |  %+.1f%%", ns.Compare.ItemScore(link, ns.weights),
+      r and r.old or 0, r and r.pct or 0))
   elseif cmd == "debug" then
     local say = function(s) print("|cff33ccffScales|r " .. s) end
     ns.Bags.Debug(say)

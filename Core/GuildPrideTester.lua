@@ -63,12 +63,12 @@ local function Changed() if ns.RefreshUI then ns.RefreshUI() end end
 function T.Choose(yes, gid, to)
     DB().testerId, DB().testFeatures = gid, yes and true or false
     Reply(to, gid, yes and "1" or "0")
-    if yes then ns.Print(L["Danke! Du siehst jetzt neue Funktionen vor allen anderen. Abschalten: /gp tester aus oder Einstellungen › Teilen."]) end
+    if yes then ns.Print(L["Danke! Du siehst jetzt neue Funktionen vor allen anderen. Abschalten: /gp tester aus oder Einstellungen › Allgemein."]) end
     Changed()
 end
 
 StaticPopupDialogs["GUILDPRIDE_TESTER"] = {
-    text = L["Der Entwickler von GuildPride (%s) möchte dich als Tester freischalten. Du siehst neue Funktionen dann früher als andere; sie können noch Fehler haben.\n\nSagst du Ja, meldet sich dein GuildPride bei ihm, wenn er online ist: mit deiner Zusage, deiner Version und dem Namen des Charakters, der gerade spielt. Er speichert nur den Namen, den er eingeladen hat. Hast du das Senden von Fehlern erlaubt, steht in deinen Berichten „Tester“.\n\nJederzeit abschaltbar: Einstellungen › Teilen."],
+    text = L["Der Entwickler von GuildPride (%s) möchte dich als Tester freischalten. Du siehst neue Funktionen dann früher als andere; sie können noch Fehler haben.\n\nSagst du Ja, meldet sich dein GuildPride bei ihm, wenn er online ist: mit deiner Zusage, deiner Version und dem Namen des Charakters, der gerade spielt. Er speichert nur den Namen, den er eingeladen hat. Hast du das Senden von Fehlern erlaubt, steht in deinen Berichten „Tester“.\n\nJederzeit abschaltbar: Einstellungen › Allgemein."],
     button1 = L["Ja, ich teste mit"], button2 = L["Nein"],
     OnAccept = function(_, data) if data then T.Choose(true, data.gid, data.to) end end,
     OnCancel = function(_, data, reason) if data and reason == "clicked" then T.Choose(false, data.gid, data.to) end end,

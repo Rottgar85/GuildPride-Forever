@@ -6,62 +6,9 @@ local C, S = ns.C, ns.Stats
 local Cmp = {}
 ns.Compare = Cmp
 
-local TRIGGERS = { ITEM_SPELL_TRIGGER_ONUSE, ITEM_SPELL_TRIGGER_ONEQUIP, ITEM_SPELL_TRIGGER_ONPROC }
-local ROLE_HINTS = {
-  HEALER = { "heal", "heil" },
-  TANK = { "absorb", "armor", "rüstung", "dodge", "ausweich", "parry", "parier", "block" },
-}
-
--- Score budget per item level, derived from the currently equipped non-trinket gear,
--- so trinket effects are valued on the same scale as normal stats on every client.
--- Cached per weights table, because every spec has its own scale.
-local budgetCache = {}
-function Cmp.BudgetPerIlvl(weights)
-  if budgetCache[weights] then return budgetCache[weights] end
-  local score, ilvl = 0, 0
-  for slot = 1, 17 do
-    local link = slot ~= 13 and slot ~= 14 and slot ~= 4 and GetInventoryItemLink("player", slot)
-    if link then
-      score = score + S.Score(S.GetItemStats(link), weights)
-      ilvl = ilvl + C.GetItemLevel(link)
-    end
-  end
-  budgetCache[weights] = ilvl > 0 and score / ilvl or 0.5
-  return budgetCache[weights]
-end
--- Trinket effect values depend on the budget, so both are cleared together.
-local effectCache = {}
-function Cmp.InvalidateBudget() wipe(budgetCache); wipe(effectCache) end
-
--- Estimates the value of Use:/Equip:/Chance on hit: effects on trinkets.
-function Cmp.TrinketEffectScore(link, weights)
-  effectCache[weights] = effectCache[weights] or {}
-  local cache = effectCache[weights]
-  if cache[link] then return cache[link] end
-  local value = 0
-  for _, line in ipairs(C.GetTooltipLines(link)) do
-    for i, trig in ipairs(TRIGGERS) do
-      if trig and line:find(trig, 1, true) == 1 then
-        local factor = i == 1 and 0.7 or 0.9 -- on-use effects have downtime
-        local text = line:lower()
-        for role, hints in pairs(ROLE_HINTS) do
-          for _, h in ipairs(hints) do
-            if text:find(h, 1, true) then
-              factor = factor * (role == weights.role and 1.3 or 0.35)
-              break
-            end
-          end
-        end
-        value = value + factor
-      end
-    end
-  end
-  if value > 0 then
-    value = math.min(value, 1.5) * C.GetItemLevel(link) * Cmp.BudgetPerIlvl(weights)
-  end
-  cache[link] = value
-  return value
-end
+-- Früher: Schmuck-Effekte über ein Punktbudget je Itemstufe geschätzt (entfernt, siehe ItemScore).
+-- Bleibt als Aufruf für GuildPrideScalesInit.lua bestehen.
+function Cmp.InvalidateBudget() end
 
 local RANGED = { INVTYPE_RANGED = true, INVTYPE_RANGEDRIGHT = true, INVTYPE_THROWN = true }
 local OFFHAND_DPS = 0.5 -- Nebenhand-Waffen treffen nur mit halbem Schaden
@@ -70,6 +17,11 @@ local GetInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 -- Gewicht der Waffen-DPS: Nahkampf und Fernkampf getrennt (ein Jäger kämpft mit dem Bogen,
 -- ein Krieger mit der Nahkampfwaffe, Zauberer höchstens mit dem Zauberstab).
 local function DpsWeight(weights, equipLoc, subID)
+  -- Classic-Werte je Talentbaum nennen Nah- und Fernkampf ausdrücklich
+  if weights.MDPS or weights.RDPS then
+    if RANGED[equipLoc] then return weights.RDPS or 0 end
+    return weights.MDPS or 0
+  end
   local _, class = UnitClass("player")
   if RANGED[equipLoc] then
     if weights.RDPS then return weights.RDPS end
@@ -96,7 +48,8 @@ function Cmp.ItemScore(link, weights, asOffhand)
       if type(w) == "number" then score = score + v * w end
     end
   end
-  if equipLoc == "INVTYPE_TRINKET" then score = score + Cmp.TrinketEffectScore(link, weights) end
+  -- Schmuck-Effekte (Benutzen/Anlegen-Procs) schätzt Scales nicht mehr aus der Itemstufe: das ließ
+  -- schwache Schmuckstücke stark aussehen. Wie bei Pawn zählen nur die Werte, ein Urteil gibt es nicht.
   return score
 end
 
@@ -234,6 +187,12 @@ end
 
 -- "up", "down" or nil (not equipment, already equipped, not wearable, or within the tolerance).
 function Cmp.Verdict(link, weights)
+  local _, _, _, equipLoc = C.GetItemInfoInstant(link or "")
+  if equipLoc == "INVTYPE_TRINKET" then
+    local r = Cmp.Evaluate(link, weights)
+    if r and not r.unusable and not r.same then r.trinket = true end
+    return nil, r
+  end
   local up, r = Cmp.IsUpgrade(link, weights)
   if up then return "up", r end
   if not r or r.unusable or r.same or r.empty then return nil, r end
