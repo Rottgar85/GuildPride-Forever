@@ -94,7 +94,9 @@ World of Warcraft addon for WoW Forever only · Version 2.49.0 · Author: Rottga
 
 ### Scales
 
-- **Scales built in** (`/scales`) – simulates your character (DPS, HPS, mitigation) and rates every item like Pawn with its own values per class and talent tree (crit and hit %, weapon DPS, spell damage, healing), with arrows in your bags and a line in the tooltip, plus a weapon comparison. Its switches are under Settings › Comfort, the button sits next to the character window tabs, `/scales item` shows how an item is rated.
+- **Item rating like Pawn** (`/scales`) – rates every item with its own values per class and talent tree (crit and hit %, weapon DPS, spell damage, healing) against what you wear; `/scales item` shows how an item is rated.
+- **Upgrade arrows** – green and red arrows in your bags and a line in the tooltip, gold for another ticked spec, plus a weapon comparison. Switches under Settings › Comfort.
+- **Character simulation** – the Scales window next to the character window shows DPS, HPS or mitigation; the button sits next to the character window tabs.
 
 ### Discord & DKP
 
@@ -256,7 +258,9 @@ Bug reports and ideas are very welcome in the comments or on the GuildPride Disc
 
 ### Scales
 
-- **Scales eingebaut** (`/scales`) – simuliert deinen Charakter (DPS, HPS, Mitigation) und bewertet jedes Item wie Pawn mit eigenen Werten je Klasse und Talentbaum (Krit und Treffer in %, Waffen-DPS, Zauberschaden, Heilung), mit Pfeilen in den Taschen und einer Zeile im Tooltip, dazu ein Waffenvergleich. Die Schalter stehen unter Einstellungen › Komfort, der Knopf sitzt neben den Reitern des Charakterfensters, `/scales item` zeigt, wie ein Item bewertet wird.
+- **Item-Bewertung wie Pawn** (`/scales`) – bewertet jedes Item mit eigenen Werten je Klasse und Talentbaum (Krit und Treffer in %, Waffen-DPS, Zauberschaden, Heilung) gegen das, was du trägst; `/scales item` zeigt, wie ein Item bewertet wird.
+- **Upgrade-Pfeile** – grüne und rote Pfeile in den Taschen und eine Zeile im Tooltip, gold für eine andere angehakte Spezialisierung, dazu ein Waffenvergleich. Schalter unter Einstellungen › Komfort.
+- **Charakter-Simulation** – das Scales-Fenster neben dem Charakterfenster zeigt DPS, HPS oder Mitigation; der Knopf sitzt neben den Reitern des Charakterfensters.
 
 ### Discord & DKP
 

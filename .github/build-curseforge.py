@@ -1,44 +1,83 @@
-# Erzeugt docs/CURSEFORGE.md (Beschreibung zum Einfügen auf CurseForge und Wago) aus README.md:
-#   python .github/build-curseforge.py
-# So gibt es nur einen Text zu pflegen. Läuft vor jeder Veröffentlichung. Gekürzt: von jedem Punkt
-# der erste Satz, ohne Befehlsliste; das Ausführliche steht auf GitHub.
+# Erzeugt docs/CURSEFORGE.md (Beschreibung zum Einfügen auf CurseForge und Wago) aus README.md
+# und CHANGELOG.md:  python .github/build-curseforge.py
+# Kurzfassung: oben das Neue der aktuellen Version (fette Stichworte aus dem CHANGELOG), dann je
+# Bereich eine Zeile mit den Funktionsnamen (fette Anfänge der README-Punkte). Ausführlich auf GitHub.
 import re
 
 s = open("README.md", encoding="utf-8").read()
+log = open("CHANGELOG.md", encoding="utf-8").read()
 version = re.search(r"Version (\d+\.\d+\.\d+)", s).group(1)
 en = re.search(r"\n## English\n+(.*?)\n---\n", s, re.S).group(1).strip()
 de = re.search(r"\n## Deutsch\n+(.*?)\n### Installation", s, re.S).group(1).strip()
+intro, en = en.split("\n\n", 1)
+
+SKIP = r"### (NEW|NEU|Commands|Befehle|Feedback|Security|Sicherheit)"
 
 
-def short(text):
+# Stichworte, die allein nichts sagen (Unterpunkte eines größeren Punkts)
+FILLER = {"Your own time first", "Reminder", "After the weekly reset", "Setup", "For officers",
+          "Deine Zeit zuerst", "Erinnerung", "Nach dem wöchentlichen Reset", "Einrichtung", "Für Offiziere"}
+
+
+def names(part):
+    # fette Anfänge der Punkte: "- **Overview** – …" → "Overview"
     out = []
+    for line in part.split("\n"):
+        m = re.match(r"- \*\*(.+?)\*\*", line)
+        if m and m.group(1).rstrip(":") not in FILLER:
+            out.append(m.group(1).rstrip(":"))
+    return out
+
+
+def areas(text):
+    lines = []
     for part in re.split(r"(?m)^(?=### )", text):
         head = part.split("\n", 1)[0]
-        if re.match(r"### (Commands|Befehle|Feedback)", head):
+        if not head.startswith("### ") or re.match(SKIP, head):
             continue
-        full = re.match(r"### (NEW|NEU|Security|Sicherheit)", head)
-        lines = []
-        for line in part.rstrip().split("\n"):
-            if line.startswith("- ") and not full:
-                # erster Satz (Punkte nach Ziffern und in "z. B." zählen nicht als Satzende)
-                m = re.match(r"(.*?[^\d\s.][.!?]\**)(?= +[A-ZÄÖÜ*`„])", line)
-                if m and not re.search(r"\b(z|B|e|g|bzw|ca)\.$", m.group(1)):
-                    line = m.group(1)
-            lines.append(line)
-        out.append("\n".join(lines))
-    return "\n\n".join(x.strip() for x in out if x.strip())
+        title = re.sub(r"\s*\(.*?\)", "", head[4:]).strip()
+        n = names(part)
+        if n:
+            lines.append("- **%s:** %s" % (title, " · ".join(n)))
+    return "\n".join(lines)
 
 
-intro, en = en.split("\n\n", 1)
-en, de = short(en), short(de)
-MORE_EN = "*All commands: `/gp help` in game. Full description: https://github.com/Rottgar85/GuildPride-Forever*"
-MORE_DE = "*Alle Befehle: `/gp hilfe` im Spiel. Ausführlich: https://github.com/Rottgar85/GuildPride-Forever*"
-de = re.sub(r"\n\*Version [\d.]+\*\n", "\n", de)
+def news(lang):
+    block = re.search(r"\n## (\d+\.\d+\.\d+)\n(.*?)(?=\n## )", log, re.S)
+    part = re.search(r"\*\*%s\*\*\n(.*?)(?=\n\*\*|\Z)" % lang, block.group(2), re.S).group(1)
+    items = []
+    for line in part.split("\n"):
+        m = re.match(r"- \*\*(.+?)\*\*", line)
+        if m and m.group(1).rstrip(":") not in items:
+            items.append(m.group(1).rstrip(":"))
+    # "Scales" fällt weg, wenn es "Scales bewertet …" auch gibt
+    items = [a for a in items if not any(b != a and b.startswith(a + " ") for b in items)]
+    return block.group(1), " · ".join(items)
+
+
+v_en, new_en = news("English")
+v_de, new_de = news("Deutsch")
+SAFE_EN = ("Guild data stays inside your guild. Error reports, usage counters and testing only with your yes. "
+           "Ship times, rare sightings and auction prices are shared server-wide without guild names.")
+SAFE_DE = ("Gildendaten bleiben in deiner Gilde. Fehlerberichte, Nutzungszähler und Testen nur mit deinem Ja. "
+           "Abfahrten, Rare-Sichtungen und Auktionspreise werden serverweit geteilt, ohne Gildennamen.")
+LINK = "https://github.com/Rottgar85/GuildPride-Forever"
+DE_INTRO = ("**Deine Gilde im Mittelpunkt.** Ein eigenes Gildenfenster und alles, was WoW Forever fehlt: Abfahrten von "
+            "Schiffen, Zeppelinen und Tiefenbahn, Rare-Scanner, Auktionshaus, Handwerk, Raid-Werkzeuge, Discord und DKP. "
+            "Nur für WoW Forever.")
 out = [
     "# GuildPride Forever", "", intro, "",
-    "*Version %s · Deutsche Beschreibung weiter unten.*" % version, "", "---", "",
-    "## 🇬🇧 English", "", en, "", MORE_EN, "", "---", "",
-    "## 🇩🇪 Deutsch", "", de, "", MORE_DE, "", "---", "",
+    "*Version %s · Deutsch weiter unten.*" % version, "", "---", "",
+    "## 🇬🇧 English", "",
+    "**New in %s:** %s" % (v_en, new_en), "",
+    areas(en), "",
+    "**Privacy:** " + SAFE_EN, "",
+    "*All commands: `/gp help` in game. Full description: %s*" % LINK, "", "---", "",
+    "## 🇩🇪 Deutsch", "", DE_INTRO, "",
+    "**Neu in %s:** %s" % (v_de, new_de), "",
+    areas(de), "",
+    "**Datenschutz:** " + SAFE_DE, "",
+    "*Alle Befehle: `/gp hilfe` im Spiel. Ausführlich: %s*" % LINK, "", "---", "",
     "*Ship timetables based on Polestar and Shortest Path Forever (GPL-3.0). Rare spawn points from ForeverMapNotes / QuestieDB Forever and CMaNGOS classic-db (GPL-3.0). Fonts: DejaVu, Inter (SIL OFL 1.1). Artwork created for GuildPride.*",
 ]
 text = re.sub(r"\n{3,}", "\n\n", "\n".join(out)) + "\n"
