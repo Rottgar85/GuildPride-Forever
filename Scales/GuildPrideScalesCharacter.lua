@@ -42,22 +42,31 @@ end
 function M.Place()
   if not button then return end
   button:ClearAllPoints()
-  local tab = LastTab()
-  if tab then
-    button:SetPoint("LEFT", tab, "RIGHT", 4, 0)
+  -- Pawns Platz: unter Schmuckplatz 1, rechts (Forever). Ist Pawns Knopf da, links daneben.
+  local pawn = _G.PawnUI_InventoryPawnButton
+  if pawn and pawn:IsShown() then
+    button:SetPoint("RIGHT", pawn, "LEFT", -4, 0)
+  elseif _G.CharacterTrinket1Slot then
+    button:SetPoint("TOPRIGHT", _G.CharacterTrinket1Slot, "BOTTOMRIGHT", 4, -18)
   else
-    button:SetPoint("TOPRIGHT", CharacterFrame, "BOTTOMRIGHT", -8, 2)
+    local tab = LastTab()
+    if tab then
+      button:SetPoint("LEFT", tab, "RIGHT", 4, 0)
+    else
+      button:SetPoint("TOPRIGHT", CharacterFrame, "BOTTOMRIGHT", -8, 2)
+    end
   end
 end
 
 local function Create()
   if button or not CharacterFrame then return end
-  button = CreateFrame("Button", "GuildPrideScalesCharButton", CharacterFrame, "UIPanelButtonTemplate")
+  -- Forever: das Charaktermodell deckt Kinder von PaperDollFrame zu, darum wie Pawn an PaperDollItemsFrame
+  button = CreateFrame("Button", "GuildPrideScalesCharButton", PaperDollItemsFrame or CharacterFrame, "UIPanelButtonTemplate")
   button:SetSize(74, 24)
   M.Place()
   button:SetText("Scales")
   if GP.SkinButton then GP.SkinButton(button) end
-  button:SetFrameLevel(CharacterFrame:GetFrameLevel() + 20)
+  button:SetFrameLevel((tonumber((PaperDollItemsFrame or CharacterFrame):GetFrameLevel()) or 1) + 20)
   button:SetScript("OnClick", function()
     if ns.UI.frame and ns.UI.frame:IsShown() then ns.UI.frame:Hide() else Open() end
   end)

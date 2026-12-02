@@ -1,5 +1,17 @@
 # GuildPride Changelog
 
+## 2.49.1
+
+**Deutsch**
+- Der Scales-Knopf sitzt jetzt dort, wo bei Pawn der Pawn-Knopf ist (unter dem Schmuckplatz am Charakterfenster); ist Pawn da, steht er links daneben
+- Rang ändern: Das Makro nimmt so viele Stufen mit, wie hineinpassen (255 Zeichen), der gewählte Zielrang bleibt für den nächsten Klick stehen. Die Zeile „Befehl gesendet“ fasst gleiche Befehle zusammen („… ×3“)
+- Der Versuch, Ränge direkt zu setzen (ohne Zwischenränge), wird von Forever gesperrt; das Addon erkennt das und nutzt die Einzelschritte
+
+**English**
+- The Scales button now sits where Pawn's button is (below the trinket slot of the character window); if Pawn is present it sits to its left
+- Changing a rank: the macro carries as many steps as fit (255 characters) and the chosen target rank stays for the next click. The "Command sent" line merges identical commands ("... x3")
+- Setting ranks directly (without intermediate ranks) is blocked by Forever; the addon detects this and uses the single steps
+
 ## 2.49.0
 
 **Deutsch**

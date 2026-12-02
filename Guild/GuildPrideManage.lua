@@ -16,6 +16,9 @@ local CMD = {
 }
 local InviteToGroup = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
 local AddAltMenu
+-- Direkt-Rang: SetGuildMemberRank springt gleich auf den Zielrang (kein Zwischenrang, keine Chat-Meldung je Stufe).
+-- hit = WoW hat den Aufruf gesperrt; offset = Zählweise des Rangs (0 oder 1), wird beim ersten Mal selbst erkannt.
+local rankState = { blocked = false, hit = false, offset = 1 }
 
 ---------------------------------------------------------------------
 -- Rechte
@@ -124,6 +127,9 @@ local blockedAt = {}
 blocked:SetScript("OnEvent", function(_, _, addon, func)
     if addon ~= ADDON then return end
     func = tostring(func)
+    -- Direkt-Rang gesperrt: kein Fehlertext, ns.DirectRank fällt auf /gpromote zurück
+    -- (WoW nennt die Funktion oft nicht, sondern UNKNOWN(): darum zählt jede Sperre während unseres Aufrufs)
+    if rankState.calling or func:find("SetGuildMemberRank", 1, true) then rankState.hit = true; return end
     -- Dieselbe Sperre höchstens einmal pro Minute melden
     local now = GetTime()
     if blockedAt[func] and now - blockedAt[func] < 60 then return end
@@ -141,6 +147,7 @@ local bNotes   = Button(180, L["Notizen bearbeiten"], 16, -186)
 local bTpl     = Button(84, L["Vorlage"], 200, -186)
 local bRank    = Button(170, L["Rang wählen  ▾"], 16, -242)
 local bSetRank = Button(94, L["Rang setzen"], 190, -242, true)
+local bDirect  = Button(94, L["Rang setzen"], 190, -242)   -- unsicher, springt direkt; bSetRank ist der Rückfall
 local bKick    = Button(268, L["Aus der Gilde entfernen …"], 16, -272)
 local bKickYes = Button(268, L["|cffff4040Wirklich entfernen|r"], 16, -272, true)
 local bLead    = Button(268, L["Gildenleitung übergeben …"], 16, -302)
@@ -175,8 +182,63 @@ local function Steps(m, target)
     local n, lines = m.full, {}
     local diff = target - m.rankIndex
     local cmd = diff > 0 and CMD.demote or CMD.promote
-    for _ = 1, math.abs(diff) do lines[#lines + 1] = cmd .. " " .. n end
+    -- Ein Makro fasst nur 255 Zeichen: so viele Stufen wie hineinpassen; der Rest folgt beim nächsten Klick
+    -- (der gewählte Rang bleibt stehen, siehe Fill), damit nie ein Befehl halb abgeschnitten wird.
+    local len = 0
+    for _ = 1, math.abs(diff) do
+        local line = cmd .. " " .. n
+        if len + #line + 1 > 255 then break end
+        lines[#lines + 1] = line; len = len + #line + 1
+    end
     return table.concat(lines, "\n")
+end
+
+function ns.DirectRankAvailable()
+    return SetGuildMemberRank ~= nil and not rankState.blocked and not (GuildPrideDB and GuildPrideDB.rankDirectBlocked)
+end
+
+local function RefreshRoster()
+    local f = (C_GuildInfo and C_GuildInfo.GuildRoster) or GuildRoster
+    if f then f() end
+end
+
+-- Rang direkt setzen und danach prüfen. cb(true) = Rang stimmt, cb(false) = nicht geklappt
+-- (dann ist Direkt-Rang für diese Sitzung aus und die Knöpfe nutzen wieder /gpromote).
+function ns.DirectRank(full, target, cb)
+    cb = cb or function() end
+    local idx
+    for i = 1, GetNumGuildMembers() do
+        local name = GetGuildRosterInfo(i)
+        if name and ns.FullName(name) == full then idx = i; break end
+    end
+    if not (ns.DirectRankAvailable() and idx) then return cb(false) end
+    local function fail(msg)
+        rankState.blocked = true
+        ns.Print(msg)
+        cb(false)
+    end
+    local function try(retry)
+        rankState.hit, rankState.calling = false, true
+        pcall(SetGuildMemberRank, idx, target + rankState.offset)
+        rankState.calling = false
+        if rankState.hit then
+            -- gesperrt: merken, damit schon der erste Klick künftig die Einzelschritte nimmt
+            if GuildPrideDB then GuildPrideDB.rankDirectBlocked = true end
+            return fail(L["|cffff4040Direkt-Rang ist gesperrt. Es gelten wieder die Einzelschritte (/gpromote). Bitte noch einmal klicken.|r"]) end
+        C_Timer.After(1, RefreshRoster)
+        C_Timer.After(2.5, function()
+            local m = GuildMember(full)
+            if m and m.rankIndex == target then return cb(true) end
+            -- genau eine Stufe daneben: Zählweise falsch geraten, einmal mit der anderen korrigieren
+            local off = rankState.offset == 1 and 1 or -1
+            if not retry and m and m.rankIndex == target + off then
+                rankState.offset = 1 - rankState.offset
+                return try(true)
+            end
+            fail(L["|cffff4040Direkt-Rang hat nicht geklappt. Es gelten wieder die Einzelschritte (/gpromote). Bitte noch einmal klicken.|r"])
+        end)
+    end
+    try(false)
 end
 
 local function UpdateRankButton()
@@ -185,6 +247,7 @@ local function UpdateRankButton()
     bRank:SetText((targetRank and RankName(targetRank) or L["Rang wählen"]) .. "  ▾")
     local ok = targetRank ~= nil and targetRank ~= m.rankIndex
     bSetRank:SetEnabled(ok)
+    bDirect:SetEnabled(ok)
     SetMacro(bSetRank, ok and Steps(m, targetRank) or "")
 end
 
@@ -249,9 +312,19 @@ end)
 bTell:SetScript("OnClick", function() if current then ChatFrame_SendTell(current.full) end end)
 bGroup:SetScript("OnClick", function() if current and InviteToGroup then InviteToGroup(current.full) end end)
 
+-- Entweder der direkte Knopf oder (Rückfall) der sichere Makro-Knopf ist zu sehen
+local function ShowSetButtons(any)
+    if InCombatLockdown() then return end
+    local direct = ns.DirectRankAvailable()
+    bDirect:SetShown(any and direct and true or false)
+    bSetRank:SetShown(any and not direct and true or false)
+end
+
 local function Fill(m)
+    -- gleiches Mitglied nach einer Rangänderung: gewählten Zielrang behalten (Restschritte ohne neu wählen)
+    local same = current and current.full == m.full
     current = m
-    targetRank = nil
+    if not same then targetRank = nil end
     local c = RAID_CLASS_COLORS[m.class] or NORMAL_FONT_COLOR
     nameText:SetText(("|cff%02x%02x%02x%s|r"):format(c.r * 255, c.g * 255, c.b * 255, m.name))
     local info = ("Lvl %d · %s"):format(m.level or 0, m.rank or "")
@@ -289,7 +362,8 @@ local function Fill(m)
     local any = canPromote or canDemote or canKick or canLead
 
     manageLabel:SetShown(any); hint:SetShown(any)
-    bRank:SetShown(any); bSetRank:SetShown(any)
+    bRank:SetShown(any)
+    ShowSetButtons(any)
     bRank:SetEnabled((canPromote or canDemote) and true or false)
     bKick:SetShown(canKick and true or false); bKickYes:Hide()
     bLead:SetShown(canLead and true or false); bLeadYes:Hide()
@@ -299,6 +373,21 @@ local function Fill(m)
     SetMacro(bLeadYes, CMD.leader .. " " .. n)
     UpdateRankButton()
 end
+
+bDirect:SetScript("OnClick", function()
+    local m, want = current, targetRank
+    if not (m and want ~= nil and want ~= m.rankIndex) then return end
+    bDirect:SetEnabled(false)
+    ns.DirectRank(m.full, want, function(ok)
+        if ok then ns.Print((L["%s ist jetzt %s."]):format(m.name, RankName(want))) end
+        if current == m then
+            local fresh = GuildMember(m.full)
+            if fresh then Fill(fresh) else ShowSetButtons(false) end
+        end
+    end)
+end)
+
+panel:HookScript("OnHide", function() targetRank = nil; current = nil end)
 
 function ns.HideMemberPanel()
     if not InCombatLockdown() then panel:Hide() end

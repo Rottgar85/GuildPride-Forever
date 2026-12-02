@@ -897,7 +897,14 @@ function ns.SecureMacroButton(parent, w, label)
     b:HookScript("OnClick", function(self)
         local text = self:GetAttribute("macrotext")
         if text and text ~= "" then
-            ns.Print((L["Befehl gesendet: |cffffd100%s|r"]):format((text:gsub("\n", " · "))))
+            -- gleiche Zeilen in Folge (mehrere Rangstufen) zu "Befehl ×3" zusammenfassen
+            local parts, last, n = {}, nil, 0
+            local function Flush() if last then parts[#parts + 1] = n > 1 and (last .. " ×" .. n) or last end end
+            for line in text:gmatch("[^\n]+") do
+                if line == last then n = n + 1 else Flush(); last, n = line, 1 end
+            end
+            Flush()
+            ns.Print((L["Befehl gesendet: |cffffd100%s|r"]):format(table.concat(parts, " · ")))
         end
         -- Nach der Aktion die Gildenliste neu laden
         C_Timer.After(1, function() if C_GuildInfo and C_GuildInfo.GuildRoster then C_GuildInfo.GuildRoster() end end)
@@ -1106,8 +1113,31 @@ bActYes.gpAfterCombat = function(self)
     if members:IsShown() then members:Refresh() end
 end
 local actNames, actKind = {}, "kick"
+-- Beförderungen direkt auf den Zielrang (ns.DirectRank in GuildPrideManage.lua), ohne Zwischenränge;
+-- bActYes (/gpromote-Schritte) bleibt der Rückfall
+local actPairs = {}
+local bActDirect = CreateFrame("Button", nil, members, "UIPanelButtonTemplate")
+bActDirect:SetSize(260, 24); bActDirect:SetPoint("BOTTOMLEFT", 8, 6); bActDirect:Hide()
+local function UseDirect() return actKind == "promote" and ns.DirectRankAvailable and ns.DirectRankAvailable() end
 
-bActAsk:SetScript("OnClick", function() if not InCombatLockdown() then bActAsk:Hide(); bActYes:Show() end end)
+bActAsk:SetScript("OnClick", function()
+    if UseDirect() then bActAsk:Hide(); bActDirect:Show(); return end
+    if not InCombatLockdown() then bActAsk:Hide(); bActYes:Show() end
+end)
+bActDirect:SetScript("OnClick", function()
+    local list, i = {}, 0
+    for _, p in ipairs(actPairs) do list[#list + 1] = p end
+    bActDirect:Hide()
+    local function nextOne()
+        i = i + 1
+        local p = list[i]
+        if not p then members:Refresh(); return end
+        ns.DirectRank(p[1], p[2], function(ok)
+            if ok then nextOne() else members:Refresh() end   -- bei Fehler Rückfall: Refresh zeigt bActYes
+        end)
+    end
+    nextOne()
+end)
 bActYes:HookScript("OnClick", function()
     -- verzögert, damit der Befehl beim Klick noch läuft
     C_Timer.After(0.3, function() if not InCombatLockdown() then bActYes:Hide(); members:Refresh() end end)
@@ -1125,8 +1155,9 @@ bActYes:HookScript("OnLeave", function() GameTooltip:Hide() end)
 local function UpdateAction(kind, list)
     if InCombatLockdown() then return end
     inviteBox:SetShown(not list); inviteBtn:SetShown(not list)
-    if not list then bActAsk:Hide(); bActYes:Hide(); return end
-    if kind ~= actKind then bActYes:Hide(); actKind = kind end
+    if not list then bActAsk:Hide(); bActYes:Hide(); bActDirect:Hide(); return end
+    if kind ~= actKind then bActYes:Hide(); bActDirect:Hide(); actKind = kind end
+    wipe(actPairs)
     local _, _, my = GetGuildInfo("player")
     local lines, len, total = {}, 0, 0
     wipe(actNames)
@@ -1142,6 +1173,7 @@ local function UpdateAction(kind, list)
             local text = table.concat(part, "\n")
             if len + #text + 1 <= MACRO_MAX then
                 lines[#lines + 1] = text; len = len + #text + 1
+                if kind == "promote" then actPairs[#actPairs + 1] = { m.full, target } end
                 actNames[#actNames + 1] = kind == "kick" and m.name
                     or (m.name .. "  »  " .. (GuildControlGetRankName(target + 1) or ""))
             end
@@ -1158,8 +1190,11 @@ local function UpdateAction(kind, list)
     end
     bActAsk:SetEnabled(can and true or false)
     bActYes:SetAttribute("macrotext", table.concat(lines, "\n"))
-    if not can then bActYes:Hide() end
-    bActAsk:SetShown(not bActYes:IsShown())
+    if not can then bActYes:Hide(); bActDirect:Hide() end
+    bActDirect:SetText(bActYes:GetText())
+    -- Direkt-Knopf nur, solange er geht; sonst der Makro-Rückfall
+    if bActDirect:IsShown() and not UseDirect() then bActDirect:Hide() end
+    bActAsk:SetShown(not bActYes:IsShown() and not bActDirect:IsShown())
 end
 
 -- Ausgenommene Ränge (Rangname -> true), je Gilde gespeichert
