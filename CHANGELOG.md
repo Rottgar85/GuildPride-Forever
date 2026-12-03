@@ -1,5 +1,15 @@
 # GuildPride Changelog
 
+## 2.49.2
+
+**Deutsch**
+- Fix: Nach dem Schließen blieb Blizzards verstecktes Gildenfenster manchmal unsichtbar auf dem Bildschirm und war anklickbar (Tooltips aus dem Nichts). Es ist jetzt zusätzlich winzig und bleibt versteckt
+- Das X am Gildenfenster schließt Blizzards verstecktes Fenster gleich mit, ein zweites Esc ist danach nicht mehr nötig (außerhalb des Kampfs)
+
+**English**
+- Fix: after closing, Blizzard's hidden guild window sometimes stayed invisible on screen and could still be clicked (tooltips out of nowhere). It is now also tiny and stays hidden
+- The X of the guild window now closes Blizzard's hidden window as well, so no second Esc is needed (outside of combat)
+
 ## 2.49.1
 
 **Deutsch**

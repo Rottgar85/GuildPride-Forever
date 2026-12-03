@@ -153,6 +153,55 @@ return function(test, eq, W, ns)
         GuildPrideDB = oldDB
     end)
 
+    test("Geparktes Fenster ist winzig: auch auf dem Bildschirm nicht anklickbar", function()
+        local f = { alpha = 1, scale = 0.9, shown = true, points = { { "TOPLEFT", "UIParent", "TOPLEFT", 16, -116 } }, scripts = {} }
+        function f:GetAlpha() return self.alpha end
+        function f:SetAlpha(a) self.alpha = a end
+        function f:GetScale() return self.scale end
+        function f:SetScale(v) self.scale = v end
+        function f:IsShown() return self.shown end
+        function f:GetNumPoints() return #self.points end
+        function f:GetPoint(i) return unpack(self.points[i]) end
+        function f:ClearAllPoints() self.points = {} end
+        function f:SetPoint(...) self.points[#self.points + 1] = { ... } end
+        function f:HookScript(k, fn) self.scripts[k] = fn end
+        local origHook, origTimer = hooksecurefunc, C_Timer
+        hooksecurefunc = function(obj, name, fn)
+            local old = obj[name]
+            obj[name] = function(...) old(...); fn(...) end
+        end
+        C_Timer = { After = function(_, fn) fn() end }
+        W.Load("GuildPrideInvite.lua")   -- frisch: Haken hängen am neuen Fenster
+        CommunitiesFrame = f
+        ns.ParkBlizzardGuild()
+        eq(f.scale, 0.001, "winzig")
+        f:SetScale(0.8)   -- Blizzards Fenster-Verwaltung passt die Größe an
+        eq(f.scale, 0.001, "bleibt winzig")
+        f:SetAlpha(1)
+        eq(f.alpha, 0, "bleibt unsichtbar")
+        ns.UnparkBlizzardGuild()
+        eq(f.scale, 0.8, "Blizzards Größe kommt zurück")
+        eq(f.alpha, 1)
+
+        -- unser Schließen-X: ein sicherer Klick schließt Blizzards verstecktes Fenster mit
+        f.CloseButton = { Click = function() f.shown = false end }
+        ns.ParkBlizzardGuild()
+        local closed = false
+        local x = OurButton()
+        ns.AttachGuildClose(x, function() closed = true end)
+        x.scripts.OnEnter(x)
+        local o = named.GuildPrideInviteOverlay
+        eq(o.attr.clickbutton, f.CloseButton, "klickt Blizzards X")
+        Click(o)
+        eq(f.shown, false)
+        eq(closed, true, "unser Fenster geht mit zu")
+        o.attr.clickbutton = nil
+        x.scripts.OnEnter(x)
+        eq(o.attr.clickbutton, nil, "Blizzard-Fenster zu: normales X")
+        ns.UnparkBlizzardGuild()
+        hooksecurefunc, C_Timer, CommunitiesFrame = origHook, origTimer, nil
+    end)
+
     test("Einladen: Community gewählt -> kein sicherer Knopf", function()
         CommunitiesFrame = BlizzardFrame(guildClub)
         local o = named.GuildPrideInviteOverlay

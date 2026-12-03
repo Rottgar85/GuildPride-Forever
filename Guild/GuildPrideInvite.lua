@@ -52,11 +52,14 @@ function ns.InvitePriming() return priming end
 -- OnHide-Teile „verseucht“ (Taint). Danach blockiert Forever die Einladung über
 -- Blizzards Dialog mit „nur für Blizzard-Oberfläche“ – auch mit selbst getipptem Namen
 -- (im Spiel gesehen 18.11.2026). Guildy öffnet und schließt Blizzards Fenster darum nie
--- selbst. Wir genauso: Öffnet J es, machen wir es unsichtbar und schieben es aus dem
--- Bild (nur Alpha und Position, kein Blizzard-Code läuft). Öffnen und schließen tut
--- es weiter nur Blizzard (J, Gildenknopf, Esc).
+-- selbst. Wir genauso: Öffnet J es, machen wir es unsichtbar, winzig und schieben es
+-- aus dem Bild (nur Alpha, Größe und Position, kein Blizzard-Code läuft). Winzig, weil
+-- die Position allein nicht reicht: Im Spiel (3.12.2026) blieb das unsichtbare Fenster
+-- anklickbar auf dem Bildschirm. Öffnen und schließen tut es weiter nur Blizzard
+-- (J, Gildenknopf, Esc, sicherer Klick auf sein X).
 ---------------------------------------------------------------------
 local parked, placing, saved = false, false, nil
+local TINY = 0.001
 local showBlizzard = false      -- Spieler will Blizzards Fenster sehen (bis es wieder zugeht)
 
 local function Host() return rawget(_G, "CommunitiesFrame") end
@@ -65,13 +68,14 @@ local function Park()
     local f = Host()
     if not f then return end
     if not parked then
-        saved = { alpha = f:GetAlpha(), clamped = f.IsClampedToScreen and f:IsClampedToScreen(), points = {} }
+        saved = { alpha = f:GetAlpha(), scale = f.GetScale and f:GetScale(), clamped = f.IsClampedToScreen and f:IsClampedToScreen(), points = {} }
         for i = 1, f:GetNumPoints() do saved.points[i] = { f:GetPoint(i) } end
         parked = true
     end
     placing = true
     pcall(function()
         f:SetAlpha(0)
+        if f.SetScale then f:SetScale(TINY) end
         if f.SetClampedToScreen then f:SetClampedToScreen(false) end
         f:ClearAllPoints()
         f:SetPoint("TOPRIGHT", UIParent, "BOTTOMLEFT", -4000, -4000)
@@ -89,21 +93,38 @@ local function Unpark()
         for _, p in ipairs(saved.points) do f:SetPoint(unpack(p)) end
         if #saved.points == 0 then f:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 16, -116) end
         if f.SetClampedToScreen and saved.clamped ~= nil then f:SetClampedToScreen(saved.clamped) end
+        if f.SetScale and saved.scale then f:SetScale(saved.scale) end
         f:SetAlpha(saved.alpha or 1)
     end)
     placing = false
 end
 
--- Blizzards Fenster-Verwaltung setzt die Position neu (andere Fenster gehen auf):
--- dann gleich wieder parken
+-- Blizzards Fenster-Verwaltung (oder ein Fenster-Addon) setzt Position, Größe oder
+-- Sichtbarkeit neu: dann gleich wieder parken
+local pending = false
+local function Repark()
+    if not parked or placing or pending then return end
+    pending = true
+    C_Timer.After(0, function()
+        pending = false
+        if parked then Park() end
+    end)
+end
+
 local hooked = false
 local function HookHost()
     local f = Host()
     if hooked or not f then return end
     hooked = true
-    hooksecurefunc(f, "SetPoint", function()
-        if parked and not placing then C_Timer.After(0, function() if parked then Park() end end) end
-    end)
+    for _, method in ipairs({ "SetPoint", "SetAllPoints", "SetAlpha", "SetClampedToScreen" }) do
+        if f[method] then hooksecurefunc(f, method, Repark) end
+    end
+    if f.SetScale then
+        hooksecurefunc(f, "SetScale", function(_, scale)
+            if parked and not placing then saved.scale = scale end   -- beim Zurückholen Blizzards neue Größe
+            Repark()
+        end)
+    end
     -- Erscheint Blizzards Fenster, während GuildPride das Gildenfenster ersetzt, sofort parken.
     -- Nötig beim ersten J nach dem Einloggen: Da lädt Blizzard sein Fenster erst und zeigt es
     -- nach unserem ToggleGuildFrame-Haken, sonst stünden beide Fenster offen.
@@ -116,7 +137,15 @@ end
 local hostWatch = CreateFrame("Frame")
 hostWatch:RegisterEvent("ADDON_LOADED")
 hostWatch:RegisterEvent("PLAYER_LOGIN")
-hostWatch:SetScript("OnEvent", HookHost)
+local closeHooked = false
+hostWatch:SetScript("OnEvent", function(_, event)
+    HookHost()
+    if event ~= "PLAYER_LOGIN" or closeHooked or not ns.UIParts then return end
+    closeHooked = true
+    ns.AttachGuildClose(ns.UIParts.close, function()
+        if ns.GuildFrame:IsShown() then ns.ToggleUI() end
+    end)
+end)
 
 -- Für GuildPrideUI.lua (ToggleGuildFrame-Hook, „Blizzard-Gildenfenster öffnen“) und den Reiter
 function ns.ParkBlizzardGuild() HookHost(); showBlizzard = false; Park() end
@@ -237,6 +266,17 @@ function ns.AttachGuildInvite(button, active, onDone)
     button:HookScript("OnEnter", function(self)
         if active and not active() then return end
         Arm(self, onDone)
+    end)
+end
+
+-- Unser Schließen-X: Ist Blizzards Fenster geparkt noch offen, schließt derselbe Klick
+-- sicher auch dessen X. Sonst bliebe es unsichtbar offen und Esc ginge erst dorthin.
+-- onDone() schließt unser Fenster; ohne sicheren Klick (Kampf) läuft der normale Klick.
+function ns.AttachGuildClose(button, onDone)
+    button:HookScript("OnEnter", function(self)
+        local f = Host()
+        if not (parked and f and f.CloseButton and f:IsShown()) then return end
+        Lay(self, { click = f.CloseButton, after = onDone })
     end)
 end
 
