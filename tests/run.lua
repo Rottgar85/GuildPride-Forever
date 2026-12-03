@@ -795,6 +795,35 @@ test("Discord: wartende Zeilen überleben das Ausloggen, alte verfallen", functi
     GuildPrideDB.discordBridge, GuildPrideDB.discordLinked = nil, nil
 end)
 
+test("Abwesenheit: mit Haken geht nur der Zeitraum an Discord, nie der Grund", function()
+    W.Load("GuildPrideAbsence.lua")
+    local posts, oldPost, oldFeature = {}, ns.Discord.Post, ns.Feature
+    ns.Discord.Post = function(text) posts[#posts + 1] = text end
+    ns.Feature = function(k) return k == "absenceDiscord" end
+    GuildPrideDB.discordBridge = true
+    local oldTime = time
+    time = function(t) return t and os.time(t) or oldTime() end   -- Tage brauchen echte Rechnung
+    eq(ns.Absence.Add("24.12.2030", "26.12.2030", "geheimer Grund"), true)
+    eq(#posts, 0, "ohne Haken nichts")
+    GuildPrideDB.absenceDiscord = true
+    eq(ns.Absence.Add("01.01.2031", "03.01.2031", "geheimer Grund"), true)
+    eq(#posts, 1)
+    local id, name, from, to = posts[1]:match("^%a+ #(%w+): (.-) %(t=(%d+)%-(%d+)%)$")
+    assert(id and #id == 5, posts[1])
+    eq(name, "Tester")
+    assert(tonumber(to) - tonumber(from) > 2 * 86400, "drei ganze Tage")
+    assert(not posts[1]:find("geheim"), "kein Grund")
+    local entry
+    for _, e in ipairs(ns.Absence.List(ns.Me())) do if e.from == 20310101 then entry = e end end
+    -- Haken inzwischen weg: Gemeldetes wird trotzdem beendet
+    GuildPrideDB.absenceDiscord = false
+    ns.Absence.Remove(entry.id)
+    eq(#posts, 2)
+    assert(posts[2]:find("#" .. id .. ": Tester", 1, true), posts[2])
+    ns.Discord.Post, ns.Feature, time = oldPost, oldFeature, oldTime
+    GuildPrideDB.discordBridge, GuildPrideDB.absenceDiscord, GuildPrideDB.absencePosted = nil, nil, nil
+end)
+
 test("Discord: alte Einstellungen werden zu Schaltern", function()
     GuildPrideDB.discord = { via = "guild", showRaw = true }
     GuildPrideDB.discordViaGuild, GuildPrideDB.discordShowRaw = nil, nil

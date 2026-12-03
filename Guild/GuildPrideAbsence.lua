@@ -68,6 +68,9 @@ Absence.FmtDay = FmtDay
 -- Alte (seit über 7 Tagen vorbei) und gelöschte Einträge nach einer Weile entfernen
 local function Prune()
     local db, today = DB(), Today()
+    for id, to in pairs(GuildPrideDB.absencePosted or {}) do
+        if to < today then GuildPrideDB.absencePosted[id] = nil end
+    end
     for id, e in pairs(db) do
         if (e.to or 0) < today and DaysBetween(e.to, today) > KEEP_PAST_DAYS then db[id] = nil end
     end
@@ -168,6 +171,36 @@ end)
 ---------------------------------------------------------------------
 -- Aktionen
 ---------------------------------------------------------------------
+---------------------------------------------------------------------
+-- Discord (nur mit Haken im Fenster): GameBot setzt passende Events auf
+-- „Abwesend“. Gemeldet wird nur der Zeitraum, nie der Grund.
+---------------------------------------------------------------------
+local function CanPost()
+    return ns.Feature and ns.Feature("absenceDiscord") and ns.Discord and ns.Discord.Enabled() or false
+end
+
+local function DayEdge(n, h, m, s)
+    return time({ year = math.floor(n / 10000), month = math.floor(n / 100) % 100, day = n % 100, hour = h, min = m, sec = s })
+end
+
+local function PostStart(id, from, to)
+    if not CanPost() or not GuildPrideDB.absenceDiscord then return end
+    GuildPrideDB.absencePosted = GuildPrideDB.absencePosted or {}
+    GuildPrideDB.absencePosted[id] = to
+    ns.Discord.Post(("%s #%s: %s (t=%d-%d)"):format(ns.IS_GERMAN and "Abwesend" or "Absent", ns.Discord.ShortId(id),
+        Ambiguate(Me(), "guild"), DayEdge(from, 0, 0, 0), DayEdge(to, 23, 59, 59)), true)
+end
+
+-- Beenden: was ich gemeldet habe; als Offizier mit Haken auch fremde Einträge
+local function PostEnd(id, who)
+    local posted = GuildPrideDB.absencePosted
+    local mine = posted and posted[id]
+    if not (ns.Discord and (mine or (who ~= Me() and CanPost() and GuildPrideDB.absenceDiscord))) then return end
+    if mine then posted[id] = nil end
+    ns.Discord.Post(("%s #%s: %s"):format(ns.IS_GERMAN and "Abwesenheit beendet" or "Absence ended",
+        ns.Discord.ShortId(id), Ambiguate(who, "guild")), true)
+end
+
 -- Rückgabe: true oder false, Grund ("datum", "reihenfolge", "vorbei", "lang")
 function Absence.Add(fromText, toText, reason)
     local from, to = ParseDay(fromText), ParseDay(toText ~= "" and toText or fromText)
@@ -178,6 +211,7 @@ function Absence.Add(fromText, toText, reason)
     local id = Me() .. "-" .. Now() .. "-" .. math.random(1000, 9999)
     Apply(id, Now(), Me(), from, to, false, strtrim(Clean(reason, MAX_REASON)))
     Send(nil, id)
+    PostStart(id, from, to)
     Refresh()
     return true
 end
@@ -188,6 +222,7 @@ function Absence.Remove(id)
     if not e or (e.who ~= Me() and not IsOfficer()) then return end
     Apply(id, math.max(Now(), (e.ver or 0) + 1), e.who, e.from, e.to, true, e.reason)
     Send(nil, id)
+    if e.to >= Today() then PostEnd(id, e.who) end
     Refresh()
 end
 
@@ -284,7 +319,7 @@ end
 ---------------------------------------------------------------------
 local mine
 local function BuildMine()
-    mine = MakeWindow("GuildPrideAbsenceFrame", L["Abwesenheit melden"], 460, 330)
+    mine = MakeWindow("GuildPrideAbsenceFrame", L["Abwesenheit melden"], 460, 356)
     Label(mine, L["Von (TT.MM.JJJJ)"], 18, -34)
     mine.from = Box(mine, 110, 22, -50, 10)
     Label(mine, L["Bis (leer = ein Tag)"], 150, -34)
@@ -311,14 +346,23 @@ local function BuildMine()
             ns.Print(errors[why] or errors.datum)
         end
     end)
-    Label(mine, L["Meine Abmeldungen"], 18, -132, "GPFont_Text")
-    mine.list = RowList(mine, 16, -152, 404, 140, 22, Absence.Remove)
-    mine.empty = Label(mine, L["Keine Abmeldungen."], 22, -158)
+    mine.discord = CreateFrame("CheckButton", nil, mine, "UICheckButtonTemplate")
+    mine.discord:SetSize(22, 22); mine.discord:SetPoint("TOPLEFT", 16, -124)
+    mine.discordText = mine:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+    mine.discordText:SetPoint("LEFT", mine.discord, "RIGHT", 2, 0)
+    mine.discordText:SetText(L["Auch in Discord melden (nur der Zeitraum, nie der Grund)"])
+    mine.discord:SetScript("OnClick", function(b) GuildPrideDB.absenceDiscord = b:GetChecked() and true or false end)
+    Label(mine, L["Meine Abmeldungen"], 18, -158, "GPFont_Text")
+    mine.list = RowList(mine, 16, -178, 404, 140, 22, Absence.Remove)
+    mine.empty = Label(mine, L["Keine Abmeldungen."], 22, -184)
     if ns.SkinWindow then ns.Try(ns.SkinWindow, mine) end
 end
 
 local function RefreshMine()
     if not mine or not mine:IsShown() then return end
+    local can = CanPost() and true or false
+    mine.discord:SetShown(can); mine.discordText:SetShown(can)
+    mine.discord:SetChecked(GuildPrideDB.absenceDiscord == true)
     local list = Absence.List(Me())
     mine.list:Set(list, function(e)
         return Range(e) .. "  " .. Status(e) .. (e.reason and ("  |cffaaaaaa" .. e.reason .. "|r") or "")

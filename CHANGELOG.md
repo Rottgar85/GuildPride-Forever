@@ -1,5 +1,13 @@
 # GuildPride Changelog
 
+## 2.50.0
+
+**Deutsch**
+- Neu für Tester: **Abwesenheit an Discord melden**. Mit dem Haken im Fenster „Abwesenheit melden“ setzt GameBot passende Events auf „Abwesend“. Gemeldet wird nur der Zeitraum, nie der Grund; der Haken ist anfangs aus und braucht die Discord-Brücke
+
+**English**
+- New for testers: **post absences to Discord**. With the checkbox in the "Report absence" window, GameBot marks matching events as "Absent". Only the dates are sent, never the reason; the box is off by default and needs the Discord bridge
+
 ## 2.49.2
 
 **Deutsch**

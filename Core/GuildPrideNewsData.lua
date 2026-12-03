@@ -2,6 +2,9 @@
 -- ERZEUGT aus CHANGELOG.md mit: python .github/build-news.py (bei jeder Version neu erzeugen)
 local ADDON, ns = ...
 ns.NEWS = {
+    { version = "2.50.0",
+      de = { "Neu für Tester: |cffffd100Abwesenheit an Discord melden|r. Mit dem Haken im Fenster „Abwesenheit melden“ setzt GameBot passende Events auf „Abwesend“. Gemeldet wird nur der Zeitraum, nie der Grund; der Haken ist anfangs aus und braucht die Discord-Brücke" },
+      en = { "New for testers: |cffffd100post absences to Discord|r. With the checkbox in the \"Report absence\" window, GameBot marks matching events as \"Absent\". Only the dates are sent, never the reason; the box is off by default and needs the Discord bridge" } },
     { version = "2.49.2",
       de = { "Fix: Nach dem Schließen blieb Blizzards verstecktes Gildenfenster manchmal unsichtbar auf dem Bildschirm und war anklickbar (Tooltips aus dem Nichts). Es ist jetzt zusätzlich winzig und bleibt versteckt", "Das X am Gildenfenster schließt Blizzards verstecktes Fenster gleich mit, ein zweites Esc ist danach nicht mehr nötig (außerhalb des Kampfs)" },
       en = { "Fix: after closing, Blizzard's hidden guild window sometimes stayed invisible on screen and could still be clicked (tooltips out of nowhere). It is now also tiny and stays hidden", "The X of the guild window now closes Blizzard's hidden window as well, so no second Esc is needed (outside of combat)" } },
@@ -17,7 +20,4 @@ ns.NEWS = {
     { version = "2.48.0",
       de = { "|cffffd100Schlankerer Start für neue Spieler|r: Wer die Einführung schließt, ohne eine Stufe zu wählen, startet mit Medium (mit Buff-Food- und Erholungs-Erinnerung) statt mit allem. Wer GuildPride schon nutzt oder eine Stufe gewählt hat, behält seine Einstellungen", "|cffffd100Messenger|r: Nachrichten gehen seltener verloren. Loggt der Absender später ein, schickt er noch nicht zugestellte Nachrichten an Empfänger nach, die dann gerade online sind (höchstens 20 je Empfänger)", "Stabiler: Die Sprungleiste in den Einstellungen ist abgesichert" },
       en = { "|cffffd100Leaner start for new players|r: closing the intro without choosing a tier now starts you on Medium (with buff food and rest reminders) instead of everything. If you already use GuildPride or have chosen a tier, your settings stay as they are", "|cffffd100Messenger|r: fewer lost messages. When the sender logs in later, they resend undelivered messages to recipients who are online at that moment (at most 20 per recipient)", "More stable: the jump bar in the settings is protected" } },
-    { version = "2.47.1",
-      de = { "Behoben: Absturz, wenn man in der Einstellungs-Suche nach einer gerade ausgeblendeten Einstellung suchte" },
-      en = { "Fixed: crash when searching the settings for an option that was currently hidden" } },
 }

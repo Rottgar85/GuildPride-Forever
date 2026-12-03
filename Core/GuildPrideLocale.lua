@@ -776,6 +776,8 @@ local enUS = not ns.IS_GERMAN and {
     ["abwesend (bis heute)"] = "away (until today)",
     ["abwesend (noch %d Tg.)"] = "away (%d more days)",
     ["in %d Tg."] = "in %d days",
+    ["Auch in Discord melden (nur der Zeitraum, nie der Grund)"] = "Also post to Discord (only the dates, never the reason)",
+    ["Abwesenheit an Discord melden: passende Events zeigen dort „Abwesend“"] = "Post absences to Discord: matching events there show “Absent”",
     ["Abwesenheit melden"] = "Report absence",
     ["Von (TT.MM.JJJJ)"] = "From (DD.MM.YYYY)",
     ["Bis (leer = ein Tag)"] = "Until (empty = one day)",
