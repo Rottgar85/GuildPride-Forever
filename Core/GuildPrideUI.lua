@@ -1113,30 +1113,8 @@ bActYes.gpAfterCombat = function(self)
     if members:IsShown() then members:Refresh() end
 end
 local actNames, actKind = {}, "kick"
--- Beförderungen direkt auf den Zielrang (ns.DirectRank in GuildPrideManage.lua), ohne Zwischenränge;
--- bActYes (/gpromote-Schritte) bleibt der Rückfall
-local actPairs = {}
-local bActDirect = CreateFrame("Button", nil, members, "UIPanelButtonTemplate")
-bActDirect:SetSize(260, 24); bActDirect:SetPoint("BOTTOMLEFT", 8, 6); bActDirect:Hide()
-local function UseDirect() return actKind == "promote" and ns.DirectRankAvailable and ns.DirectRankAvailable() end
-
 bActAsk:SetScript("OnClick", function()
-    if UseDirect() then bActAsk:Hide(); bActDirect:Show(); return end
     if not InCombatLockdown() then bActAsk:Hide(); bActYes:Show() end
-end)
-bActDirect:SetScript("OnClick", function()
-    local list, i = {}, 0
-    for _, p in ipairs(actPairs) do list[#list + 1] = p end
-    bActDirect:Hide()
-    local function nextOne()
-        i = i + 1
-        local p = list[i]
-        if not p then members:Refresh(); return end
-        ns.DirectRank(p[1], p[2], function(ok)
-            if ok then nextOne() else members:Refresh() end   -- bei Fehler Rückfall: Refresh zeigt bActYes
-        end)
-    end
-    nextOne()
 end)
 bActYes:HookScript("OnClick", function()
     -- verzögert, damit der Befehl beim Klick noch läuft
@@ -1155,9 +1133,8 @@ bActYes:HookScript("OnLeave", function() GameTooltip:Hide() end)
 local function UpdateAction(kind, list)
     if InCombatLockdown() then return end
     inviteBox:SetShown(not list); inviteBtn:SetShown(not list)
-    if not list then bActAsk:Hide(); bActYes:Hide(); bActDirect:Hide(); return end
-    if kind ~= actKind then bActYes:Hide(); bActDirect:Hide(); actKind = kind end
-    wipe(actPairs)
+    if not list then bActAsk:Hide(); bActYes:Hide(); return end
+    if kind ~= actKind then bActYes:Hide(); actKind = kind end
     local _, _, my = GetGuildInfo("player")
     local lines, len, total = {}, 0, 0
     wipe(actNames)
@@ -1173,7 +1150,6 @@ local function UpdateAction(kind, list)
             local text = table.concat(part, "\n")
             if len + #text + 1 <= MACRO_MAX then
                 lines[#lines + 1] = text; len = len + #text + 1
-                if kind == "promote" then actPairs[#actPairs + 1] = { m.full, target } end
                 actNames[#actNames + 1] = kind == "kick" and m.name
                     or (m.name .. "  »  " .. (GuildControlGetRankName(target + 1) or ""))
             end
@@ -1190,11 +1166,8 @@ local function UpdateAction(kind, list)
     end
     bActAsk:SetEnabled(can and true or false)
     bActYes:SetAttribute("macrotext", table.concat(lines, "\n"))
-    if not can then bActYes:Hide(); bActDirect:Hide() end
-    bActDirect:SetText(bActYes:GetText())
-    -- Direkt-Knopf nur, solange er geht; sonst der Makro-Rückfall
-    if bActDirect:IsShown() and not UseDirect() then bActDirect:Hide() end
-    bActAsk:SetShown(not bActYes:IsShown() and not bActDirect:IsShown())
+    if not can then bActYes:Hide() end
+    bActAsk:SetShown(not bActYes:IsShown())
 end
 
 -- Ausgenommene Ränge (Rangname -> true), je Gilde gespeichert
@@ -1701,10 +1674,11 @@ local function RowClicks(row)
     row:EnableMouse(true)
     row:SetScript("OnMouseUp", function(self, button)
         if not self.data then return end
+        local who = self.data.playing or self.data   -- der gezeigte Charakter
         if button == "RightButton" then
-            if ns.MemberMenu then ns.MemberMenu(self, self.data) end
+            if ns.MemberMenu then ns.MemberMenu(self, who) end
         elseif ns.ShowMemberPanel then
-            ns.ShowMemberPanel(self.data, self)
+            ns.ShowMemberPanel(who, self)
         end
     end)
 end
@@ -1743,14 +1717,20 @@ function members:Refresh()
             row.gpMenu = true
             row.mid:SetWidth(260); row.mid:SetJustifyH("LEFT"); row.mid:SetWordWrap(false)
             RowClicks(row)
+            -- Online mit einem Twink: wer der Main ist, zeigt erst die Maus
+            row:SetScript("OnEnter", function(self)
+                if self.data and self.data.playing then members.PlayingTooltip(self) end
+            end)
+            row:SetScript("OnLeave", GameTooltip_Hide)
         end
         row.data = m
+        local who = m.playing or m   -- Main offline, Twink online: der Twink steht in der Zeile
         local active = m.online or (m.alts and m.groupOnline)
         local alpha = active and 1 or 0.55   -- Offline-Mitglieder gedimmt
         if m.isAlt then
-            row.left:SetText("    |cff777777└|r " .. CrownedName(m))
+            row.left:SetText("    |cff777777└|r " .. CrownedName(who))
         else
-            row.left:SetText(CrownedName(m))
+            row.left:SetText(CrownedName(who))
         end
         row.left:SetAlpha(alpha); row.mid:SetAlpha(alpha)
         -- Knopf "+3" hinter dem Namen: Twinks auf- und zuklappen
@@ -1779,30 +1759,28 @@ function members:Refresh()
         if nAlts > 0 then
             row.gpToggle.text:SetText((expanded[m.full] and "−" or "+") .. nAlts)
         end
-        local mid = (m.level and m.level > 0) and ("Lvl %d · %s"):format(m.level, m.rank or "") or (m.rank or "")
-        if source and m.inGuild then mid = mid .. "  |cff999999(" .. L["Gilde"] .. ")|r" end
-        local key = ns.KeyText and m.full and ns.KeyText(m.full)
+        local mid = (who.level and who.level > 0) and ("Lvl %d · %s"):format(who.level, who.rank or "") or (who.rank or "")
+        if source and who.inGuild then mid = mid .. "  |cff999999(" .. L["Gilde"] .. ")|r" end
+        local key = ns.KeyText and who.full and ns.KeyText(who.full)
         if key then mid = mid .. "  " .. key end
-        if m.note and m.note ~= "" then mid = mid .. "  |cff888888" .. m.note .. "|r" end
+        if who.note and who.note ~= "" then mid = mid .. "  |cff888888" .. who.note .. "|r" end
         if m.isAlt and ns.IsNewLink and ns.CanSetAlts and ns.CanSetAlts() and ns.IsNewLink(m.full) then
             mid = mid .. "  |cffffd100" .. L["neu verknüpft"] .. "|r"
         end
         row.mid:SetText(mid)
-        if m.playing then
-            row.right:SetText(("|cff40ff40●|r " .. L["spielt %s (%d)"]):format(m.playing.name, m.playing.level or 0))
-        else
-            row.right:SetText(m.online and ("|cff40ff40●|r " .. (m.zone or "")) or ("|cff777777" .. (m.last or "") .. "|r"))
-        end
+        row.right:SetText(who.online and ("|cff40ff40●|r " .. (who.zone or "")) or ("|cff777777" .. (who.last or "") .. "|r"))
     end
     memberList:Finish(#data)
 end
 
 -- Kompakte Liste: Name und Level, Rest im Tooltip
 local function RosterTooltip(row)
-    local m = row.data
-    if not m then return end
+    local main = row.data
+    if not main then return end
+    local m = main.playing or main
     GameTooltip:SetOwner(row, "ANCHOR_LEFT")
     GameTooltip:AddLine(ClassName(m))
+    if main.playing then GameTooltip:AddLine((L["Main: %s (%d)"]):format(main.name, main.level or 0), 0.94, 0.78, 0.55) end
     if m.level and m.level > 0 then GameTooltip:AddLine(("Lvl %d"):format(m.level), 1, 1, 1) end
     if m.rank and m.rank ~= "" then GameTooltip:AddLine((L["Rang: %s"]):format(m.rank), 0.8, 0.8, 0.8) end
     -- Blizzards Tooltip-Schrift kennt "●" nicht (Kästchen) -> Online-Symbol als Grafik
@@ -1812,9 +1790,10 @@ local function RosterTooltip(row)
     if ns.KeyTooltip and m.full then ns.KeyTooltip(GameTooltip, m.full) end
     local since = m.guild and ns.HistoryLine and ns.HistoryLine(m.full)
     if since then GameTooltip:AddLine(since, 0.6, 0.6, 0.6) end
-    ns.AddAltLines(GameTooltip, m)
+    ns.AddAltLines(GameTooltip, main)
     GameTooltip:Show()
 end
+members.PlayingTooltip = RosterTooltip
 
 function roster:Refresh()
     rosterOffline:SetChecked(showOffline)
@@ -1835,10 +1814,11 @@ function roster:Refresh()
         row.data = m
         local active = m.online or (m.alts and m.groupOnline)
         local alpha = active and 1 or 0.55
-        row.left:SetText((active and "|cff40ff40●|r " or "|cff555555●|r ") .. CrownedName(m)
+        local who = m.playing or m
+        row.left:SetText((active and "|cff40ff40●|r " or "|cff555555●|r ") .. CrownedName(who)
             .. ((m.alts and #m.alts > 0) and (" |cff999999+" .. #m.alts .. "|r") or ""))
         row.left:SetAlpha(alpha)
-        row.right:SetText((m.level and m.level > 0) and m.level or "")
+        row.right:SetText((who.level and who.level > 0) and who.level or "")
     end
     rosterList:Finish(#data)
 end
@@ -1928,15 +1908,22 @@ local function HideBlizzardGuild()
     if not hidden and FriendsFrame and FriendsFrame:IsShown() then hide(FriendsFrame) end
 end
 
+-- true = Blizzards Fenster ist jetzt zu sehen
 function ns.OpenBlizzardGuild()
-    frame:Hide()
     blockUntil = 0
     -- Forever: Blizzards Fenster ist meist schon offen (geparkt): nur zurückholen,
-    -- nicht per Addon öffnen (das würde es „verseuchen“, siehe GuildPrideInvite.lua)
+    -- nie per Addon öffnen. Sonst gilt es als „verseucht“ und Rang, Notizen und
+    -- Einladen sind dort gesperrt (siehe GuildPrideInvite.lua)
     if ns.UnparkBlizzardGuild then
-        ns.UnparkBlizzardGuild()
-        if CommunitiesFrame and CommunitiesFrame:IsShown() then return end
+        if CommunitiesFrame and CommunitiesFrame:IsShown() then
+            frame:Hide()
+            ns.UnparkBlizzardGuild()
+            return true
+        end
+        ns.Print(L["Bitte Blizzards Gildenfenster mit J oder dem Gildenknopf öffnen."])
+        return false
     end
+    frame:Hide()
     bypass = true
     if ToggleGuildFrame then ToggleGuildFrame() end
     bypass = false
@@ -1965,6 +1952,8 @@ loader:SetScript("OnEvent", HookBlizzardShow)
 -- Gilt auch im Kampf: unser Fenster ist dann weiter bedienbar (Chat lesen und schreiben).
 if ToggleGuildFrame then
     hooksecurefunc("ToggleGuildFrame", function()
+        -- Vorbereitungsklick (GuildPrideInvite.lua): Blizzards Fenster verstecken, unseres bleibt
+        if ns.InvitePriming and ns.InvitePriming() then ns.ParkBlizzardGuild(); return end
         if bypass or not GuildPrideDB or not GuildPrideDB.replaceGuildFrame or not IsInGuild() then
             -- Blizzards Fenster soll sichtbar sein: war es in dieser Sitzung schon einmal
             -- geparkt, bliebe es sonst unsichtbar (Einstellung „Blizzards Gildenfenster“)
@@ -1984,8 +1973,6 @@ if ToggleGuildFrame then
             HideBlizzardGuild()
             C_Timer.After(0, HideBlizzardGuild)
         end
-        -- Vorbereitungsklick der Gildeneinladung (GuildPrideInvite.lua): Fenster bleibt, wie es ist
-        if ns.InvitePriming and ns.InvitePriming() then return end
         ns.ToggleUI()
     end)
 end

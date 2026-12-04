@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.50.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.51.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -172,7 +172,7 @@ Bug reports and ideas are very welcome in the comments or on the GuildPride Disc
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.50.0*
+*Version 2.51.0*
 
 ### NEU in 2.48
 
@@ -207,7 +207,7 @@ Bug reports and ideas are very welcome in the comments or on the GuildPride Disc
 - **Gildenziele** – gemeinsame Ziele mit Fortschrittsbalken (Mitgliederzahl, Spieler auf einer Stufe oder eigene Ziele, die Offiziere von Hand weiterzählen). Erreichte Ziele werden gefeiert und auf Wunsch an Discord gemeldet.
 - **Schwarzes Brett** – Offiziere hängen eine Mitteilung aus; jedes Mitglied sieht sie einmal als Fenster, danach in der Übersicht (`/gp brett`).
 - **Gilde & Chat** – Gildenchat, Offizierschat und eure Communities mit Verlauf vom Server, die Mitglieder direkt daneben. Ungelesen-Zähler, hervorgehobene Erwähnungen und ein Discord-Filter.
-- **Mitgliederliste** – Suche nach Name, Rang, Notiz oder Zone, sortierbare Spalten, „Mitglied seit …“ mit Beitritten, Austritten und Rangwechseln. Klick auf ein Mitglied: Rang setzen, entfernen oder Gildenleitung übergeben. **Einladen** öffnet Blizzards Einladedialog.
+- **Mitgliederliste** – Suche nach Name, Rang, Notiz oder Zone, sortierbare Spalten, „Mitglied seit …“ mit Beitritten, Austritten und Rangwechseln. Klick auf ein Mitglied: Rang und Notizen in Blizzards Mitglieds-Fenster ändern (im GuildPride-Look), entfernen oder Gildenleitung übergeben. **Einladen** öffnet Blizzards Einladedialog.
 - **Twinks automatisch erkannt** – jeder mit GuildPride meldet für alle seine Charaktere denselben Ausweis; Twinks klappen unter dem Main zusammen. **Dein BattleTag bleibt privat**: Die Gilde sieht nur einen daraus berechneten Code.
 - **Für Offiziere** – Reiter *Verwaltung* (Bewerbungen, Werbetext, DKP, Notiz-Vorlagen, Gildenkanal), Reiter *Aktivität* (wer wie lange offline ist, Event-Anmeldungen, Anwesenheit), Filter **Inaktive** mit Entfernen in wenigen Klicks, **Beförderung nach Zeit** („Rekrut → Mitglied nach 14 Tagen“), automatische Begrüßung.
 - **Bewerbungen, auch ohne Addon** – Bewerber flüstern einem Mitglied mit GuildPride **!bewerben** und beantworten vier Fragen; **!info** schickt euren Steckbrief.

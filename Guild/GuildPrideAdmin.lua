@@ -105,7 +105,7 @@ Hint(y - 60, L["Raid-Aufstellung: im Reiter Events bei einem Event „Aufstellun
 ---------------------------------------------------------------------
 y = y - 96
 ns.Section(c, L["Mitglieder"], nil, y)
-Hint(y - 28, L["Notiz-Vorlagen (eine pro Zeile, {datum} = heute)"])
+Hint(y - 28, L["Notiz-Vorlagen für Communities (eine pro Zeile, {datum} = heute)"])
 local tplScroll = ns.NewScroll(c)
 tplScroll:SetPoint("TOPLEFT", 10, y - 48)
 tplScroll:SetSize(600, 64)

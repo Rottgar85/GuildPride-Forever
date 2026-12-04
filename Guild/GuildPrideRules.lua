@@ -35,8 +35,7 @@ local function OpenInfoEditor()
     return info:IsShown()
 end
 
-bEdit:SetScript("OnClick", function()
-    ns.OpenBlizzardGuild()
+ns.AttachBlizzardGuild(bEdit, function()
     -- Das Blizzard-Fenster baut sich erst nach dem Öffnen auf: kurz warten
     C_Timer.After(0.1, function()
         if not OpenInfoEditor() then

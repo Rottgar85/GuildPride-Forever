@@ -1,5 +1,21 @@
 # GuildPride Changelog
 
+## 2.51.0
+
+**Deutsch**
+- Rang und Gildennotizen ändert jetzt Blizzard selbst: Im Mitglieder-Detail öffnet **Notiz und Rang …** nur Blizzards Mitglieds-Fenster rechts neben GuildPride, im GuildPride-Look. Beim ersten Mal kann ein zweiter Klick nötig sein; steht das Mitglied nicht im sichtbaren Teil von Blizzards Liste, erscheint die Liste dazu (hinscrollen und anklicken)
+- Die eigenen Wege dafür sind entfallen: „Rang wählen / Rang setzen“, das direkte Setzen des Rangs und die Notiz-Vorlagen für Gildennotizen (für Communities bleiben sie)
+- Blizzards Einladedialog erscheint rechts neben GuildPride im GuildPride-Look
+- Blizzards Gildenfenster und das X daran tragen den GuildPride-Look
+- Mitgliederliste: Ist der Main offline und ein Twink online, steht der Twink in der Zeile; wer der Main ist, zeigt der Tooltip
+
+**English**
+- Ranks and guild notes are now changed by Blizzard itself: **Note and rank …** in the member details opens only Blizzard's member window to the right of GuildPride, in the GuildPride look. The first time a second click may be needed; if the member is not in the visible part of Blizzard's list, the list appears too (scroll there and click)
+- The addon's own ways for this are gone: "Choose rank / Set rank", setting a rank directly and note templates for guild notes (they remain for communities)
+- Blizzard's invite dialog appears to the right of GuildPride in the GuildPride look
+- Blizzard's guild window and its close button use the GuildPride look
+- Member list: if the main is offline and an alt is online, the row shows the alt; the tooltip shows who the main is
+
 ## 2.50.0
 
 **Deutsch**

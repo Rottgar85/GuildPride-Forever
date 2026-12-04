@@ -68,6 +68,24 @@ return function(test, eq, W, ns)
         eq(done, true)
     end)
 
+    test("Einladen: Blizzards Dialog steht rechts neben GuildPride", function()
+        CommunitiesFrame = BlizzardFrame(guildClub)
+        local popup = { shown = false, IsShown = function(self) return self.shown end, GetWidth = function() return 320 end,
+            ClearAllPoints = function() end, SetPoint = function(self, ...) self.point = { ... } end }
+        CommunitiesFrame.InviteButton.Click = function() popup.shown = true end
+        local win = { IsShown = function() return true end, GetEffectiveScale = function() return 1 end,
+            GetLeft = function() return 100 end, GetRight = function() return 500 end, GetTop = function() return 700 end }
+        local origWin = ns.GuildFrame
+        ns.GuildFrame, StaticPopup1 = win, popup
+        UIParent.GetWidth = function() return 1600 end
+        local b = OurButton()
+        ns.AttachGuildInvite(b)
+        b.scripts.OnEnter(b)
+        Click(named.GuildPrideInviteOverlay)
+        eq(popup.point[2], win); eq(popup.point[3], "TOPRIGHT")
+        ns.GuildFrame, StaticPopup1 = origWin, nil
+    end)
+
     test("Einladen: Gilde ohne Namensfeld, Community mit", function()
         local function Widget(point)
             -- einfache Tabelle: Test-Frames liefern für unbekannte Felder kein nil
@@ -200,6 +218,96 @@ return function(test, eq, W, ns)
         eq(o.attr.clickbutton, nil, "Blizzard-Fenster zu: normales X")
         ns.UnparkBlizzardGuild()
         hooksecurefunc, C_Timer, CommunitiesFrame = origHook, origTimer, nil
+    end)
+
+    test("Notiz und Rang: Blizzards Fenster zu -> sicherer Klick auf den Gildenknopf, dann sichtbar", function()
+        local shown, opened, done = false, 0, 0
+        CommunitiesFrame = { IsShown = function() return shown end }
+        GuildMicroButton = { Click = function() shown = true end }
+        local origOpen = ns.OpenBlizzardGuild
+        ns.OpenBlizzardGuild = function() opened = opened + 1; return shown end
+        local b = OurButton()
+        ns.AttachBlizzardGuild(b, function() done = done + 1 end)
+        local o = named.GuildPrideInviteOverlay
+        o.attr.clickbutton = nil
+        b.scripts.OnEnter(b)
+        eq(o.attr.clickbutton, GuildMicroButton, "Blizzard öffnet selbst")
+        Click(o)
+        eq(opened, 1, "unser Fenster weicht, Blizzards kommt hervor")
+        eq(done, 1)
+        -- schon offen (geparkt): kein sicherer Klick nötig, er würde es wieder schließen
+        o.attr.clickbutton = nil
+        b.scripts.OnEnter(b)
+        eq(o.attr.clickbutton, nil)
+        ns.OpenBlizzardGuild, GuildMicroButton = origOpen, nil
+    end)
+
+    test("Rang und Notiz: nur Blizzards Mitglieds-Fenster, sicher über seine Listenzeile", function()
+        local function Part()
+            local p = { alpha = false, scale = 1, points = {} }
+            function p:SetIgnoreParentAlpha(v) self.alpha = v end
+            function p:SetIgnoreParentScale(v) self.ignoreScale = v end
+            function p:GetScale() return self.scale end
+            function p:SetScale(v) self.scale = v end
+            function p:GetFrameStrata() return "HIGH" end
+            function p:SetFrameStrata(v) self.strata = v end
+            function p:GetNumPoints() return #self.points end
+            function p:GetPoint(i) return unpack(self.points[i]) end
+            function p:ClearAllPoints() self.points = {} end
+            function p:SetPoint(...) self.points[#self.points + 1] = { ... } end
+            function p:HookScript() end
+            return p
+        end
+        local opened
+        local row = { memberInfo = { name = "Anna" }, IsShown = function() return true end }
+        row.Click = function() opened = row.memberInfo.name end
+        local detail, list = Part(), Part()
+        list.IsShown = function() return true end
+        list.ScrollBox = { ForEachFrame = function(_, fn) fn(row) end }
+        CommunitiesFrame = { IsShown = function() return true end, GetSelectedClubId = function() return guildClub end,
+            GuildMemberDetailFrame = detail, MemberList = list,
+            GetAlpha = function() return 1 end, SetAlpha = function() end, GetNumPoints = function() return 0 end,
+            ClearAllPoints = function() end, SetPoint = function() end, HookScript = function() end }
+        W.Load("GuildPrideInvite.lua")
+        ns.ParkBlizzardGuild()
+        local origFull = ns.FullName
+        ns.FullName = function(n) return n end
+        local done = 0
+        -- unser Fenster steht am rechten Rand: es muss Platz machen
+        local win = { point = nil, GetEffectiveScale = function() return 1 end, GetLeft = function() return 400 end,
+            GetRight = function() return 1000 end, GetTop = function() return 700 end,
+            ClearAllPoints = function() end, SetPoint = function(self, ...) self.point = { ... } end }
+        local origWin, origWidth = ns.GuildFrame, UIParent
+        ns.GuildFrame = win
+        UIParent = { GetEffectiveScale = function() return 1 end, GetWidth = function() return 1100 end }
+        detail.GetWidth = function() return 212 end
+        list.GetWidth = function() return 200 end
+        local b = OurButton()
+        ns.AttachBlizzardMember(b, function() return "Anna" end, function() done = done + 1 end)
+        b.scripts.OnEnter(b)
+        local o = named.GuildPrideInviteOverlay
+        eq(o.attr.clickbutton, row, "Blizzards eigene Zeile")
+        Click(o)
+        eq(opened, "Anna"); eq(done, 1)
+        eq(detail.alpha, true, "nur das Mitglieds-Fenster sichtbar")
+        eq(list.alpha, false, "Liste bleibt versteckt")
+        eq(ns.BlizzardGuildParked(), true, "Gildenfenster bleibt versteckt")
+        eq(detail.points[1][2], win, "an unserem Fenster")
+        eq(detail.points[1][3], "TOPRIGHT", "rechts daneben")
+        eq(win.point[4], 280, "unser Fenster rückt nach links")
+        ns.ReleaseBlizzardParts()
+        eq(detail.alpha, false); eq(detail.scale, 1)
+        -- Mitglied gerade nicht in Blizzards Liste: nur die Liste dazu, dort scrollen
+        row.memberInfo = { name = "Berta" }
+        o.attr.clickbutton = nil
+        b.scripts.OnEnter(b)
+        eq(o.attr.clickbutton, nil)
+        b.scripts.OnClick(b)
+        eq(list.alpha, true); eq(detail.alpha, true)
+        eq(ns.BlizzardGuildParked(), true)
+        eq(list.points[1][2], win); eq(detail.points[1][2], list, "Mitglieds-Fenster rechts neben der Liste")
+        ns.ReleaseBlizzardParts(); ns.UnparkBlizzardGuild()
+        ns.FullName, ns.GuildFrame, UIParent = origFull, origWin, origWidth
     end)
 
     test("Einladen: Community gewählt -> kein sicherer Knopf", function()

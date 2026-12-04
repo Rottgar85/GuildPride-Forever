@@ -446,7 +446,7 @@ local blizzBtn = CreateFrame("Button", nil, foot, "UIPanelButtonTemplate")
 blizzBtn:SetSize(220, 26)
 blizzBtn:SetPoint("TOPLEFT", 4, FOOT - 8)
 blizzBtn:SetText(L["Blizzard-Gildenfenster öffnen"])
-blizzBtn:SetScript("OnClick", function() ns.OpenBlizzardGuild() end)
+ns.AttachBlizzardGuild(blizzBtn)
 
 do
 local backupBtn = CreateFrame("Button", nil, foot, "UIPanelButtonTemplate")

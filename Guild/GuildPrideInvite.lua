@@ -83,7 +83,80 @@ local function Park()
     placing = false
 end
 
+---------------------------------------------------------------------
+-- Einzelne Teile des geparkten Fensters zeigen (Mitglieds-Fenster, zur Not die Liste):
+-- Sie ignorieren Größe und Durchsichtigkeit des versteckten Elternfensters. Nur
+-- Frame-Eigenschaften, kein Blizzard-Code läuft, nichts wird geöffnet oder geschlossen.
+---------------------------------------------------------------------
+local lifted = {}
+
+local function Lift(part, left)
+    if not (part and part.SetIgnoreParentAlpha) then return end
+    if not lifted[part] then
+        local s = { scale = part:GetScale(), strata = part:GetFrameStrata(), points = {} }
+        for i = 1, part:GetNumPoints() do s.points[i] = { part:GetPoint(i) } end
+        lifted[part] = s
+    end
+    local scale = UIParent:GetEffectiveScale()
+    part:SetIgnoreParentAlpha(true)
+    part:SetIgnoreParentScale(true)
+    part:SetScale(scale)
+    part:SetFrameStrata("DIALOG")
+    part:ClearAllPoints()
+    -- rechts neben left, wandert beim Verschieben mit
+    part:SetPoint("TOPLEFT", left, "TOPRIGHT", 8, left == ns.GuildFrame and -30 or 0)
+    if part.Raise then part:Raise() end
+end
+
+local function Release()
+    if ns.blizzardListClose then ns.blizzardListClose:Hide() end
+    for part, s in pairs(lifted) do
+        lifted[part] = nil
+        pcall(function()
+            part:SetIgnoreParentAlpha(false)
+            part:SetIgnoreParentScale(false)
+            part:SetScale(s.scale)
+            part:SetFrameStrata(s.strata)
+            part:ClearAllPoints()
+            for _, p in ipairs(s.points) do part:SetPoint(unpack(p)) end
+        end)
+    end
+end
+ns.ReleaseBlizzardParts = Release
+
+-- Reicht rechts neben unserem Fenster der Platz bis zum Bildschirmrand nicht, rückt
+-- unser Fenster nach links, damit nichts verdeckt wird.
+local function MakeRoom(win, need)
+    local s, eff = UIParent:GetEffectiveScale(), win:GetEffectiveScale()
+    local left, right, top = win:GetLeft(), win:GetRight(), win:GetTop()
+    if left and right and top and not InCombatLockdown() then
+        local over = right * eff / s + need - UIParent:GetWidth()
+        if over > 0 then
+            local x = math.max(0, left * eff / s - over)
+            win:ClearAllPoints()
+            win:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x * s / eff, top)
+        end
+    end
+end
+
+-- Blizzards Teile nebeneinander rechts an unser Fenster hängen
+local function Beside(...)
+    local win = ns.GuildFrame
+    if not win then return end
+    Release()
+    local need = 0
+    for i = 1, select("#", ...) do need = need + (tonumber((select(i, ...)):GetWidth()) or 212) + 8 end
+    MakeRoom(win, need)
+    local previous = win
+    for i = 1, select("#", ...) do
+        local part = select(i, ...)
+        Lift(part, previous)
+        previous = part
+    end
+end
+
 local function Unpark()
+    Release()
     local f = Host()
     if not (f and parked) then return end
     parked = false
@@ -137,9 +210,13 @@ end
 local hostWatch = CreateFrame("Frame")
 hostWatch:RegisterEvent("ADDON_LOADED")
 hostWatch:RegisterEvent("PLAYER_LOGIN")
-local closeHooked = false
+local closeHooked, guildHooked = false, false
 hostWatch:SetScript("OnEvent", function(_, event)
     HookHost()
+    if event == "PLAYER_LOGIN" and not guildHooked and ns.GuildFrame then
+        guildHooked = true
+        ns.GuildFrame:HookScript("OnHide", function() ns.ReleaseBlizzardParts() end)
+    end
     if event ~= "PLAYER_LOGIN" or closeHooked or not ns.UIParts then return end
     closeHooked = true
     ns.AttachGuildClose(ns.UIParts.close, function()
@@ -227,11 +304,44 @@ end
 
 local Arm
 
+---------------------------------------------------------------------
+-- Blizzards Einladedialog wie das Mitglieds-Fenster: rechts neben GuildPride, im Look.
+-- Nur Lage und Optik; Eingabe und Einladen bleiben Blizzards eigener Dialog.
+---------------------------------------------------------------------
+local function ShownPopups()
+    local shown = {}
+    for i = 1, 4 do
+        local p = rawget(_G, "StaticPopup" .. i)
+        if type(p) == "table" and p.IsShown and p:IsShown() then shown[p] = true end
+    end
+    return shown
+end
+
+local function DockNewPopup(before)
+    for popup in pairs(ShownPopups()) do
+        if not before[popup] then
+            if ns.SkinBlizzardPopup then ns.Try(ns.SkinBlizzardPopup, popup) end
+            local win = ns.GuildFrame
+            if win and win:IsShown() then
+                MakeRoom(win, (tonumber(popup:GetWidth()) or 320) + 8)
+                popup:ClearAllPoints()
+                popup:SetPoint("TOPLEFT", win, "TOPRIGHT", 8, -30)
+            end
+        end
+    end
+end
+
 -- Was ein Klick gerade tut: Blizzards Einladedialog öffnen oder erst sein Gildenfenster vorbereiten
 local function InviteAction(button, onDone)
     local invite = BlizzardInviteButton()
     if invite then
-        return { click = invite, after = onDone }
+        local open
+        return { click = invite,
+            before = function() open = ShownPopups() end,
+            after = function()
+                DockNewPopup(open or {})
+                if onDone then onDone() end
+            end }
     end
     local primer = rawget(_G, "GuildMicroButton")
     if type(primer) ~= "table" then return nil end
@@ -277,6 +387,109 @@ function ns.AttachGuildClose(button, onDone)
         local f = Host()
         if not (parked and f and f.CloseButton and f:IsShown()) then return end
         Lay(self, { click = f.CloseButton, after = onDone })
+    end)
+end
+
+-- Blizzards Gildenfenster zeigen (für Rang und Notizen: das macht dort Blizzard selbst).
+-- Ist es schon offen (geparkt), holt der normale Klick es nur zurück. Ist es zu, öffnet es
+-- ein sicherer Klick auf den Gildenknopf der Mikroleiste: So läuft nur Blizzard-Code und
+-- Rang und Notizen bleiben dort erlaubt. onShown(): wenn das Fenster zu sehen ist.
+function ns.AttachBlizzardGuild(button, onShown)
+    local function show()
+        if ns.OpenBlizzardGuild() and onShown then onShown() end
+    end
+    button:SetScript("OnClick", show)
+    button:HookScript("OnEnter", function(self)
+        local f = Host()
+        if f and f:IsShown() then return end
+        local opener = rawget(_G, "GuildMicroButton")
+        if type(opener) ~= "table" then return end
+        Lay(self, { click = opener,
+            before = function() priming = true end,
+            after = function() priming = false; show() end })
+    end)
+end
+
+---------------------------------------------------------------------
+-- Nur Blizzards Mitglieds-Fenster (Rang, Notizen)
+--
+-- Forever erlaubt Rang und Notiz nur, wenn Blizzards eigener Code das Fenster füllt.
+-- Darum klickt ein sicherer Klick die Zeile des Mitglieds in Blizzards (versteckter)
+-- Mitgliederliste. Die Liste erzeugt nur die gerade sichtbaren Zeilen: Fehlt die Zeile,
+-- zeigen wir die Liste dazu, der Spieler scrollt und klickt dort selbst.
+---------------------------------------------------------------------
+local function GuildShown()
+    local f = Host()
+    if not (f and f:IsShown() and f.GetSelectedClubId and f.MemberList and f.GuildMemberDetailFrame) then return nil end
+    local guildClub = C_Club and C_Club.GetGuildClubId and C_Club.GetGuildClubId()
+    local ok, selected = pcall(f.GetSelectedClubId, f)
+    if not (guildClub and ok and selected == guildClub) then return nil end
+    return f
+end
+
+local function IsRowOf(row, full)
+    local info = row.memberInfo
+    local name = info and info.name
+    return name ~= nil and not ns.IsSecret(name) and ns.FullName(name) == full
+end
+
+local function MemberRow(full)
+    local f = GuildShown()
+    if not (f and full and f.MemberList:IsShown()) then return nil end
+    local box, found = f.MemberList.ScrollBox, nil
+    if not (box and box.ForEachFrame) then return nil end
+    box:ForEachFrame(function(row)
+        if not found and IsRowOf(row, full) and row:IsShown() then found = row end
+    end)
+    return found
+end
+
+-- getName(): voller Name; onDone(): nach dem Erscheinen von Blizzards Fenster
+function ns.AttachBlizzardMember(button, getName, onDone)
+    local function Arm(self)
+        local f = Host()
+        if not (f and f:IsShown()) then
+            -- Blizzards Fenster ist noch zu: sicher öffnen lassen und gleich verstecken
+            local opener = rawget(_G, "GuildMicroButton")
+            if type(opener) ~= "table" then return end
+            Lay(self, { click = opener,
+                before = function() priming = true end,
+                after = function()
+                    priming = false
+                    ns.ParkBlizzardGuild()
+                    C_Timer.After(0.3, function()
+                        if self:IsVisible() and self:IsMouseOver() then Arm(self) end
+                    end)
+                    ns.Print(L["Bereit: bitte noch einmal klicken."])
+                end })
+            return
+        end
+        local full = getName()
+        local row = MemberRow(full)
+        if not row then return end
+        Lay(self, { click = row,
+            before = function()
+                -- Zeilen werden wiederverwendet: nie das falsche Mitglied öffnen
+                if not IsRowOf(row, full) and not InCombatLockdown() then overlay:SetAttribute("clickbutton", nil) end
+            end,
+            after = function()
+                if not IsRowOf(row, full) then return end
+                if parked then Beside(Host().GuildMemberDetailFrame) end
+                if onDone then onDone() end
+            end })
+    end
+    button:HookScript("OnEnter", Arm)
+    -- Ohne sicheren Klick: die Zeile ist gerade nicht in Blizzards Liste
+    button:SetScript("OnClick", function()
+        local f = GuildShown()
+        if not (f and parked) then
+            ns.Print(L["Bitte Blizzards Gildenfenster mit J oder dem Gildenknopf öffnen."])
+            return
+        end
+        Beside(f.MemberList, f.GuildMemberDetailFrame)
+        if ns.blizzardListClose then ns.blizzardListClose:Show() end
+        ns.Print(L["Mitglied nicht im sichtbaren Teil der Liste: dort bis zum Namen scrollen und anklicken."])
+        if onDone then onDone() end
     end)
 end
 
