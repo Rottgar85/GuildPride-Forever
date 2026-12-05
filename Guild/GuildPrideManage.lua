@@ -31,9 +31,9 @@ local function CanViewOfficerNote()
     return CanViewOfficerNote and CanViewOfficerNote()
 end
 
-local function CanEditNotes()
-    local pub = (C_GuildInfo and C_GuildInfo.CanEditPublicNote and C_GuildInfo.CanEditPublicNote())
-        or (CanEditPublicNote and CanEditPublicNote())
+-- Die eigene öffentliche Notiz darf jeder ändern (wie in Blizzards Gildenfenster)
+local function CanEditNotes(isSelf)
+    local pub = ns.CanEditMemberNote(isSelf)
     local off = (C_GuildInfo and C_GuildInfo.CanEditOfficerNote and C_GuildInfo.CanEditOfficerNote())
         or (CanEditOfficerNote and CanEditOfficerNote())
     return pub or off
@@ -138,7 +138,6 @@ local bLeadYes = Button(268, L["|cffff4040Wirklich Gildenleitung übergeben|r"],
 local bTell    = Button(132, L["Anflüstern"], 16, -312)
 local bGroup   = Button(132, L["In Gruppe einladen"], 152, -312)
 local hint = Text("GPFont_MutedSmall", -346)
-hint:SetText(L["Rang und Notizen änderst du in Blizzards Mitglieds-Fenster."])
 
 local current
 
@@ -202,7 +201,11 @@ local function Fill(m)
     local canLead = not m.isSelf and Can(IsGuildLeader)
     local any = canKick or canLead
 
-    bBlizz:SetShown((CanEditNotes() or canPromote or canDemote) and true or false)
+    bBlizz:SetShown((CanEditNotes(m.isSelf) or canPromote or canDemote) and true or false)
+    -- Eigener Eintrag: Blizzards Fenster erlaubt dort die öffentliche Notiz auch ohne Rangrecht
+    bBlizz:SetText(m.isSelf and L["Eigene Notiz bearbeiten …"] or L["Notiz und Rang …"])
+    hint:SetText(m.isSelf and L["Deine öffentliche Notiz: in Blizzards Mitglieds-Fenster auf die Notiz klicken."]
+        or L["Rang und Notizen änderst du in Blizzards Mitglieds-Fenster."])
     manageLabel:SetShown(any and true or false)
     bKick:SetShown(canKick and true or false); bKickYes:Hide()
     bLead:SetShown(canLead and true or false); bLeadYes:Hide()
@@ -383,6 +386,9 @@ function ns.MemberMenu(owner, m)
         if m.guild then
             root:CreateDivider()
             AddAltMenu(root, m)
+            if m.isSelf then
+                root:CreateButton(L["Eigene Notiz bearbeiten …"], function() ns.ShowMemberPanel(m) end)
+            end
             root:CreateButton(L["Details und Verwaltung …"], function() ns.ShowMemberPanel(m) end)
         elseif m.clubId then
             AddClubManagement(root, m)

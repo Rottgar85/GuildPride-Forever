@@ -26,6 +26,30 @@ return function(test, eq, W, ns)
         end
     end)
 
+    test("Berufe lesen: Sammelberufe im deutschen Client (Fertigkeitenliste) und Berufsleiste", function()
+        local oldP, oldPI, oldN, oldI, oldDB = GetProfessions, GetProfessionInfo, GetNumSkillLines, GetSkillLineInfo, GuildPrideDB
+        GuildPrideDB = {}
+        GetProfessions, GetProfessionInfo = nil, nil
+        local lines = {
+            { "Berufe", true }, { "Kräuterkunde", false, 112, 150 }, { "Kürschnerei", false, 75, 75 },
+            { "Sekundäre Fertigkeiten", true }, { "Angeln", false, 40, 150 }, { "Bergbau", false, 1, 75 },
+            { "Waffenfertigkeiten", true }, { "Schwerter", false, 50, 50 },
+        }
+        GetNumSkillLines = function() return #lines end
+        GetSkillLineInfo = function(i)
+            local l = lines[i]
+            return l[1], l[2], true, l[3], 0, 0, l[4]
+        end
+        local profs = Craft.ReadProfessions()
+        eq(profs[182].skill, 112); eq(profs[182].max, 150)
+        eq(profs[393].skill, 75); eq(profs[356].skill, 40); eq(profs[186].max, 75)
+        local list = ns.ProfBar.List(profs)
+        eq(#list, 4, "Schwerter ist kein Beruf")
+        eq(list[1].line, 186); eq(list[2].line, 182); eq(list[3].line, 393); eq(list[4].line, 356)
+        eq(ns.ProfBar.Text(list[2]), "Kräuterkunde 112/150")
+        GetProfessions, GetProfessionInfo, GetNumSkillLines, GetSkillLineInfo, GuildPrideDB = oldP, oldPI, oldN, oldI, oldDB
+    end)
+
     test("Handwerk: aktueller Schritt und Rest", function()
         local steps = G.Steps(164)
         local i = G.CurrentIndex(steps, 0); eq(steps[i].spell, 2660)

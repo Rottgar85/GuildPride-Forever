@@ -3,6 +3,7 @@ return function(test, eq, W, ns)
     W.Load("GuildPrideLeveling.lua")
     W.Load("GuildPrideSupplies.lua")
     W.Load("GuildPrideQoL.lua")
+    W.Load("GuildPrideProfBar.lua")
     local Lv, S, Q = ns.Level, ns.Supplies, ns.QoL
 
     ---------------------------------------------------------------------
@@ -50,6 +51,75 @@ return function(test, eq, W, ns)
         eq(Q.DeclineDuel(true, true, true, false), false, "Gildenmitglied darf")
         eq(Q.DeclineDuel(true, false, true, false), true, "alle ablehnen")
         eq(Q.DeclineDuel(false, true, false, false), false)
+    end)
+
+    ---------------------------------------------------------------------
+    -- Berufsleiste (GuildPrideProfBar.lua)
+    ---------------------------------------------------------------------
+    test("Berufsleiste: Reihenfolge Hauptberufe vor Nebenberufen, Text und Füllstand", function()
+        local PB = ns.ProfBar
+        local list = PB.List({
+            [185] = { skill = 80, max = 150, name = "Kochkunst" },
+            [197] = { skill = 187, max = 225, name = "Schneiderei" },
+            [186] = { skill = 300, max = 300, name = "Bergbau" },
+            [999] = { skill = 5, max = 10 },   -- unbekannt: ohne Namen nicht zeigen
+        })
+        eq(#list, 3)
+        eq(list[1].line, 197); eq(list[2].line, 186); eq(list[3].line, 185)
+        eq(PB.Text(list[1]), "Schneiderei 187/225")
+        eq(PB.Value(list[1]), 187 / 225)
+        eq(PB.Value({ skill = 400, max = 300 }), 1, "nie über voll")
+        eq(PB.Value({ skill = 5, max = 0 }), 0, "ohne Höchstwert leer")
+        eq(#PB.List(nil), 0)
+    end)
+
+    test("Berufsleiste: springt zum Beruf, der gerade gestiegen ist; Klick blättert weiter", function()
+        local PB = ns.ProfBar
+        local old = { [197] = { skill = 186, max = 225 }, [185] = { skill = 80, max = 150 } }
+        local new = { [197] = { skill = 187, max = 225 }, [185] = { skill = 80, max = 150 } }
+        eq(PB.Changed(old, new), 197)
+        eq(PB.Changed(new, new), nil, "nichts gestiegen")
+        eq(PB.Changed(nil, new), nil, "erster Stand: kein Sprung")
+        eq(PB.Changed(old, { [197] = old[197], [185] = old[185], [129] = { skill = 1, max = 75 } }), 129, "neu gelernt")
+        local list = PB.List({ [197] = { skill = 1, max = 75, name = "Schneiderei" }, [185] = { skill = 1, max = 75, name = "Kochkunst" } })
+        eq(PB.Current(list, 185).line, 185)
+        eq(PB.Current(list, 333).line, 197, "Beruf verlernt: erster")
+        eq(PB.Current({}, 197), nil)
+        eq(PB.Next(list, 197), 185); eq(PB.Next(list, 185), 197, "rundum")
+        eq(PB.Wanted(true, list), true); eq(PB.Wanted(false, list), false); eq(PB.Wanted(true, {}), false)
+    end)
+
+    test("Sammelleiste: eigene Leiste nur für Sammelberufe, Berufsleiste ohne sie", function()
+        local PB = ns.ProfBar
+        local profs = {
+            [197] = { skill = 187, max = 225, name = "Schneiderei" }, [185] = { skill = 80, max = 150, name = "Kochkunst" },
+            [182] = { skill = 112, max = 150, name = "Kräuterkunde" }, [186] = { skill = 60, max = 75, name = "Bergbau" },
+            [393] = { skill = 5, max = 75, name = "Kürschnerei" }, [356] = { skill = 40, max = 150, name = "Angeln" },
+        }
+        local gather = PB.List(PB.Filter(profs, "gather"))
+        eq(#gather, 4)
+        eq(gather[1].line, 186); eq(gather[2].line, 182); eq(gather[3].line, 393); eq(gather[4].line, 356)
+        local craft = PB.List(PB.Filter(profs, "craft"))
+        eq(#craft, 2); eq(craft[1].line, 197); eq(craft[2].line, 185)
+        -- Sprung je Leiste: Kräuterkunde steigt -> nur die Sammelleiste springt
+        local up = {}
+        for k, v in pairs(profs) do up[k] = { skill = v.skill, max = v.max } end
+        up[182].skill = 113
+        eq(PB.Changed(PB.Filter(profs, "gather"), PB.Filter(up, "gather")), 182)
+        eq(PB.Changed(PB.Filter(profs, "craft"), PB.Filter(up, "craft")), nil)
+        eq(next(PB.Filter(nil, "gather")), nil)
+        eq(PB.BARS.gather.key, "gatherBar"); eq(PB.BARS.craft.key, "profBar")
+        eq(PB.BARS.gather.pos, "gatherBarPos", "eigene Position")
+    end)
+
+    test("Berufsleiste: fester Beruf (auch Sammelberuf) schlägt den Sprung, automatisch springt", function()
+        local PB = ns.ProfBar
+        local list = PB.List({ [197] = { skill = 10, max = 75, name = "Schneiderei" },
+                               [182] = { skill = 30, max = 75, name = "Kräuterkunde" } })
+        eq(PB.Shown(list, 182, 197).line, 182, "fest: Kräuterkunde, obwohl Schneiderei stieg")
+        eq(PB.Shown(list, nil, 197).line, 197, "automatisch: der gestiegene")
+        eq(PB.Shown(list, 393, 197).line, 197, "fester Beruf verlernt: wie automatisch")
+        eq(PB.Shown(list, nil, nil).line, 197, "nichts bekannt: erster")
     end)
 
     test("Ruhestein: Ort und wann er bereit ist", function()

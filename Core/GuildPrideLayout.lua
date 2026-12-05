@@ -482,12 +482,13 @@ function ns.ApplyLayout(key)
         P.pageTitle:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -48, rail and -22 or -26)
     end
 
-    -- Discord-Knopf oben rechts unter dem Seitentitel, über dem Inhalt
-    if P.discord then
-        P.discord:ClearAllPoints()
-        if isBook then P.discord:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -COVER - 24, -52)
-        elseif rail then P.discord:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -16, -44)
-        else P.discord:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -16, -64) end
+    -- Knopfreihe oben rechts unter dem Seitentitel, über dem Inhalt (Platzhalter 1 px breit,
+    -- darum 7 px weiter rechts: der erste Knopf schließt dort ab, wo früher das Discord-Logo stand)
+    if P.head then
+        P.head:ClearAllPoints()
+        if isBook then P.head:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -COVER - 17, -52)
+        elseif rail then P.head:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -9, -44)
+        else P.head:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -9, -64) end
     end
 
     -- Rahmen: Ecken nicht in der Icon-Leiste, Kupferlinien nicht im Buch

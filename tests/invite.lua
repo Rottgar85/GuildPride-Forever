@@ -262,6 +262,12 @@ return function(test, eq, W, ns)
         local row = { memberInfo = { name = "Anna" }, IsShown = function() return true end }
         row.Click = function() opened = row.memberInfo.name end
         local detail, list = Part(), Part()
+        -- Blizzard hat die Höhe im geparkten (winzigen) Fenster gemessen: viel zu hoch
+        detail.height = 9300
+        function detail:SetHeight(h) self.height = h end
+        detail.Name = { GetHeight = function() return 9125 end }
+        detail.RankLabel = { GetHeight = function() return 0 end }
+        detail.OfficerNoteBackground = { IsShown = function() return false end }
         list.IsShown = function() return true end
         list.ScrollBox = { ForEachFrame = function(_, fn) fn(row) end }
         CommunitiesFrame = { IsShown = function() return true end, GetSelectedClubId = function() return guildClub end,
@@ -295,6 +301,8 @@ return function(test, eq, W, ns)
         eq(detail.points[1][2], win, "an unserem Fenster")
         eq(detail.points[1][3], "TOPRIGHT", "rechts daneben")
         eq(win.point[4], 280, "unser Fenster rückt nach links")
+        eq(detail.height, 175 + 40, "Mitglieds-Fenster wieder normal hoch, nicht bis zum Bildschirmrand")
+        eq(list.height, nil, "die Liste behält ihre Höhe")
         ns.ReleaseBlizzardParts()
         eq(detail.alpha, false); eq(detail.scale, 1)
         -- Mitglied gerade nicht in Blizzards Liste: nur die Liste dazu, dort scrollen
@@ -308,6 +316,28 @@ return function(test, eq, W, ns)
         eq(list.points[1][2], win); eq(detail.points[1][2], list, "Mitglieds-Fenster rechts neben der Liste")
         ns.ReleaseBlizzardParts(); ns.UnparkBlizzardGuild()
         ns.FullName, ns.GuildFrame, UIParent = origFull, origWin, origWidth
+    end)
+
+    test("Eigene öffentliche Notiz: immer erlaubt, fremde nur mit Rangrecht (wie Blizzard)", function()
+        local origCan, origInfo = CanEditPublicNote, C_GuildInfo
+        C_GuildInfo = {}   -- Testgerüst: nil gäbe einen Ersatzwert
+        CanEditPublicNote = function() return false end
+        eq(ns.CanEditMemberNote(true), true, "eigene Notiz ohne Rangrecht")
+        eq(ns.CanEditMemberNote(false), false, "fremde Notiz ohne Rangrecht")
+        CanEditPublicNote = function() return true end
+        eq(ns.CanEditMemberNote(false), true, "fremde Notiz mit Rangrecht")
+        C_GuildInfo = { CanEditPublicNote = function() return false end }
+        CanEditPublicNote = nil
+        eq(ns.CanEditMemberNote(false), false)
+        eq(ns.CanEditMemberNote(true), true)
+        CanEditPublicNote, C_GuildInfo = origCan, origInfo
+    end)
+
+    test("Mitglieds-Fenster: Höhe wie bei Blizzard, Namens- und Rangzeile gedeckelt", function()
+        eq(ns.MemberDetailHeight(false, 14, 0), 189)
+        eq(ns.MemberDetailHeight(true, 14, 20), 262, "mit Offiziersnotiz")
+        eq(ns.MemberDetailHeight(false, 9125, 900), 175 + 40 + 20, "riesig gemessen: gedeckelt")
+        eq(ns.MemberDetailHeight(false, nil, nil), 175)
     end)
 
     test("Einladen: Community gewählt -> kein sicherer Knopf", function()

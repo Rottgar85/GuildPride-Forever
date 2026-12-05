@@ -139,6 +139,31 @@ local function MakeRoom(win, need)
     end
 end
 
+-- Blizzard rechnet die Höhe des Mitglieds-Fensters aus Grundhöhe + Namens- und Rangzeile.
+-- Klickt der sichere Klick die Zeile, solange sein Gildenfenster geparkt (winzig skaliert)
+-- ist, misst Blizzard die Namenszeile riesig und das Fenster reicht bis zum Bildschirmrand.
+-- Darum nach dem Hervorholen dieselbe Rechnung mit Höchstwerten. Nur SetHeight, kein Blizzard-Code.
+function ns.MemberDetailHeight(officerShown, nameH, rankH)
+    local base = officerShown and (tonumber(rawget(_G, "COMMUNITIES_GUILD_DETAIL_OFFICER_HEIGHT")) or 228)
+        or (tonumber(rawget(_G, "COMMUNITIES_GUILD_DETAIL_NORM_HEIGHT")) or 175)
+    nameH = math.min(math.max(tonumber(nameH) or 0, 0), 40)
+    rankH = math.min(math.max(tonumber(rankH) or 0, 0), 20)
+    return base + nameH + rankH
+end
+
+local function FitDetail(detail)
+    local function fit()
+        if not lifted[detail] or not detail.SetHeight then return end
+        local off, name, rank = detail.OfficerNoteBackground, detail.Name, detail.RankLabel
+        detail:SetHeight(ns.MemberDetailHeight(type(off) == "table" and off.IsShown and off:IsShown(),
+            type(name) == "table" and name.GetHeight and name:GetHeight(),
+            type(rank) == "table" and rank.GetHeight and rank:GetHeight()))
+    end
+    pcall(fit)
+    -- Schrift misst nach dem Skalieren erst im nächsten Bild richtig
+    C_Timer.After(0, function() pcall(fit) end)
+end
+
 -- Blizzards Teile nebeneinander rechts an unser Fenster hängen
 local function Beside(...)
     local win = ns.GuildFrame
@@ -151,6 +176,8 @@ local function Beside(...)
     for i = 1, select("#", ...) do
         local part = select(i, ...)
         Lift(part, previous)
+        local host = Host()
+        if host and part == host.GuildMemberDetailFrame then FitDetail(part) end
         previous = part
     end
 end
@@ -442,6 +469,15 @@ local function MemberRow(full)
         if not found and IsRowOf(row, full) and row:IsShown() then found = row end
     end)
     return found
+end
+
+-- Öffentliche Notiz: Blizzards Mitglieds-Fenster erlaubt die eigene immer
+-- (memberInfo.isSelf or CanEditPublicNote()), fremde nur mit dem Rangrecht.
+-- Gespeichert wird dort von Blizzard selbst, nicht von uns.
+function ns.CanEditMemberNote(isSelf)
+    if isSelf then return true end
+    local can = (C_GuildInfo and C_GuildInfo.CanEditPublicNote) or CanEditPublicNote
+    return (can and can()) and true or false
 end
 
 -- getName(): voller Name; onDone(): nach dem Erscheinen von Blizzards Fenster

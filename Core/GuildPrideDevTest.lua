@@ -73,6 +73,8 @@ T.ITEMS = {
     { "leistung", "Entwickler", "/gp leistung start, eine Weile spielen, /gp leistung: Liste mit Zeiten je Teil", "2.46.0" },
     { "leveln", "Komfort", "Beim Leveln: unter „Heute“ und mit /gp leveln EP/Std., Zeit bis zum Level, Ruhebonus; Levelaufstieg schreibt die Zeile in den Chat", "2.46.0" },
     { "levelbalken", "Komfort", "Unter der Höchststufe: Balken oben mit Level, %, EP/Std.; Ruhebonus hellblau; ziehen verschiebt (bleibt nach /reload); Rechtsklick blendet aus", "2.46.0" },
+    { "berufsleiste", "Komfort", "Berufsleiste an (Komfort oder /gp berufsleiste): Leiste zeigt z. B. „Schneiderei 187/225“; Beruf steigt = Leiste springt dorthin; Klick blättert; ziehen verschiebt (bleibt nach /reload); Rechtsklick-Menü: Beruf (z. B. Kochkunst) fest wählen, bleibt auch wenn Schneiderei steigt; „Automatisch“ springt wieder; „Ausblenden“", "2.51.1" },
+    { "sammelleiste", "Komfort", "Sammelleiste an (Komfort oder /gp sammelleiste): zweite, grüne Leiste nur für Kräuterkunde/Bergbau/Kürschnerei/Angeln; Kraut pflücken = Leiste steigt, Berufsleiste bleibt; eigene Position (bleibt nach /reload); Rechtsklick-Menü wie bei der Berufsleiste", "2.51.1" },
     { "ruf", "Komfort", "Ruf bei einer anderen Fraktion bekommen: Rufleiste springt dorthin", "2.46.0" },
     { "vorrat", "Komfort", "Reagenz unter die Mindestmenge (z. B. Seelensplitter < 3): Hinweis; beim Händler „Vorrat knapp“ mit „dieser Händler hat“", "2.46.0" },
     { "taschen", "Komfort", "Taschen bis auf 3 freie Plätze füllen: ein Hinweis mit Vorschlägen (Graues zuerst), nicht bei jedem Gegenstand", "2.46.0" },

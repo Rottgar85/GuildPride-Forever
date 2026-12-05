@@ -1,5 +1,19 @@
 # GuildPride Changelog
 
+## 2.51.1
+
+**Deutsch**
+- Eigene Gildennotiz: Jedes Gildenmitglied kann seine eigene öffentliche Notiz ändern, auch ohne Rangrecht für fremde Notizen (wie in Blizzards Gildenfenster). Im eigenen Mitglieder-Detail öffnet **Eigene Notiz bearbeiten …** Blizzards Mitglieds-Fenster daneben, dort auf die Notiz klicken; der Eintrag steht auch im Rechtsklick-Menü der eigenen Zeile
+- Der Discord-Knopf für den GuildPride-Discord oben rechts im Gildenfenster ist entfallen. Den Discord-Link der eigenen Gilde tragen Offiziere weiter unter Verwaltung › Links der Gilde ein
+- Fix: Blizzards Mitglieds-Fenster neben GuildPride (Notiz und Rang) reichte bis zum unteren Bildschirmrand; es hat wieder seine normale Höhe
+- Neu unter Komfort: **Berufsleiste** und **Sammelleiste**. Sie zeigen den Fortschritt deiner Berufe wie die EP-Leiste (z. B. „Schneiderei 187/225“): die Berufsleiste die Herstellungsberufe mit Kochkunst und Erster Hilfe, die Sammelleiste Kräuterkunde, Bergbau, Kürschnerei und Angeln. Jede hat einen eigenen Schalter und einen eigenen Platz, springt zu ihrem Beruf, der gerade steigt, und ein Klick wechselt zum nächsten. Im Rechtsklick-Menü einen Beruf fest wählen, zurück auf „Automatisch“ stellen oder die Leiste ausblenden. Verschiebbar, alle Berufe im Tooltip. Anfangs aus; an in den Einstellungen (Komfort), mit `/gp qol`, `/gp berufsleiste` oder `/gp sammelleiste`; bei der Wahl von Medium oder Max sind sie an
+
+**English**
+- Own guild note: every guild member can change their own public note, even without the rank right for other notes (as in Blizzard's guild window). In your own member details, **Edit my note …** opens Blizzard's member window next to it; click the note there. The entry is also in the right-click menu of your own row
+- The Discord button for the GuildPride Discord at the top right of the guild window is gone. Officers still enter their own guild's Discord link under Management › Guild links
+- Fix: Blizzard's member window next to GuildPride (note and rank) reached down to the bottom of the screen; it has its normal height again
+- New under Comfort: **profession bar** and **gathering bar**. They show the progress of your professions like the XP bar (e.g. "Tailoring 187/225"): the profession bar your crafting professions plus Cooking and First Aid, the gathering bar Herbalism, Mining, Skinning and Fishing. Each has its own switch and its own position, jumps to its profession that is going up, and a click switches to the next one. In the right-click menu, pin a profession, switch back to "Automatic" or hide the bar. Movable, all professions in the tooltip. Off by default; turn them on in the settings (Comfort), with `/gp qol`, `/gp berufsleiste` or `/gp sammelleiste`; choosing Medium or Max turns them on
+
 ## 2.51.0
 
 **Deutsch**

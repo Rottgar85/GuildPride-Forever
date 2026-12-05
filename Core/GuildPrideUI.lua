@@ -125,58 +125,14 @@ close:SetHighlightTexture(MEDIA .. "close_hover")
 close:SetPushedTexture(MEDIA .. "close_hover")
 close:SetScript("OnClick", function() ns.ToggleUI() end)
 
--- Discord-Support: gut sichtbarer Knopf oben rechts (Platz je Layout in GuildPrideLayout.lua).
--- WoW kann keine Webseiten öffnen: Klick zeigt den Einladungslink markiert zum Kopieren.
-local DISCORD_URL = "https://discord.gg/nskf5tDTby"
-ns.DISCORD_URL = DISCORD_URL
-StaticPopupDialogs["GUILDPRIDE_DISCORD"] = {
-    text = L["GuildPride Discord Support\n\nStrg+C kopiert den Link, dann im Browser einfügen."],
-    button1 = CLOSE or OKAY,
-    hasEditBox = true, editBoxWidth = 260,
-    OnShow = function(self)
-        local eb = self.editBox or self.EditBox
-        eb:SetText(DISCORD_URL); eb:SetFocus(); eb:HighlightText()
-    end,
-    -- nur lesen: Eingaben sofort zurücksetzen
-    EditBoxOnTextChanged = function(eb)
-        if eb:GetText() ~= DISCORD_URL then eb:SetText(DISCORD_URL); eb:HighlightText() end
-    end,
-    EditBoxOnEnterPressed = function(eb) eb:GetParent():Hide() end,
-    EditBoxOnEscapePressed = function(eb) eb:GetParent():Hide() end,
-    timeout = 0, whileDead = true, hideOnEscape = true,
-}
--- Nur das Discord-Logo (Blizzards Atlas wie im Gildenchat); fehlt er im Client, ein kleines blaues „D“
-local discord = CreateFrame("Button", "GuildPrideDiscordButton", frame)
-discord:SetSize(26, 26)
-discord:SetPoint("TOPRIGHT", -16, -64)
-discord:SetFrameLevel(frame:GetFrameLevel() + 20)
-do   -- eigener Block: das Hauptstück dieser Datei ist nah an Luas Grenze von 200 lokalen Variablen
-    local DISCORD_ATLAS = "UI-ChatIcon-Discord"
-    local discordIcon = discord:CreateTexture(nil, "ARTWORK")
-    discordIcon:SetAllPoints()
-    if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(DISCORD_ATLAS) then
-        discordIcon:SetAtlas(DISCORD_ATLAS)
-    else
-        discordIcon:SetColorTexture(0.345, 0.396, 0.949, 1)   -- Discord-Blau
-        local d = discord:CreateFontString(nil, "OVERLAY", "GPFont_TextBold")
-        d:SetPoint("CENTER"); d:SetText("D"); d:SetTextColor(1, 1, 1)
-    end
-    local discordHl = discord:CreateTexture(nil, "HIGHLIGHT")
-    discordHl:SetAllPoints(); discordHl:SetColorTexture(1, 1, 1, 0.2)
-end
-discord:SetScript("OnClick", function()
-    if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) end
-    StaticPopup_Show("GUILDPRIDE_DISCORD")
-end)
-discord:SetScript("OnEnter", function(b)
-    GameTooltip:SetOwner(b, "ANCHOR_BOTTOMLEFT")
-    GameTooltip:SetText(L["GuildPride Discord Support"])
-    GameTooltip:AddLine(L["Fragen, Hilfe, Fehler melden und Ideen: Klick zeigt den Einladungslink zum Kopieren."], 1, 1, 1, true)
-    GameTooltip:Show()
-end)
-discord:SetScript("OnLeave", function() GameTooltip:Hide() end)
+-- Platzhalter oben rechts (Platz je Layout in GuildPrideLayout.lua): Community-, Nachrichten-
+-- und Suchknopf reihen sich links davon auf. Unsichtbar und ohne Maus.
+local head = CreateFrame("Frame", "GuildPrideHeadAnchor", frame)
+head:SetSize(1, 26)
+head:SetPoint("TOPRIGHT", -9, -64)
+head:SetFrameLevel(frame:GetFrameLevel() + 20)
 
--- Ingame-Community: Knopf links neben dem Discord-Logo. Klick zeigt den Einladungslink zum Einfügen in Blizzards Fenster –
+-- Ingame-Community: Knopf ganz rechts oben. Klick zeigt den Einladungslink zum Einfügen in Blizzards Fenster –
 -- ohne Blizzards Communities-Fenster selbst anzufassen (Taint, Gildeneinladung).
 do
     -- je Fraktion eine eigene Community (Einladungscode aus dem Blizzard-Link)
@@ -207,7 +163,7 @@ do
     }
     local community = CreateFrame("Button", "GuildPrideCommunityButton", frame)
     community:SetSize(26, 26)
-    community:SetPoint("RIGHT", discord, "LEFT", -6, 0)
+    community:SetPoint("RIGHT", head, "LEFT", -6, 0)
     community:SetFrameLevel(frame:GetFrameLevel() + 20)
     -- Blizzards Communities-Zeichen (Knopf „Gilde & Communitys“ im Mikromenü), im Seitenverhältnis
     -- des Atlas; fehlt es im Client, das Zeichen aus der Communities-Liste, dann Classics Sozial-Knopf
@@ -2044,7 +2000,7 @@ end
 
 ns.UIParts = { frame = frame, bg = bg, side = side, header = header, crestGlow = crestGlow,
     factionLogo = factionLogo, versionText = versionText, title = title, subtitle = subtitle,
-    pageTitle = pageTitle, close = close, discord = discord, content = content, tabs = tabs,
+    pageTitle = pageTitle, close = close, head = head, content = content, tabs = tabs,
     LayoutTabs = LayoutTabs, MarkTabs = MarkTabs, moreBack = moreBack }
 ns.AddTab = AddTab
 ns.MenuEntry = MenuEntry   -- für GuildPrideSettingsUI.lua

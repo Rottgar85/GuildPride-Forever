@@ -357,19 +357,19 @@ end
 local function PlaceHead()
     if not headBtn then return end
     local community = _G.GuildPrideCommunityButton
-    local discord = _G.GuildPrideDiscordButton
-    local anchor = (community and community:IsShown()) and community or discord
+    local head = _G.GuildPrideHeadAnchor
+    local anchor = (community and community:IsShown()) and community or head
     headBtn:ClearAllPoints()
     headBtn:SetPoint("RIGHT", anchor, "LEFT", -6, 0)
 end
 
 local function SetupHead()
-    local discord = _G.GuildPrideDiscordButton
-    if headBtn or not discord then return end
-    local frame = discord:GetParent()
+    local head = _G.GuildPrideHeadAnchor
+    if headBtn or not head then return end
+    local frame = head:GetParent()
     headBtn = CreateFrame("Button", "GuildPrideMessengerButton", frame)
     headBtn:SetSize(26, 26)
-    headBtn:SetFrameLevel(discord:GetFrameLevel())
+    headBtn:SetFrameLevel(head:GetFrameLevel())
     local icon = headBtn:CreateTexture(nil, "ARTWORK"); icon:SetAllPoints()
     icon:SetTexture("Interface\\ChatFrame\\UI-ChatWhisperIcon")
     local hl = headBtn:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); hl:SetColorTexture(1, 1, 1, 0.2)

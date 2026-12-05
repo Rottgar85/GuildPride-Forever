@@ -43,7 +43,7 @@ end
 ---------------------------------------------------------------------
 local GUILD = { "memberAlerts", "popup", "shareMilestones", "welcomePack", "mapShow", "guildQuests",
     "raidReady", "readyWindow", "bossNotes", "cooldownShare", "wishTooltip", "wishDropHint", "plateColors", "whisperWindow", "whisperEnabled" }
-local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "repTrack", "supplyWarn", "bagWarn",
+local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "profBar", "gatherBar", "repTrack", "supplyWarn", "bagWarn",
     "hearthInfo", "chatLinks", "mapNotes", "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips",
     "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI" }
 local MAX = { "ahTab", "ahTooltip", "ahSellHint", "ahMailSummary", "craftTrade", "craftSell" }
@@ -106,7 +106,7 @@ end
 ---------------------------------------------------------------------
 local CMDS = {}
 for w in ([[handwerk crafting guide track tracker luecken lücken gaps comfort komfort qol ep xp level leveln link links
-    buff essen food lagerfeuer rast rest schlafsack rares scales zettel]]):gmatch("%S+") do CMDS[w] = "solo" end
+    buff essen food lagerfeuer rast rest schlafsack rares scales zettel berufsleiste profbar sammelleiste gatherbar]]):gmatch("%S+") do CMDS[w] = "solo" end
 CMDS.ah = "max"
 ns.TIER_CMDS = CMDS
 

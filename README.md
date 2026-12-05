@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.51.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.51.1 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -164,7 +164,7 @@ World of Warcraft addon for WoW Forever only · Version 2.51.0 · Author: Rottga
 
 ### Feedback
 
-Bug reports and ideas are very welcome in the comments or on the GuildPride Discord (logo button in the guild window). `/gp report` creates a report to copy.
+Bug reports and ideas are very welcome in the comments. `/gp report` creates a report to copy.
 
 ---
 
@@ -172,7 +172,7 @@ Bug reports and ideas are very welcome in the comments or on the GuildPride Disc
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.51.0*
+*Version 2.51.1*
 
 ### NEU in 2.48
 
@@ -328,7 +328,7 @@ Bug reports and ideas are very welcome in the comments or on the GuildPride Disc
 
 ### Feedback
 
-Fehlermeldungen und Ideen sind hier in den Kommentaren oder im GuildPride-Discord (Logo-Knopf im Gildenfenster) sehr willkommen. `/gp melden` erstellt einen Bericht zum Kopieren.
+Fehlermeldungen und Ideen sind hier in den Kommentaren sehr willkommen. `/gp melden` erstellt einen Bericht zum Kopieren.
 
 ### Installation / Installieren
 

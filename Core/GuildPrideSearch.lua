@@ -17,7 +17,7 @@ local COMMANDS = {
     { "zettel", L["Notizzettel"] }, { "brett", L["Schwarzes Brett"] }, { "buff", L["Buff-Food"] }, { "ah", L["Auktionshaus"] },
     { "melden", L["Fehler melden"] }, { "sicherung", L["Datensicherung"] }, { "export", L["Einstellungen sichern"] },
     { "intro", L["Einführung"] }, { "stufe", L["Stufe wählen: Light, Medium oder Max"] }, { "version", L["Versionen in der Gilde"] },
-    { "qol", L["Komfort-Schalter"] }, { "leveln", L["Leveln"] }, { "links", L["Links aus dem Chat"] },
+    { "qol", L["Komfort-Schalter"] }, { "leveln", L["Leveln"] }, { "berufsleiste", L["Berufsleiste"] }, { "sammelleiste", L["Sammelleiste"] }, { "links", L["Links aus dem Chat"] },
 }
 S.COMMANDS = COMMANDS   -- auch für die Nutzungs-Statistik
 local KIND = { member = L["Mitglied"], event = L["Event"], setting = L["Einstellung"], command = L["Befehl"], note = L["Boss-Notizen"], recipe = L["Rezept"] }
@@ -144,15 +144,15 @@ function S.Help()
 end
 ns.Command({ "hilfe", "help", "befehle", "commands" }, function() S.Help() end)
 
--- Lupe oben im Gildenfenster, links neben Nachrichten-, Community- und Discord-Knopf.
+-- Lupe oben im Gildenfenster, links neben Nachrichten- und Community-Knopf.
 -- Der Nachrichten-Knopf entsteht erst bei PLAYER_LOGIN und der Community-Knopf ist nicht
 -- immer sichtbar: darum hängt die Lupe am äußersten sichtbaren Knopf und wird neu gesetzt.
 local parts = ns.UIParts
-if parts and parts.discord then
+if parts and parts.head then
     local b = CreateFrame("Button", "GuildPrideSearchButton", parts.frame)
     b:SetSize(22, 22)
     local function Place()
-        local anchor = parts.discord
+        local anchor = parts.head
         for _, n in ipairs({ "GuildPrideMessengerButton", "GuildPrideCommunityButton" }) do
             local o = _G[n]
             if o and o:IsShown() then anchor = o; break end
