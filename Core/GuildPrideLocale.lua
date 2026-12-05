@@ -1149,7 +1149,6 @@ local enUS = not ns.IS_GERMAN and {
     ["Ziehen verschiebt · Rechtsklick blendet aus"] = "Drag to move · right-click hides",
     ["Leveln-Balken aus – wieder an mit /gp leveln balken oder in den Einstellungen (Komfort)."] = "Leveling bar off – turn it back on with /gp leveln balken or in the settings (Comfort).",
     ["Leveln-Balken an (ziehen zum Verschieben)."] = "Leveling bar on (drag to move).",
-    ["Berufe"] = "Professions",
     ["Berufsleiste"] = "Profession bar",
     ["Berufsleiste: Fortschritt deiner Herstellungsberufe wie die EP-Leiste (verschiebbar, Rechtsklick: Beruf wählen)"] = "Profession bar: progress of your crafting professions like the XP bar (movable, right-click: choose a profession)",
     ["Sammelleiste: eigene Leiste für Kräuterkunde, Bergbau, Kürschnerei und Angeln"] = "Gathering bar: its own bar for Herbalism, Mining, Skinning and Fishing",
