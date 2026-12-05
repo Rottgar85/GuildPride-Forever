@@ -1,6 +1,6 @@
 # GuildPride Changelog
 
-## 2.51.1
+## 2.51.2
 
 **Deutsch**
 - Eigene Gildennotiz: Jedes Gildenmitglied kann seine eigene öffentliche Notiz ändern, auch ohne Rangrecht für fremde Notizen (wie in Blizzards Gildenfenster). Im eigenen Mitglieder-Detail öffnet **Eigene Notiz bearbeiten …** Blizzards Mitglieds-Fenster daneben, dort auf die Notiz klicken; der Eintrag steht auch im Rechtsklick-Menü der eigenen Zeile
