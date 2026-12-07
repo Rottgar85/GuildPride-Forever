@@ -1,5 +1,13 @@
 # GuildPride Changelog
 
+## 2.52.1
+
+**Deutsch**
+- Versorgungskisten: Der Tooltip einer Kiste („Waylaid Crate“, leer oder versiegelt) zeigt jetzt, wie viel **Händlergunst** sie bei der Abgabe bringt (weiß 5/10/15/20, grün 10/20/30/40 von Lehrling bis Fachmann), bei einem Stapel auch die Summe, und wo du sie abgibst (Allianz: Rotkammgebirge, Horde: Brachland). Für Elite- und blaue Kisten ist der Wert noch unbekannt
+
+**English**
+- Supply crates: the tooltip of a crate ("Waylaid Crate", empty or sealed) now shows how much **Merchant's Favor** it gives when handed in (white 5/10/15/20, green 10/20/30/40 from Apprentice to Artisan), the total for a stack, and where to hand it in (Alliance: Redridge Mountains, Horde: The Barrens). The value for elite and blue crates is not known yet
+
 ## 2.52.0
 
 **Deutsch**

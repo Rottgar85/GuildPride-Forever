@@ -235,6 +235,73 @@ local function OnChannel(text, sender, _, _, _, _, _, _, chanBase)
 end
 T.OnChannel = OnChannel
 
+---------------------------------------------------------------------
+-- Händlergunst für Versorgungskisten (Forever): leere Kiste füllen, versiegelt abgeben
+-- (Allianz: Rotkammgebirge, Horde: Brachland). Werte aus den Abgabe-Quests „A Sealed Crate“
+-- laut Wowhead (Stand 2026-12): weiß 5/10/15/20, grün 10/20/30/40 (Lehrling bis Fachmann).
+-- favor = false: Kiste bekannt, Wert noch nicht (Elite und blaue Kisten).
+---------------------------------------------------------------------
+local CRATES = {}
+T.CRATES = CRATES
+do
+    local function Range(from, to, favor, sealed)
+        for id = from, to do CRATES[id] = { favor = favor, sealed = sealed } end
+    end
+    -- leere Kisten, weiß: Lehrling, Geselle, Experte, Fachmann
+    Range(248682, 248685, 5); Range(248686, 248689, 10); Range(248690, 248694, 15); Range(248695, 248699, 20)
+    -- leere Kisten, grün
+    Range(248702, 248704, 10); Range(248705, 248707, 20); Range(248708, 248710, 30); Range(248711, 248713, 40)
+    -- versiegelte Kisten weiß, grün (Elite ohne bekannten Wert), blau
+    Range(248765, 248765, 5, true); Range(248766, 248766, 10, true); Range(248767, 248767, 15, true); Range(248768, 248768, 20, true)
+    Range(248770, 248770, 10, true); Range(248771, 248771, 20, true); Range(248772, 248772, 30, true); Range(248773, 248773, 40, true)
+    Range(248769, 248769, false, true); Range(248774, 248774, false, true); Range(248775, 248779, false, true)
+end
+local UNLABELED = 248549 -- „Waylaid Crate“: erst Etikett lesen, dann steht die Art fest
+
+-- Gunst je Kiste und ob sie schon versiegelt ist; nil = keine Kiste
+function T.CrateFavor(id)
+    local c = CRATES[id]
+    if not c then return nil end
+    return c.favor, c.sealed == true
+end
+
+-- Abgabeort deiner Fraktion
+local function CrateCamp()
+    local f = UnitFactionGroup and UnitFactionGroup("player")
+    local map = (f == "Horde") and 1413 or (f == "Alliance") and 1433 or nil
+    local N = ns.CraftNPC
+    return map and N and N.ZoneName and N.ZoneName(map) or nil
+end
+
+function T.CrateLines(id, count)
+    local out = {}
+    if id == UNLABELED then
+        out[1] = { "|cffffd100" .. L["Händlergunst"] .. "|r", "5–40" }
+        out[2] = { "|cff8899aa" .. L["Etikett lesen, dann steht die Art der Kiste fest."] .. "|r" }
+        return out
+    end
+    local c = CRATES[id]
+    if not c then return out end
+    local value
+    if c.favor == false then
+        value = L["noch unbekannt"]
+    else
+        value = tostring(c.favor)
+        count = tonumber(count) or 1
+        if count > 1 then value = value .. (L[" (%d Kisten: %d)"]):format(count, c.favor * count) end
+    end
+    out[1] = { "|cffffd100" .. L["Händlergunst"] .. "|r", value }
+    local camp = CrateCamp()
+    local hint = c.sealed and L["Abgabe: %s"] or L["Füllen, dann abgeben: %s"]
+    if camp and camp ~= "?" then out[2] = { "|cff8899aa" .. hint:format(camp) .. "|r" } end
+    return out
+end
+
+ns.Tip.Add(12, function(ctx)
+    if not Opt("craftTips") or not ctx.id then return nil end
+    return T.CrateLines(ctx.id, ctx.count)
+end)
+
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, "CHAT_MSG_CHANNEL")
 ev:SetScript("OnEvent", function(_, _, ...)

@@ -605,6 +605,32 @@ return function(test, eq, W, ns)
         end
     end)
 
+    test("Handwerk: Händlergunst je Kiste im Tooltip – leer, versiegelt, Stapel, unbekannt", function()
+        eq(Tips.CrateFavor(248682), 5, "weiße Lehrlingskiste")
+        eq(select(2, Tips.CrateFavor(248682)), false, "noch leer")
+        eq(Tips.CrateFavor(248713), 40, "grüne Fachmannskiste")
+        eq(Tips.CrateFavor(248768), 20, "versiegelt weiß Fachmann")
+        eq(select(2, Tips.CrateFavor(248768)), true, "versiegelt")
+        eq(Tips.CrateFavor(2589), nil, "Leinenstoff ist keine Kiste")
+        -- alle Kisten haben eine Zahl oder sind bewusst „unbekannt“ (false)
+        for id, v in pairs(Tips.CRATES) do
+            eq(v.favor == false or (type(v.favor) == "number" and v.favor > 0), true, "Kiste " .. id)
+        end
+        local lines = Tips.CrateLines(248705, 3)
+        eq(#lines >= 1, true)
+        eq(lines[1][2]:find("20", 1, true) ~= nil, true, "20 je Kiste")
+        eq(lines[1][2]:find("60", 1, true) ~= nil, true, "Stapel 3 = 60")
+        eq(Tips.CrateLines(248705, 1)[1][2]:find("60", 1, true), nil, "einzeln ohne Summe")
+        eq(Tips.CrateLines(248769, 1)[1][2], ns.L["noch unbekannt"], "Elite: Wert unbekannt")
+        eq(Tips.CrateLines(248549, 1)[1][2], "5–40", "unbeschriftete Kiste: Spanne")
+        eq(#Tips.CrateLines(2589, 1), 0)
+        -- über den gemeinsamen Tooltip
+        local b = ns.Tip.Build({ id = 248702, count = 1 })
+        local found = false
+        for _, l in ipairs(b.lines) do if l[1]:find(ns.L["Händlergunst"], 1, true) then found = true end end
+        eq(found, true, "Zeile im GuildPride-Tooltip")
+    end)
+
     test("Handwerk: Bauplan-Status je Charakter, Rezeptname aus Itemname", function()
         eq(Tips.RecipeNameOf("Pläne: Ebenholzklinge"), "Ebenholzklinge")
         GuildPrideDB.craftChars[Craft.Me()].profs[164] = { skill = 250, max = 300 }
