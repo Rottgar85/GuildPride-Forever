@@ -34,7 +34,7 @@ jobs:
           tag="${GITHUB_REF_NAME#v}"
           toc=$(sed -n 's/^## Version: *//p' GuildPrideForever.toc | tr -d '\r')
           log=$(grep -m1 '^## ' CHANGELOG.md | sed 's/^## *//' | tr -d '\r')
-          news=$(grep -m1 -o 'version = "[^"]*"' Core/GuildPrideNewsData.lua | cut -d'"' -f2)
+          news=$(grep -m1 -o 'version = "[^"]*"' UI/GuildPrideNewsData.lua | cut -d'"' -f2)
           echo "Tag $tag · toc $toc · CHANGELOG $log · News $news"
           [ "$tag" = "$toc" ] && [ "$tag" = "$log" ] && [ "$tag" = "$news" ]
 

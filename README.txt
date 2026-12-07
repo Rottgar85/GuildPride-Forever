@@ -1,4 +1,4 @@
-GuildPride Forever 2.52.1 (nur WoW Forever / WoW Forever only) - Autor / author: Rottgar85
+GuildPride Forever 2.53.0-beta1 (nur WoW Forever / WoW Forever only) - Autor / author: Rottgar85
 CurseForge: Projekt / project 1788777
 
 DEUTSCH
@@ -14,6 +14,7 @@ Wichtige Befehle (alle mit Erklärung: /gp hilfe)
   /gp bereit           Raid-Bereitschaft  /gp quests      Quests der Gilde
   /gp boss             Boss-Notizen     /gp material      Materialliste
   /gp handwerk         Handwerk         /gp tracker       Tracker
+  /gp dungeons         Dungeons          /gp dkarte       Dungeonkarte
   /gp loot             Loot-Verlauf     /gp dkp           DKP
   /gp zettel           Notizzettel      /gp nachrichten   Messenger
   /gp stufe light | medium | max        nur Gilde, dazu Solo, oder alles

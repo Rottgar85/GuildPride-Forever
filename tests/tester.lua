@@ -1,4 +1,4 @@
--- Tests: Tester freischalten und Testfunktionen (Core/GuildPrideTester.lua)
+-- Tests: Tester freischalten und Testfunktionen (Dev/GuildPrideTester.lua)
 local SEP = "\031"
 
 return function(test, eq, W, ns)

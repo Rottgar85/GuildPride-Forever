@@ -44,7 +44,7 @@ end
 local GUILD = { "memberAlerts", "popup", "shareMilestones", "welcomePack", "mapShow", "guildQuests",
     "raidReady", "readyWindow", "bossNotes", "cooldownShare", "wishTooltip", "wishDropHint", "plateColors", "whisperWindow", "whisperEnabled" }
 local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "profBar", "gatherBar", "repTrack", "supplyWarn", "bagWarn",
-    "hearthInfo", "chatLinks", "mapNotes", "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips",
+    "hearthInfo", "dungeonMapAuto", "chatLinks", "mapNotes", "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips",
     "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI" }
 local MAX = { "ahTab", "ahTooltip", "ahSellHint", "ahMailSummary", "craftTrade", "craftSell" }
 local GROUPS = { light = { GUILD }, medium = { GUILD, SOLO }, max = { GUILD, SOLO, MAX } }

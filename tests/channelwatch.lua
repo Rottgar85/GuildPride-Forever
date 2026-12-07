@@ -1,4 +1,4 @@
--- Tests: tote Chat-Kanäle erkennen und neu betreten (Guild/GuildPrideChannelWatch.lua)
+-- Tests: tote Chat-Kanäle erkennen und neu betreten (Net/GuildPrideChannelWatch.lua)
 return function(test, eq, W, ns)
     local function watchtest(name, fn)
         test(name, function()

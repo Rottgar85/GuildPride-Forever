@@ -74,6 +74,22 @@ local function GearUsable(class, equipLoc, classID, subID)
   return true
 end
 
+-- Passt das Teil zu einer beliebigen Klasse? (Filter der Dungeon-Beute, ohne Blick auf die eigene Stufe)
+-- Rüstung: die Arten, die die Klasse trägt (Krieger Platte und Kette, Jäger Kette und Leder).
+function A.ClassCanUse(class, equipLoc, classID, subID)
+  local p, armor = A.PROF[class], classArmor[class]
+  if not (p and armor) then return false end
+  if classID == 2 then
+    if equipLoc == "INVTYPE_WEAPONOFFHAND" and not p.dualWield then return false end
+    return p.weapons[subID] == true
+  elseif classID == 4 then
+    if subID == 6 then return p.shield == true end
+    if subID == 7 or subID == 8 or subID == 9 then return p.relic == subID end
+    if A.ARMOR_SLOTS[equipLoc] and subID >= 1 and subID <= 4 then return subID == armor[1] or subID == armor[2] end
+  end
+  return true
+end
+
 -- Returns "ok", "wrong" (wearable but not your armor type) or "unusable".
 function A.Check(link)
   local _, _, _, equipLoc, _, classID, subID = ns.C.GetItemInfoInstant(link)

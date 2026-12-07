@@ -1,4 +1,4 @@
--- Tests: Nutzerzahl für den Entwickler (Core/GuildPrideCount.lua), immer an, anonym
+-- Tests: Nutzerzahl für den Entwickler (Dev/GuildPrideCount.lua), immer an, anonym
 return function(test, eq, W, ns)
     local sent, dev
     local function counttest(name, fn)

@@ -403,6 +403,8 @@ call("Loot.Open"); call("Album.Open"); call("Cooldowns.Open"); call("Mentor.Open
 for _, p in ipairs({ "guild", "raid", "all", "light", "medium", "max" }) do call("ApplyPreset", p) end
 call("ApplyReadable")
 call("Search.Help"); call("Usage.Open"); call("Usage.Choose", true); call("Usage.HookWindows"); call("Hunt.Open"); call("ShowCreateDialog")
+call("Dungeons.Open"); call("Dungeons.Open", "dm"); call("Dungeons.ToggleMap"); call("Dungeons.ToggleMap")
+call("Dungeons.Filter", "MAGE", "head"); call("Dungeons.Filter", nil, "trinket"); call("Dungeons.Filter")
 call("CraftGaps.Open"); call("CraftGaps.Refresh"); ns.IsDev = function() return true end
 call("Tester.Open"); call("Tester.Refresh"); call("DevTest.Open"); call("DevTest.Refresh"); call("ErrorShare.Toggle")
 call("DiagReport")

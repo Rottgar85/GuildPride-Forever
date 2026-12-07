@@ -1,4 +1,4 @@
--- Tests: Öffnet das Spiel das Berufsfenster eines anderen? (Guild/GuildPrideCraftLink.lua)
+-- Tests: Öffnet das Spiel das Berufsfenster eines anderen? (Crafting/GuildPrideCraftLink.lua)
 return function(test, eq, W, ns)
     W.Load("GuildPrideCraftLink.lua")
     local X = ns.CraftLink

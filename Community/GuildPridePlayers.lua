@@ -58,7 +58,7 @@ local function Store(sender, map, ver)
     if type(sender) ~= "string" or Secret(sender) or #sender > 60 or sender:find("|", 1, true) then return end
     map = tonumber(map)
     if map and (map <= 0 or map > 999999) then map = nil end
-    if type(ver) ~= "string" or #ver > 20 or not ver:match("^%d+%.%d+[%.%d]*$") then ver = nil end
+    if not ns.ValidVersion(ver) then ver = nil end
     -- neuere Version auf dem Server: wie aus der Gilde einmal auf das Update hinweisen
     if ver and ns.NoteVersion then ns.NoteVersion(ver) end
     if not P.public[sender] then

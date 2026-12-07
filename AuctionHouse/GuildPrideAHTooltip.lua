@@ -117,7 +117,7 @@ function AH.TooltipText(link, count, now, shift)
     return nil
 end
 
--- Zeilen für den gemeinsamen Block (Core/GuildPrideTooltip.lua). Steht die Empfehlung schon da
+-- Zeilen für den gemeinsamen Block (UI/GuildPrideTooltip.lua). Steht die Empfehlung schon da
 -- (ctx.advice), nennt sie Händler- und Auktionspreis: dann sind beide hier nur noch Einzelheiten.
 function AH.TooltipBlock(ctx)
     if not Show() then return nil end

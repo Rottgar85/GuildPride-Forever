@@ -1,6 +1,6 @@
--- Tests: Fehlerbericht (Core/GuildPrideErrors.lua) – nur eigene Fehler, nach einem Update leer.
+-- Tests: Fehlerbericht (Dev/GuildPrideErrors.lua) – nur eigene Fehler, nach einem Update leer.
 -- Die Aufrufstapel sind echte aus dem Spiel (der Fehlerbehandler steht immer selbst obenauf).
-local HANDLER = "[Interface/AddOns/GuildPrideForever/Core/GuildPrideErrors.lua]:56: in function <...e/AddOns/GuildPrideForever/Core/GuildPrideErrors.lua:55>\n"
+local HANDLER = "[Interface/AddOns/GuildPrideForever/Dev/GuildPrideErrors.lua]:56: in function <...e/AddOns/GuildPrideForever/Dev/GuildPrideErrors.lua:55>\n"
 
 return function(test, eq, W, ns)
     test("Fehlerbericht: abgefangene eigene Fehler gehen weiter, stehen aber im Bericht", function()
@@ -68,7 +68,7 @@ return function(test, eq, W, ns)
         Start()
         Raise("...s/ManaSigil/Display.lua:635: bad argument",
             "[C]: ?\n[Interface/AddOns/ManaSigil/Display.lua]:635: in function 'Refresh'\n"
-            .. "[C]: in function 'Show'\n[Interface/AddOns/GuildPrideForever/Core/GuildPrideUI.lua]:2537: in function 'ToggleUI'\n")
+            .. "[C]: in function 'Show'\n[Interface/AddOns/GuildPrideForever/UI/GuildPrideUI.lua]:2537: in function 'ToggleUI'\n")
         eq(#GuildPrideDB.errors, 0)
     end)
 
@@ -91,8 +91,8 @@ return function(test, eq, W, ns)
 
     errtest("Fehlerbericht: eigene Fehler werden gespeichert, ohne den Fehlerbehandler im Stapel", function()
         Start()
-        Raise("...ddOns/GuildPrideForever/Community/GuildPrideHelp.lua:1251: attempt to index global 'GuildPrideDB' (a nil value)",
-            "[C]: ?\n[Interface/AddOns/GuildPrideForever/Community/GuildPrideHelp.lua]:1251: in function <...>\n")
+        Raise("...ddOns/GuildPrideForever/GroupFinder/GuildPrideHelp.lua:1251: attempt to index global 'GuildPrideDB' (a nil value)",
+            "[C]: ?\n[Interface/AddOns/GuildPrideForever/GroupFinder/GuildPrideHelp.lua]:1251: in function <...>\n")
         local e = GuildPrideDB.errors[1]
         eq(#GuildPrideDB.errors, 1); eq(e.v, "9.9.9", "Version")
         eq(e.stack:find("GuildPrideErrors", 1, true), nil)
@@ -110,22 +110,22 @@ return function(test, eq, W, ns)
         Start()
         Raise("...ce/AddOns/Blizzard_UIParent/Shared/UIParent.lua:12: bad argument #1",
             "[C]: ?\n[Interface/AddOns/Blizzard_UIParent/Shared/UIParent.lua]:12: in function 'ShowUIPanel'\n"
-            .. "[Interface/AddOns/GuildPrideForever/Core/GuildPrideUI.lua]:2537: in function 'ToggleUI'\n")
+            .. "[Interface/AddOns/GuildPrideForever/UI/GuildPrideUI.lua]:2537: in function 'ToggleUI'\n")
         eq(#GuildPrideDB.errors, 1)
     end)
 
     errtest("Fehlerbericht: eigener Fehler über die Fehlerweiterleitung eines anderen Addons", function()
         Start()
-        Raise("...ddOns/GuildPrideForever/Guild/GuildPrideRaid.lua:80: attempt to call a nil value",
+        Raise("...ddOns/GuildPrideForever/Raid/GuildPrideRaid.lua:80: attempt to call a nil value",
             "[Interface/AddOns/AndererFehlerSammler/Core.lua]:9: in function <...>\n[C]: ?\n"
-            .. "[Interface/AddOns/GuildPrideForever/Guild/GuildPrideRaid.lua]:80: in function <...>\n")
+            .. "[Interface/AddOns/GuildPrideForever/Raid/GuildPrideRaid.lua]:80: in function <...>\n")
         eq(#GuildPrideDB.errors, 1)
     end)
 
     errtest("Fehlerbericht: derselbe lange Fehler steht nur einmal mit Zähler", function()
         Start()
-        local msg = "...ddOns/GuildPrideForever/Guild/GuildPrideRaid.lua:80: " .. ("x"):rep(600)
-        for _ = 1, 3 do Raise(msg, "[C]: ?\n[Interface/AddOns/GuildPrideForever/Guild/GuildPrideRaid.lua]:80: in main chunk\n") end
+        local msg = "...ddOns/GuildPrideForever/Raid/GuildPrideRaid.lua:80: " .. ("x"):rep(600)
+        for _ = 1, 3 do Raise(msg, "[C]: ?\n[Interface/AddOns/GuildPrideForever/Raid/GuildPrideRaid.lua]:80: in main chunk\n") end
         eq(#GuildPrideDB.errors, 1); eq(GuildPrideDB.errors[1].n, 3)
     end)
 
@@ -137,20 +137,20 @@ return function(test, eq, W, ns)
     errtest("Fehlerbericht: kurze Pfade (BugGrabber) und Blizzards FrameXML", function()
         Start()
         -- BugGrabber lässt „Interface/AddOns/“ weg
-        Raise("ManaSigil/Core.lua:5: fremd", "[ManaSigil/Core.lua]:5: in main chunk\n[GuildPrideForever/Core/GuildPrideUI.lua]:1: in main chunk\n")
+        Raise("ManaSigil/Core.lua:5: fremd", "[ManaSigil/Core.lua]:5: in main chunk\n[GuildPrideForever/UI/GuildPrideUI.lua]:1: in main chunk\n")
         eq(#GuildPrideDB.errors, 0)
-        Raise("bad argument #1", "[FrameXML/UIParent.lua]:12: in function 'ShowUIPanel'\n[GuildPrideForever/Core/GuildPrideUI.lua]:2537: in function 'ToggleUI'\n")
-        Raise("bad argument #2", "[string \"@Interface/AddOns/GuildPrideForever/Core/GuildPrideUI.lua\"]:7: in main chunk\n")
+        Raise("bad argument #1", "[FrameXML/UIParent.lua]:12: in function 'ShowUIPanel'\n[GuildPrideForever/UI/GuildPrideUI.lua]:2537: in function 'ToggleUI'\n")
+        Raise("bad argument #2", "[string \"@Interface/AddOns/GuildPrideForever/UI/GuildPrideUI.lua\"]:7: in main chunk\n")
         eq(#GuildPrideDB.errors, 2)
     end)
 
     errtest("Fehlerbericht: mit BugGrabber werden dessen Fehler übernommen, nur eigene und nur diese Sitzung", function()
         Start()
         local list = {
-            { message = "GuildPrideForever/Core/GuildPrideUI.lua:1: alt", stack = "", session = 6, counter = 9 },
+            { message = "GuildPrideForever/UI/GuildPrideUI.lua:1: alt", stack = "", session = 6, counter = 9 },
             { message = "ManaSigil/Core.lua:5: fremd", stack = "[ManaSigil/Core.lua]:5: in main chunk", session = 7, counter = 3 },
-            { message = "GuildPrideForever/Core/GuildPrideUI.lua:2: neu", session = 7, counter = 2,
-              stack = "[GuildPrideForever/Core/GuildPrideUI.lua]:2: in main chunk" },
+            { message = "GuildPrideForever/UI/GuildPrideUI.lua:2: neu", session = 7, counter = 2,
+              stack = "[GuildPrideForever/UI/GuildPrideUI.lua]:2: in main chunk" },
         }
         BugGrabber = { GetDB = function() return list end, GetSessionId = function() return 7 end }
         ns.PollBugGrabber()
@@ -176,8 +176,8 @@ return function(test, eq, W, ns)
             local ok, err = pcall(fn)
             eq(ok, false, "wirft einen echten Fehler")
             local text = tostring(err):gsub("^.-:%d+: ", "")
-            Raise("Interface/AddOns/GuildPrideForever/Core/GuildPrideErrors.lua:99: " .. text,
-                "[C]: in function 'error'\n[Interface/AddOns/GuildPrideForever/Core/GuildPrideErrors.lua]:99: in function <...>\n")
+            Raise("Interface/AddOns/GuildPrideForever/Dev/GuildPrideErrors.lua:99: " .. text,
+                "[C]: in function 'error'\n[Interface/AddOns/GuildPrideForever/Dev/GuildPrideErrors.lua]:99: in function <...>\n")
         end
         eq(#GuildPrideDB.errors, 2); eq(GuildPrideDB.errors[1].msg:find("Testfehler", 1, true) ~= nil, true)
     end)
@@ -190,7 +190,7 @@ return function(test, eq, W, ns)
         GuildPrideZuWin = { IsShown = function() return false end }
         UISpecialFrames = { "GuildPrideTestWin", "GuildPrideZuWin", "FremdesFenster" }
         Start()
-        Raise("...ddOns/GuildPrideForever/Guild/GuildPrideRaid.lua:80: x", "[C]: ?\n")
+        Raise("...ddOns/GuildPrideForever/Raid/GuildPrideRaid.lua:80: x", "[C]: ?\n")
         InCombatLockdown, IsInInstance, UISpecialFrames, GuildPrideTestWin, GuildPrideZuWin = oldC, oldI, oldF, oldW, nil
         eq(GuildPrideDB.errors[1].ctx, "combat=yes inst=party win=GuildPrideTestWin")
     end)
@@ -202,7 +202,7 @@ return function(test, eq, W, ns)
             GuildPrideDB.errorShare = share
             Start()
             ns.Print = function(t) said[#said + 1] = t end
-            Raise("...ddOns/GuildPrideForever/Guild/GuildPrideRaid.lua:80: x", "[C]: ?\n")
+            Raise("...ddOns/GuildPrideForever/Raid/GuildPrideRaid.lua:80: x", "[C]: ?\n")
             GuildPrideDB.errorShare = nil
         end
         Run(false); eq(#said, 1); eq(said[1]:find("/gp fehler", 1, true) ~= nil, true)
@@ -212,8 +212,8 @@ return function(test, eq, W, ns)
     errtest("Fehlerbericht: Fehler beim Laden bleiben erhalten", function()
         ns.VERSION = nil
         Start({ { msg = "alt", n = 1, v = "9.9.8" } }, function()
-            Raise("...ddOns/GuildPrideForever/Core/GuildPrideTheme.lua:3: frueh",
-                "[C]: ?\n[Interface/AddOns/GuildPrideForever/Core/GuildPrideTheme.lua]:3: in main chunk\n")
+            Raise("...ddOns/GuildPrideForever/UI/GuildPrideTheme.lua:3: frueh",
+                "[C]: ?\n[Interface/AddOns/GuildPrideForever/UI/GuildPrideTheme.lua]:3: in main chunk\n")
             ns.VERSION = "9.9.9"
         end)
         eq(#GuildPrideDB.errors, 1); eq(GuildPrideDB.errors[1].msg:find("frueh", 1, true) ~= nil, true)

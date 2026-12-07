@@ -1,5 +1,5 @@
 -- Scales-Optionen: kein eigenes Fenster mehr. Die Schalter stehen in den GuildPride-Einstellungen
--- unter „Komfort“ (Core/GuildPrideSettingsUI.lua, Schlüssel scales…); hier nur der Weg dorthin.
+-- unter „Komfort“ (UI/GuildPrideSettingsUI.lua, Schlüssel scales…); hier nur der Weg dorthin.
 local ADDON, GP = ...
 -- Scales läuft in GuildPride in einem eigenen Unter-Namensraum (GP.Scales)
 GP.Scales = GP.Scales or {}

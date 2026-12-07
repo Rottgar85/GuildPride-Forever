@@ -5,7 +5,7 @@ local L = ns.L
 
 -- Geschützte Werte (Forever, im Kampf und in Instanzen): schon ein Vergleich stürzt ab.
 -- Gemeinsamer Helfer für alle Dateien: erst prüfen, dann vergleichen.
--- Datei:Zeile aus einer Stack-Zeile („[…/Buffs/GuildPrideBuffs.lua]:42: in …“ → „GuildPrideBuffs:42“)
+-- Datei:Zeile aus einer Stack-Zeile („[…/Comfort/GuildPrideBuffs.lua]:42: in …“ → „GuildPrideBuffs:42“)
 local function Where(level)
     if type(debugstack) ~= "function" then return "?" end
     local ok, s = pcall(debugstack, level, 1, 0)
@@ -223,6 +223,13 @@ function ns.WeekStart()
     return now - 7 * 86400
 end
 -- Item-Daten: in WoW Forever gibt es nur noch C_Item.GetItemInfo, das globale GetItemInfo ist weg
+-- Echte Versionsnummer („2.53.0“, auch „2.53.0-beta1“)? Der Text landet im Chat und in Fenstern,
+-- darf also keine Farb- oder Link-Codes enthalten
+function ns.ValidVersion(v)
+    if type(v) ~= "string" or #v > 20 then return false end
+    return (v:match("^%d+%.%d+[%.%d]*$") or v:match("^%d+%.%d+[%.%d]*%-beta%d+$")) ~= nil
+end
+
 function ns.ItemInfo(item)
     local f = (C_Item and C_Item.GetItemInfo) or GetItemInfo
     if f and item then return f(item) end
@@ -250,7 +257,7 @@ local defaults = { sound = true, popup = true, useCustomLogo = false,
                    raidReady = true, readyWindow = true, guildQuests = true, bossNotes = true, cooldownShare = true,
                    albumShot = false, easyRead = false, colorSafe = false,
                    buffFood = false, buffFoodGroupOnly = false, buffFoodReady = true, restReminder = false,
-                   levelInfo = true, levelBar = true, profBar = false, gatherBar = false, repTrack = true, supplyWarn = true, bagWarn = true,
+                   dungeonMapAuto = true, levelInfo = true, levelBar = true, profBar = false, gatherBar = false, repTrack = true, supplyWarn = true, bagWarn = true,
                    autoRepair = false, autoRepairGuild = false,
                    sellJunk = false, autoQuest = false, acceptInvites = false, declineDuels = false, duelAllowKnown = true,
                    hearthInfo = true, chatLinks = true, mapNotes = true, mapNotesPublic = true, mapNotesMinimap = true, craftCard = true, craftHints = true, craftTooltip = true, craftBank = true, craftNPCMap = true, craftTips = true, craftTrade = true, craftNodes = true, craftFish = true, craftSell = true,

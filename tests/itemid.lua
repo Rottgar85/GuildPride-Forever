@@ -1,4 +1,4 @@
--- Tests: Item-ID im Item-Tooltip (Core/GuildPrideItemID.lua)
+-- Tests: Item-ID im Item-Tooltip (UI/GuildPrideItemID.lua)
 return function(test, eq, W, ns)
     W.Load("GuildPrideItemID.lua")
 

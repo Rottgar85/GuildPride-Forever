@@ -70,7 +70,7 @@ function C.Collect(value, sender)
     if not IsDev() or type(value) ~= "string" then return false end
     local id, ver, tier = strsplit(SEP, value)
     if type(id) ~= "string" or #id ~= 12 or not id:match("^%x+$") then return false end
-    if type(ver) ~= "string" or #ver > 20 or not ver:match("^%d+%.%d+[%.%d]*$") then return false end
+    if not ns.ValidVersion(ver) then return false end
     if not TIERS[tier] then return false end
     local db, today = Store(), Today()
     local e = db[id]

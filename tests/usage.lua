@@ -1,4 +1,4 @@
--- Tests: Nutzungs-Statistik (Core/GuildPrideUsage.lua), auf dem Weg des Fehler-Versands
+-- Tests: Nutzungs-Statistik (Dev/GuildPrideUsage.lua), auf dem Weg des Fehler-Versands
 return function(test, eq, W, ns)
     local sent, dev
     local function usagetest(name, fn)

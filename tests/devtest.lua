@@ -1,4 +1,4 @@
--- Tests: Testliste des Entwicklers (Core/GuildPrideDevTest.lua)
+-- Tests: Testliste des Entwicklers (Dev/GuildPrideDevTest.lua)
 return function(test, eq, W, ns)
     W.Load("GuildPrideDevTest.lua")
     local T = ns.DevTest

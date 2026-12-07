@@ -1,5 +1,21 @@
 # GuildPride Changelog
 
+## 2.53.0-beta1
+
+**Deutsch**
+- **Beta zum Testen.** Bitte meldet, was nicht geht. Nach dem Update das Spiel einmal neu starten, `/reload` reicht nicht
+- Neu: Reiter **Dungeons** (`/gp dungeons`) mit 30 Dungeons, ihren Bossen, seltenen Gegnern und der Beute; Item-Tooltip beim Drüberfahren, Umschalt+Klick verlinkt das Item
+- Neu: **Filter nach Klasse und Slot**: zeigt jedes passende Item mit Dungeon und Boss, ein Klick führt dorthin
+- Neu: **Dungeonkarte** geht beim Betreten eines Dungeons auf, folgt der Ebene und schließt draußen (`/gp dkarte`, unter „Komfort“ abschaltbar). Für die neuen Forever-Dungeons nur, wenn das Spiel eine Karte hat
+- Aufgeräumt: Die Dateien liegen in neuen Ordnern, für dich ändert sich nichts
+
+**English**
+- **Beta for testing.** Please report what does not work. Restart the game once after updating, `/reload` is not enough
+- New: **Dungeons** page (`/gp dungeons`) with 30 dungeons, their bosses, rare enemies and loot; item tooltip on hover, shift-click links the item
+- New: **class and slot filter**: shows every matching item with dungeon and boss, a click takes you there
+- New: **dungeon map** opens when you enter a dungeon, follows your floor and closes outside (`/gp dkarte`, can be turned off under "Comfort"). For the new Forever dungeons only if the game has a map
+- Tidied up: files moved into new folders, nothing changes for you
+
 ## 2.52.1
 
 **Deutsch**

@@ -374,18 +374,18 @@ return function(test, eq, W, ns)
         local L2, oldLocale = {}, GetLocale
         GetLocale = function() return "frFR" end
         local ok, err = pcall(function()
-            assert(loadfile("Core/GuildPrideLocale.lua"))("GuildPrideForever", L2)
-            assert(loadfile("Core/GuildPrideLocaleMore.lua"))("GuildPrideForever", L2)
+            assert(loadfile("Locale/GuildPrideLocale.lua"))("GuildPrideForever", L2)
+            assert(loadfile("Locale/GuildPrideLocaleMore.lua"))("GuildPrideForever", L2)
         end)
         -- Deutsche Clients behalten keine fremden Texte im Speicher, englische keine weiteren Sprachen
         local DE, EN = {}, {}
         GetLocale = function() return "deDE" end
-        assert(loadfile("Core/GuildPrideLocale.lua"))("GuildPrideForever", DE)
-        assert(loadfile("Core/GuildPrideLocaleMore.lua"))("GuildPrideForever", DE)
+        assert(loadfile("Locale/GuildPrideLocale.lua"))("GuildPrideForever", DE)
+        assert(loadfile("Locale/GuildPrideLocaleMore.lua"))("GuildPrideForever", DE)
         eq(DE.HasEnglish("offline"), false); eq(DE.L["Gildeninfo"], "Gildeninfo"); eq(next(DE.MORE_LOCALES), nil)
         GetLocale = function() return "enUS" end
-        assert(loadfile("Core/GuildPrideLocale.lua"))("GuildPrideForever", EN)
-        assert(loadfile("Core/GuildPrideLocaleMore.lua"))("GuildPrideForever", EN)
+        assert(loadfile("Locale/GuildPrideLocale.lua"))("GuildPrideForever", EN)
+        assert(loadfile("Locale/GuildPrideLocaleMore.lua"))("GuildPrideForever", EN)
         eq(EN.L["vor < 1 Std."], "< 1 hr ago"); eq(next(EN.MORE_LOCALES), nil)
         GetLocale = oldLocale
         eq(ok, true, tostring(err))

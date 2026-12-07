@@ -1,4 +1,4 @@
--- Tests: gemeinsamer Block im Item-Tooltip (Core/GuildPrideTooltip.lua)
+-- Tests: gemeinsamer Block im Item-Tooltip (UI/GuildPrideTooltip.lua)
 return function(test, eq, W, ns)
     local function tiptest(name, fn)
         test(name, function()

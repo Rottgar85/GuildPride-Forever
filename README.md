@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.52.1 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.53.0-beta1 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -56,6 +56,12 @@ World of Warcraft addon for WoW Forever only · Version 2.52.1 · Author: Rottga
 - **Server-wide group finder** – optionally show your listing to everyone on the server with GuildPride (own faction, no guild name). `/gp server` turns it off.
 - **Polls** – up to 6 answers and an optional duration.
 - **Wishlist** – mark items as normal, high or BiS; the item tooltip shows who in the guild wants it (with DKP), and an epic drop shows who in the group wants it.
+
+### Dungeons
+
+- **Dungeons page** (`/gp dungeons`) – 30 dungeons with level range, bosses, rare enemies and their loot; item tooltips on hover, shift-click links an item. For a few bosses no loot is known yet.
+- **Loot filter** – pick a class (armor and weapon types it can use) and/or a slot such as head or shoulders: you see every matching item with the dungeon and the boss that drops it; a click takes you there.
+- **Dungeon map** – opens by itself when you enter a dungeon, follows your floor and closes when you leave (`/gp dkarte`, can be turned off, two sizes). It uses the game's own maps; the new Forever dungeons only show a map if the game has one.
 
 ### Tools (under *More*)
 
@@ -134,6 +140,7 @@ World of Warcraft addon for WoW Forever only · Version 2.52.1 · Author: Rottga
 | `/gp preset guild` · `raid` · `all` | turn on only what you need |
 | `/gp ready` · `/gp cooldowns` | raid readiness · group cooldowns |
 | `/gp quests` · `/gp boss` · `/gp mats` | guild quests · boss notes · material list |
+| `/gp dungeons` · `/gp dkarte` | dungeons with bosses and loot · dungeon map |
 | `/gp loot` · `/gp stats` | loot history · event statistics (officers) |
 | `/gp mentor` · `/gp quiz` · `/gp hunt` · `/gp album` | mentors · guild quiz · treasure hunt · guild album |
 | `/gp board` | show the notice board |
@@ -172,7 +179,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.52.1*
+*Version 2.53.0-beta1*
 
 ### NEU in 2.48
 
@@ -220,6 +227,12 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 - **Serverweite Gruppensuche** – auf Wunsch sehen alle auf dem Server mit GuildPride deinen Eintrag (eigene Fraktion, ohne Gildennamen). `/gp server` schaltet es ab.
 - **Umfragen** – bis zu 6 Antworten und wahlweise Laufzeit.
 - **Wunschliste** – Items als normal, hoch oder BiS markieren; im Item-Tooltip steht, wer in der Gilde es sucht (mit DKP), bei einem epischen Drop, wer in der Gruppe es sich wünscht.
+
+### Dungeons
+
+- **Seite „Dungeons“** (`/gp dungeons`) – 30 Dungeons mit Stufenbereich, Bossen, seltenen Gegnern und ihrer Beute; Item-Tooltip beim Drüberfahren, Umschalt+Klick verlinkt das Item. Für einzelne Bosse ist noch keine Beute bekannt.
+- **Beute-Filter** – Klasse wählen (Rüstungs- und Waffenarten, die sie nutzt) und/oder einen Slot wie Kopf oder Schultern: Du siehst jedes passende Item mit Dungeon und Boss, bei dem es fällt; ein Klick führt dorthin.
+- **Dungeonkarte** – geht beim Betreten eines Dungeons von selbst auf, folgt deiner Ebene und schließt beim Verlassen (`/gp dkarte`, abschaltbar, zwei Größen). Es sind die Karten des Spiels; die neuen Forever-Dungeons zeigen nur dann eine, wenn das Spiel eine hat.
 
 ### Werkzeuge (unter *Mehr*)
 
@@ -298,6 +311,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 | `/gp paket gilde` · `raid` · `alles` | nur anschalten, was du brauchst |
 | `/gp bereit` · `/gp abklingzeiten` | Raid-Bereitschaft · Abklingzeiten der Gruppe |
 | `/gp quests` · `/gp boss` · `/gp material` | Quests der Gilde · Boss-Notizen · Materialliste |
+| `/gp dungeons` · `/gp dkarte` | Dungeons mit Bossen und Beute · Dungeonkarte |
 | `/gp loot` · `/gp auswertung` | Loot-Verlauf · Event-Auswertung (Offiziere) |
 | `/gp paten` · `/gp quiz` · `/gp jagd` · `/gp album` | Paten · Gildenquiz · Schnitzeljagd · Gildenalbum |
 | `/gp brett` | Schwarzes Brett zeigen |
@@ -359,4 +373,6 @@ GuildPride is licensed under the **GNU General Public License v3.0** (see `LICEN
 - Flugzeiten und Flugsymbol / flight times and flight icon: aus / from Polestar (GPL-3.0-only), Flugdaten dort nach / flight data there after Shortest Path Forever von / by Cillian Berragan (GPL-3.0-or-later, mit Erlaubnis / with permission)
 - Schiffs-Fahrpläne / ship timetables: aus / from Polestar (GPL-3.0-only), dort aus / based on Shortest Path Forever von / by Cillian Berragan (GPL-3.0-or-later, mit Erlaubnis / with permission)
 - Rare-Fundorte / rare spawn points: aus / from [ForeverMapNotes](https://www.curseforge.com/wow/addons/forevermapnotes-bysiberiano12) (GPL-3.0), dort aus / based on QuestieDB Forever data ([github.com/Questie/QuestieDB](https://github.com/Questie/QuestieDB)) – danke an das Questie-Team / thanks to the Questie team – und / and CMaNGOS classic-db ([github.com/cmangos/classic-db](https://github.com/cmangos/classic-db), GPL-3.0)
+- Dungeon-Bosse und Beute / dungeon bosses and loot: Nummern und Namen nach dem / ids and names after the [Wowhead Forever Dungeon Journal](https://www.wowhead.com/forever/dungeon-journal)
+- Boss-Beute / boss drops: ergänzt aus / completed from Polestar Codex (GPL-3.0), dort aus / based on pfQuest (MIT), QuestieDB, Forever-TrinityCore-Daten und Polestars eigenen Aufzeichnungen / and Polestar's own recordings (CC BY 4.0)
 - Schriften / fonts: DejaVu (`Media/Fonts/LICENSE-DejaVu.txt`), Inter (SIL OFL 1.1, `Media/Fonts/LICENSE-Inter.txt`)

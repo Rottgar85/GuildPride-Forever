@@ -102,7 +102,7 @@ end
 function U.Collect(data, code)
     local f = {}
     for part in (data .. FIELD):gmatch("(.-)" .. FIELD) do f[#f + 1] = part end
-    if #f ~= 4 or #f[1] > 20 or not f[1]:match("^%d+%.%d+[%.%d]*$") then return false end
+    if #f ~= 4 or not ns.ValidVersion(f[1]) then return false end
     local days = tonumber(f[2])
     if not days or days < 0 or days > 400 or days % 1 ~= 0 then return false end
     local use, n = {}, 0

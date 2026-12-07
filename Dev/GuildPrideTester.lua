@@ -190,7 +190,7 @@ local function OnReply(value, sender)
     for name, e in pairs(Store()) do
         if e.gid == gid then
             e.seen = GetServerTime()
-            if type(ver) == "string" and #ver <= 20 and ver:match("^[%d%.]+$") then e.v = ver end
+            if ns.ValidVersion(ver) then e.v = ver end
             if code == "x" then
                 if e.s == "revoke" then Store()[name] = nil else e.s = "no" end
             elseif e.s == "revoke" then
@@ -274,7 +274,7 @@ function T.View()
     local out, seen, me = {}, {}, ns.Me()
     local function Put(name, p)
         local e = Store()[name]
-        local ver = p and type(p.ver) == "string" and p.ver:match("^[%d%.]+$") or nil
+        local ver = p and ns.ValidVersion(p.ver) and p.ver or nil
         seen[name] = true
         out[#out + 1] = { name = name, online = p and true or false, guild = p and p.guild and true or false,
             ok = ver ~= nil and ns.CompareVersion(ver, MIN_VERSION) >= 0, on = e ~= nil and (e.s == "wait" or e.s == "yes"),

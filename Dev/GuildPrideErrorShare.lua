@@ -190,7 +190,7 @@ local function Collect(data, sender, id)
     for part in (data .. FIELD):gmatch("(.-)" .. FIELD) do f[#f + 1] = part end
     if #f ~= 7 then return false end
     local v, game, loc, n, ctx, msg, stack = f[1], f[2], f[3], tonumber(f[4]), f[5], f[6], f[7]
-    if #v > 20 or not v:match("^%d+%.%d+[%.%d]*$") or #game > 12 or not game:match("^[%d%.]+$")
+    if not ns.ValidVersion(v) or #game > 12 or not game:match("^[%d%.]+$")
         or #loc > 4 or not loc:match("^%a*$") then return false end
     if not n or n < 1 or n > 1e6 or msg == "" then return false end
     if #ctx > CTX_MAX or not ctx:match("^[%w=,_ ]*$") then return false end

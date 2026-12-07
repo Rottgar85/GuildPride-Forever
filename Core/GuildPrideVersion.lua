@@ -17,6 +17,10 @@ local function Compare(a, b)
     if a1 ~= b1 then return a1 > b1 and 1 or -1 end
     if a2 ~= b2 then return a2 > b2 and 1 or -1 end
     if a3 ~= b3 then return a3 > b3 and 1 or -1 end
+    -- gleiche Nummer: die fertige Version ist neuer als jede Beta davon
+    local x, y = tonumber(tostring(a):match("%-beta(%d+)$")), tonumber(tostring(b):match("%-beta(%d+)$"))
+    x, y = x or math.huge, y or math.huge
+    if x ~= y then return x > y and 1 or -1 end
     return 0
 end
 ns.CompareVersion = Compare   -- 1: a neuer, -1: a älter, 0: gleich (GuildPridePlayers.lua)
@@ -25,9 +29,9 @@ ns.CompareVersion = Compare   -- 1: a neuer, -1: a älter, 0: gleich (GuildPride
 -- oder seit 2.33.1 auch von Spielern im offenen GuildPride-Kanal (GuildPridePlayers.lua)
 local warned = false
 function ns.NoteVersion(theirs)
-    -- Nur echte Versionsnummern ("1.12.3") annehmen: der Text landet im Chat
-    -- und in der Bildschirmwarnung, darf also keine Farb- oder Link-Codes enthalten
-    if type(theirs) ~= "string" or #theirs > 20 or not theirs:match("^%d+%.%d+[%.%d]*$") then return false end
+    if not ns.ValidVersion(theirs) then return false end
+    -- eine Beta ist nur für Beta-Nutzer ein Grund zum Aktualisieren
+    if theirs:find("-beta", 1, true) and not MY_VERSION:find("-beta", 1, true) then return true end
     if Compare(theirs, MY_VERSION) > 0 and not warned then
         warned = true
         local msg = (L["Neue GuildPride-Version verfügbar: |cff40ff40%s|r (du hast %s). Bitte aktualisieren!"]):format(theirs, MY_VERSION)

@@ -964,7 +964,7 @@ test("Übersetzungen: jeder Text im Code hat eine englische Fassung", function()
         local s = f:read("*a"); f:close()
         return s
     end
-    local loc = read("Core/GuildPrideLocale.lua")
+    local loc = read("Locale/GuildPrideLocale.lua")
     local keys = {}
     for k in loc:gmatch('%["(.-)"%]%s*=') do keys[k] = true end
     local missing = {}
@@ -1246,7 +1246,7 @@ end)
 test("Leistung: Messung zählt Zeit je Teil, nur während sie läuft", function()
     local oldProf, oldStack, t = debugprofilestop, debugstack, 0
     debugprofilestop = function() t = t + 2; return t end
-    debugstack = function() return "[Interface/AddOns/GuildPrideForever/Guild/GuildPrideRaid.lua]:12: in main chunk" end
+    debugstack = function() return "[Interface/AddOns/GuildPrideForever/Raid/GuildPrideRaid.lua]:12: in main chunk" end
     ns.Perf.Reset()
     local f = CreateFrame("Frame")
     ns.RegisterEvents(f, "GROUP_ROSTER_UPDATE")
@@ -1270,7 +1270,7 @@ end)
 test("Diagnose: geschützte Werte werden mit Stelle gezählt", function()
     local oldSecret, oldStack = issecretvalue, debugstack
     issecretvalue = function(v) return v == "geheim" end
-    debugstack = function() return "[Interface/AddOns/GuildPrideForever/Buffs/GuildPrideBuffs.lua]:42: in function <x>" end
+    debugstack = function() return "[Interface/AddOns/GuildPrideForever/Comfort/GuildPrideBuffs.lua]:42: in function <x>" end
     ns.ResetSecretHits()
     ns.IsSecret("offen"); ns.IsSecret("geheim"); ns.IsSecret("geheim"); ns.AnySecret(1, "geheim")
     local hits, total = ns.SecretHits()
@@ -1366,6 +1366,25 @@ test("Forever: wer geschützte Werte abfragt, prüft sie auch (Abklingzeiten, Bu
     eq(table.concat(bad, ", "), "")
 end)
 
+test("Beta: Versionen mit -betaN gelten; die fertige Version ist neuer; kein Hinweis an Nutzer ohne Beta", function()
+    local meta, slash = C_AddOns, SlashCmdList.GUILDPRIDE
+    C_AddOns = { GetAddOnMetadata = function() return "2.52.1" end }
+    W.Load("GuildPrideVersion.lua")
+    C_AddOns, SlashCmdList.GUILDPRIDE = meta, slash
+    eq(ns.ValidVersion("2.53.0"), true); eq(ns.ValidVersion("2.53.0-beta1"), true)
+    eq(ns.ValidVersion("2.53.0-boese"), false); eq(ns.ValidVersion("|cff2.53"), false); eq(ns.ValidVersion(nil), false)
+    eq(ns.CompareVersion("2.53.0-beta1", "2.52.1"), 1)
+    eq(ns.CompareVersion("2.53.0", "2.53.0-beta2"), 1)
+    eq(ns.CompareVersion("2.53.0-beta2", "2.53.0-beta1"), 1)
+    eq(ns.CompareVersion("2.53.0-beta1", "2.53.0-beta1"), 0)
+    local old, said = ns.Print, 0
+    ns.Print = function() said = said + 1 end
+    eq(ns.NoteVersion("99.0.0-beta1"), true)
+    eq(said, 0, "eine Beta ist für Nutzer der normalen Version keine neue Version")
+    ns.Print = old
+end)
+
+require("dungeons")(test, eq, W, ns)
 require("scales")(test, eq, W, ns)
 
 print(("\n%d bestanden, %d fehlgeschlagen"):format(passed, failed))

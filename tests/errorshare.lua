@@ -1,4 +1,4 @@
--- Tests: Fehler an den Entwickler senden (Core/GuildPrideErrorShare.lua)
+-- Tests: Fehler an den Entwickler senden (Dev/GuildPrideErrorShare.lua)
 local SEP = "\031"
 
 return function(test, eq, W, ns)
