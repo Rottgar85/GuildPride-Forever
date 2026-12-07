@@ -387,23 +387,38 @@ if ns.AddMapSource then
     end)
 end
 
--- Karte beim besten Lehrer öffnen und Wegpunkt setzen (TomTom, sonst Spiel-Wegpunkt)
+-- Wegpunkt setzen (TomTom, sonst Spiel-Wegpunkt)
+function N.Waypoint(map, x, y, title)
+    if TomTom and TomTom.AddWaypoint then
+        pcall(TomTom.AddWaypoint, TomTom, map, x, y, { title = title })
+    elseif C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates then
+        pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(map, x, y))
+        if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true) end
+    end
+end
+
+-- Weltkarte auf einer Karte öffnen (öffnet nur, schließt nie)
+function N.OpenMap(map)
+    if not WorldMapFrame or InCombatLockdown() then return end
+    if not WorldMapFrame:IsShown() and ToggleWorldMap then ToggleWorldMap() end
+    if map and WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, map) end
+end
+
+-- Name eines Gebiets (Kartennummer → Name in deiner Sprache)
+function N.ZoneName(map)
+    local info = map and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
+    local name = type(info) == "table" and info.name
+    return type(name) == "string" and name or "?"
+end
+
+-- Karte beim besten Lehrer öffnen und Wegpunkt setzen
 function N.ShowOnMap(line)
     N.SetLine(line)
     local n = N.Best(line)
     if not n then ns.Print(L["Für diesen Beruf kennt GuildPride keinen Lehrer deiner Fraktion."]); return false end
-    if TomTom and TomTom.AddWaypoint then
-        pcall(TomTom.AddWaypoint, TomTom, n.map, n.x, n.y, { title = n.name .. " (" .. (n.tag or "") .. ")" })
-    elseif C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates then
-        pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(n.map, n.x, n.y))
-        if C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true) end
-    end
-    if WorldMapFrame then
-        if not WorldMapFrame:IsShown() and ToggleWorldMap then ToggleWorldMap() end
-        if WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, n.map) end
-    end
-    local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(n.map)
-    ns.Print((L["Lehrer: %s (%s) – %s %.1f, %.1f"]):format(n.name, n.tag or "", info and info.name or "?", n.x * 100, n.y * 100))
+    N.Waypoint(n.map, n.x, n.y, n.name .. " (" .. (n.tag or "") .. ")")
+    N.OpenMap(n.map)
+    ns.Print((L["Lehrer: %s (%s) – %s %.1f, %.1f"]):format(n.name, n.tag or "", N.ZoneName(n.map), n.x * 100, n.y * 100))
     return true
 end
 

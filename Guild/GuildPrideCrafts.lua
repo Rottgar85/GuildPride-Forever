@@ -201,6 +201,7 @@ ns.On("CRF", function(payload, sender)
     local rec, links = {}, {}
     for _, p in ipairs(profs) do rec[p.n] = old[p.n]; links[p.n] = e and e.links and e.links[p.n] end
     DB()[sender] = { v = ver, profs = profs, rec = rec, links = links }
+    Crafts.ForgetWho()
     -- Neuerer Stand: Rezepte gezielt nachfragen (einmal je Version), außer sie
     -- kommen ohnehin gleich hinterher (Rundsendung nach einer Änderung)
     if askedRecipes[sender] ~= ver then
@@ -233,6 +234,7 @@ ns.On("CRR", function(payload, sender)
     e.links = e.links or {}
     e.links[prof] = LinkData(link)   -- nur gültige Berufs-Links
     e.got = true
+    Crafts.ForgetWho()
     if ns.RefreshUI then ns.RefreshUI() end
 end)
 
@@ -296,6 +298,31 @@ function Crafts.Search(text)
     end)
     return rows
 end
+
+-- Wer in der Gilde kann ein Rezept (Zauber-ID)? { Name, … } ohne dich, sortiert.
+-- Verzeichnis Rezept → Namen, höchstens alle 10 s neu gebaut (Tooltips fragen oft).
+local whoIndex, whoBuilt = nil, -100
+function Crafts.WhoKnows(id)
+    if not id then return {} end
+    if not whoIndex or GetTime() - whoBuilt > 10 then
+        whoIndex, whoBuilt = {}, GetTime()
+        local me = Me()
+        for name, e in pairs(DB()) do
+            if name ~= me and type(e) == "table" and type(e.rec) == "table" and ns.IsGuildMember(name) then
+                for _, ids in pairs(e.rec) do
+                    for _, rid in ipairs(type(ids) == "table" and ids or {}) do
+                        local list = whoIndex[rid]
+                        if not list then list = {}; whoIndex[rid] = list end
+                        list[#list + 1] = name
+                    end
+                end
+            end
+        end
+        for _, list in pairs(whoIndex) do table.sort(list) end
+    end
+    return whoIndex[id] or {}
+end
+function Crafts.ForgetWho() whoIndex = nil end
 
 -- Berufssymbol: mitgeschickt, sonst nach dem Namen (deutsch/englisch)
 local ICON_BY_NAME = {

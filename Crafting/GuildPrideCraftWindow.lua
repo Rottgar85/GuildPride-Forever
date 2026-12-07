@@ -48,6 +48,16 @@ function W.ProfList()
     return out
 end
 
+-- Kurz, woher der Bauplan kommt: „Bauplan: Händler Pexmit (Tanaris)“
+function W.SourceNote(line, s)
+    local Src = ns.CraftSource
+    local list = Src and Src.For(line, s) or {}
+    if #list == 0 then return (L["Bauplan beim Händler: %s"]):format(s.vendor or "?") end
+    local parts = {}
+    for i = 1, math.min(2, #list) do parts[#parts + 1] = Src.Text(list[i]) end
+    return (L["Bauplan – %s"]):format(table.concat(parts, " · ")) .. (#list > 2 and (" (+" .. (#list - 2) .. ")") or "")
+end
+
 -- Zeilen des Guides: { step, current, done, text }
 function W.GuideLines(line)
     local skill = Craft.Skill(line) or 0
@@ -70,7 +80,7 @@ function W.GuideLines(line)
         elseif s.spell and Craft.InGame(line, s.spell) == false then
             note = "  |cffff6060" .. L["(nicht in deinem Spiel)"] .. "|r"
         elseif s.pattern then
-            note = "  |cff8899aa" .. (L["Bauplan beim Händler: %s"]):format(s.vendor or "?") .. "|r"
+            note = "  |cff8899aa" .. W.SourceNote(line, s) .. "|r"
         end
         out[#out + 1] = {
             step = s, current = (i == cur), done = done,
@@ -302,13 +312,26 @@ local function StepTooltip(owner, s)
         else
             GameTooltip:AddLine(L["Zutaten unbekannt – Berufsfenster einmal öffnen."], 0.7, 0.7, 0.7, true)
         end
+        GameTooltip:AddLine(" ")
         if s.pattern then
-            GameTooltip:AddLine(" ")
             GameTooltip:AddLine((L["Bauplan: %s"]):format(Craft.ItemName(s.pattern)), 0.6, 0.8, 1, true)
+        end
+        local Src = ns.CraftSource
+        local srcs = Src and selLine and Src.For(selLine, s) or {}
+        if #srcs > 0 then
+            GameTooltip:AddLine(L["Bezugsquelle"], 1, 0.82, 0)
+            for _, src in ipairs(srcs) do
+                GameTooltip:AddLine("  " .. Src.Text(src) .. ((src.map or src.place) and "" or ("  |cff888888" .. L["(Ort unbekannt)"] .. "|r")), 0.6, 0.8, 1, true)
+            end
+        elseif s.pattern then
             GameTooltip:AddLine((L["Händler: %s"]):format(s.vendor or "?"), 0.6, 0.8, 1, true)
         end
+        local guild = ns.CraftAsk and ns.CraftAsk.WhoText and ns.CraftAsk.WhoText(s.spell)
+        if guild then
+            GameTooltip:AddLine((L["In der Gilde kann es: %s"]):format(guild), 0.25, 1, 0.25, true)
+        end
         GameTooltip:AddLine(" ")
-        GameTooltip:AddLine(L["Klick: im Berufsfenster wählen · Umschalt+Klick: tracken · Rechtsklick: abhaken"], 0.6, 0.6, 0.6, true)
+        GameTooltip:AddLine(L["Klick: im Berufsfenster wählen · Strg+Klick: Bezugsquelle auf der Karte · Umschalt+Klick: tracken · Rechtsklick: abhaken"], 0.6, 0.6, 0.6, true)
     else
         GameTooltip:AddLine(s.text or "", 1, 1, 1, true)
     end
@@ -522,6 +545,13 @@ local function Build()
     win.now.title = win.now:CreateFontString(nil, "OVERLAY", "GPFont_TextBold")
     win.now.title:SetPoint("TOPLEFT", 12, -8)
     win.now.title:SetText(L["Als Nächstes"])
+    win.now.where = Button(win.now, L["Auf der Karte"], 110, function()
+        local l = selLine and W.NowLines(selLine)[1]
+        if l and l.step and ns.CraftSource then ns.CraftSource.Show(selLine, l.step) end
+    end)
+    win.now.where:SetHeight(18)
+    win.now.where:SetPoint("TOPRIGHT", -8, -5)
+    Tip(win.now.where, L["Auf der Karte"], L["Zeigt, wo es das Rezept gibt – beim Lehrer, beim Händler oder als Beute von Gegnern – und setzt einen Wegpunkt."])
     win.now.lines = {}
     for i = 1, 4 do
         local t = win.now:CreateFontString(nil, "OVERLAY", i == 1 and "GPFont_Text" or "GPFont_TextSmall")
@@ -532,7 +562,7 @@ local function Build()
     win.listTitle = win:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
     win.listTitle:SetPoint("TOPLEFT", X0, -278); win.listTitle:SetPoint("RIGHT", -16, 0)
     win.listTitle:SetJustifyH("LEFT")
-    win.listTitle:SetText(L["Der Weg bis 300 · Klick: Rezept wählen · Umschalt+Klick: tracken · Rechtsklick: abhaken"])
+    win.listTitle:SetText(L["Der Weg bis 300 · Klick: Rezept wählen · Strg+Klick: auf der Karte · Umschalt+Klick: tracken · Rechtsklick: abhaken"])
 
     -- Suche (Rezepte, Gilde)
     win.search = CreateFrame("EditBox", nil, win, "InputBoxTemplate")
@@ -623,6 +653,13 @@ end
 
 function W.RowClick(l)
     if not l then return end
+    local Src = ns.CraftSource
+    if IsControlKeyDown() and Src and selLine then
+        local s = l.step or (l.recipe and Src.StepFor(selLine, l.recipe))
+        if s and s.spell then Src.Show(selLine, s)
+        else ns.Print(L["Für diesen Schritt kennt GuildPride keine Bezugsquelle."]) end
+        return
+    end
     if l.profit or l.recipe then
         local id = l.profit and l.profit.id or l.recipe
         if IsShiftKeyDown() and ns.CraftTrack then
@@ -643,6 +680,9 @@ function W.RowClick(l)
             ns.Print((L["%s ×%d im Tracker."]):format(Craft.RecipeName(s.spell), n))
         elseif Craft.OpenLine() == selLine then
             if ns.CraftCard and ns.CraftCard.Pick then ns.CraftCard.Pick(s.spell) else Craft.SelectRecipe(s.spell) end
+        elseif Src then
+            -- Berufsfenster zu: zeigen, wo es das Rezept gibt
+            Src.Show(selLine, s)
         else
             ns.Print(L["Öffne erst das Berufsfenster dieses Berufs."])
         end
@@ -800,6 +840,7 @@ local function RefreshHead()
         local l = now[i]
         t:SetText(l and (Icon(W.RowIcon(l)) .. (l.text:gsub("^%s+", ""))) or "")
     end
+    win.now.where:SetShown(#now > 0 and now[1].step and now[1].step.spell ~= nil)
     if #now > 4 then win.now.lines[4]:SetText("|cffaaaaaa" .. (L["… und %d weitere Zutaten (Maus über den Schritt)"]):format(#now - 3) .. "|r") end
     if not skill then
         win.now.lines[1]:SetText("|cffaaaaaa" .. L["Diesen Beruf hast du nicht – hier siehst du trotzdem den ganzen Weg."] .. "|r")

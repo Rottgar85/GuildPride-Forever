@@ -1,5 +1,19 @@
 # GuildPride Changelog
 
+## 2.52.0
+
+**Deutsch**
+- Handwerk: Zu jedem vorgeschlagenen Rezept steht, wo es es gibt: beim Lehrer oder beim Händler mit Gebiet (z. B. „Bauplan – Händler: Darnall (Mondlichtung)“), nur Händler deiner Fraktion. **Strg+Klick** auf einen Schritt (oder ein Klick, wenn das Berufsfenster zu ist) öffnet die Weltkarte dort, markiert die Stelle und setzt einen Wegpunkt; dazu gibt es den Knopf **Auf der Karte** im Kasten „Als Nächstes“. Alle Baupläne der Routen haben feste Händler-Standorte, auch Pexmit und Mishta
+- Handwerk: Die Tooltips von Rezepten im Handwerk-Fenster und von Bauplänen nennen jetzt, wer in der Gilde das Rezept schon kann (aus dem Handwerker-Verzeichnis und den Antworten auf „Gilde fragen“)
+- Angeln: Die Angel-Leiste zeigt „Hier beißen: …“ für dein Gebiet. Neu ist **Wo beißt was?** (Knopf an der Leiste oder `/gp fische`): alle Fische mit ihren Gebieten, ein Klick zeigt die Gebiete auf der Karte. Der Tooltip eines Fischs nennt die Gebiete, Fische nur bei Nacht, Tag, im Winter, im Sommer oder aus Schwärmen sind markiert. Jeder Fang merkt sich sein Gebiet
+- Nach dem Update das Spiel einmal neu starten (neue Datei), `/reload` reicht nicht
+
+**English**
+- Crafting: every suggested recipe shows where to get it: the trainer, or the vendor with zone (e.g. "Pattern – Vendor: Darnall (Moonglade)"), only vendors of your faction. **Ctrl-click** a step (or click it while the profession window is closed) to open the world map there, mark the spot and set a waypoint; the **On the map** button in the "Up next" box does the same. All patterns of the routes have fixed vendor locations, including Pexmit and Mishta
+- Crafting: tooltips of recipes in the crafting window and of patterns now name guild members who already know the recipe (from the crafter directory and answers to "Ask the guild")
+- Fishing: the fishing bar shows "Biting here: …" for your zone. New **Where do they bite?** (button on the bar or `/gp fische`): all fish with their zones, a click shows the zones on the map. A fish's tooltip names its zones; night, day, winter, summer and school-only fish are marked. Every catch remembers its zone
+- Restart the game once after the update (new file), `/reload` is not enough
+
 ## 2.51.2
 
 **Deutsch**

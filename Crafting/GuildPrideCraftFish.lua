@@ -95,11 +95,269 @@ function F.FromFishing()
     return GetTime() <= F.fishUntil
 end
 
-function F.Record(id, count)
+function F.Record(id, count, map)
     count = count or 1
     F.session[id] = (F.session[id] or 0) + count
     local s = Stats()
     s.total[id] = (s.total[id] or 0) + count
+    -- wo es gebissen hat (für „Wo beißt was?“)
+    if type(map) == "number" then
+        s.where = type(s.where) == "table" and s.where or {}
+        local w = type(s.where[id]) == "table" and s.where[id] or {}
+        s.where[id] = w
+        w[map] = (w[map] or 0) + count
+    end
+end
+
+---------------------------------------------------------------------
+-- Wo beißt was? Feste Liste plus das, was du selbst schon gefangen hast.
+-- F.ZONES[itemID] = { Karten-IDs (häufigstes Gebiet zuerst) …, ord = Reihenfolge (grob nach Fertigkeit),
+--                     note = "night"/"day"/"pool"/"winter"/"summer" }
+-- Quelle: Wowhead Classic „Geangelt in“ (Stand 07.12.2026), Gebiete ab 1 % Anteil, höchstens 8,
+-- ohne Schlachtfelder. Eigene Zusammenstellung.
+---------------------------------------------------------------------
+F.ZONES = {
+    [6291] = { 1426, 1412, 1429, 1420, 1438, 1411, 1431, 1453, ord = 1 },   -- Raw Brilliant Smallfish
+    [6303] = { 1411, 1438, 1436, 1439, 1421, 1413, 1420, ord = 2 },   -- Raw Slitherskin Mackerel
+    [6289] = { 1456, 1453, 1457, 1454, 1458, 1412, 1426, 1429, ord = 3 },   -- Raw Longjaw Mud Snapper
+    [6317] = { 1432, ord = 4 },   -- Raw Loch Frenzy
+    [6358] = { 1436, 1421, 1437, 1413, 1439, 1424, 1434, 1443, ord = 5 },   -- Oily Blackmouth
+    [6361] = { 1437, 1436, 1440, 1439, 1421, 1424, 1413, ord = 6 },   -- Raw Rainbow Fin Albacore
+    [6522] = { 1413, 1419, 1458, ord = 7 },   -- Deviate Fish
+    [21071] = { 1424, 1432, 1442, 1440, 1421, ord = 8 },   -- Raw Sagefish
+    [6308] = { 1433, 1442, 1431, 1440, 1441, 1417, 1454, 1457, ord = 9 },   -- Raw Bristle Whisker Catfish
+    [6362] = { 1435, 1445, 1434, 1443, 1417, 1446, 1425, 1420, ord = 10 },   -- Raw Rockscale Cod
+    [6359] = { 1434, 1437, 1443, 1446, 1424, 1445, 1435, 1442, ord = 11 },   -- Firefin Snapper
+    [8365] = { 1441, 1417, 1443, 1445, 1416, 1449, 1422, 1450, ord = 12 },   -- Raw Mithril Head Trout
+    [21153] = { 1416, 1434, ord = 13 },   -- Raw Greater Sagefish
+    [4603] = { 1446, 1425, 1435, 1447, 1445, 1444, 1434, 1443, ord = 14 },   -- Raw Spotted Yellowtail
+    [13754] = { 1446, 1425, 1447, 1444, ord = 15 },   -- Raw Glossy Mightfish
+    [13758] = { 1448, 1422, 1450, 1449, 1444, 1425, 1423, 1452, ord = 16 },   -- Raw Redgill
+    [13759] = { 1450, 1449, 1422, 1452, 1423, 1430, 1448, 1444, ord = 17, note = "night" },   -- Raw Nightfin Snapper
+    [13760] = { 1451, 1423, 1430, 1452, 1448, 1428, 1422, 1449, ord = 18, note = "day" },   -- Raw Sunscale Salmon
+    [13889] = { 1430, 1452, 1423, 1451, 1428, 1431, 1419, ord = 19 },   -- Raw Whitescale Salmon
+    [13757] = { 1451, 1428, 1430, 1423, 1452, 1458, 1448, 1431, ord = 20 },   -- Lightning Eel
+    [13755] = { 1447, 1446, 1425, 1444, ord = 21, note = "winter" },   -- Winter Squid
+    [13756] = { 1423, 1425, 1446, 1447, ord = 22, note = "summer" },   -- Raw Summer Bass
+    [13422] = { 1446, 1447, 1423, 1425, 1444, 1434, ord = 23, note = "pool" },   -- Stonescale Eel
+    [13888] = { 1423, 1447, ord = 24 },   -- Darkclaw Lobster
+    [13893] = { 1423, 1447, ord = 25 },   -- Large Raw Mightfish
+}
+F.NOTES = { night = L["nur nachts"], day = L["nur tagsüber"], pool = L["nur aus Fischschwärmen"],
+            winter = L["nur im Winter"], summer = L["nur im Sommer"] }
+
+local function IsFishItem(id)
+    if F.ZONES[id] then return true end
+    local w = Stats().where
+    return type(w) == "table" and type(w[id]) == "table"
+end
+F.IsFish = IsFishItem
+
+-- Gebiete eines Fischs: { { map, caught = n } }, eigene Fänge zuerst, dann die feste Liste
+function F.ZonesOf(id)
+    local out, seen = {}, {}
+    local w = Stats().where
+    local mine = type(w) == "table" and type(w[id]) == "table" and w[id] or {}
+    for map, n in pairs(mine) do
+        if type(map) == "number" then out[#out + 1] = { map = map, caught = n }; seen[map] = true end
+    end
+    table.sort(out, function(a, b) return a.caught > b.caught end)
+    for _, map in ipairs(F.ZONES[id] or {}) do
+        if not seen[map] then out[#out + 1] = { map = map, caught = 0 }; seen[map] = true end
+    end
+    return out
+end
+
+-- Reihenfolge der Liste (grob nach Fertigkeit), selbst gefangene unbekannte Fische ans Ende
+function F.ByOrder(a, b)
+    local sa, sb = (F.ZONES[a] or {}).ord or 999, (F.ZONES[b] or {}).ord or 999
+    if sa ~= sb then return sa < sb end
+    return a < b
+end
+
+-- Fische in einem Gebiet: { itemID … }, grob nach Fertigkeit
+function F.Here(map)
+    local out, seen = {}, {}
+    if not map then return out end
+    for id, z in pairs(F.ZONES) do
+        for _, m in ipairs(z) do if m == map then out[#out + 1] = id; seen[id] = true; break end end
+    end
+    local w = Stats().where
+    for id, maps in pairs(type(w) == "table" and w or {}) do
+        if not seen[id] and type(maps) == "table" and maps[map] then out[#out + 1] = id; seen[id] = true end
+    end
+    table.sort(out, F.ByOrder)
+    return out
+end
+
+-- Alle bekannten Fische: { itemID … }
+function F.AllFish()
+    local out, seen = {}, {}
+    for id in pairs(F.ZONES) do out[#out + 1] = id; seen[id] = true end
+    local w = Stats().where
+    for id in pairs(type(w) == "table" and w or {}) do
+        if not seen[id] and type(id) == "number" then out[#out + 1] = id end
+    end
+    table.sort(out, F.ByOrder)
+    return out
+end
+
+local function ZoneName(map) return ns.CraftNPC and ns.CraftNPC.ZoneName(map) or tostring(map) end
+
+-- Name eines Fischs. Kennt das Spiel ihn noch nicht (nie in der Tasche gehabt), fordern wir die
+-- Daten an; GET_ITEM_INFO_RECEIVED frischt danach Liste und Leiste auf.
+F.pending = {}
+local function RequestItem(id)
+    if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+end
+function F.Name(id)
+    local n = Craft.ItemName(id)
+    if type(n) == "string" and n:sub(1, 1) ~= "#" then return n end
+    F.pending[id] = true
+    RequestItem(id)
+    return "|cff888888" .. L["(lädt …)"] .. "|r"
+end
+
+-- Alle Fische der Liste vorab anfordern (nach dem Einloggen, damit die Namen bereit sind)
+function F.Preload()
+    for id in pairs(F.ZONES) do
+        local n = Craft.ItemName(id)
+        if not (type(n) == "string" and n:sub(1, 1) ~= "#") then F.pending[id] = true; RequestItem(id) end
+    end
+end
+
+-- Daten eines angeforderten Fischs sind da: was ihn zeigt, neu zeichnen
+function F.OnItemInfo(id)
+    if not (id and F.pending[id]) then return false end
+    F.pending[id] = nil
+    ns.Debounce("fishNames", 0.3, function()
+        if F.ListShown() then F.ShowList() end
+        F.Refresh()
+    end)
+    return true
+end
+
+-- „Westfall, Dunkelküste (+2)“
+function F.ZoneText(id, max)
+    max = max or 3
+    local names = {}
+    local zones = F.ZonesOf(id)
+    for i = 1, math.min(max, #zones) do names[#names + 1] = ZoneName(zones[i].map) end
+    local text = table.concat(names, ", ")
+    if #zones > max then text = text .. (" (+%d)"):format(#zones - max) end
+    return text
+end
+
+function F.NoteText(id)
+    local z = F.ZONES[id]
+    local key = z and z.note
+    return key and F.NOTES[key] or nil
+end
+
+-- Karte: Gebiete des gewählten Fischs markieren (Punkt in der Gebietsmitte)
+F.mapFish = nil
+if ns.AddMapSource then
+    ns.AddMapSource(function(shown)
+        local list = {}
+        local id = F.mapFish
+        if not (id and shown) then return list end
+        local Translate = ns.Zettel and ns.Zettel.Translate
+        local icon = ns.Craft and ns.Craft.ItemIcon and ns.Craft.ItemIcon(id) or "Interface\\Icons\\INV_Misc_Fish_02"
+        for _, z in ipairs(F.ZonesOf(id)) do
+            local x, y
+            if z.map == shown then x, y = 0.5, 0.5 elseif Translate then x, y = Translate(z.map, 0.5, 0.5, shown) end
+            if x then
+                list[#list + 1] = { x = x, y = y, tex = icon, size = 24, ring = true, glow = z.caught > 0,
+                    enter = function(pin)
+                        GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
+                        GameTooltip:AddLine(F.Name(id), 1, 0.82, 0)
+                        GameTooltip:AddLine(ZoneName(z.map), 1, 1, 1)
+                        if z.caught > 0 then GameTooltip:AddLine((L["Hier schon %d gefangen"]):format(z.caught), 0.25, 1, 0.25) end
+                        local note = F.NoteText(id)
+                        if note then GameTooltip:AddLine(note, 1, 0.6, 0.2) end
+                        GameTooltip:Show()
+                    end }
+            end
+        end
+        return list
+    end)
+end
+
+-- Fisch auf der Karte zeigen: Kontinent mit allen Gebieten (oder dein Gebiet, wenn er hier beißt)
+function F.ShowFish(id)
+    local zones = F.ZonesOf(id)
+    if #zones == 0 then ns.Print(L["Für diesen Fisch kennt GuildPride noch kein Gebiet."]); return false end
+    F.mapFish = id
+    local here = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local target = zones[1].map
+    for _, z in ipairs(zones) do if z.map == here then target = here end end
+    local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(target)
+    local parent = type(info) == "table" and type(info.parentMapID) == "number" and info.parentMapID or nil
+    if target ~= here and parent and parent > 0 then target = parent end
+    if ns.CraftNPC then ns.CraftNPC.OpenMap(target) end
+    if ns.RefreshMapPins then ns.RefreshMapPins(true) end
+    ns.Print(F.Name(id) .. ": " .. F.ZoneText(id, 8))
+    return true
+end
+
+-- Liste „Wo beißt was?“
+local fishWin
+function F.ListLines()
+    local lines, ids = {}, {}
+    local here = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local hereSet = {}
+    for _, id in ipairs(F.Here(here)) do hereSet[id] = true end
+    for _, id in ipairs(F.AllFish()) do
+        local note = F.NoteText(id)
+        local caught = Stats().total[id] or 0
+        lines[#lines + 1] = ("%s%s|r  |cffaaaaaa%s|r%s%s"):format(hereSet[id] and "|cff40ff40" or "|cffffffff",
+            F.Name(id), F.ZoneText(id, 4), note and ("  |cffff9933" .. note .. "|r") or "",
+            caught > 0 and ("  |cff777777" .. (L["%d gefangen"]):format(caught) .. "|r") or "")
+        ids[#ids + 1] = id
+    end
+    return lines, ids
+end
+
+function F.ListShown() return fishWin ~= nil and fishWin:IsShown() end
+
+function F.ShowList()
+    if not fishWin then
+        fishWin = ns.ListWindow({ name = "GuildPrideFishWhere", title = L["Wo beißt was?"],
+            sub = L["Grün: beißt in deinem Gebiet · Klick: Gebiete auf der Karte"], rows = 16, width = 560,
+            empty = L["Noch keine Fische bekannt – angle einfach, GuildPride merkt sich, wo was beißt."] })
+        for i, r in ipairs(fishWin.rows) do
+            r:EnableMouse(true)
+            r:SetScript("OnMouseUp", function()
+                local id = fishWin.ids and fishWin.ids[i + fishWin.offset]
+                if id then F.ShowFish(id) end
+            end)
+            r:SetScript("OnEnter", function(self)
+                local id = fishWin.ids and fishWin.ids[i + fishWin.offset]
+                if not id then return end
+                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                if GameTooltip.SetItemByID then GameTooltip:SetItemByID(id) else GameTooltip:SetHyperlink("item:" .. id) end
+                GameTooltip:Show()
+            end)
+            r:SetScript("OnLeave", GameTooltip_Hide)
+        end
+    end
+    local lines, ids = F.ListLines()
+    fishWin.ids = ids
+    fishWin:SetLines(lines)
+    fishWin:Show()
+end
+
+if ns.Command then ns.Command({ "fische", "fish" }, function() F.ShowList() end) end
+
+-- Tooltip eines Fischs: wo er beißt
+if ns.Tip and ns.Tip.Add then
+    ns.Tip.Add(35, function(ctx)
+        if not (Opt() and ctx.id and IsFishItem(ctx.id)) then return nil end
+        local text = F.ZoneText(ctx.id, 4)
+        if text == "" then return nil end
+        local note = F.NoteText(ctx.id)
+        return { { "|cff8899aa" .. (L["Angeln: %s"]):format(text) .. (note and (" – " .. note) or "") .. "|r" } }
+    end)
 end
 
 -- Zaubername „Angeln“: aus deinem Beruf (sicher in deiner Sprache), sonst über die Zauber-ID
@@ -240,7 +498,7 @@ F.Capture = Capture
 local function Build()
     if bar or InCombatLockdown() then return end
     bar = CreateFrame("Frame", "GuildPrideFishBar", UIParent, "BackdropTemplate")
-    bar:SetSize(340, 58)
+    bar:SetSize(440, 74)
     bar:SetFrameStrata("MEDIUM")
     bar:SetClampedToScreen(true)
     bar:EnableMouse(true)
@@ -294,10 +552,38 @@ local function Build()
     key:SetScript("OnLeave", GameTooltip_Hide)
     bar.key = key
 
+    local where = CreateFrame("Button", nil, bar, "UIPanelButtonTemplate")
+    where:SetSize(96, 22); where:SetPoint("LEFT", key, "RIGHT", 6, 0)
+    where:SetText(L["Wo beißt was?"])
+    where:SetScript("OnClick", function() F.ShowList() end)
+    where:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(L["Wo beißt was?"])
+        GameTooltip:AddLine(L["Alle Fische mit ihren Gebieten. Klick auf einen Fisch zeigt die Gebiete auf der Karte. Was du selbst fängst, merkt sich GuildPride mit Gebiet."], 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    where:SetScript("OnLeave", GameTooltip_Hide)
+    bar.where = where
+
     bar.text = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     bar.text:SetPoint("TOPLEFT", 10, -8); bar.text:SetPoint("RIGHT", -10, 0)
     bar.text:SetJustifyH("LEFT"); bar.text:SetWordWrap(false)
+    bar.here = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    bar.here:SetPoint("TOPLEFT", 10, -25); bar.here:SetPoint("RIGHT", -10, 0)
+    bar.here:SetJustifyH("LEFT"); bar.here:SetWordWrap(false)
     bar:Hide()
+end
+
+-- „Hier beißen: Brassbarbe, Schlammschnapper …“ (grau: nur zu bestimmten Zeiten oder aus Schwärmen)
+function F.HereText()
+    local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    local ids = F.Here(map)
+    if #ids == 0 then return "|cff888888" .. L["Hier beißen: noch unbekannt"] .. "|r" end
+    local names = {}
+    for i = 1, math.min(5, #ids) do
+        names[#names + 1] = (F.NoteText(ids[i]) and "|cff888888" or "|cffffffff") .. F.Name(ids[i]) .. "|r"
+    end
+    return "|cffffd100" .. L["Hier beißen:"] .. "|r " .. table.concat(names, ", ") .. (#ids > 5 and (" (+" .. (#ids - 5) .. ")") or "")
 end
 
 function F.Refresh()
@@ -310,6 +596,7 @@ function F.Refresh()
         skill and (skill .. "/" .. (max or 0)) or "?",
         lure and ("|cff40ff40" .. L["Köder drauf"] .. "|r") or ("|cffff8040" .. L["kein Köder"] .. "|r"),
         (L["Fang %d (≈ %s)"]):format(n, money(value))))
+    bar.here:SetText(F.HereText())
     if not InCombatLockdown() then
         bar.cast:SetAttribute("spell", F.SpellName())
         local id = F.BestLure()
@@ -331,8 +618,10 @@ local stopToken = 0
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, "PLAYER_LOGIN", "PLAYER_EQUIPMENT_CHANGED", "UNIT_INVENTORY_CHANGED", "PLAYER_REGEN_ENABLED",
     "PLAYER_REGEN_DISABLED", "CHAT_MSG_LOOT", "BAG_UPDATE_DELAYED", "UNIT_SPELLCAST_CHANNEL_START",
-    "UNIT_SPELLCAST_CHANNEL_STOP")
+    "UNIT_SPELLCAST_CHANNEL_STOP", "ZONE_CHANGED_NEW_AREA", "GET_ITEM_INFO_RECEIVED")
 ev:SetScript("OnEvent", function(_, event, arg, _, spellID)
+    if event == "GET_ITEM_INFO_RECEIVED" then F.OnItemInfo(tonumber(arg)); return end
+    if event == "PLAYER_LOGIN" then C_Timer.After(5, function() ns.Try(F.Preload) end) end
     -- Angel-Zeitfenster merken (unabhängig von Leiste und Taste)
     if arg == "player" and event == "UNIT_SPELLCAST_CHANNEL_START" and F.IsFishing(spellID) then
         F.fishUntil = GetTime() + 40
@@ -365,7 +654,8 @@ ev:SetScript("OnEvent", function(_, event, arg, _, spellID)
     elseif event == "CHAT_MSG_LOOT" then
         if F.FromFishing() then
             local id, qty = F.ParseLoot(arg)
-            if id then F.Record(id, qty); F.Refresh() end
+            local map = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+            if id then F.Record(id, qty, type(map) == "number" and map or nil); F.Refresh() end
         end
     elseif event == "UNIT_INVENTORY_CHANGED" and arg ~= "player" then
         return

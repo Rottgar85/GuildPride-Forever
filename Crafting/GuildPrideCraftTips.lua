@@ -123,6 +123,12 @@ ns.Tip.Add(10, function(ctx)
             out[1] = { "|cffffd100" .. G.Name(line) .. "|r" }
             for _, l in ipairs(lines) do out[#out + 1] = { "  " .. l[1], l[2] } end
         end
+        -- wer in der Gilde das Rezept schon kann
+        local guild = recipe and ns.CraftAsk and ns.CraftAsk.WhoText and ns.CraftAsk.WhoText(recipe)
+        if guild then
+            if #out == 0 then out[1] = { "|cffffd100" .. G.Name(line) .. "|r" } end
+            out[#out + 1] = { "  |cff40ff40" .. (L["In der Gilde kann es: %s"]):format(guild) .. "|r" }
+        end
         -- was das Ergebnis wert ist
         local X = ns.CraftExtras
         local v = recipe and X and X.RecipeProfit(recipe)

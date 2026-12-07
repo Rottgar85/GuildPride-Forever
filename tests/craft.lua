@@ -333,6 +333,41 @@ return function(test, eq, W, ns)
     W.Load("GuildPrideCraftAsk.lua")
     local Mats, Bank, Mini, Ask = ns.CraftMats, ns.CraftBank, ns.CraftMini, ns.CraftAsk
 
+    test("Handwerk: Rezept-Tooltip nennt, wer es in der Gilde kann (Verzeichnis und Antworten)", function()
+        local db = ns.GuildTable("crafts")
+        local saved, oldMember, oldAns = {}, ns.IsGuildMember, GuildPrideDB.craftAsk
+        for k, v in pairs(db) do saved[k] = v end
+        wipe(db)
+        ns.IsGuildMember = function(n) return n ~= "Fremd" end
+        db["Bert"] = { v = 1, profs = { { n = "Schmiedekunst", l = 200, m = 225 } }, rec = { Schmiedekunst = { 2660, 3320 } } }
+        db["Anna"] = { v = 1, profs = { { n = "Schmiedekunst", l = 100, m = 150 } }, rec = { Schmiedekunst = { 2660 } } }
+        db["Fremd"] = { v = 1, profs = {}, rec = { Schmiedekunst = { 2660 } } }
+        db[Craft.Me()] = { v = 1, profs = {}, rec = { Schmiedekunst = { 2660 } } }
+        ns.Crafts.ForgetWho()
+        local who = ns.Crafts.WhoKnows(2660)
+        eq(#who, 2, "ohne dich und Nicht-Mitglieder"); eq(who[1], "Anna"); eq(who[2], "Bert")
+        eq(#ns.Crafts.WhoKnows(999), 0)
+        -- gemerkte Antwort von „Gilde fragen“: Twink kommt dazu, doppelter Name nicht
+        GuildPrideDB.craftAsk = { { q = "kup", who = "Bert", char = "Bert", id = 2660, t = 1 },
+                                  { q = "kup", who = "Cleo", char = "Cleotwink", id = 2660, t = 2 },
+                                  { q = "kup", who = "Twink", char = "Twink", id = 2660, t = 3 } }
+        local list = Ask.WhoKnows(2660)
+        eq(#list, 3, "Anna, Bert, Cleo (Twink) – eigener Twink nicht")
+        eq(list[3].name, "Cleo"); eq(list[3].char, "Cleotwink")
+        local text = Ask.WhoText(2660, 2)
+        eq(text:find("Anna", 1, true) ~= nil, true); eq(text:find("(+1)", 1, true) ~= nil, true)
+        eq(Ask.WhoText(999), nil)
+        -- neue Daten: Verzeichnis neu
+        db["Dora"] = { v = 1, profs = {}, rec = { Schmiedekunst = { 3320 } } }
+        eq(#ns.Crafts.WhoKnows(3320), 1, "noch zwischengespeichert")
+        ns.Crafts.ForgetWho()
+        eq(#ns.Crafts.WhoKnows(3320), 2)
+        wipe(db)
+        for k, v in pairs(saved) do db[k] = v end
+        ns.IsGuildMember, GuildPrideDB.craftAsk = oldMember, oldAns
+        ns.Crafts.ForgetWho()
+    end)
+
     test("Handwerk: Herkunft der Materialien", function()
         eq(Mats.Origin(2835) ~= nil, true, "Grober Stein")
         eq(Mats.Origin(2447):find("1+", 1, true) ~= nil, true, "Kraut mit Stufe")
@@ -499,6 +534,77 @@ return function(test, eq, W, ns)
         for _, line in ipairs(G.ORDER) do eq(#(NPC.TRAINERS[line] or {}) > 0, true, G.Name(line) .. " hat Lehrer") end
     end)
 
+    W.Load("GuildPrideCraftSources.lua")
+    local Src = ns.CraftSource
+
+    test("Handwerk: Bezugsquelle je Schritt – Lehrer, Händler nach Fraktion, gelernter Ort, Drop", function()
+        local v = Src.VendorNames("Ulthir (A) / Algernon (H)")
+        eq(#v, 2); eq(v[1].name, "Ulthir"); eq(v[1].fac, "A"); eq(v[2].name, "Algernon"); eq(v[2].fac, "H")
+        eq(Src.VendorNames("Pexmit")[1].fac, nil)
+        -- Rezept ohne Bauplan: Lehrer
+        local list = Src.For(164, { spell = 2660, from = 1, to = 30 }, "A")
+        eq(#list, 1); eq(list[1].kind, "trainer"); eq(type(list[1].map), "number")
+        -- Bauplan mit zwei Händlern: nur der eigenen Fraktion
+        local step = { spell = 17553, pattern = 13477, vendor = "Ulthir (A) / Algernon (H)" }
+        list = Src.For(171, step, "A")
+        eq(#list, 1); eq(list[1].name, "Ulthir"); eq(list[1].kind, "vendor"); eq(list[1].map, 1457)
+        list = Src.For(171, step, "H")
+        eq(#list, 1); eq(list[1].name, "Algernon")
+        -- neutraler Händler für beide
+        eq(Src.For(164, { spell = 10013, pattern = 8030 }, "H")[1].name, "Magnus Frostwake")
+        -- Bauplan ohne feste Liste: Namen aus dem Guide, Ort im Spiel gelernt
+        local saved = { Src.PATTERNS[13477], Src.DROPS[13477] }
+        Src.PATTERNS[13477] = nil
+        list = Src.For(171, step, "H")
+        eq(list[1].name, "Algernon"); eq(list[1].map, nil, "Ort unbekannt")
+        GuildPrideDB.craftNPCSeen = { Algernon = { map = 1458, x = 0.4, y = 0.6, line = 171 } }
+        list = Src.For(171, step, "H")
+        eq(list[1].map, 1458); eq(list[1].x, 0.4)
+        -- Drop zusätzlich
+        Src.DROPS[13477] = { { "Testgegner", 1434, 30, 40 } }
+        list = Src.For(171, step, "A")
+        eq(#list, 2); eq(list[2].kind, "drop"); eq(list[2].y, 0.4)
+        eq(Src.Text(list[2]):find("Testgegner", 1, true) ~= nil, true)
+        Src.PATTERNS[13477], Src.DROPS[13477] = saved[1], saved[2]
+        GuildPrideDB.craftNPCSeen = nil
+        -- Händler in einer Instanz: Ort als Text, wandernder Händler mit Hinweis
+        local brd = Src.For(333, { spell = 25127, pattern = 20754 }, "A")
+        eq(#brd, 2); eq(brd[2].place ~= nil, true); eq(brd[2].map, nil)
+        local pex = Src.For(164, { spell = 1252365, pattern = 251468 }, "A")[1]
+        eq(pex.move, true); eq(Src.Text(pex):find(ns.L["wechselt den Platz"], 1, true) ~= nil, true)
+        -- Sammel-Schritt hat keine Quelle
+        eq(#Src.For(186, { from = 1, to = 65, text = "Kupfer" }, "A"), 0)
+        eq(Src.StepFor(164, 2660).from, 1)
+    end)
+
+    test("Handwerk: jeder Guide-Händler hat eine Bezugsquelle, Händler-Daten gültig", function()
+        for line, steps in pairs(G.STEPS) do
+            for _, s in ipairs(steps) do
+                if s[5] then
+                    eq(#Src.VendorNames(s[6]) > 0, true, G.Name(line) .. " " .. s[3] .. " hat Händler")
+                end
+            end
+        end
+        for line, steps in pairs(G.STEPS) do
+            for _, s in ipairs(steps) do
+                if s[5] then eq(Src.PATTERNS[s[5]] ~= nil, true, "Händlerliste für Bauplan " .. s[5]) end
+            end
+        end
+        for item, rows in pairs(Src.PATTERNS) do
+            for _, r in ipairs(rows) do
+                eq(type(r[1]) == "string" and (r[2] == "A" or r[2] == "H" or r[2] == "N"), true, "Händler " .. item)
+                if r[3] then
+                    eq(type(r[3]) == "number" and r[4] >= 0 and r[4] <= 100 and r[5] >= 0 and r[5] <= 100, true, r[1])
+                else
+                    eq(type(r.place), "table", r[1] .. " ohne Karte braucht einen Ort")
+                end
+            end
+        end
+        for item, list in pairs(Src.DROPS) do
+            for _, d in ipairs(list) do eq(type(d[1]) == "string" and type(d[2]) == "number", true, "Drop " .. item) end
+        end
+    end)
+
     test("Handwerk: Bauplan-Status je Charakter, Rezeptname aus Itemname", function()
         eq(Tips.RecipeNameOf("Pläne: Ebenholzklinge"), "Ebenholzklinge")
         GuildPrideDB.craftChars[Craft.Me()].profs[164] = { skill = 250, max = 300 }
@@ -560,6 +666,69 @@ return function(test, eq, W, ns)
         W.itemInfo[6291] = nil
         eq(Fish.Stats().total[6291], 3)
         stock[6530] = 0; stock[6529] = 0
+    end)
+
+    test("Handwerk: Angeln – wo beißt was (feste Liste plus eigene Fänge)", function()
+        GuildPrideDB.craftFish = nil
+        Fish.session = {}
+        local saved = Fish.ZONES
+        Fish.ZONES = { [6291] = { 1429, 1426, ord = 1 }, [6289] = { 1436, ord = 2, note = "night" } }
+        Fish.Record(6303, 2, 1411)          -- nicht in der Liste, aber selbst gefangen
+        Fish.Record(6291, 1, 1436)
+        Fish.Record(6291, 4, 1436)
+        local z = Fish.ZonesOf(6291)
+        eq(z[1].map, 1436, "eigener Fang zuerst"); eq(z[1].caught, 5); eq(#z, 3)
+        local here = Fish.Here(1436)
+        eq(here[1], 6291, "nach Reihenfolge sortiert"); eq(here[2], 6289)
+        eq(Fish.Here(1411)[1], 6303)
+        eq(#Fish.Here(9999), 0)
+        eq(Fish.IsFish(6303), true); eq(Fish.IsFish(2589), false)
+        eq(Fish.NoteText(6289), ns.L["nur nachts"])
+        eq(#Fish.AllFish(), 3)
+        local lines, ids = Fish.ListLines()
+        eq(#lines, 3); eq(#ids, 3)
+        eq(Fish.ShowFish(6291), true)
+        eq(Fish.mapFish, 6291)
+        eq(Fish.ShowFish(12345), false, "unbekannter Fisch")
+        Fish.Record(6291, 1, nil)            -- ohne Gebiet: nur gezählt
+        eq(Fish.Stats().total[6291], 6)
+        Fish.ZONES, Fish.mapFish = saved, nil
+        GuildPrideDB.craftFish = nil
+    end)
+
+    test("Handwerk: Angeln – unbekannte Fischnamen werden nachgeladen statt #ID", function()
+        local Craft = ns.Craft
+        local origName, origReq = Craft.ItemName, C_Item.RequestLoadItemDataByID
+        local known, asked = {}, {}
+        Craft.ItemName = function(id) return known[id] or ("#" .. id) end
+        C_Item.RequestLoadItemDataByID = function(id) asked[#asked + 1] = id end
+        Fish.pending = {}
+        local n = Fish.Name(6291)
+        eq(n:find("#", 1, true), nil, "keine ID im Text")
+        eq(asked[1], 6291, "Daten angefordert"); eq(Fish.pending[6291], true)
+        known[6291] = "Rohe Brassbarbe"
+        eq(Fish.OnItemInfo(6291), true, "angeforderter Fisch frischt auf")
+        eq(Fish.pending[6291], nil)
+        eq(Fish.OnItemInfo(2589), false, "fremdes Item: nichts tun")
+        eq(Fish.Name(6291), "Rohe Brassbarbe")
+        -- Vorladen fordert nur, was fehlt
+        asked = {}
+        Fish.Preload()
+        local hit = {}
+        for _, id in ipairs(asked) do hit[id] = true end
+        eq(hit[6291], nil, "bekannter Fisch nicht angefordert"); eq(hit[6303], true)
+        local lines = Fish.ListLines()
+        for _, l in ipairs(lines) do eq(l:find("#%d"), nil, "Liste ohne #ID") end
+        Craft.ItemName, C_Item.RequestLoadItemDataByID = origName, origReq
+        Fish.pending = {}
+    end)
+
+    test("Handwerk: Angeln – Fischliste ist gültig", function()
+        for id, z in pairs(Fish.ZONES) do
+            eq(type(id) == "number" and #z > 0, true, "Fisch " .. tostring(id) .. " hat Gebiete")
+            for _, m in ipairs(z) do eq(type(m), "number") end
+            eq(z.note == nil or Fish.NOTES[z.note] ~= nil, true, "Hinweis bekannt")
+        end
     end)
 
     test("Handwerk: Angeln – Fang aus der Beute-Chatzeile, nur direkt nach dem Angeln", function()

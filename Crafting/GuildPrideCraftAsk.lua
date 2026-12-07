@@ -70,6 +70,41 @@ function Ask.Find(text)
     return out
 end
 
+-- Wer in der Gilde kann das Rezept? Verzeichnis plus gemerkte Antworten, ohne deine Charaktere.
+-- { { name = Spieler, char = Twink oder nil } }
+function Ask.WhoKnows(id)
+    local out, seen = {}, {}
+    local mine = Craft.Chars()
+    local C = ns.Crafts
+    for _, name in ipairs(C and C.WhoKnows and C.WhoKnows(id) or {}) do
+        if not seen[name] and not mine[name] then seen[name] = true; out[#out + 1] = { name = name } end
+    end
+    for _, a in ipairs(Answers()) do
+        if a.id == id and a.who and not mine[a.who] then
+            local key = a.who .. "\030" .. (a.char or "")
+            local same = seen[a.who] and (not a.char or a.char == a.who)
+            if not seen[key] and not same then
+                seen[key] = true
+                out[#out + 1] = { name = a.who, char = (a.char and a.char ~= a.who) and a.char or nil }
+            end
+        end
+    end
+    return out
+end
+
+-- „Anna, Bert (Twink Cleo), Dora (+2)“ oder nil
+function Ask.WhoText(id, max)
+    max = max or 5
+    local list = Ask.WhoKnows(id)
+    if #list == 0 then return nil end
+    local parts = {}
+    for i = 1, math.min(max, #list) do
+        local w = list[i]
+        parts[#parts + 1] = w.char and ("%s (%s)"):format(w.name, w.char) or w.name
+    end
+    return table.concat(parts, ", ") .. (#list > max and (" (+" .. (#list - max) .. ")") or "")
+end
+
 function Ask.Store(q, who, char, id)
     local list = Answers()
     for _, a in ipairs(list) do

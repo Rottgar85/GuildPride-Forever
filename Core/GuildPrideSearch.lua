@@ -9,7 +9,7 @@ local MAX = 40
 
 -- Befehle mit kurzer Erklärung (auch die Übersicht, wenn man nach „gp“ sucht)
 local COMMANDS = {
-    { "handwerk", L["Handwerk & Guides"] }, { "tracker", L["Tracker"] }, { "luecken", L["Rezept-Lücken der Gilde"] }, { "dkp", "DKP" }, { "bank", L["Gildenbank-Verlauf"] },
+    { "handwerk", L["Handwerk & Guides"] }, { "tracker", L["Tracker"] }, { "luecken", L["Rezept-Lücken der Gilde"] }, { "fische", L["Wo beißt was?"] }, { "dkp", "DKP" }, { "bank", L["Gildenbank-Verlauf"] },
     { "bereit", L["Raid-Bereitschaft"] }, { "quests", L["Quests der Gilde"] }, { "boss", L["Boss-Notizen"] },
     { "material", L["Materialliste der Gilde"] }, { "auswertung", L["Event-Auswertung"] }, { "loot", L["Loot-Verlauf"] },
     { "abklingzeiten", L["Abklingzeiten der Gruppe"] }, { "paten", L["Paten für Neue"] }, { "quiz", L["Gildenquiz"] },

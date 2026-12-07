@@ -407,7 +407,7 @@ call("CraftGaps.Open"); call("CraftGaps.Refresh"); ns.IsDev = function() return 
 call("Tester.Open"); call("Tester.Refresh"); call("DevTest.Open"); call("DevTest.Refresh"); call("ErrorShare.Toggle")
 call("DiagReport")
 
-for _, cmd in ipairs({ "", "dkp", "bank", "spieler", "hilfe", "zettel", "zettel schreiben", "handwerk", "handwerk mini", "tracker",
+for _, cmd in ipairs({ "", "dkp", "bank", "spieler", "hilfe", "zettel", "zettel schreiben", "handwerk", "handwerk mini", "tracker", "fische",
     "buff", "rast", "rares", "wunsch", "wishlist", "board", "abwesenheit", "block", "nachrichten", "willkommen", "diag", "melden",
     "fehler", "version", "sicherung", "bewerbungen", "intro", "neu", "ah", "export", "import" }) do
     guard("/gp " .. cmd, function() SlashCmdList.GUILDPRIDE(cmd) end)
