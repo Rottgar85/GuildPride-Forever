@@ -128,6 +128,7 @@ local options = {
     { key = "groupAlts",     label = L["Twinks in der Mitgliederliste unter dem Main zusammenfassen"],
       changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
     { header = L["Komfort"], tier = "solo" },
+    { key = "dungeonMapAuto", label = L["Dungeon-Karte beim Betreten einer Instanz automatisch öffnen"] },
     { key = "levelInfo",     label = L["Leveln: EP pro Stunde, Zeit bis zum nächsten Level und Ruhebonus (unter „Heute“, /gp leveln)"] },
     { key = "levelBar",      label = L["… als Balken anzeigen (verschiebbar, Rechtsklick blendet aus)"],
       changed = function() if ns.Level then ns.Level.RefreshBar() end end },

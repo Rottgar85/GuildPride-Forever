@@ -91,6 +91,8 @@ Guild\GuildPrideNameplates.lua
 Guild\GuildPrideWishlist.lua
 Guild\GuildPrideReady.lua
 Guild\GuildPrideBossNotes.lua
+Guild\GuildPrideDungeonData.lua
+Guild\GuildPrideDungeons.lua
 Guild\GuildPrideJubilee.lua
 Guild\GuildPrideToday.lua
 Guild\GuildPrideEventStats.lua

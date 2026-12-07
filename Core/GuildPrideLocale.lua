@@ -2077,6 +2077,21 @@ local enUS = not ns.IS_GERMAN and {
     ["Schlafsack-/Lagerfeuer-Erinnerung"] = "Sleeping bag/campfire reminder",
     ["Abgeschaltet – wieder an in den Einstellungen oder über das Zahnrad (/gp buff)."] = "Turned off – turn it back on in the settings or with the gear (/gp buff).",
     ["Notizzettel: %s · %d bekannt, %d eigene. /gp zettel an|aus|schreiben|weg"] = "Notes: %s · %d known, %d yours. /gp zettel on|off|write|clear",
+    ["Dungeons"] = "Dungeons",
+    ["Raid"] = "Raid",
+    ["Dungeon-Karte"] = "Dungeon map",
+    ["Öffnet die Weltkarte dieser Instanz"] = "Opens the world map of this instance",
+    ["Karte noch unbekannt"] = "Map not known yet",
+    ["Sie wird beim ersten Besuch gemerkt."] = "It is remembered on your first visit.",
+    ["Noch keine Daten zu Bossen und Loot dieser Instanz."] = "No boss and loot data for this instance yet.",
+    ["Item %d"] = "Item %d",
+    ["%d Spieler"] = "%d players",
+    ["– du bist hier"] = "– you are here",
+    ["hier"] = "here",
+    ["Beute"] = "loot",
+    ["Du bist in keinem Dungeon oder Raid."] = "You are not in a dungeon or raid.",
+    ["Für diese Instanz ist noch keine Karte bekannt."] = "No map is known for this instance yet.",
+    ["Dungeon-Karte beim Betreten einer Instanz automatisch öffnen"] = "Open the dungeon map automatically when entering an instance",
 } or {}
 
 -- Weitere Sprachen (GuildPrideLocaleMore.lua) -> Englisch -> deutscher Text als Rückfall

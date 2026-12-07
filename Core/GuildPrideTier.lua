@@ -45,12 +45,12 @@ local GUILD = { "memberAlerts", "popup", "shareMilestones", "welcomePack", "mapS
     "raidReady", "readyWindow", "bossNotes", "cooldownShare", "wishTooltip", "wishDropHint", "plateColors", "whisperWindow", "whisperEnabled" }
 local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "profBar", "gatherBar", "repTrack", "supplyWarn", "bagWarn",
     "hearthInfo", "chatLinks", "mapNotes", "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips",
-    "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI" }
+    "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI", "dungeonMapAuto" }
 local MAX = { "ahTab", "ahTooltip", "ahSellHint", "ahMailSummary", "craftTrade", "craftSell" }
 local GROUPS = { light = { GUILD }, medium = { GUILD, SOLO }, max = { GUILD, SOLO, MAX } }
 ns.TIER_KEYS = { guild = GUILD, solo = SOLO, max = MAX }
 -- Reiter im Gildenfenster, die erst ab einer Stufe da sind (Schlüssel = Ordnung aus ns.AddTab)
-ns.TIER_TABS = { ["55"] = "solo" }
+ns.TIER_TABS = { ["55"] = "solo", ["56"] = "solo" }
 
 -- Rare-Scanner und Item-Vergleich haben eigene Daten: ab Medium an
 local function ApplyModules(solo)
@@ -106,7 +106,7 @@ end
 ---------------------------------------------------------------------
 local CMDS = {}
 for w in ([[handwerk crafting guide track tracker luecken lücken gaps comfort komfort qol ep xp level leveln link links
-    buff essen food lagerfeuer rast rest schlafsack rares scales zettel berufsleiste profbar sammelleiste gatherbar]]):gmatch("%S+") do CMDS[w] = "solo" end
+    buff essen food lagerfeuer rast rest schlafsack rares scales zettel berufsleiste profbar sammelleiste gatherbar dungeons dungeon verlies dungeonkarte dungeonmap dkarte]]):gmatch("%S+") do CMDS[w] = "solo" end
 CMDS.ah = "max"
 ns.TIER_CMDS = CMDS
 
