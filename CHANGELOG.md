@@ -1,5 +1,19 @@
 # GuildPride Changelog
 
+## 2.53.0-beta2
+
+**Deutsch**
+- **Beta zum Testen.** Nach dem Update das Spiel einmal neu starten, `/reload` reicht nicht
+- Dungeonkarten: Jetzt haben **alle 30 Dungeons** eine Karte, auch Zul'Farrak, der Versunkene Tempel, beide Schwarzfelsspitzen und die vier neuen Forever-Dungeons (Ansicht von oben). Burg Schattenfang zeigt alle 7 Ebenen
+- Dungeonkarten: Im Kloster, in Düsterbruch, Stratholme und der Schwarzfelsspitze gibt es **Flügel wählen**, die Wahl wird gemerkt. Die Ebene wählst du per Knopf: Anders als in der ersten Beta beschrieben folgt die Karte ihr nicht von selbst, das Spiel verrät sie nicht
+- Weihnachtsschmuck: Tannenbaum oben links mit einer Kerze je Adventssonntag und eine Girlande mit Lichtern am oberen Rand, bis zum 26. Dezember
+
+**English**
+- **Beta for testing.** Restart the game once after updating, `/reload` is not enough
+- Dungeon maps: **all 30 dungeons** now have a map, including Zul'Farrak, the Sunken Temple, both Blackrock Spires and the four new Forever dungeons (aerial view). Shadowfang Keep shows all 7 floors
+- Dungeon maps: Scarlet Monastery, Dire Maul, Stratholme and Blackrock Spire have **Choose wing**, and your choice is remembered. Pick the floor with a button: unlike the first beta said, the map cannot follow it by itself, the game does not tell
+- Christmas decoration: a fir tree at the top left with one candle per Advent Sunday and a garland with lights along the top, until 26 December
+
 ## 2.53.0-beta1
 
 **Deutsch**

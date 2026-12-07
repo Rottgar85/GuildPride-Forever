@@ -10,7 +10,7 @@
 
 **New in 2.52.1:** 
 
-- **Guild window:** New guild window · Overview · Milestones with badges · Guild goals · Notice board · Guild & Chat · Member list · Alts detected automatically · Applications, even without the addon · Guild on the world map
+- **Guild window:** New guild window · Overview · Milestones with badges · Guild goals · Notice board · Guild & Chat · Member list · Alts detected automatically · Applications, even without the addon · Guild on the world map · Christmas decoration
 - **Plan:** Event planner · Group finder & quest help · Server-wide group finder · Polls · Wishlist
 - **Dungeons:** Dungeons page · Loot filter · Dungeon map
 - **Tools:** Raid readiness · Guild quests · Boss notes · Material list · Loot history · Group cooldowns · Event statistics · Mentors · Guild quiz · Guild album
@@ -31,7 +31,7 @@
 
 **Neu in 2.52.1:** 
 
-- **Gildenfenster:** Neues Gildenfenster · Übersicht · Meilensteine mit Abzeichen · Gildenziele · Schwarzes Brett · Gilde & Chat · Mitgliederliste · Twinks automatisch erkannt · Bewerbungen, auch ohne Addon · Gilde auf der Weltkarte
+- **Gildenfenster:** Neues Gildenfenster · Übersicht · Meilensteine mit Abzeichen · Gildenziele · Schwarzes Brett · Gilde & Chat · Mitgliederliste · Twinks automatisch erkannt · Bewerbungen, auch ohne Addon · Gilde auf der Weltkarte · Weihnachtsschmuck
 - **Planen:** Event-Planer · Gruppensuche & Quest-Hilfe · Serverweite Gruppensuche · Umfragen · Wunschliste
 - **Dungeons:** Seite „Dungeons“ · Beute-Filter · Dungeonkarte
 - **Werkzeuge:** Raid-Bereitschaft · Quests der Gilde · Boss-Notizen · Materialliste · Loot-Verlauf · Abklingzeiten der Gruppe · Event-Auswertung · Paten · Gildenquiz · Gildenalbum

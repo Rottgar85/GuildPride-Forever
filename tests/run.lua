@@ -1384,6 +1384,19 @@ test("Beta: Versionen mit -betaN gelten; die fertige Version ist neuer; kein Hin
     ns.Print = old
 end)
 
+-- Adventsbaum (UI/GuildPrideAdvent.lua): wie viele Kerzen brennen
+do
+    if not ns.AdventCandles then W.Load("GuildPrideAdvent.lua") end
+    test("Advent: eine Kerze je Adventssonntag, bis zum 26. Dezember, sonst kein Baum", function()
+        local n = ns.AdventCandles
+        eq(n(2026, 11, 28), 0); eq(n(2026, 11, 29), 1); eq(n(2026, 12, 5), 1)
+        eq(n(2026, 12, 6), 2); eq(n(2026, 12, 7), 2); eq(n(2026, 12, 13), 3)
+        eq(n(2026, 12, 20), 4); eq(n(2026, 12, 26), 4); eq(n(2026, 12, 27), 0); eq(n(2026, 7, 6), 0)
+        eq(n(2027, 11, 27), 0); eq(n(2027, 11, 28), 1)   -- 4. Advent 2027: 19.12.
+        eq(n(2023, 12, 2), 0); eq(n(2023, 12, 3), 1); eq(n(2023, 12, 24), 4)   -- 4. Advent an Heiligabend
+    end)
+end
+
 require("dungeons")(test, eq, W, ns)
 require("scales")(test, eq, W, ns)
 

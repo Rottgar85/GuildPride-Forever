@@ -3,7 +3,10 @@
 Übernommen werden nur Fakten: Namen, Stufen, NPC- und Item-Nummern. Keine Texte, keine Bilder.
 Das Journal ist bei der Beute lückenhaft: Ergänzt wird aus Polestars Codex (GPL-3.0, .github/polestar-loot.lua),
 dafür muss Polestar im selben AddOns-Ordner installiert sein.
-Die Karten kommen aus dem Spiel selbst (uiMapID bzw. Kacheln unter Interface\\WorldMap).
+Die Karten sind Bilder, die schon im Spiel liegen: .github/dungeon-maps.json nennt je Ebene nur Dateinummern
+(FileDataID), Spaltenzahl und Ausschnitt (x, y, Breite in Kacheln; Höhe = 2/3 der Breite). Der Forever-Client
+kennt keine Dungeon-Karten (UiMap), darum die Nummern: bei den alten Dungeons Interface/WorldMap (Namen aus
+wowdev/wow-listfile), bei den neuen die Minimap-Kacheln aus der WDT-Datei der Instanz (Chunk MAID).
 Aufruf aus dem Addon-Ordner:
 
     python .github/build-dungeons.py [Ordner für die geladenen Seiten]
@@ -22,53 +25,42 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(HERE, 'Dungeons', 'GuildPrideDungeonData.lua')
+MAPS = os.path.join(HERE, '.github', 'dungeon-maps.json')
 CACHE = sys.argv[1] if len(sys.argv) > 1 else os.path.join(tempfile.gettempdir(), 'guildpride-dungeons')
 
 
-def sm(n):
-    return [(301 + n, 'ScarletMonastery\\ScarletMonastery%d_' % n)]
-
-
-def floors(name, pairs):
-    return [(uid, '%s\\%s%d_' % (name, name, n)) for uid, n in pairs]
-
-
-def ids(*uids):
-    return [(uid, None) for uid in uids]
-
-
-# slug: (Schlüssel wie in Dungeons/GuildPrideInstances.lua, Instanz-Kartennummer, Ebenen, eigener deutscher Name)
+# slug: (Schlüssel wie in Dungeons/GuildPrideInstances.lua, Instanz-Kartennummer, eigener deutscher Name)
 DUNGEONS = {
-    'the-hall-of-thanes': ('thanes', 3065, [], None),
-    'ruins-of-lordaeron': ('lordaeron', 2999, [], None),
-    'excavation-site-wetlands': ('excav', 2998, [], None),
-    'city-of-dalaran': ('dalaran', 2959, [], None),
-    'ragefire-chasm': ('rfc', 389, [(213, 'Ragefire\\Ragefire1_')], None),
-    'wailing-caverns': ('wc', 43, floors('WailingCaverns', [(279, 1)]), None),
-    'the-deadmines': ('dm', 36, floors('TheDeadmines', [(291, 1), (292, 2)]), None),
-    'shadowfang-keep': ('sfk', 33, floors('ShadowfangKeep', [(310, 1), (316, 7), (315, 6)]), None),
-    'blackfathom-deeps': ('bfd', 48, floors('BlackFathomDeeps', [(221, 1), (222, 2), (223, 3)]), None),
-    'razorfen-kraul': ('rfk', 47, floors('RazorfenKraul', [(301, 1)]), None),
-    'the-stockade': ('stocks', 34, floors('TheStockade', [(225, 1)]), None),
-    'gnomeregan': ('gnomer', 90, floors('Gnomeregan', [(226, 1), (227, 2), (228, 3), (229, 4)]), None),
-    'scarlet-monastery-graveyard': ('sm_gy', 189, sm(1), None),
-    'scarlet-monastery-library': ('sm_lib', 189, sm(2), None),
-    'scarlet-monastery-armory': ('sm_arm', 189, sm(3), None),
-    'scarlet-monastery-cathedral': ('sm_cath', 189, sm(4), None),
-    'razorfen-downs': ('rfd', 129, floors('RazorfenDowns', [(300, 1)]), None),
-    'uldaman': ('ulda', 70, floors('Uldaman', [(230, 1), (231, 2)]), None),
-    'zulfarrak': ('zf', 209, ids(219), None),
-    'maraudon': ('mara', 349, floors('Maraudon', [(280, 1), (281, 2)]), None),
-    'the-temple-of-atalhakkar': ('st', 109, ids(220), None),
-    'blackrock-depths': ('brd', 230, floors('BlackrockDepths', [(242, 1), (243, 2)]), None),
-    'dire-maul-east': ('dme', 429, floors('DireMaul', [(239, 5), (240, 6)]), None),
-    'dire-maul-west': ('dmw', 429, floors('DireMaul', [(236, 2), (237, 3), (238, 4)]), None),
-    'dire-maul-north': ('dmn', 429, floors('DireMaul', [(235, 1)]), None),
-    'scholomance': ('scholo', 289, floors('ScholomanceOLD', [(306, 1), (307, 2), (308, 3), (309, 4)]), None),
-    'lower-blackrock-spire': ('lbrs', 229, ids(250, 251, 252, 253, 254, 255), None),
-    'upper-blackrock-spire': ('ubrs', 229, ids(250, 251, 252, 253, 254, 255), 'Obere Schwarzfelsspitze'),
-    'stratholme-undead': ('strat', 329, floors('Stratholme', [(318, 2)]), 'Stratholme: Untote Seite'),
-    'stratholme-live': ('strat_live', 329, floors('Stratholme', [(317, 1)]), 'Stratholme: Lebende Seite'),
+    'the-hall-of-thanes': ('thanes', 3065, None),
+    'ruins-of-lordaeron': ('lordaeron', 2999, None),
+    'excavation-site-wetlands': ('excav', 2998, None),
+    'city-of-dalaran': ('dalaran', 2959, None),
+    'ragefire-chasm': ('rfc', 389, None),
+    'wailing-caverns': ('wc', 43, None),
+    'the-deadmines': ('dm', 36, None),
+    'shadowfang-keep': ('sfk', 33, None),
+    'blackfathom-deeps': ('bfd', 48, None),
+    'razorfen-kraul': ('rfk', 47, None),
+    'the-stockade': ('stocks', 34, None),
+    'gnomeregan': ('gnomer', 90, None),
+    'scarlet-monastery-graveyard': ('sm_gy', 189, None),
+    'scarlet-monastery-library': ('sm_lib', 189, None),
+    'scarlet-monastery-armory': ('sm_arm', 189, None),
+    'scarlet-monastery-cathedral': ('sm_cath', 189, None),
+    'razorfen-downs': ('rfd', 129, None),
+    'uldaman': ('ulda', 70, None),
+    'zulfarrak': ('zf', 209, None),
+    'maraudon': ('mara', 349, None),
+    'the-temple-of-atalhakkar': ('st', 109, None),
+    'blackrock-depths': ('brd', 230, None),
+    'dire-maul-east': ('dme', 429, None),
+    'dire-maul-west': ('dmw', 429, None),
+    'dire-maul-north': ('dmn', 429, None),
+    'scholomance': ('scholo', 289, None),
+    'lower-blackrock-spire': ('lbrs', 229, None),
+    'upper-blackrock-spire': ('ubrs', 229, 'Obere Schwarzfelsspitze'),
+    'stratholme-undead': ('strat', 329, 'Stratholme: Untote Seite'),
+    'stratholme-live': ('strat_live', 329, 'Stratholme: Lebende Seite'),
 }
 
 
@@ -141,13 +133,20 @@ def numbers(values):
     return '{ %s }' % ', '.join(str(v) for v in seen) if seen else '{}'
 
 
+def floor(f):
+    return '{ cols = %d, view = { %s }, tiles = %s }' % (
+        f['cols'], ', '.join('%.10g' % v for v in f['view']), '{ %s }' % ', '.join(str(t) for t in f['tiles']))
+
+
 def main():
+    with open(MAPS, encoding='utf-8') as f:
+        maps = json.load(f)
     out = [
         '-- GuildPride: Bosse und Beute je Dungeon. Erzeugt mit .github/build-dungeons.py, nicht von Hand ändern.',
         '-- Quellen: Wowhead Forever Dungeon Journal (Namen, Stufen, Nummern) und Polestar Codex (Boss-Drops, GPL-3.0).',
         'local _, ns = ...',
         '',
-        '-- map = Instanz-Kartennummer (GetInstanceInfo), floors = { uiMapID, Kacheln unter Interface\\WorldMap }',
+        '-- map = Instanz-Kartennummer (GetInstanceInfo), floors = Kartenbilder (siehe .github/build-dungeons.py)',
         'ns.DungeonData = {',
     ]
     slugs = [e['slug'] for e in page('')['index']]
@@ -162,16 +161,15 @@ def main():
     npcs.update(CHESTS.values())
     drops = polestar_loot(npcs)
     for slug in slugs:
-        key, instance, levels_floors, german = DUNGEONS[slug]
+        key, instance, german = DUNGEONS[slug]
         data = page(slug)
         inst = data['instance']
         out.append('    { key = %s, name = %s, %smin = %d, max = %d, map = %d,' % (
             lua(key), lua(inst['name']), 'de = %s, ' % lua(german) if german else '',
             data['levels']['min'], data['levels']['max'], instance))
-        parts = []
-        for uid, tiles in levels_floors:
-            parts.append('{ %d%s }' % (uid, ', ' + lua(tiles) if tiles else ''))
-        out.append('      floors = { %s },' % ', '.join(parts) if parts else '      floors = {},')
+        out.append('      floors = {')
+        out.extend('        %s,' % floor(f) for f in maps[key])
+        out.append('      },')
         out.append('      bosses = {')
         for boss in inst['bosses']:
             npc = boss['npcIds'][0] if boss['npcIds'] else 0

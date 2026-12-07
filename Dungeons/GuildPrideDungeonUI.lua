@@ -71,32 +71,45 @@ local function List(parent, width, count, height, paint, click)
     return box
 end
 
+local function Menu(owner, options)
+    if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
+    MenuUtil.CreateContextMenu(owner, function(_, root)
+        for _, o in ipairs(options) do root:CreateButton(o[1], o[2]) end
+    end)
+end
+
 ---------------------------------------------------------------------
--- Karte mit Ebenen-Knöpfen (im Reiter und im Fenster)
+-- Karte mit Ebenen-Knöpfen und Flügel-Wahl (im Reiter und im Fenster)
 ---------------------------------------------------------------------
-local function MapView(parent)
+-- chosen(d): ein anderer Flügel derselben Instanz wurde gewählt
+local function MapView(parent, chosen)
     local view = CreateFrame("Frame", nil, parent)
     local holder = CreateFrame("Frame", nil, view)
     holder:SetPoint("TOPLEFT", 0, -26)
     Back(holder, 0.6)
-    local tiles, buttons = {}, {}
+    local textures, buttons = {}, {}
     local caption = Text(view, "GPFont_MutedSmall")
-    local none = Text(view, "GPFont_Muted")
-    none:SetPoint("CENTER", holder)
-    none:SetWordWrap(true)
-    none:SetJustifyH("CENTER")
-    none:SetText(L["Für diesen Dungeon hat das Spiel keine Karte. Hat es doch eine, erscheint sie nach deinem ersten Besuch."])
+    local wing = Button(view, L["Flügel wählen"], 110, function(self)
+        local options = {}
+        for _, d in ipairs(D.Wings(view.dungeon)) do
+            options[#options + 1] = { D.Name(d), function()
+                D.SetWing(d)
+                chosen(d)
+            end }
+        end
+        Menu(self, options)
+    end)
+    wing:SetPoint("TOPRIGHT", 0, 0)
 
     function view:Resize(width)
-        self.mapW, self.mapH = width, width * 668 / 1002
+        self.mapW, self.mapH = width, width * 2 / 3
         self:SetSize(width, self.mapH + 26)
         holder:SetSize(width, self.mapH)
-        none:SetWidth(width - 40)
     end
 
     function view:Load(d, floor)
         self.dungeon = d
-        local floors = D.Floors(d)
+        local floors = d.floors
         self.floor = math.max(1, math.min(floor or 1, #floors))
         for i = 1, math.max(#floors, #buttons) do
             local b = buttons[i]
@@ -108,12 +121,11 @@ local function MapView(parent)
             b:SetShown(#floors > 1 and i <= #floors)
             b:SetAlpha(i == self.floor and 1 or 0.55)
         end
-        local current = floors[self.floor]
-        local drawn = D.Draw(holder, tiles, current, self.mapW, self.mapH)
-        none:SetShown(not drawn)
+        D.Draw(holder, textures, floors[self.floor], self.mapW, self.mapH)
+        wing:SetShown(#D.Wings(d) > 1)
         caption:ClearAllPoints()
-        caption:SetPoint("TOPLEFT", #floors > 1 and (#floors * 28 + 6) or 2, -5)
-        caption:SetText(current and D.FloorName(current, self.floor) or "")
+        caption:SetPoint("TOPLEFT", #floors * 28 + 6, -5)
+        caption:SetText(#floors > 1 and (L["Ebene %d"]):format(self.floor) or "")
     end
     return view
 end
@@ -146,7 +158,7 @@ local function BuildWindow()
     win.title:SetPoint("TOPLEFT", 14, -12)
     win.title:SetPoint("RIGHT", -40, 0)
     if ns.Paint then ns.Paint(win.title, "heading") end
-    win.map = MapView(win)
+    win.map = MapView(win, function(d) D.ShowMap(d) end)
     win.map:SetPoint("TOPLEFT", 12, -34)
     win.size = Button(win, "", 90, function()
         GuildPrideDB.dungeonMapBig = not GuildPrideDB.dungeonMapBig or nil
@@ -330,8 +342,7 @@ local function Show()
         PaintLoot()
     else
         page.noLoot:Hide()
-        local here, floor = D.Here()
-        mapView:Load(selected, here == selected and floor or 1)
+        mapView:Load(selected, mapView.dungeon == selected and mapView.floor or 1)
     end
 end
 
@@ -378,13 +389,6 @@ bossList:SetPoint("TOPLEFT", 208, -44)
 
 -- Filterknöpfe über der Dungeonliste
 local CLASSES = { "WARRIOR", "PALADIN", "HUNTER", "ROGUE", "PRIEST", "SHAMAN", "MAGE", "WARLOCK", "DRUID" }
-
-local function Menu(owner, options)
-    if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
-    MenuUtil.CreateContextMenu(owner, function(_, root)
-        for _, o in ipairs(options) do root:CreateButton(o[1], o[2]) end
-    end)
-end
 
 page.classButton = Button(page, "", 100, function(self)
     local options = { { L["Alle Klassen"], function() SetFilter(nil, filterSlot) end } }
@@ -471,7 +475,11 @@ page.noLoot:SetWordWrap(true)
 page.noLoot:SetText(L["Hier ist noch keine Beute bekannt."])
 page.noLoot:Hide()
 
-mapView = MapView(page)
+mapView = MapView(page, function(d)
+    selected = d
+    dungeonList:Paint()
+    Show()
+end)
 mapView:SetPoint("TOPLEFT", 208, -44)
 mapView:Resize(444)
 mapView:Hide()
@@ -519,8 +527,7 @@ function D.Filter(class, slot) SetFilter(class, slot) end
 -- /gp dkarte: Karte des Dungeons, in dem man steht, sonst des gewählten
 function D.ToggleMap()
     if D.mapOpen then return D.HideMap() end
-    local here, floor = D.Here()
-    D.ShowMap(here or selected or ns.DungeonData[1], floor)
+    D.ShowMap(D.Here() or selected or ns.DungeonData[1])
 end
 
 if ns.Command then

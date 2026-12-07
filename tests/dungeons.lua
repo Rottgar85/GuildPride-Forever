@@ -6,22 +6,15 @@ return function(test, eq, W, ns)
 
     -- Spielfunktionen für einen Test ersetzen und danach zurücksetzen
     local function with(env, fn)
-        local old = { GetInstanceInfo, C_Map, C_TooltipInfo, GuildPrideDB.dungeonMapAuto, GuildPrideDB.dungeonArt, D.ShowMap, D.HideMap, ns.Print }
-        local shown, printed = {}, {}
+        local old = { GetInstanceInfo, C_TooltipInfo, GuildPrideDB.dungeonMapAuto, GuildPrideDB.dungeonWing, D.ShowMap, D.HideMap }
+        local shown = {}
         GetInstanceInfo = function() return "x", env.id and "party" or "none", 1, "", 5, 0, false, env.id or 0 end
-        C_Map = {
-            GetBestMapForUnit = function() return env.ui end,
-            GetMapInfo = function(id) return { mapID = id, name = "Karte " .. id, mapType = env.mapType or 4 } end,
-            GetMapArtLayers = function(id) return env.art and env.art[id] and { { layerWidth = 1002, layerHeight = 668, tileWidth = 256, tileHeight = 256 } } or nil end,
-            GetMapArtLayerTextures = function(id) return env.art and env.art[id] or nil end,
-        }
-        D.ShowMap = function(d, floor) shown[#shown + 1] = d.key .. ":" .. floor end
+        D.ShowMap = function(d) shown[#shown + 1] = d.key end
         D.HideMap = function() shown[#shown + 1] = "zu" end
-        ns.Print = function(text) printed[#printed + 1] = text end
-        GuildPrideDB.dungeonMapAuto, GuildPrideDB.dungeonArt = true, nil
+        GuildPrideDB.dungeonMapAuto, GuildPrideDB.dungeonWing = true, nil
         D.Left()
-        local ok, err = pcall(fn, shown, printed)
-        GetInstanceInfo, C_Map, C_TooltipInfo, GuildPrideDB.dungeonMapAuto, GuildPrideDB.dungeonArt, D.ShowMap, D.HideMap, ns.Print = unpack(old, 1, 8)
+        local ok, err = pcall(fn, shown)
+        GetInstanceInfo, C_TooltipInfo, GuildPrideDB.dungeonMapAuto, GuildPrideDB.dungeonWing, D.ShowMap, D.HideMap = unpack(old, 1, 6)
         D.Left()
         if not ok then error(err, 0) end
     end
@@ -40,62 +33,77 @@ return function(test, eq, W, ns)
         eq(D.Get("gibtsnicht"), nil)
     end)
 
-    test("Dungeons: wo bin ich? Instanznummer, Flügel über die Ebene, draußen nichts", function()
-        with({ id = 36, ui = 292 }, function()
-            local d, floor = D.Here()
-            eq(d.key, "dm"); eq(floor, 2)
-        end)
-        with({ id = 189, ui = 304 }, function() eq(D.Here().key, "sm_arm") end)
-        with({ id = 429, ui = 237 }, function()
-            local d, floor = D.Here()
-            eq(d.key, "dmw"); eq(floor, 2)
+    test("Dungeons: jeder Dungeon hat Kartenbilder, deren Ausschnitt im Gitter liegt", function()
+        for _, d in ipairs(ns.DungeonData) do
+            eq(#d.floors > 0, true, d.key)
+            for i, f in ipairs(d.floors) do
+                local rows = #f.tiles / f.cols
+                eq(rows, math.floor(rows), d.key .. " " .. i)
+                eq(f.view[1] >= 0 and f.view[1] + f.view[3] <= f.cols + 0.001, true, d.key .. " Breite")
+                eq(f.view[2] >= 0 and f.view[2] + f.view[3] * 2 / 3 <= rows + 0.001, true, d.key .. " Höhe")
+            end
+        end
+    end)
+
+    test("Dungeons: Zeichnen schneidet die Kacheln auf den Ausschnitt zu und lässt leere weg", function()
+        local made = {}
+        local holder = { CreateTexture = function()
+            local t = {}
+            t.Hide = function() t.shown = false end
+            t.Show = function() t.shown = true end
+            t.SetTexture = function(_, id) t.id = id end
+            t.SetTexCoord = function(_, ...) t.coord = { ... } end
+            t.SetSize = function(_, w, h) t.w, t.h = w, h end
+            t.ClearAllPoints = function() end
+            t.SetPoint = function(_, _, _, _, x, y) t.x, t.y = x, y end
+            made[#made + 1] = t
+            return t
+        end }
+        -- 2×2 Kacheln, Ausschnitt ab der Mitte der ersten, 1,5 breit und 1 hoch; Kachel 2 fehlt
+        local floor = { cols = 2, view = { 0.5, 0, 1.5 }, tiles = { 11, 0, 13, 14 } }
+        local textures = {}
+        eq(D.Draw(holder, textures, floor, 300, 200), true)
+        eq(#made, 1)
+        eq(made[1].id, 11)
+        eq(table.concat(made[1].coord, ","), "0.5,1,0,1")
+        eq(made[1].w, 100); eq(made[1].h, 200); eq(made[1].x, 0)
+        eq(D.Draw(holder, textures, nil, 300, 200), false)
+        eq(made[1].shown, false)
+    end)
+
+    test("Dungeons: wo bin ich? Instanznummer; bei mehreren Flügeln der zuletzt gewählte", function()
+        with({ id = 36 }, function() eq(D.Here().key, "dm") end)
+        with({ id = 189 }, function()
+            eq(D.Here().key, "sm_gy")
+            eq(#D.Wings(D.Here()), 4)
+            D.SetWing(D.Get("sm_arm"))
+            eq(D.Here().key, "sm_arm")
         end)
         with({}, function() eq(D.Here(), nil) end)
         with({ id = 999999 }, function() eq(D.Here(), nil) end)
     end)
 
-    test("Dungeons: Karte geht beim Betreten einmal auf, folgt der Ebene, schließt beim Verlassen", function()
-        local env = { id = 36, ui = 291 }
+    test("Dungeons: Karte geht beim Betreten einmal auf und schließt beim Verlassen", function()
+        local env = { id = 36 }
         with(env, function(shown)
             D.Check(); D.Check()
-            eq(table.concat(shown, ","), "dm:1")
-            D.mapOpen = true
-            env.ui = 292; D.Check()
-            eq(table.concat(shown, ","), "dm:1,dm:2")
+            eq(table.concat(shown, ","), "dm")
             env.id = nil; D.Check()
-            eq(table.concat(shown, ","), "dm:1,dm:2,zu")
+            eq(table.concat(shown, ","), "dm,zu")
         end)
     end)
 
-    test("Dungeons: vom Spieler geschlossen bleibt die Karte zu; Schalter aus öffnet nichts", function()
-        local env = { id = 36, ui = 291 }
-        with(env, function(shown)
+    test("Dungeons: Flügelwechsel öffnet nichts neu; Schalter aus öffnet nichts", function()
+        with({ id = 189 }, function(shown)
             D.Check()
-            D.mapOpen = false
-            env.ui = 292; D.Check()
-            eq(table.concat(shown, ","), "dm:1")
+            D.SetWing(D.Get("sm_lib"))
+            D.Check()
+            eq(table.concat(shown, ","), "sm_gy")
         end)
-        with({ id = 36, ui = 291 }, function(shown)
+        with({ id = 36 }, function(shown)
             GuildPrideDB.dungeonMapAuto = false
             D.Check()
             eq(#shown, 0)
-        end)
-    end)
-
-    test("Dungeons: neue Dungeons ohne Karte melden sich einmal; eine Spielkarte wird gemerkt", function()
-        with({ id = 3065 }, function(shown, printed)
-            D.Check(); D.Check()
-            eq(#shown, 0); eq(#printed, 1)
-        end)
-        with({ id = 3065, ui = 5000, art = { [5000] = { 1, 2 } } }, function(shown)
-            D.Check()
-            eq(table.concat(shown, ","), "thanes:1")
-            eq(GuildPrideDB.dungeonArt.thanes, 5000)
-        end)
-        -- eine Außenkarte (kein Dungeon-Typ) zählt nicht
-        with({ id = 3065, ui = 1426, mapType = 3, art = { [1426] = { 1 } } }, function(shown)
-            D.Check()
-            eq(#shown, 0); eq(GuildPrideDB.dungeonArt and GuildPrideDB.dungeonArt.thanes, nil)
         end)
     end)
 

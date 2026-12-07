@@ -9,9 +9,10 @@ ns.DevTest = T
 
 -- { Kennung, Bereich, was zu tun ist und was passieren soll, geändert in }
 T.ITEMS = {
+    { "advent", "Hauptfenster", "Oben links steht ein Tannenbaum mit so vielen brennenden Kerzen wie Adventssonntage waren; die Flammen flackern; am oberen Rand hängt eine Girlande, die Lämpchen funkeln; Titel und Schließen-Knopf bleiben frei", "2.53.0" },
     { "dungeons", "Dungeons", "/gp dungeons: Bosse mit deutschen Namen, Beute mit Symbol und Tooltip, Umschalt+Klick verlinkt; Knopf „Karte“ zeigt die Spielkarte", "2.53.0" },
     { "dfilter", "Dungeons", "/gp dungeons: Knöpfe Klasse und Slot öffnen ein Menü; Trefferliste zeigt Item, Dungeon und Boss; Klick springt zum Boss; X setzt zurück; nur passende Rüstung und Waffen", "2.53.0" },
-    { "dkarte", "Dungeons", "Dungeon betreten: Karte geht auf, folgt der Ebene, schließt draußen; in Kloster und Düsterbruch der richtige Flügel; neue Dungeons: Karte oder Hinweis im Chat", "2.53.0" },
+    { "dkarte", "Dungeons", "Dungeon betreten: Karte geht auf und schließt draußen; alle Karten haben ein Bild (auch die vier neuen); im Kloster und Düsterbruch „Flügel wählen“, die Wahl bleibt gemerkt", "2.53.0" },
     { "start", "Grundlagen", "Einloggen und /reload: kein roter Fehler", "2.43.1" },
     { "chat", "Grundlagen", "Gilde, Flüstern, Gruppe schreiben: kommt an, auch im Kampf", "2.38.0" },
     { "keys", "Grundlagen", "Tastatur: laufen, Zauber, Enter gehen immer, auch bei offenen Fenstern", "2.38.0" },

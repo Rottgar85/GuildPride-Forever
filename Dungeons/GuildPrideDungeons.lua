@@ -21,93 +21,56 @@ function D.Name(d)
     return inst and inst.name or d.name
 end
 
-local function PlayerMap()
-    return C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player") or nil
+-- Alle Dungeons derselben Instanz (Kloster, Düsterbruch, Stratholme, Schwarzfelsspitze)
+function D.Wings(d) return byMap[d.map] end
+
+-- Der Forever-Client hat keine Dungeonkarten (UiMap): Ebene und Flügel lassen sich nicht
+-- erkennen. Darum merkt sich GuildPride den zuletzt gewählten Flügel je Instanz.
+function D.SetWing(d)
+    if type(GuildPrideDB) ~= "table" then return end
+    GuildPrideDB.dungeonWing = GuildPrideDB.dungeonWing or {}
+    GuildPrideDB.dungeonWing[d.map] = d.key
 end
 
--- Hat das Spiel zu dieser Karte Bilder?
-local function GameArt(id)
-    if not (id and C_Map and C_Map.GetMapArtLayers and C_Map.GetMapArtLayerTextures) then return nil end
-    local ok, layers = pcall(C_Map.GetMapArtLayers, id)
-    if not ok or type(layers) ~= "table" or not layers[1] then return nil end
-    local ok2, textures = pcall(C_Map.GetMapArtLayerTextures, id, 1)
-    if not ok2 or type(textures) ~= "table" or #textures == 0 then return nil end
-    return layers[1], textures
-end
-
--- Dungeon und Ebene, in der man gerade steht (nil draußen und in unbekannten Instanzen).
--- Flügel mit gemeinsamer Instanz (Kloster, Düsterbruch …) unterscheidet die Karte des Spielers.
+-- Dungeon, in dem man gerade steht (nil draußen und in unbekannten Instanzen)
 function D.Here()
     if not GetInstanceInfo then return nil end
     local id = select(8, GetInstanceInfo())
     local list = byMap[id or 0]
     if not list then return nil end
-    local here = PlayerMap()
-    for _, d in ipairs(list) do
-        for i, f in ipairs(d.floors) do
-            if f[1] == here then return d, i end
-        end
-    end
-    return list[1], 1
+    local db = type(GuildPrideDB) == "table" and GuildPrideDB.dungeonWing
+    local wing = db and byKey[db[id] or ""]
+    return wing and wing.map == id and wing or list[1]
 end
 
--- Ebenen mit Karte. Für die neuen Dungeons kennen die Daten keine: Hat das Spiel eine
--- Dungeonkarte, wird sie beim ersten Besuch gemerkt.
-function D.Floors(d)
-    if #d.floors > 0 then return d.floors end
-    local db = type(GuildPrideDB) == "table" and GuildPrideDB or {}
-    local current = D.Here()
-    if current == d then
-        local id = PlayerMap()
-        local info = id and C_Map.GetMapInfo and C_Map.GetMapInfo(id)
-        if info and info.mapType == 4 and GameArt(id) then
-            db.dungeonArt = db.dungeonArt or {}
-            db.dungeonArt[d.key] = id
-        end
-    end
-    local known = db.dungeonArt and db.dungeonArt[d.key]
-    return known and { { known } } or {}
-end
-
-function D.FloorName(floor, i)
-    local info = C_Map and C_Map.GetMapInfo and floor[1] and C_Map.GetMapInfo(floor[1])
-    return info and info.name or (L["Ebene %d"]):format(i)
-end
-
--- Kartenbild in holder zeichnen (tiles wird wiederverwendet). false, wenn es keins gibt.
-function D.Draw(holder, tiles, floor, width, height)
-    for _, t in ipairs(tiles) do t:Hide() end
+-- Kartenbild in holder zeichnen (textures wird wiederverwendet). floor.tiles ist ein Gitter aus
+-- quadratischen Spieltexturen mit floor.cols Spalten (0 = keine), floor.view der Ausschnitt daraus
+-- { x, y, Breite } in Kacheln; die Höhe ist immer 2/3 der Breite.
+function D.Draw(holder, textures, floor, width, height)
+    for _, t in ipairs(textures) do t:Hide() end
     if not floor then return false end
-    local layer, textures = GameArt(floor[1])
-    local layerW, layerH, tileW, tileH = 1002, 668, 256, 256
-    if layer then
-        layerW, layerH = tonumber(layer.layerWidth) or layerW, tonumber(layer.layerHeight) or layerH
-        tileW, tileH = tonumber(layer.tileWidth) or tileW, tonumber(layer.tileHeight) or tileH
-    elseif not floor[2] then
-        return false
-    end
-    local cols = math.ceil(layerW / tileW)
-    local count = textures and #textures or cols * math.ceil(layerH / tileH)
-    local sx, sy = width / layerW, height / layerH
-    local drawn = false
-    for i = 1, count do
-        local t = tiles[i]
-        if not t then t = holder:CreateTexture(nil, "ARTWORK"); tiles[i] = t end
-        local x, y = ((i - 1) % cols) * tileW, math.floor((i - 1) / cols) * tileH
-        -- die letzte Spalte und Zeile ragen über das Bild hinaus: abschneiden
-        local w, h = math.min(tileW, layerW - x), math.min(tileH, layerH - y)
-        if w > 0 and h > 0 then
-            local ok = t:SetTexture(textures and textures[i] or ("Interface\\WorldMap\\" .. floor[2] .. i))
-            if ok == false and floor[2] then ok = t:SetTexture("Interface\\WorldMap\\" .. floor[2] .. i) end
-            t:SetTexCoord(0, w / tileW, 0, h / tileH)
-            t:SetSize(w * sx, h * sy)
+    local vx, vy, vw = floor.view[1], floor.view[2], floor.view[3]
+    local vh = vw * 2 / 3
+    local sx, sy = width / vw, height / vh
+    local used = 0
+    for i, id in ipairs(floor.tiles) do
+        local col, row = (i - 1) % floor.cols, math.floor((i - 1) / floor.cols)
+        -- Teil der Kachel, der im Ausschnitt liegt
+        local left, right = math.max(col, vx), math.min(col + 1, vx + vw)
+        local top, bottom = math.max(row, vy), math.min(row + 1, vy + vh)
+        if id > 0 and right > left and bottom > top then
+            used = used + 1
+            local t = textures[used]
+            if not t then t = holder:CreateTexture(nil, "ARTWORK"); textures[used] = t end
+            t:SetTexture(id)
+            t:SetTexCoord(left - col, right - col, top - row, bottom - row)
+            t:SetSize((right - left) * sx, (bottom - top) * sy)
             t:ClearAllPoints()
-            t:SetPoint("TOPLEFT", holder, "TOPLEFT", x * sx, -y * sy)
+            t:SetPoint("TOPLEFT", holder, "TOPLEFT", (left - vx) * sx, -(top - vy) * sy)
             t:Show()
-            drawn = drawn or ok ~= false
         end
     end
-    return drawn
+    return used > 0
 end
 
 -- Bossname in der Sprache des Spiels; die Daten kennen nur den englischen
@@ -211,12 +174,12 @@ end
 ---------------------------------------------------------------------
 -- Karte beim Betreten
 ---------------------------------------------------------------------
-local inside, lastFloor   -- Schlüssel des betretenen Dungeons und zuletzt gezeigte Ebene
+local inside   -- Instanznummer des betretenen Dungeons
 
-function D.Left() inside, lastFloor = nil, nil end
+function D.Left() inside = nil end
 
 function D.Check()
-    local d, floor = D.Here()
+    local d = D.Here()
     if not d then
         if inside then
             D.Left()
@@ -224,24 +187,15 @@ function D.Check()
         end
         return
     end
-    if inside ~= d.key then
-        inside, lastFloor = d.key, floor   -- auch eine von Hand geöffnete Karte folgt
-        if not (type(GuildPrideDB) == "table" and GuildPrideDB.dungeonMapAuto) then return end
-        if #D.Floors(d) == 0 then
-            ns.Print((L["Für %s hat das Spiel keine Karte – Bosse und Beute zeigt /gp dungeons."]):format(D.Name(d)))
-            return
-        end
-        D.ShowMap(d, floor)
-    elseif D.mapOpen and lastFloor and lastFloor ~= floor then
-        -- offene Karte folgt der Ebene; wer sie geschlossen hat, bekommt sie nicht zurück
-        lastFloor = floor
-        D.ShowMap(d, floor)
-    end
+    -- einmal je Betreten: wer die Karte schließt, bekommt sie nicht zurück
+    if inside == d.map then return end
+    inside = d.map
+    if type(GuildPrideDB) == "table" and GuildPrideDB.dungeonMapAuto then D.ShowMap(d) end
 end
 
 local watcher = CreateFrame("Frame")
 watcher:SetScript("OnEvent", function()
-    -- die Karte des Spielers steht erst kurz nach dem Ladebildschirm fest
+    -- die Instanz steht erst kurz nach dem Ladebildschirm fest
     if ns.Debounce then ns.Debounce("dungeonMap", 1, D.Check) else D.Check() end
 end)
-ns.RegisterEvents(watcher, "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED_INDOORS", "ZONE_CHANGED")
+ns.RegisterEvents(watcher, "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA")

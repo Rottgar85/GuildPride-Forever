@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.53.0-beta1 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.53.0-beta2 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -48,6 +48,7 @@ World of Warcraft addon for WoW Forever only · Version 2.53.0-beta1 · Author: 
 - **For officers** – *Management* tab (applications, recruiting text, DKP, note templates, guild channel), *Activity* tab (who has been offline how long, event sign-ups, attendance), **Inactive** filter with removal in a few clicks, **promotion by time** ("Recruit → Member after 14 days"), automatic welcome.
 - **Applications, even without the addon** – applicants whisper **!apply** to any member with GuildPride and answer four questions; **!info** sends your guild profile.
 - **Guild on the world map** – guild members with GuildPride as a dot in their class colour (only your guild sees it, can be turned off).
+- **Christmas decoration** – from the first Sunday of Advent until 26 December a small fir tree sits at the top left of the window, with one more burning candle each Advent Sunday, and a garland with twinkling lights and baubles hangs along the top.
 
 ### Plan
 
@@ -61,7 +62,7 @@ World of Warcraft addon for WoW Forever only · Version 2.53.0-beta1 · Author: 
 
 - **Dungeons page** (`/gp dungeons`) – 30 dungeons with level range, bosses, rare enemies and their loot; item tooltips on hover, shift-click links an item. For a few bosses no loot is known yet.
 - **Loot filter** – pick a class (armor and weapon types it can use) and/or a slot such as head or shoulders: you see every matching item with the dungeon and the boss that drops it; a click takes you there.
-- **Dungeon map** – opens by itself when you enter a dungeon, follows your floor and closes when you leave (`/gp dkarte`, can be turned off, two sizes). It uses the game's own maps; the new Forever dungeons only show a map if the game has one.
+- **Dungeon map** – opens by itself when you enter a dungeon and closes when you leave (`/gp dkarte`, can be turned off, two sizes). A map for all 30 dungeons, built from pictures that are already part of your game: the classic parchment maps, and an aerial view for the four new Forever dungeons. Floors and wings (Scarlet Monastery, Dire Maul …) are picked with a button; GuildPride remembers the wing.
 
 ### Tools (under *More*)
 
@@ -179,7 +180,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.53.0-beta1*
+*Version 2.53.0-beta2*
 
 ### NEU in 2.48
 
@@ -219,6 +220,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 - **Für Offiziere** – Reiter *Verwaltung* (Bewerbungen, Werbetext, DKP, Notiz-Vorlagen, Gildenkanal), Reiter *Aktivität* (wer wie lange offline ist, Event-Anmeldungen, Anwesenheit), Filter **Inaktive** mit Entfernen in wenigen Klicks, **Beförderung nach Zeit** („Rekrut → Mitglied nach 14 Tagen“), automatische Begrüßung.
 - **Bewerbungen, auch ohne Addon** – Bewerber flüstern einem Mitglied mit GuildPride **!bewerben** und beantworten vier Fragen; **!info** schickt euren Steckbrief.
 - **Gilde auf der Weltkarte** – Gildenmitglieder mit GuildPride als Punkt in ihrer Klassenfarbe (sieht nur eure Gilde, abschaltbar).
+- **Weihnachtsschmuck** – vom 1. Advent bis zum 26. Dezember steht oben links im Fenster ein kleiner Tannenbaum, jeden Adventssonntag brennt eine Kerze mehr, und am oberen Rand hängt eine Girlande mit funkelnden Lichtern und Kugeln.
 
 ### Planen
 
@@ -232,7 +234,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 - **Seite „Dungeons“** (`/gp dungeons`) – 30 Dungeons mit Stufenbereich, Bossen, seltenen Gegnern und ihrer Beute; Item-Tooltip beim Drüberfahren, Umschalt+Klick verlinkt das Item. Für einzelne Bosse ist noch keine Beute bekannt.
 - **Beute-Filter** – Klasse wählen (Rüstungs- und Waffenarten, die sie nutzt) und/oder einen Slot wie Kopf oder Schultern: Du siehst jedes passende Item mit Dungeon und Boss, bei dem es fällt; ein Klick führt dorthin.
-- **Dungeonkarte** – geht beim Betreten eines Dungeons von selbst auf, folgt deiner Ebene und schließt beim Verlassen (`/gp dkarte`, abschaltbar, zwei Größen). Es sind die Karten des Spiels; die neuen Forever-Dungeons zeigen nur dann eine, wenn das Spiel eine hat.
+- **Dungeonkarte** – geht beim Betreten eines Dungeons von selbst auf und schließt beim Verlassen (`/gp dkarte`, abschaltbar, zwei Größen). Eine Karte für alle 30 Dungeons aus Bildern, die schon in deinem Spiel liegen: die alten Pergamentkarten, für die vier neuen Forever-Dungeons eine Ansicht von oben. Ebene und Flügel (Kloster, Düsterbruch …) wählst du per Knopf, den Flügel merkt sich GuildPride.
 
 ### Werkzeuge (unter *Mehr*)
 
