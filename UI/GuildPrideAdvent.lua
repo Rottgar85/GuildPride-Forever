@@ -24,7 +24,7 @@ local K = SIZE / 64
 
 local tree = CreateFrame("Frame", nil, frame)
 tree:SetSize(SIZE, SIZE)
-tree:SetPoint("TOPLEFT", 8, -12)
+tree:SetPoint("TOPLEFT", -4, 4)
 tree:SetFrameLevel((tonumber(frame:GetFrameLevel()) or 1) + 3)
 
 local image = tree:CreateTexture(nil, "ARTWORK")

@@ -1,33 +1,21 @@
 # GuildPride Changelog
 
-## 2.53.0-beta2
+## 2.53.0
 
 **Deutsch**
-- **Beta zum Testen.** Nach dem Update das Spiel einmal neu starten, `/reload` reicht nicht
-- Dungeonkarten: Jetzt haben **alle 30 Dungeons** eine Karte, auch Zul'Farrak, der Versunkene Tempel, beide Schwarzfelsspitzen und die vier neuen Forever-Dungeons (Ansicht von oben). Burg Schattenfang zeigt alle 7 Ebenen
-- Dungeonkarten: Im Kloster, in Düsterbruch, Stratholme und der Schwarzfelsspitze gibt es **Flügel wählen**, die Wahl wird gemerkt. Die Ebene wählst du per Knopf: Anders als in der ersten Beta beschrieben folgt die Karte ihr nicht von selbst, das Spiel verrät sie nicht
-- Weihnachtsschmuck: Tannenbaum oben links mit einer Kerze je Adventssonntag und eine Girlande mit Lichtern am oberen Rand, bis zum 26. Dezember
-
-**English**
-- **Beta for testing.** Restart the game once after updating, `/reload` is not enough
-- Dungeon maps: **all 30 dungeons** now have a map, including Zul'Farrak, the Sunken Temple, both Blackrock Spires and the four new Forever dungeons (aerial view). Shadowfang Keep shows all 7 floors
-- Dungeon maps: Scarlet Monastery, Dire Maul, Stratholme and Blackrock Spire have **Choose wing**, and your choice is remembered. Pick the floor with a button: unlike the first beta said, the map cannot follow it by itself, the game does not tell
-- Christmas decoration: a fir tree at the top left with one candle per Advent Sunday and a garland with lights along the top, until 26 December
-
-## 2.53.0-beta1
-
-**Deutsch**
-- **Beta zum Testen.** Bitte meldet, was nicht geht. Nach dem Update das Spiel einmal neu starten, `/reload` reicht nicht
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
 - Neu: Reiter **Dungeons** (`/gp dungeons`) mit 30 Dungeons, ihren Bossen, seltenen Gegnern und der Beute; Item-Tooltip beim Drüberfahren, Umschalt+Klick verlinkt das Item
 - Neu: **Filter nach Klasse und Slot**: zeigt jedes passende Item mit Dungeon und Boss, ein Klick führt dorthin
-- Neu: **Dungeonkarte** geht beim Betreten eines Dungeons auf, folgt der Ebene und schließt draußen (`/gp dkarte`, unter „Komfort“ abschaltbar). Für die neuen Forever-Dungeons nur, wenn das Spiel eine Karte hat
+- Neu: **Dungeonkarten** für alle 30 Dungeons. Die Karte geht beim Betreten auf und schließt draußen (`/gp dkarte`, unter „Komfort“ abschaltbar); Ebene und Flügel wählst du per Knopf
+- Weihnachtsschmuck: Tannenbaum oben links mit einer Kerze je Adventssonntag und eine Girlande mit Lichtern am oberen Rand, bis zum 26. Dezember
 - Aufgeräumt: Die Dateien liegen in neuen Ordnern, für dich ändert sich nichts
 
 **English**
-- **Beta for testing.** Please report what does not work. Restart the game once after updating, `/reload` is not enough
+- **Restart the game once after updating**, `/reload` is not enough
 - New: **Dungeons** page (`/gp dungeons`) with 30 dungeons, their bosses, rare enemies and loot; item tooltip on hover, shift-click links the item
 - New: **class and slot filter**: shows every matching item with dungeon and boss, a click takes you there
-- New: **dungeon map** opens when you enter a dungeon, follows your floor and closes outside (`/gp dkarte`, can be turned off under "Comfort"). For the new Forever dungeons only if the game has a map
+- New: **dungeon maps** for all 30 dungeons. The map opens when you enter and closes outside (`/gp dkarte`, can be turned off under "Comfort"); pick floor and wing with a button
+- Christmas decoration: a fir tree at the top left with one candle per Advent Sunday and a garland with lights along the top, until 26 December
 - Tidied up: files moved into new folders, nothing changes for you
 
 ## 2.52.1

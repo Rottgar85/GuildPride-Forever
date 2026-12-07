@@ -2,13 +2,18 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.53.0-beta2 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.53.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
 ## English
 
 **Your guild, front and center.** GuildPride replaces the default guild window with a fully styled guild hub – and adds what WoW Forever is missing: ship, zeppelin and Deeprun Tram timers, a rare scanner, a full auction house, a crafting window, raid tools, Discord sync and DKP. Works for any guild and is made **only for WoW Forever**. For Retail and Classic, use the regular GuildPride addon.
+
+### NEW in 2.53
+
+- **Dungeons** – all 30 dungeons with bosses and loot, a class and slot filter, and a map that opens when you enter (`/gp dungeons`).
+- **Christmas decoration** – advent tree and garland in the window until 26 December.
 
 ### NEW in 2.48
 
@@ -180,7 +185,12 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.53.0-beta2*
+*Version 2.53.0*
+
+### NEU in 2.53
+
+- **Dungeons** – alle 30 Dungeons mit Bossen und Beute, Filter nach Klasse und Slot und eine Karte, die beim Betreten aufgeht (`/gp dungeons`).
+- **Weihnachtsschmuck** – Adventsbaum und Girlande im Fenster bis zum 26. Dezember.
 
 ### NEU in 2.48
 
