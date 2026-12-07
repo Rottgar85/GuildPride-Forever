@@ -1959,7 +1959,6 @@ local enUS = not ns.IS_GERMAN and {
     ["Alle Klassen"] = "All classes",
     ["Meine Klasse (%s)"] = "My class (%s)",
     ["Alle Slots"] = "All slots",
-    ["Alle Dungeons"] = "All dungeons",
     ["%d Treffer · Klick zeigt den Boss"] = "%d results · click to show the boss",
     ["Klick: zum Boss"] = "Click: go to the boss",
     ["Nichts Passendes gefunden."] = "Nothing found.",
