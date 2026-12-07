@@ -1,5 +1,13 @@
 # GuildPride Changelog
 
+## 2.54.0
+
+**Deutsch**
+- Kleine Verschönerungen. Nach dem Update das Spiel einmal neu starten, `/reload` reicht nicht
+
+**English**
+- A few small touches. Restart the game once after updating, `/reload` is not enough
+
 ## 2.53.0
 
 **Deutsch**

@@ -9,6 +9,7 @@ ns.DevTest = T
 
 -- { Kennung, Bereich, was zu tun ist und was passieren soll, geändert in }
 T.ITEMS = {
+    { "silvester", "Hauptfenster", "/gp silvester, dann /gp: Wunderkerzen oben links funkeln, Luftschlangen am Rand, Konfetti fällt und Raketen steigen beim Öffnen und sind nach wenigen Sekunden weg; Baum und Girlande sind solange aus; noch einmal /gp silvester stellt alles zurück", "2.54.0" },
     { "advent", "Hauptfenster", "Oben links steht ein Tannenbaum mit so vielen brennenden Kerzen wie Adventssonntage waren; die Flammen flackern; am oberen Rand hängt eine Girlande, die Lämpchen funkeln; Titel und Schließen-Knopf bleiben frei", "2.53.0" },
     { "dungeons", "Dungeons", "/gp dungeons: Bosse mit deutschen Namen, Beute mit Symbol und Tooltip, Umschalt+Klick verlinkt; Knopf „Karte“ zeigt die Spielkarte", "2.53.0" },
     { "dfilter", "Dungeons", "/gp dungeons: Knöpfe Klasse und Slot öffnen ein Menü; Trefferliste zeigt Item, Dungeon und Boss; Klick springt zum Boss; X setzt zurück; nur passende Rüstung und Waffen", "2.53.0" },

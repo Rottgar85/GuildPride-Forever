@@ -1397,6 +1397,24 @@ do
     end)
 end
 
+do
+    if not ns.IsNewYear then W.Load("GuildPrideSilvester.lua") end
+    test("Silvester: Schmuck vom 30. Dezember 0 Uhr bis Neujahr", function()
+        eq(ns.IsNewYear(12, 29), false); eq(ns.IsNewYear(12, 30), true); eq(ns.IsNewYear(12, 31), true)
+        eq(ns.IsNewYear(1, 1), true); eq(ns.IsNewYear(1, 2), false); eq(ns.IsNewYear(7, 27), false)
+        for day = 27, 31 do eq(ns.AdventCandles(2026, 12, day), 0) end
+    end)
+end
+
+do
+    test("Befehle: ns.UNKNOWN lässt einen Befehl wie unbekannt wirken", function()
+        ns.Command({ "nurfuermich" }, function(rest) if rest ~= "ich" then return ns.UNKNOWN end end)
+        eq(ns.RunCommand("nurfuermich"), false)
+        eq(ns.RunCommand("nurfuermich ich"), true)
+        eq(ns.RunCommand("gibtsnicht"), false)
+    end)
+end
+
 require("dungeons")(test, eq, W, ns)
 require("scales")(test, eq, W, ns)
 

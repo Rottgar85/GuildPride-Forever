@@ -549,6 +549,8 @@ end
 C_Timer.NewTicker(1, function() ns.Beat() end)
 -- Befehle: ns.Command({ "loot", "beute" }, fn) – fn bekommt den Rest hinter dem Befehl
 local commands = {}
+-- Ein Befehl kann ns.UNKNOWN zurückgeben: dann verhält sich /gp, als gäbe es ihn nicht
+ns.UNKNOWN = {}
 function ns.Command(names, fn)
     for _, n in ipairs(names) do commands[n] = fn end
 end
@@ -556,8 +558,7 @@ function ns.RunCommand(arg)
     local cmd, rest = strtrim(arg or ""):match("^(%S*)%s*(.*)$")
     local fn = commands[cmd:lower()]
     if not fn then return false end
-    fn(rest)
-    return true
+    return fn(rest) ~= ns.UNKNOWN
 end
 
 local syncHeard = {}   -- [Art] = { [Absender] = GetTime() }

@@ -89,15 +89,23 @@ for swag = 0, SWAGS - 1 do
     end
 end
 
+local allowed = true
+
 local function Update()
     local now = date("*t")
-    local lit = ns.AdventCandles(now.year, now.month, now.day)
+    local lit = allowed and ns.AdventCandles(now.year, now.month, now.day) or 0
     tree:SetShown(lit > 0)
     garland:SetShown(lit > 0)
     for i, candle in ipairs(candles) do
         candle[1]:SetShown(i <= lit)
         candle[2]:SetShown(i <= lit)
     end
+end
+
+-- die Silvester-Vorschau blendet den Adventsschmuck solange aus
+function ns.ShowAdvent(on)
+    allowed = on
+    Update()
 end
 
 frame:HookScript("OnShow", Update)
