@@ -1,5 +1,19 @@
 # GuildPride Changelog
 
+## 2.57.0
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **deine Live-Position auf der Dungeonkarte**. Forever verrät in Dungeons keine Koordinaten; GuildPride verfolgt darum kurz nacheinander Flugmeister, liest, wo ihr Zielpfeil auf dem Bildschirm steht, und rechnet daraus aus, wo du bist. Ein Punkt in deiner Klassenfarbe zeigt es, die Karte wechselt von selbst auf deine Ebene. Im Stand liegt er ruhig, beim Laufen läuft er mit
+- Das läuft nur, solange die Dungeonkarte des Dungeons offen ist, in dem du stehst; danach bekommst du dein vorher verfolgtes Ziel zurück. Abschaltbar unter Einstellungen → Komfort. Ohne Punkt: Zul'Farrak und Obere Schwarzfelsspitze
+- Drückt eine Wand die Kamera nah an die Figur, liegt der Punkt etwas daneben; weniger Zoom macht ihn genauer. `/gp dpos` zeigt, wie gut die Messung gerade ist
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **your live position on the dungeon map**. Forever hides coordinates inside dungeons, so GuildPride briefly tracks flight masters one after another, reads where their target arrow sits on screen and works out where you are. A dot in your class colour shows it, and the map switches to your level by itself. It stays still while you stand and follows you while you walk
+- This only runs while the map of the dungeon you are in is open; afterwards you get your previously tracked target back. Can be turned off under Settings → Comfort. No dot in Zul'Farrak and Upper Blackrock Spire
+- If a wall pushes the camera close to your character, the dot is a little off; less zoom makes it more accurate. `/gp dpos` shows how good the measurement is right now
+
 ## 2.56.0
 
 **Deutsch**

@@ -126,7 +126,13 @@ local function MapView(parent, chosen)
         caption:ClearAllPoints()
         caption:SetPoint("TOPLEFT", #floors * 28 + 6, -5)
         caption:SetText(#floors > 1 and (L["Ebene %d"]):format(self.floor) or "")
+        if ns.DungeonPos then
+            ns.DungeonPos.Paint(self)
+            ns.DungeonPos.Wake()
+        end
     end
+    view.holder = holder
+    if ns.DungeonPos then ns.DungeonPos.Attach(view) end
     return view
 end
 

@@ -129,6 +129,8 @@ local options = {
       changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
     { header = L["Komfort"], tier = "solo" },
     { key = "dungeonMapAuto", label = L["Dungeonkarte beim Betreten eines Dungeons öffnen (/gp dkarte)"] },
+    { key = "dungeonLivePos", label = L["Dungeonkarte: deine Live-Position (verfolgt dafür kurz Flugmeister, solange die Karte offen ist)"],
+      changed = function() if ns.DungeonPos then ns.DungeonPos.Wake(); ns.DungeonPos.Refresh() end end },
     { key = "levelInfo",     label = L["Leveln: EP pro Stunde, Zeit bis zum nächsten Level und Ruhebonus (unter „Heute“, /gp leveln)"] },
     { key = "levelBar",      label = L["… als Balken anzeigen (verschiebbar, Rechtsklick blendet aus)"],
       changed = function() if ns.Level then ns.Level.RefreshBar() end end },

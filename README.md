@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.56.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.57.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -69,6 +69,7 @@ World of Warcraft addon for WoW Forever only · Version 2.56.0 · Author: Rottga
 - **Dungeon quests** – the *Quests* button lists every quest of a dungeon for your faction and class, with its full chain of prior quests and where it starts (NPC, zone, coordinates); a click sets a waypoint and opens the map there.
 - **Loot filter** – pick a class (armor and weapon types it can use) and/or a slot such as head or shoulders: you see every matching item with the dungeon and the boss that drops it; a click takes you there.
 - **Dungeon map** – opens by itself when you enter a dungeon and closes when you leave (`/gp dkarte`, can be turned off, two sizes). A map for all 30 dungeons, built from pictures that are already part of your game: the classic parchment maps, and an aerial view for the four new Forever dungeons. Floors and wings (Scarlet Monastery, Dire Maul …) are picked with a button; GuildPride remembers the wing.
+- **Live position** – a dot in your class colour shows where you are on the dungeon map. Forever hides coordinates in dungeons, so GuildPride briefly tracks flight masters and works out your position from where their target arrow sits on screen; only while the map is open, your own tracked target comes back afterwards (`/gp dpos`, can be turned off).
 
 ### Tools (under *More*)
 
@@ -186,7 +187,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.56.0*
+*Version 2.57.0*
 
 ### NEU in 2.53
 
