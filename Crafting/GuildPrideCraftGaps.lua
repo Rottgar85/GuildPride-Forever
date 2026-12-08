@@ -181,7 +181,8 @@ function P.Lines(line, text)
     for _, x in ipairs(r.list) do
         local names, me = P.Who(x.id), ns.Me()
         for i, n in ipairs(names) do names[i] = n == me and L["du lernst das"] or (L["%s lernt das"]):format(Ambiguate(n, "guild")) end
-        out[#out + 1] = { text = "   " .. x.name .. (#names > 0 and ("  |cff40ff40" .. table.concat(names, ", ") .. "|r") or ""), id = x.id }
+        local tag = ns.RecipeSkill and ns.RecipeSkill.Tag(x.id) or ""
+        out[#out + 1] = { text = "   " .. x.name .. tag .. (#names > 0 and ("  |cff40ff40" .. table.concat(names, ", ") .. "|r") or ""), id = x.id }
     end
     return out
 end

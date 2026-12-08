@@ -225,7 +225,9 @@ end
 local function Colored(item)
     local color = type(ITEM_QUALITY_COLORS) == "table" and ITEM_QUALITY_COLORS[item.quality]
     local name = item.name or (L["Item %d (lädt …)"]):format(item.id)
-    return type(color) == "table" and type(color.hex) == "string" and (color.hex .. name .. "|r") or name
+    -- Baupläne und Muster: verlangte Fertigkeit dahinter, z. B. „(225)“
+    local tag = ns.RecipeSkill and ns.RecipeSkill.Tag(nil, item.id) or ""
+    return (type(color) == "table" and type(color.hex) == "string" and (color.hex .. name .. "|r") or name) .. tag
 end
 
 local function ItemTooltip(r, hint)

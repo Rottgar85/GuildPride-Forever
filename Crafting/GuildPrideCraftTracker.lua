@@ -457,7 +457,8 @@ function Track.Refresh(show)
             r.count:SetText("")
             if l.head then
                 r.icon:SetTexture(l.recipe and ((C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(l.recipe)) or 134939) or 133784)
-                r.text:SetText(l.recipe and ("|cffffd100%s|r |cffaaaaaa×%d|r"):format(Craft.RecipeName(l.recipe), l.crafts)
+                r.text:SetText(l.recipe and ("|cffffd100%s|r%s |cffaaaaaa×%d|r"):format(Craft.RecipeName(l.recipe),
+                    ns.RecipeSkill and ns.RecipeSkill.Tag(l.recipe) or "", l.crafts)
                     or ("|cffffd100%s|r"):format(l.title))
                 r.text:SetPoint("RIGHT", l.recipe and -64 or -2, 0)
             elseif l.note then

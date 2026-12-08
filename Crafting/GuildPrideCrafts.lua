@@ -732,13 +732,20 @@ function page:Refresh()
                 prow:SetScript("OnLeave", GameTooltip_Hide)
                 if popen then
                     local recs = {}
-                    for _, id in ipairs(p.ids) do recs[#recs + 1] = { id = id, name = RecipeName(id) or ("#" .. id) } end
-                    table.sort(recs, function(a, b) return a.name < b.name end)
+                    -- nach Skill-Stufe sortiert (unbekannte zuletzt), dann nach Name
+                    local RS = ns.RecipeSkill
+                    for _, id in ipairs(p.ids) do
+                        recs[#recs + 1] = { id = id, name = RecipeName(id) or ("#" .. id), skill = RS and RS.Learn(id) or 999 }
+                    end
+                    table.sort(recs, function(a, b)
+                        if a.skill ~= b.skill then return a.skill < b.skill end
+                        return a.name < b.name
+                    end)
                     for _, r in ipairs(recs) do
                         n = n + 1
                         local rrow = Row(n, REC_INDENT)
                         rrow.left:SetText("|cffe6e0da" .. r.name .. "|r")
-                        rrow.mid:SetText("")
+                        rrow.mid:SetText(r.skill < 999 and ("|cff888888" .. r.skill .. "|r") or "")
                         rrow.right:SetText("")
                         rrow:SetScript("OnEnter", function(self)
                             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")

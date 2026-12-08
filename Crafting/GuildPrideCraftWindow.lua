@@ -300,6 +300,8 @@ local function StepTooltip(owner, s)
             GameTooltip:AddLine(Icon(Craft.RecipeIcon(s.spell)) .. Craft.RecipeName(s.spell), 1, 0.82, 0)
             GameTooltip:AddLine(L["Was es herstellt, zeigt das Spiel erst nach einmal Berufsfenster öffnen."], 0.7, 0.7, 0.7, true)
         end
+        local skillLine = ns.RecipeSkill and ns.RecipeSkill.Line(s.spell)
+        if skillLine then GameTooltip:AddLine(skillLine, 1, 0.82, 0) end
         local r = Craft.Reagents(s.spell)
         if r then
             for _, x in ipairs(r) do

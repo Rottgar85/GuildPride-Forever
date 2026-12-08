@@ -1,5 +1,19 @@
 # GuildPride Changelog
 
+## 2.55.0
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Skill-Stufen bei allen Rezepten**. Der Tooltip eines Rezepts zeigt, ab welcher Fertigkeit du es lernst und ab wann es orange, gelb, grün und grau ist, auch bei Bauplänen in der Tasche und bei Rezept-Links im Chat. In den Listen steht die Stufe in Klammern hinter dem Namen: Rezepte eines Mitglieds (jetzt nach Stufe sortiert), Rezept-Lücken, Tracker und Beute im Reiter Dungeons; dazu im Handwerk-Guide und auf der Rezeptkarte. Werte von Wowhead für WoW Forever
+- Mitgliederliste: Vor den Twinks stand ein Kästchen, jetzt ein Strich
+- Der Tannenbaum im Hauptfenster sitzt ein Stück tiefer
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **skill levels for every recipe**. A recipe's tooltip shows the skill you need to learn it and when it turns orange, yellow, green and grey, also for patterns in your bags and recipe links in chat. Lists show the level in brackets after the name: a member's recipes (now sorted by level), recipe gaps, tracker and loot on the Dungeons page; plus the crafting guide and the recipe card. Values from Wowhead for WoW Forever
+- Member list: twinks had a box in front of their name, now a dash
+- The fir tree in the main window sits a little lower
+
 ## 2.54.0
 
 **Deutsch**

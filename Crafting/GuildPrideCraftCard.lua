@@ -38,6 +38,8 @@ function Card.Lines(id, crafts, line)
     local diff = Craft.Difficulty(id)
     Add("|cffffd100" .. Craft.RecipeName(id) .. "|r")
     if diff then Add(Color(diff, L[DIFF_TEXT[diff]])) end
+    local skillLine = ns.RecipeSkill and ns.RecipeSkill.Line(id)
+    if skillLine then Add(skillLine) end
     -- Ab welcher Stufe gibt es keinen Punkt mehr? (Forever: maxTrivialLevel)
     local info = Craft.RecipeInfo(id)
     local gray = info and tonumber(info.maxTrivialLevel)

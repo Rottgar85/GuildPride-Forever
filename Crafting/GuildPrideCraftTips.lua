@@ -118,10 +118,19 @@ ns.Tip.Add(10, function(ctx)
     if classID == 9 and RECIPE_SUB[subID] then
         local line = RECIPE_SUB[subID]
         local recipe = T.FindRecipe(line, T.RecipeNameOf((ns.ItemInfo(id))))
-        local lines = T.PatternLines(line, recipe, ctx.tip and RequiredSkill(ctx.tip, line) or nil)
+        local RS = ns.RecipeSkill
+        local required = ctx.tip and RequiredSkill(ctx.tip, line) or nil
+        if not required and RS then required = RS.Item(id) end   -- Tooltip nicht lesbar: aus den Daten
+        local lines = T.PatternLines(line, recipe, required)
         if #lines > 0 then
             out[1] = { "|cffffd100" .. G.Name(line) .. "|r" }
             for _, l in ipairs(lines) do out[#out + 1] = { "  " .. l[1], l[2] } end
+        end
+        -- Skill-Stufen des Rezepts (orange, gelb, grün, grau)
+        local skillLine = recipe and RS and RS.Line(recipe)
+        if skillLine then
+            if #out == 0 then out[1] = { "|cffffd100" .. G.Name(line) .. "|r" } end
+            out[#out + 1] = { "  " .. skillLine }
         end
         -- wer in der Gilde das Rezept schon kann
         local guild = recipe and ns.CraftAsk and ns.CraftAsk.WhoText and ns.CraftAsk.WhoText(recipe)

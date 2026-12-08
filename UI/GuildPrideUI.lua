@@ -1684,7 +1684,8 @@ function members:Refresh()
         local active = m.online or (m.alts and m.groupOnline)
         local alpha = active and 1 or 0.55   -- Offline-Mitglieder gedimmt
         if m.isAlt then
-            row.left:SetText("    |cff777777└|r " .. CrownedName(who))
+            -- nur ASCII: das Baumzeichen fehlt in der Spielschrift und erschien als Kästchen
+            row.left:SetText("    |cff777777-|r " .. CrownedName(who))
         else
             row.left:SetText(CrownedName(who))
         end

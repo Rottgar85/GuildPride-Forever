@@ -1833,6 +1833,7 @@ local enUS = not ns.IS_GERMAN and {
     ["wechselt den Platz"] = "changes spots",
     ["(lädt …)"] = "(loading …)",
     ["In der Gilde kann es: %s"] = "In the guild: %s",
+    ["Fertigkeit %d:"] = "Skill %d:",
     ["Händlergunst"] = "Merchant's Favor",
     ["noch unbekannt"] = "not known yet",
     [" (%d Kisten: %d)"] = " (%d crates: %d)",
