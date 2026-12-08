@@ -1417,6 +1417,7 @@ end
 
 require("dungeons")(test, eq, W, ns)
 require("craftskill")(test, eq, W, ns)
+require("dungeonquests")(test, eq, W, ns)
 require("scales")(test, eq, W, ns)
 
 print(("\n%d bestanden, %d fehlgeschlagen"):format(passed, failed))

@@ -207,7 +207,7 @@ local dungeonList, bossList, lootList, mapView
 
 local title = Text(page, "GPFont_TextBold")
 title:SetPoint("TOPLEFT", 208, -4)
-title:SetWidth(240)
+title:SetWidth(218)   -- rechts daneben stehen die Knöpfe Quests, Beute, Karte
 if ns.Paint then ns.Paint(title, "heading") end
 local sub = Text(page, "GPFont_MutedSmall")
 sub:SetPoint("TOPLEFT", 208, -22)
@@ -319,11 +319,13 @@ local function Show()
     hitList:SetShown(hits)
     page.lootTab:SetShown(not hits)
     page.mapTab:SetShown(not hits)
+    page.questTab:SetShown(not hits)
     if hits then
         local found = D.Search(filterClass, filterSlot, only)
         title:SetText(only and D.Name(D.Get(only)) or L["Alle Dungeons"])
         sub:SetText((L["%d Treffer · Klick zeigt den Boss"]):format(#found))
         bossList:Hide(); lootList:Hide(); mapView:Hide(); page.noLoot:Hide()
+        page.questList:Hide(); page.noQuests:Hide()
         hitList:Set(found)
         page.noHits:SetShown(#found == 0)
         return
@@ -331,17 +333,23 @@ local function Show()
     page.noHits:Hide()
     title:SetText(D.Name(selected))
     sub:SetText((L["Stufe %d–%d · %d Bosse"]):format(selected.min, selected.max, #selected.bosses))
-    local loot = view == "loot"
+    local loot, quests = view == "loot", view == "quests"
     bossList:SetShown(loot)
     lootList:SetShown(loot)
-    mapView:SetShown(not loot)
+    mapView:SetShown(view == "map")
+    page.questList:SetShown(quests)
     page.lootTab:SetAlpha(loot and 1 or 0.55)
-    page.mapTab:SetAlpha(loot and 0.55 or 1)
+    page.mapTab:SetAlpha(view == "map" and 1 or 0.55)
+    page.questTab:SetAlpha(quests and 1 or 0.55)
+    page.noQuests:Hide()
     if loot then
         local entries = Entries(selected)
         entry = entries[1]
         bossList:Set(entries)
         PaintLoot()
+    elseif quests then
+        page.noLoot:Hide()
+        page.PaintQuests()
     else
         page.noLoot:Hide()
         mapView:Load(selected, mapView.dungeon == selected and mapView.floor or 1)
@@ -382,6 +390,8 @@ page.mapTab = Button(page, L["Karte"], 70, function() view = "map"; Show() end)
 page.mapTab:SetPoint("TOPRIGHT", -2, -4)
 page.lootTab = Button(page, L["Beute"], 70, function() view = "loot"; Show() end)
 page.lootTab:SetPoint("RIGHT", page.mapTab, "LEFT", -4, 0)
+page.questTab = Button(page, L["Quests"], 70, function() view = "quests"; Show() end)
+page.questTab:SetPoint("RIGHT", page.lootTab, "LEFT", -4, 0)
 
 bossList = List(page, 170, 18, 22, function(r, e)
     r.text:SetText(e.label)
@@ -487,6 +497,129 @@ mapView:Resize(444)
 mapView:Hide()
 page.popout = Button(mapView, L["Als Fenster"], 100, function() D.ShowMap(mapView.dungeon, mapView.floor) end)
 page.popout:SetPoint("TOPRIGHT", mapView, "BOTTOMRIGHT", 0, -6)
+
+---------------------------------------------------------------------
+-- Quests: je Quest eine Zeile mit Start der Reihe; Klick klappt die Vorquests auf,
+-- Klick auf einen Schritt setzt einen Wegpunkt zu seinem Start
+---------------------------------------------------------------------
+do
+    local Q = ns.DungeonQuests
+    local open = {}   -- [Quest-ID] = true: Reihe aufgeklappt
+
+    local STATE = { done = "  |cff40ff40" .. L["(erledigt)"] .. "|r", log = "  |cffffd100" .. L["(im Questlog)"] .. "|r" }
+
+    local function Level(q)
+        local lvl = q and q[2]
+        if not lvl then return "" end
+        local c = GetQuestDifficultyColor and GetQuestDifficultyColor(lvl)
+        local hex = type(c) == "table" and c.r and ("|cff%02x%02x%02x"):format(c.r * 255, c.g * 255, c.b * 255) or "|cffffd100"
+        return hex .. "[" .. lvl .. "]|r "
+    end
+
+    local function Rows()
+        local out = {}
+        if not (Q and selected) then return out end
+        for _, id in ipairs(Q.ForDungeon(selected)) do
+            local chain = Q.Chain(id)
+            out[#out + 1] = { id = id, chain = chain }
+            if open[id] and #chain > 1 then
+                for n, step in ipairs(chain) do out[#out + 1] = { step = step, n = n, parent = id } end
+            end
+        end
+        return out
+    end
+
+    local function Tooltip(self)
+        local it = self.item
+        if not (it and Q) then return end
+        local id = it.step or it.id
+        local q = Q.Get(id)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(Q.Title(id), 1, 0.82, 0)
+        if q then
+            GameTooltip:AddLine((L["Stufe %d, annehmbar ab %d"]):format(q[2] or 0, q[3] or 1), 1, 1, 1)
+        end
+        GameTooltip:AddLine((L["Start: %s"]):format(Q.StartText(id)), 0.6, 0.8, 1, true)
+        local chain = it.chain or (it.step and Q.Chain(id))
+        if chain and #chain > 1 then
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine(L["Vorquest-Reihe"], 1, 0.82, 0)
+            for n, step in ipairs(chain) do
+                GameTooltip:AddLine(("%d. %s%s"):format(n, Q.Title(step), STATE[Q.State(step)] or ""), 1, 1, 1)
+            end
+        end
+        GameTooltip:AddLine(" ")
+        if it.step or #(it.chain or {}) <= 1 then
+            GameTooltip:AddLine(L["Klick: Wegpunkt zum Start und Karte öffnen"], 0.6, 0.6, 0.6, true)
+        else
+            GameTooltip:AddLine(L["Klick: Vorquests auf- und zuklappen · Klick auf einen Schritt: Wegpunkt zu seinem Start"], 0.6, 0.6, 0.6, true)
+        end
+        GameTooltip:Show()
+    end
+
+    page.questList = List(page, 444, 13, 30, function(r, it)
+        if not r.where then
+            r.text:ClearAllPoints()
+            r.text:SetPoint("TOPLEFT", 6, -3)
+            r.text:SetPoint("RIGHT", -4, 0)
+            r.where = Text(r, "GPFont_MutedSmall")
+            r.where:SetPoint("BOTTOMLEFT", 6, 3)
+            r.where:SetPoint("RIGHT", -4, 0)
+            r:SetScript("OnEnter", Tooltip)
+            r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        end
+        if it.step then
+            r.text:SetPoint("TOPLEFT", 26, -3)
+            r.where:SetPoint("BOTTOMLEFT", 26, 3)
+            r.text:SetText(("|cff888888%d.|r %s%s%s"):format(it.n, Level(Q.Get(it.step)), Q.Title(it.step), STATE[Q.State(it.step)] or ""))
+            r.where:SetText(Q.StartText(it.step))
+            r.mark:Hide()
+            return
+        end
+        r.text:SetPoint("TOPLEFT", 6, -3)
+        r.where:SetPoint("BOTTOMLEFT", 6, 3)
+        local q = Q.Get(it.id)
+        local more = #it.chain > 1 and ("  |cff888888" .. (open[it.id] and "–" or "+")
+            .. (#it.chain == 2 and L["1 Vorquest"] or (L["%d Vorquests"]):format(#it.chain - 1)) .. "|r") or ""
+        r.text:SetText(Level(q) .. Q.Title(it.id) .. (STATE[Q.State(it.id)] or "") .. more)
+        local first = it.chain[1]
+        r.where:SetText(#it.chain > 1 and (L["Reihe beginnt: %s · %s"]):format(Q.Title(first), Q.StartText(first))
+            or (L["Start: %s"]):format(Q.StartText(it.id)))
+        r.mark:SetShown(open[it.id] == true)
+    end, function(it)
+        if it.step then Q.ShowStart(it.step); return end
+        if #it.chain > 1 then
+            open[it.id] = not open[it.id] or nil
+            page.PaintQuests(true)
+        else
+            Q.ShowStart(it.id)
+        end
+    end)
+    page.questList:SetPoint("TOPLEFT", 208, -44)
+    page.questList:Hide()
+
+    page.noQuests = Text(page, "GPFont_Muted")
+    page.noQuests:SetPoint("TOPLEFT", page.questList, "TOPLEFT", 8, -8)
+    page.noQuests:SetWidth(420)
+    page.noQuests:SetWordWrap(true)
+    page.noQuests:SetText(L["Für deine Fraktion und Klasse kennt GuildPride hier keine Quests."])
+    page.noQuests:Hide()
+
+    function page.PaintQuests(keepPlace)
+        local rows = Rows()
+        page.questList:Set(rows, keepPlace)
+        page.noQuests:SetShown(#rows == 0)
+    end
+
+    -- Questnamen kommen vom Spiel erst nach der Anfrage; abgegebene Quests ändern den Stand
+    local f = CreateFrame("Frame")
+    f:SetScript("OnEvent", function()
+        if not (page:IsVisible() and view == "quests" and not Filtering()) then return end
+        if ns.Debounce then ns.Debounce("dungeonQuests", 0.3, function() page.questList:Paint() end)
+        else page.questList:Paint() end
+    end)
+    ns.RegisterEvents(f, "QUEST_DATA_LOAD_RESULT", "QUEST_TURNED_IN", "QUEST_ACCEPTED", "QUEST_REMOVED")
+end
 
 function page:Refresh()
     local here = D.Here()

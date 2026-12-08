@@ -1,5 +1,17 @@
 # GuildPride Changelog
 
+## 2.56.0
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Quests für jeden Dungeon**. Im Reiter **Dungeons** zeigt der Knopf **Quests** alle Quests des Dungeons für deine Fraktion und Klasse, nach Stufe sortiert, mit „erledigt“ oder „im Questlog“. Darunter steht, wo die Quest beginnt (NPC, Gebiet, Koordinaten). Hat sie Vorquests, klappt ein Klick die ganze Reihe auf, und es steht da, wo die Reihe beginnt. Ein Klick auf einen Schritt setzt einen Wegpunkt zu seinem Start und öffnet die Karte dort
+- NPC-Namen stehen vorerst englisch; die Questnamen kommen in deiner Sprache vom Spiel
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **quests for every dungeon**. On the **Dungeons** page the **Quests** button lists all quests of the dungeon for your faction and class, sorted by level, marked "done" or "in quest log". Below each one you see where it starts (NPC, zone, coordinates). If it has prior quests, a click shows the whole chain and where it begins. Clicking a step sets a waypoint to its start and opens the map there
+- NPC names are in English for now; quest names come from the game in your language
+
 ## 2.55.0
 
 **Deutsch**
