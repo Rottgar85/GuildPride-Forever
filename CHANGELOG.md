@@ -1,5 +1,15 @@
 # GuildPride Changelog
 
+## 2.58.1
+
+**Deutsch**
+- Neu: Der Tooltip am **Minimap-Knopf** und in **Titan Panel** (und anderen Infoleisten) zeigt, **wer online ist**: Name in Klassenfarbe, Stufe, Notiz und Ort, höchste Stufe zuerst
+- Auktionshaus: Bei Rezepten steht jetzt auch, **ab welcher Charakterstufe** man sie lernen kann. Rezepte verlangen selbst keine Stufe, wohl aber der Berufsrang für die Fertigkeit (Geselle 10, Experte 20, Fachmann 35). Dazu eine **Ruf-Bedingung**, wenn das Rezept eine hat. Rot, solange dir etwas fehlt
+
+**English**
+- New: the tooltip of the **minimap button** and in **Titan Panel** (and other info bars) shows **who is online**: name in class colour, level, note and zone, highest level first
+- Auction house: recipes now also show **from which character level** you can learn them. Recipes need no level themselves, but the profession rank for the skill does (Journeyman 10, Expert 20, Artisan 35). Plus a **reputation requirement** if the recipe has one. Red while you are missing something
+
 ## 2.58.0
 
 **Deutsch**

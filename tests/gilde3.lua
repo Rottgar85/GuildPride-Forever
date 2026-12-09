@@ -151,6 +151,36 @@ return function(test, eq, W, ns)
         for k, v in pairs(keep) do GuildPrideDB[k] = v end
     end)
 
+    test("Tooltip (Minimap, Titan Panel): wer online ist, mit Stufe, Ort und Notiz", function()
+        if not ns.OnlineTooltipLines then ns.MEDIA = ns.MEDIA or "Media\\"; W.Load("GuildPrideMinimap.lua") end
+        local old = GetGuildRosterInfo
+        local list = {
+            { "Anna", 60, "Orgrimmar", "Tank", true, "MAGE" },
+            { "Bert", 12, "Brachland", "", true, "WARRIOR" },
+            { "Carl", 30, "Dun Morogh", "weg", false, "PRIEST" },
+            { "Dora", 45, "Tanaris", "Twink von Anna", true, "DRUID" },
+        }
+        GetGuildRosterInfo = function(i)
+            local m = list[i]
+            if not m then return nil end
+            return m[1], "Rang", 1, m[2], "", m[3], m[4], "", m[5], 0, m[6]
+        end
+        local oldN = GetNumGuildMembers
+        GetNumGuildMembers = function() return #list, 3 end
+        local lines = ns.OnlineTooltipLines(10)
+        eq(#lines, 3, "nur wer online ist")
+        eq(lines[1].left:find("Anna", 1, true) ~= nil, true, "nach Stufe sortiert: 60 zuerst")
+        eq(lines[1].left:find("60", 1, true) ~= nil, true, "Stufe")
+        eq(lines[1].left:find("Tank", 1, true) ~= nil, true, "Notiz")
+        eq(lines[1].right, "Orgrimmar", "Ort rechts")
+        eq(lines[3].left:find("Bert", 1, true) ~= nil, true)
+        eq(lines[3].left:find("()", 1, true), nil, "leere Notiz: keine Klammern")
+        local short = ns.OnlineTooltipLines(2)
+        eq(#short, 3, "zwei Zeilen plus „weitere“")
+        eq(short[3].left:find("1", 1, true) ~= nil, true, "+1 weitere")
+        GetGuildRosterInfo, GetNumGuildMembers = old, oldN
+    end)
+
     test("Stufe wählen (auch in der Tour nach einem Update) schaltet Abgeschaltetes nicht wieder ein", function()
         local keep = {}
         for k, v in pairs(GuildPrideDB) do keep[k] = v end

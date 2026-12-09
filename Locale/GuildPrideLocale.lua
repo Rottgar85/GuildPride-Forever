@@ -1567,6 +1567,7 @@ local enUS = not ns.IS_GERMAN and {
     ["Stufe %d"] = "Level %d",
     ["ab Stufe %d"] = "from level %d",
     ["Fertigkeit %d"] = "Skill %d",
+    ["Ruf: %s – %s"] = "Reputation: %s – %s",
     ["Händler: %s, %s (%.1f, %.1f) – Strg-Klick: Wegpunkt"] = "Vendor: %s, %s (%.1f, %.1f) – Ctrl-click: waypoint",
     ["%d Rezepte, zusammen %d Händlergunst"] = "%d recipes, %d Merchant's Favor in total",
     ["Gunst"] = "Favor",

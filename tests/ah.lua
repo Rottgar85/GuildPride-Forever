@@ -8,24 +8,37 @@ return function(test, eq, W, ns)
     -- Preis-Speicher und Preisvorschlag
     -----------------------------------------------------------------
     test("AH: Rezepte zeigen Fertigkeit und ab welcher Charakterstufe man sie lernt", function()
-        local oldSkill, oldItem, oldLevel = ns.RecipeSkill, C_Item, UnitLevel
-        ns.RecipeSkill = { Item = function(id) return ({ [5000] = 225, [5002] = 100 })[id] end }
+        local oldSkill, oldItem, oldLevel, oldTip, oldGuides = ns.RecipeSkill, C_Item, UnitLevel, C_TooltipInfo, ns.CraftGuides
+        ns.RecipeSkill = { Item = function(id) return ({ [5000] = 260, [5002] = 100, [5004] = 300, [5005] = 40 })[id] end }
+        ns.CraftGuides = { RANKS = { { max = 75, level = 5 }, { max = 150, level = 10 }, { max = 225, level = 20 }, { max = 300, level = 35 } } }
         local info = {   -- Name, Link, Qualität, Itemstufe, Mindeststufe, …, classID (12.)
-            [5000] = { 45, 9 }, [5001] = { 30, 9 }, [5002] = { 1, 9 }, [5003] = { 40, 4 } }
+            [5000] = { 0, 9 }, [5001] = { 30, 9 }, [5002] = { 0, 9 }, [5003] = { 40, 4 }, [5004] = { 0, 9 }, [5005] = { 0, 9 } }
         C_Item = W.Item({ GetItemInfo = function(id)
             local i = info[id]
             if not i then return nil end
             return "Rezept", nil, 1, i[1], i[1], "", "", 1, "", 0, 0, i[2], 0, 1
         end })
-        UnitLevel = function() return 40 end
+        ITEM_REQ_REPUTATION = "Benötigt %s - %s"
+        C_TooltipInfo = { GetItemByID = function(id)
+            if id == 5004 then
+                return { lines = { { leftText = "Pläne" }, { leftText = "Benötigt Händlergilde - Wohlwollend", leftColor = { r = 1, g = 0.13, b = 0.13 } } } }
+            end
+            return { lines = { { leftText = "Rezept" } } }
+        end }
+        UnitLevel = function() return 30 end
         local L = ns.L
-        eq(AH.RecipeText(5000), "|cffffd100" .. L["Fertigkeit %d"]:format(225) .. "|r · |cffff4040" .. L["ab Stufe %d"]:format(45) .. "|r",
-            "Stufe rot: noch zu niedrig")
-        eq(AH.RecipeText(5001), "|cffffffff" .. L["ab Stufe %d"]:format(30) .. "|r", "Rezept ohne Skill-Daten: nur die Stufe, erreicht = weiß")
-        eq(AH.RecipeText(5002), "|cffffd100" .. L["Fertigkeit %d"]:format(100) .. "|r", "ohne Mindeststufe: nur die Fertigkeit")
+        local function Skill(n) return "|cffffd100" .. L["Fertigkeit %d"]:format(n) .. "|r" end
+        eq(AH.RecipeText(5000), Skill(260) .. " · |cffff4040" .. L["ab Stufe %d"]:format(35) .. "|r",
+            "260 braucht Fachmann = Stufe 35, mit 30 noch rot")
+        eq(AH.RecipeText(5002), Skill(100) .. " · |cffffffff" .. L["ab Stufe %d"]:format(10) .. "|r", "100 braucht Geselle = Stufe 10, erreicht = weiß")
+        eq(AH.RecipeText(5005), Skill(40) .. " · |cffffffff" .. L["ab Stufe %d"]:format(5) .. "|r", "Lehrling ab Stufe 5")
+        eq(AH.RecipeText(5001), "|cffffffff" .. L["ab Stufe %d"]:format(30) .. "|r", "ohne Skill-Daten: Stufe des Items")
+        eq(AH.RecipeText(5004), Skill(300) .. " · |cffff4040" .. L["ab Stufe %d"]:format(35) .. "|r · |cffff4040"
+            .. L["Ruf: %s – %s"]:format("Händlergilde", "Wohlwollend") .. "|r", "Ruf aus dem Tooltip, rot = fehlt noch")
         eq(AH.RecipeText(5003), nil, "kein Rezept (Rüstung mit Stufe)")
         eq(AH.RecipeText(9999), nil, "Item noch nicht geladen und ohne Daten")
-        ns.RecipeSkill, C_Item, UnitLevel = oldSkill, oldItem, oldLevel
+        ns.RecipeSkill, C_Item, UnitLevel, C_TooltipInfo, ns.CraftGuides = oldSkill, oldItem, oldLevel, oldTip, oldGuides
+        ITEM_REQ_REPUTATION = nil
     end)
 
     test("AH: Schlüssel mit und ohne Suffix", function()

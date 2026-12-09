@@ -56,11 +56,51 @@ local function OnlineCount()
     local total, online = GetNumGuildMembers()
     return online or 0, total or 0
 end
+-- Wer gerade online ist: { left = "Name 60 (Notiz)", right = Ort, class }, höchste Stufe zuerst,
+-- höchstens limit Zeilen, dazu „… und %d weitere“
+function ns.OnlineTooltipLines(limit)
+    local list = {}
+    if not IsInGuild() then return list end
+    local function Str(v) return (type(v) == "string" and not ns.IsSecret(v)) and v or "" end
+    for i = 1, GetNumGuildMembers() do
+        local name, _, _, level, _, zone, note, _, online, _, class = GetGuildRosterInfo(i)
+        if online == true and type(name) == "string" and not ns.IsSecret(name) then
+            list[#list + 1] = { name = Ambiguate(name, "guild"), level = tonumber(level) or 0,
+                                zone = Str(zone), note = Str(note), class = Str(class) }
+        end
+    end
+    table.sort(list, function(a, b)
+        if a.level ~= b.level then return a.level > b.level end
+        return a.name < b.name
+    end)
+    local out = {}
+    for i, m in ipairs(list) do
+        if i > limit then
+            out[#out + 1] = { left = (L["… und %d weitere"]):format(#list - limit), right = "" }
+            break
+        end
+        local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[m.class]
+        local color = type(c) == "table" and rawget(c, "colorStr")
+        local name = type(color) == "string" and ("|c%s%s|r"):format(color, m.name) or m.name
+        local note = m.note ~= "" and (" |cff999999(" .. m.note .. ")|r") or ""
+        out[#out + 1] = { left = ("%s |cffffd18c%d|r%s"):format(name, m.level, note), right = m.zone }
+    end
+    return out
+end
+
 local function FillTooltip(tip, drag)
     tip:AddLine("GuildPride")
     if IsInGuild() then
         local online, total = OnlineCount()
         tip:AddLine((L["%d von %d Mitgliedern online"]):format(online, total), 0.8, 0.8, 0.8)
+        local lines = ns.OnlineTooltipLines(30)
+        if #lines > 0 then
+            tip:AddLine(" ")
+            for _, l in ipairs(lines) do
+                if tip.AddDoubleLine then tip:AddDoubleLine(l.left, l.right, 1, 1, 1, 0.7, 0.7, 0.7)
+                else tip:AddLine(l.left .. "  " .. l.right) end
+            end
+        end
     end
     -- Abfahrten in der Nähe (Schiffe, Zeppeline, Tiefenbahn), wenn schon gemessen
     local T = ns.Transit

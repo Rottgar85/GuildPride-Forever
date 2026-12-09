@@ -422,9 +422,49 @@ end
 function AH.ItemName(item) return (AH.ItemInfo(item)) end
 
 -- Rezepte (Baupläne, Muster, Formeln): „Fertigkeit 225 · ab Stufe 45“ für die Ergebnisliste.
--- Fertigkeit aus den Skill-Daten (Crafting/GuildPrideCraftSkill.lua), Charakterstufe vom Spiel
--- (rot, solange du sie noch nicht hast). nil, wenn es kein Rezept ist.
+-- Fertigkeit aus den Skill-Daten (Crafting/GuildPrideCraftSkill.lua). Rezepte selbst verlangen keine
+-- Charakterstufe, wohl aber der Berufsrang für diese Fertigkeit (Geselle 10, Experte 20, Fachmann 35,
+-- CraftGuides.RANKS); verlangt das Item selbst mehr, gilt das. Rot, solange du die Stufe nicht hast.
+-- Ruf: aus dem Tooltip des Spiels („Benötigt Fraktion – Wohlwollend“), rot, wenn er dir noch fehlt.
+-- nil, wenn es kein Rezept ist.
 local RECIPE_CLASS = 9
+
+-- Charakterstufe für den Rang, der diese Fertigkeit erlaubt
+function AH.RecipeLevel(skill)
+    local G = GP.CraftGuides
+    if not (skill and G and G.RANKS) then return nil end
+    for _, r in ipairs(G.RANKS) do
+        if skill <= r.max then return r.level, r end
+    end
+end
+
+-- Ruf-Bedingung aus den Tooltip-Daten: Text, fehlt er dir noch? (nil = keine oder noch nicht geladen)
+local repCache = {}
+function AH.RecipeRep(itemID)
+    if repCache[itemID] == false then return nil end
+    local T = C_TooltipInfo
+    if not (T and T.GetItemByID) then return nil end
+    local ok, data = pcall(T.GetItemByID, itemID)
+    if not ok or type(data) ~= "table" or type(data.lines) ~= "table" or #data.lines == 0 then return nil end
+    local fmt = type(ITEM_REQ_REPUTATION) == "string" and ITEM_REQ_REPUTATION or "Requires %s - %s"
+    local pat = "^" .. fmt:gsub("([%(%)%.%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%s", "(.+)") .. "$"
+    local text, missing = false, false
+    for _, l in ipairs(data.lines) do
+        local s = l.leftText
+        if type(s) == "string" and not GP.IsSecret(s) then
+            local faction, standing = s:match(pat)
+            if faction then
+                text = (GP.L["Ruf: %s – %s"]):format(faction, standing)
+                local c = l.leftColor
+                missing = type(c) == "table" and (tonumber(c.r) or 0) > 0.9 and (tonumber(c.g) or 1) < 0.3 or false
+                break
+            end
+        end
+    end
+    if not text then repCache[itemID] = false end   -- mit Ruf jedes Mal neu lesen: die Farbe ändert sich, wenn du ihn erreichst
+    return text or nil, missing
+end
+
 function AH.RecipeText(itemID)
     itemID = tonumber(itemID)
     if not itemID then return nil end
@@ -434,11 +474,15 @@ function AH.RecipeText(itemID)
     if not skill and classID ~= RECIPE_CLASS then return nil end
     local parts = {}
     if skill then parts[#parts + 1] = "|cffffd100" .. (GP.L["Fertigkeit %d"]):format(skill) .. "|r" end
-    if type(minLevel) == "number" and minLevel > 1 then
+    local level = AH.RecipeLevel(skill)
+    if type(minLevel) == "number" and minLevel > (level or 1) then level = minLevel end
+    if level and level > 1 then
         local mine = UnitLevel and UnitLevel("player") or 0
-        local color = (type(mine) == "number" and mine >= minLevel) and "ffffff" or "ff4040"
-        parts[#parts + 1] = "|cff" .. color .. (GP.L["ab Stufe %d"]):format(minLevel) .. "|r"
+        local color = (type(mine) == "number" and mine >= level) and "ffffff" or "ff4040"
+        parts[#parts + 1] = "|cff" .. color .. (GP.L["ab Stufe %d"]):format(level) .. "|r"
     end
+    local rep, missing = AH.RecipeRep(itemID)
+    if rep then parts[#parts + 1] = "|cff" .. (missing and "ff4040" or "ffffff") .. rep .. "|r" end
     return #parts > 0 and table.concat(parts, " · ") or nil
 end
 
