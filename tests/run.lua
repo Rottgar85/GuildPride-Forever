@@ -1329,6 +1329,13 @@ test("Gespeichert: Schalter und Daten haben nie denselben Namen (Schalter true �
             for key in s:gmatch("GuildPrideDB%.([%w_]+) = {}") do
                 if type(ns.DEFAULTS[key]) == "boolean" then bad[#bad + 1] = path .. ": " .. key end
             end
+            -- auch die Form „X = type(X) == "table" and X or {}“ (so lagen Angel-Leiste und Sammelpunkte)
+            for key in s:gmatch("GuildPrideDB%.([%w_]+) = type%(GuildPrideDB%.[%w_]+%) == \"table\"") do
+                if type(ns.DEFAULTS[key]) == "boolean" then bad[#bad + 1] = path .. ": " .. key end
+            end
+            for key in s:gmatch("GuildPrideDB%.([%w_]+) = GuildPrideDB%.[%w_]+ or {") do
+                if type(ns.DEFAULTS[key]) == "boolean" then bad[#bad + 1] = path .. ": " .. key end
+            end
         end
     end
     eq(table.concat(bad, ", "), "")

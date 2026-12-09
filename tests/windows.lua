@@ -307,6 +307,41 @@ guard("Scales: Schalter stehen unter Komfort, schreiben in ScalesDB, Optionen f�
     ns.Scales.Options.Toggle()
     assert(ns.CurrentTabKey() == "90", "Scales-Optionen öffnen die GuildPride-Einstellungen")
 end)
+guard("Handwerk: Fenster „Rezepte für Händlergunst“ geht auf, wechselt den Beruf, sucht", function()
+    local F = ns.CraftFavor
+    F.Open()
+    local win = _G.GuildPrideCraftFavor
+    assert(win and win:IsShown(), "Fenster offen")
+    assert(#win.profs == #F.ORDER, "ein Knopf je Beruf")
+    win.profs[2].scripts.OnClick(win.profs[2])
+    assert(win.line == F.ORDER[2], "Beruf gewechselt")
+    win.search:SetText("zzz"); win.search.scripts.OnTextChanged(win.search)
+    assert(#win.list == 3, "Suche ohne Treffer: Händler, Summe, Hinweis")
+    win.search:SetText(""); win.search.scripts.OnTextChanged(win.search)
+    win.rows[3].scripts.OnEnter(win.rows[3])
+    F.Open()
+    assert(not win:IsShown(), "zweiter Klick schließt")
+end)
+guard("Einstellungen: nach der Suche ist nichts mehr ausgegraut, auch zugeklappte Zeilen nicht", function()
+    local box = ns.SettingsSearchBox
+    assert(box and box.scripts.OnTextChanged, "Suchfeld fehlt")
+    for _, o in ipairs(ns.SettingOptions) do
+        if o.fs then o.fs.SetAlpha = function(self, a) self._a = a end end
+        if o.cb then o.cb.SetAlpha = function(self, a) self._a = a end end
+    end
+    box:SetText("zzz kein treffer"); box.scripts.OnTextChanged(box)
+    box:SetText(""); box.scripts.OnTextChanged(box)
+    for _, o in ipairs(ns.SettingOptions) do
+        assert((o.fs._a or 1) == 1, "ausgegraut: " .. tostring(o.key or o.header))
+        if o.cb then assert((o.cb._a or 1) == 1, "Haken ausgegraut: " .. o.key) end
+    end
+    -- ein Schalter, unter dem (alt) Daten liegen, zeigt keinen Haken und stürzt nicht ab
+    local opt = { key = "zzTabelle" }
+    GuildPrideDB.zzTabelle = { 1 }
+    assert(ns.OptGet(opt) == false, "Tabelle ist kein Haken")
+    GuildPrideDB.zzTabelle = true; assert(ns.OptGet(opt) == true)
+    GuildPrideDB.zzTabelle = nil
+end)
 guard("Aufgeräumt: wenige Einstellungs-Abschnitte, Seitenleiste ohne Unterseiten, Seltenes unter „Mehr“", function()
     local L = ns.L
     local heads = {}

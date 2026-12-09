@@ -577,9 +577,14 @@ search:SetSize(260, 22); search:SetPoint("TOPLEFT", 8, -6)
 search:SetAutoFocus(false); search:SetMaxLetters(40)
 local ph = search:CreateFontString(nil, "OVERLAY", "GPFont_Muted")
 ph:SetPoint("LEFT", 4, 0); ph:SetText(L["Name, Beruf oder Rezept suchen …"])
-local info = page:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
-info:SetPoint("LEFT", search, "RIGHT", 12, 0); info:SetWidth(230); info:SetJustifyH("LEFT")
-info:SetText(L["Klick auf einen Namen zeigt die Berufe. Mit GuildPride: Klick auf einen Beruf zeigt die Rezepte. Ohne GuildPride: Klick fragt per Flüstern nach einem Link."])
+-- Hinweis im Tooltip des Suchfelds (oben rechts sitzen die Knöpfe, auch „Händlergunst“)
+search:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+    GameTooltip:SetText(L["Name, Beruf oder Rezept suchen …"])
+    GameTooltip:AddLine(L["Klick auf einen Namen zeigt die Berufe. Mit GuildPride: Klick auf einen Beruf zeigt die Rezepte. Ohne GuildPride: Klick fragt per Flüstern nach einem Link."], 1, 1, 1, true)
+    GameTooltip:Show()
+end)
+search:SetScript("OnLeave", GameTooltip_Hide)
 -- Eigenes Handwerk-Fenster: deine Berufe, Leveling-Guides, Twinks, Tracker
 do
     local open = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
@@ -592,6 +597,12 @@ do
     gaps:SetText(L["Rezept-Lücken"])
     if ns.SkinButton then ns.SkinButton(gaps) end
     gaps:SetScript("OnClick", function() if ns.CraftGaps then ns.CraftGaps.Open() end end)
+    -- Rezepte, die die Berufs-Händler gegen Händlergunst verkaufen (GuildPrideCraftFavor.lua)
+    local favor = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+    favor:SetSize(130, 18); favor:SetPoint("RIGHT", open, "LEFT", -4, 0)
+    favor:SetText(L["Händlergunst"])
+    if ns.SkinButton then ns.SkinButton(favor) end
+    favor:SetScript("OnClick", function() if ns.CraftFavor then ns.CraftFavor.Open() end end)
 end
 
 local holder = CreateFrame("Frame", nil, page)

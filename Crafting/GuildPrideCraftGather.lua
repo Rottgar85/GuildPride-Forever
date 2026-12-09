@@ -1,7 +1,7 @@
 -- GuildPride Handwerk: Sammeln (Bergbau, Kräuterkunde)
 --   • Eigene Sammelpunkte: jedes Vorkommen/Kraut, das du abbaust, wird gemerkt und auf der
 --     Weltkarte gezeigt – gefärbt nach deiner Fertigkeit (rot: noch nicht, orange/gelb/grün:
---     Punkte möglich, grau: keine Punkte mehr). Gespeichert: GuildPrideDB.craftNodes[Karte] = { { x, y, item, t } }
+--     Punkte möglich, grau: keine Punkte mehr). Gespeichert: GuildPrideDB.craftNodeList[Karte] = { { x, y, item, t } }
 --   • Hinweise: „Kupfer gibt dir keine Punkte mehr – ab jetzt Zinn“ und eine Erinnerung,
 --     wenn Mineraliensuche / Kräutersuche aus ist
 -- Schalter: craftNodes (Karte), craftHints (Hinweise)
@@ -29,8 +29,9 @@ Ga.NODES = {
 local function Opt(key) return not (type(GuildPrideDB) == "table" and GuildPrideDB[key] == false) end
 local function Nodes()
     if type(GuildPrideDB) ~= "table" then return {} end
-    GuildPrideDB.craftNodes = type(GuildPrideDB.craftNodes) == "table" and GuildPrideDB.craftNodes or {}
-    return GuildPrideDB.craftNodes
+    if ns.MigrateSwitchData then ns.MigrateSwitchData(GuildPrideDB) end
+    GuildPrideDB.craftNodeList = type(GuildPrideDB.craftNodeList) == "table" and GuildPrideDB.craftNodeList or {}
+    return GuildPrideDB.craftNodeList
 end
 Ga.Nodes = Nodes
 

@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.57.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.58.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -90,6 +90,7 @@ World of Warcraft addon for WoW Forever only · Version 2.57.0 · Author: Rottga
 - **Tracker** (`/gp tracker`) – counts what you gather, buys what is missing at a vendor or searches it at the auction house, and crafts tracked recipes one click at a time (intermediates first).
 - **Recipe card, trainers on the map, gathering spots, fishing bar** with one key for fishing, **sell advisor** in the tooltip. Ctrl-click a step to see the trainer or vendor of the recipe on the map; tooltips name guild members who already know a recipe; every recipe shows its **skill levels** (learnable from, orange, yellow, green, grey) in tooltips and lists; **Where do they bite?** (`/gp fische`) shows which fish bite in which zone – everything can be turned off one by one under "Crafting".
 - **Crafting directory** (*Crafting* entry) – who has which profession at which skill and which recipes, searchable by name, profession or recipe.
+- **Merchant's Favor recipes** (`/gp favor`, button in the Crafting tab) – every recipe the profession vendors sell for Merchant's Favor, per profession, with price, required skill and the vendor of your faction.
 - **Recipe gaps** (`/gp gaps`) – which recipes of a profession nobody in the guild knows, and who has the profession. Right click: “I will learn this” – the guild sees it.
 - **Guild orders** – post an item and a quantity; crafters accept or give back, the requester gets a notice. New and accepted orders also go to Discord.
 - **Auction house** – optional GuildPride window with search by category, buy view with all offers, **price history** of 30 days and who in the guild can craft the item, selling with a price suggestion (cheapest current offer), **My auctions**, favourites, **shopping lists** (quantity, stock, price alert, export/import incl. Auctionator lists, temporary list for one shopping trip, *Buy list*) and *Orders*. Prices show in the item tooltip.
@@ -187,7 +188,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.57.0*
+*Version 2.58.0*
 
 ### NEU in 2.53
 
@@ -268,6 +269,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 - **Tracker** (`/gp tracker`) – zählt, was du sammelst, kauft Fehlendes beim Händler oder sucht es im Auktionshaus und stellt getrackte Rezepte Klick für Klick her (Zwischenprodukte zuerst).
 - **Rezeptkarte, Lehrer auf der Karte, Sammel-Fundorte, Angel-Leiste** mit einer Taste fürs Angeln, **Verkaufs-Berater** im Tooltip. Strg+Klick auf einen Schritt zeigt Lehrer oder Händler des Rezepts auf der Karte; Tooltips nennen Gildenmitglieder, die ein Rezept schon können; **Wo beißt was?** (`/gp fische`) zeigt, welcher Fisch in welchem Gebiet beißt – alles einzeln abschaltbar unter „Handwerk“.
 - **Handwerker-Verzeichnis** (Eintrag *Handwerk*) – wer welchen Beruf auf welcher Stufe hat und welche Rezepte er kann, durchsuchbar nach Name, Beruf oder Rezept.
+- **Rezepte für Händlergunst** (`/gp gunst`, Knopf im Reiter Handwerk) – alle Rezepte, die die Berufs-Händler gegen Händlergunst verkaufen, je Beruf mit Preis, nötiger Fertigkeit und dem Händler deiner Fraktion.
 - **Rezept-Lücken** (`/gp luecken`) – welche Rezepte eines Berufs niemand in der Gilde kann und wer den Beruf hat. Rechtsklick: „Das lerne ich“, die Gilde sieht es.
 - **Gildenaufträge** – Item und Menge einstellen; Hersteller nehmen an oder geben ab, der Auftraggeber bekommt einen Hinweis. Neue und angenommene Aufträge gehen auch an Discord.
 - **Auktionshaus** – wahlweise GuildPride-Fenster mit Suche nach Kategorien, Kaufansicht mit allen Angeboten, **Preisverlauf** über 30 Tage und wer in der Gilde das Item herstellen kann, Verkaufen mit Preisvorschlag (günstigstes aktuelles Angebot), **Meine Auktionen**, Favoriten, **Einkaufslisten** (Menge, Bestand, Preisalarm, Export/Import auch von Auctionator-Listen, temporäre Liste für einen Einkauf, *Liste kaufen*) und *Aufträge*. Preise stehen im Item-Tooltip.

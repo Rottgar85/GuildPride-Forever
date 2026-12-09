@@ -679,11 +679,64 @@ return function(test, eq, W, ns)
         eq(Gather.NextTier(186, 110), 2775, "Silber (75) ist die höchste nicht-graue Stufe")
     end)
 
+    test("Handwerk: Rezepte für Händlergunst – je Beruf, Preis, Händler deiner Fraktion, Suche", function()
+        W.Load("GuildPrideCraftFavor.lua")
+        local F = ns.CraftFavor
+        local all = 0
+        for _, line in ipairs(F.ORDER) do
+            local list = F.RECIPES[line]
+            eq(type(list) == "table" and #list > 0, true, G.Name(line) .. " hat Gunst-Rezepte")
+            for i = 2, #list do eq(list[i][2] >= list[i - 1][2], true, G.Name(line) .. " nach Fertigkeit sortiert") end
+            eq(F.Vendor(line, "Alliance") ~= nil and F.Vendor(line, "Horde") ~= nil, true, G.Name(line) .. ": Händler beider Fraktionen")
+            all = all + #list
+        end
+        eq(all, 314, "alle Rezepte von Wowhead (Stand 2026-12-09)")
+        local line, e = F.Find(251365)
+        eq(line, 164); eq(e[2], 45); eq(e[3], 30)
+        eq(F.Total(185), 30 + 30 + 30 + 60 + 60 + 90, "Kochen zusammen")
+        -- Zeilen: Händler (Allianz im Testgerüst), Summe, dann die Rezepte
+        local lines = F.Lines(164, "", 100)
+        eq(lines[1].text:find("Stondry Darkhammer", 1, true) ~= nil, true, "Allianz-Händler")
+        eq(lines[2].text:find(tostring(F.Total(164)), 1, true) ~= nil, true, "Summe genannt")
+        eq(#lines, 2 + #F.RECIPES[164])
+        eq(lines[3].id, F.RECIPES[164][1][1])
+        eq(lines[3].text:find("|cff40c040", 1, true) ~= nil, true, "lernbar mit 100: grün")
+        eq(lines[#lines].text:find("|cff808080", 1, true) ~= nil, true, "noch zu hoch: grau")
+        eq(lines[3].text:find("30", 1, true) ~= nil, true, "Preis in der Zeile")
+        -- Suche über den Namen
+        local hits = F.Lines(164, "hammer", 100)
+        eq(#hits, 2 + 3, "drei Schmiedehämmer")
+        eq(#F.Lines(164, "gibtsnicht", 100), 3, "leer: ein Hinweis")
+    end)
+
+    test("Handwerk: Angel-Leiste und Sammelpunkte bleiben aus, wenn man sie abschaltet", function()
+        -- Früher lagen Fänge und Punkte unter dem Schalter-Namen: der erste Fang schaltete wieder ein
+        GuildPrideDB.craftFish, GuildPrideDB.craftNodes = false, false
+        Fish.session = {}
+        Fish.Record(6291, 1)
+        Gather.Record(1429, 0.3, 0.3, 2770)
+        eq(GuildPrideDB.craftFish, false, "Angel-Leiste bleibt aus")
+        eq(GuildPrideDB.craftNodes, false, "Sammelpunkte bleiben aus")
+        eq(type(GuildPrideDB.craftFishStats), "table")
+        eq(type(GuildPrideDB.craftNodeList), "table")
+        -- alte Daten unter dem Schalter-Namen ziehen um, der Schalter wird wieder ein Schalter
+        GuildPrideDB.craftFishStats, GuildPrideDB.craftNodeList = nil, nil
+        GuildPrideDB.craftFish = { total = { [6291] = 7 } }
+        GuildPrideDB.craftNodes = { [1429] = { { 0.1, 0.1, 2770, 1 } } }
+        ns.MigrateSwitchData(GuildPrideDB)
+        eq(GuildPrideDB.craftFish, true); eq(GuildPrideDB.craftNodes, true)
+        eq(GuildPrideDB.craftFishStats.total[6291], 7)
+        eq(#GuildPrideDB.craftNodeList[1429], 1)
+        eq(Fish.Stats().total[6291], 7)
+        GuildPrideDB.craftFish, GuildPrideDB.craftNodes = true, true
+        GuildPrideDB.craftFishStats, GuildPrideDB.craftNodeList = nil, nil
+    end)
+
     test("Handwerk: Angeln – bester Köder, Fang zählen", function()
         stock[6530] = 2; stock[6529] = 5
         eq(Fish.BestLure(), 6530, "Nachtkriecher vor Glänzendem Tand")
         Fish.session = {}
-        GuildPrideDB.craftFish = nil
+        GuildPrideDB.craftFishStats = nil
         Fish.Record(6291, 3)
         W.itemInfo[6291] = { quality = 1, bindType = 0, classID = 7, sellPrice = 4 }   -- Rohe Brassbarbe: 4 Kupfer beim Händler
         local v, n = Fish.SessionValue()
@@ -695,7 +748,7 @@ return function(test, eq, W, ns)
     end)
 
     test("Handwerk: Angeln – wo beißt was (feste Liste plus eigene Fänge)", function()
-        GuildPrideDB.craftFish = nil
+        GuildPrideDB.craftFishStats = nil
         Fish.session = {}
         local saved = Fish.ZONES
         Fish.ZONES = { [6291] = { 1429, 1426, ord = 1 }, [6289] = { 1436, ord = 2, note = "night" } }
@@ -719,7 +772,7 @@ return function(test, eq, W, ns)
         Fish.Record(6291, 1, nil)            -- ohne Gebiet: nur gezählt
         eq(Fish.Stats().total[6291], 6)
         Fish.ZONES, Fish.mapFish = saved, nil
-        GuildPrideDB.craftFish = nil
+        GuildPrideDB.craftFishStats = nil
     end)
 
     test("Handwerk: Angeln – unbekannte Fischnamen werden nachgeladen statt #ID", function()

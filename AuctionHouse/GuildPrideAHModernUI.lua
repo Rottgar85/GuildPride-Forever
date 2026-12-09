@@ -184,6 +184,8 @@ local function RefreshList()
             local info = (L["%d Stück"]):format(e.qty)
             local need = searchNeed and searchNeed[e.itemKey.itemID]
             if need then info = "|cffffd100" .. (L["benötigt %d"]):format(need) .. "|r · " .. info end
+            local recipe = AH.RecipeText(e.itemKey.itemID)   -- Rezepte: Fertigkeit und Charakterstufe zuerst
+            if recipe then info = recipe .. " · " .. info end
             if e.mine then info = info .. " · " .. L["eigenes Angebot"] end
             local p2, _, src = AH.PriceFor(e.key)
             if src == "srv" and p2 then info = info .. " · " .. L["Server"] .. " " .. Money(p2) end
@@ -1079,7 +1081,9 @@ local function ShowItemCard(info)
     local have = 0
     for _, e in ipairs(AH.BagItems()) do if e.key == info.key then have = e.count end end
     local parts = { (L["In den Taschen: %d"]):format(have) }
-    if type(level) == "number" and level > 1 then parts[#parts + 1] = (L["Stufe %d"]):format(level) end
+    local recipe = AH.RecipeText(info.itemID)
+    if recipe then parts[#parts + 1] = recipe
+    elseif type(level) == "number" and level > 1 then parts[#parts + 1] = (L["Stufe %d"]):format(level) end
     if type(vendor) == "number" and vendor > 0 then parts[#parts + 1] = (L["Händler: %s"]):format(Money(vendor)) end
     s.itemSub:SetText(table.concat(parts, "  ·  "))
 end

@@ -1,5 +1,25 @@
 # GuildPride Changelog
 
+## 2.58.0
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Rezepte für Händlergunst**. Im Reiter **Handwerk** öffnet der Knopf **Händlergunst** (oder `/gp gunst`) alle Rezepte, die die Berufs-Händler gegen Händlergunst verkaufen, nach Beruf aufgeteilt: Preis, nötige Fertigkeit (grün = kannst du schon lernen) und der Händler deiner Fraktion mit Koordinaten (Strg-Klick: Wegpunkt). Mit Suche
+- Neu: Im **GuildPride-Auktionshaus** stehen bei Rezepten die **nötige Fertigkeit** und die **Charakterstufe**, ab der man sie lernt (rot, solange du sie noch nicht hast)
+- Behoben: Eine **Stufenwahl** (Light, Medium, Max), auch in der Tour nach einem Update, schaltete selbst Abgeschaltetes wieder ein, etwa den **Messenger** und das Flüster-Fenster. Jetzt schaltet sie nur ab, was nicht zur Stufe gehört, und bringt nur zurück, was sie selbst abgeschaltet hatte. Was dabei schon wieder angegangen ist, bitte einmal ausschalten
+- Behoben: **Angel-Leiste** und **eigene Sammelpunkte** ließen sich nicht dauerhaft abschalten, der nächste Fang oder das nächste Vorkommen schaltete sie wieder ein. Deine Fänge und Punkte bleiben erhalten
+- Behoben: Nach der **Suche in den Einstellungen** blieben zugeklappte Schalter ausgegraut
+- Im Reiter Handwerk steht der Hinweis jetzt im Tooltip des Suchfelds
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **recipes for Merchant's Favor**. On the **Crafting** page the **Merchant's Favor** button (or `/gp favor`) lists every recipe the profession vendors sell for Merchant's Favor, per profession: price, required skill (green = you can learn it already) and your faction's vendor with coordinates (Ctrl-click: waypoint). With search
+- New: in the **GuildPride auction house**, recipes show the **required skill** and the **character level** needed to learn them (red while you are not there yet)
+- Fixed: choosing a **tier** (Light, Medium, Max), also in the tour after an update, turned settings back on that you had turned off, such as the **messenger** and the whisper window. Now it only turns off what is not part of the tier and only brings back what it turned off itself. Please turn off once what came back on already
+- Fixed: the **fishing bar** and **your own gathering spots** could not be turned off for good; the next catch or node turned them back on. Your catches and spots are kept
+- Fixed: after a **search in the settings**, collapsed switches stayed greyed out
+- On the Crafting page the hint now sits in the tooltip of the search box
+
 ## 2.57.0
 
 **Deutsch**

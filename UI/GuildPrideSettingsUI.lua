@@ -260,7 +260,7 @@ local view = { open = {} }   -- aufgeklappte Abschnitte (nur bis zum Neuladen), 
 -- Wert eines Schalters: meist GuildPrideDB[key], Schalter mit get/set haben eigene Daten (Scales)
 function ns.OptGet(opt)
     if opt.get then return opt.get() and true or false end
-    return type(GuildPrideDB) == "table" and GuildPrideDB[opt.key] or false
+    return type(GuildPrideDB) == "table" and GuildPrideDB[opt.key] == true   -- nur echte Schalter, nie Daten
 end
 function ns.OptSet(opt, on)
     if opt.set then opt.set(on and true or false) else GuildPrideDB[opt.key] = on and true or false end
@@ -384,6 +384,7 @@ settingsSearchHint:SetPoint("LEFT", 4, 0)
 settingsSearchHint:SetText(L["Einstellung suchen …"])
 settingsSearch:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
 settingsSearch:SetScript("OnEnterPressed", settingsSearch.ClearFocus)
+ns.SettingsSearchBox = settingsSearch   -- für Tests
 
 settingsSearch:SetScript("OnTextChanged", function(self)
     local q = strtrim(self:GetText() or ""):lower()
@@ -391,9 +392,14 @@ settingsSearch:SetScript("OnTextChanged", function(self)
     if view.query ~= q then view.query = q; view.Layout() end   -- beim Suchen sind alle Schalter da
     local first
     for _, opt in ipairs(options) do
-        if opt.fs and opt.fs:IsShown() then   -- nur sichtbare Zeilen haben ein opt.y (sonst Absturz beim Springen)
-            local text = (opt.label or opt.header or ""):lower()
-            local hit = q ~= "" and text:find(q, 1, true) ~= nil
+        local text = (opt.label or opt.header or ""):lower()
+        local hit = q ~= "" and text:find(q, 1, true) ~= nil
+        if opt.fs and not opt.fs:IsShown() then
+            -- zugeklappt: Abblenden und Gelb zurücknehmen, sonst bleibt die Zeile später grau
+            opt.fs:SetAlpha(1)
+            if opt.cb then opt.cb:SetAlpha(1) end
+            if not opt.header then opt.fs:SetTextColor(0.92, 0.90, 0.88) end
+        elseif opt.fs then   -- nur sichtbare Zeilen haben ein opt.y (sonst Absturz beim Springen)
             local a = (q == "" or hit) and 1 or 0.3
             opt.fs:SetAlpha(a)
             if opt.cb then opt.cb:SetAlpha(a) end

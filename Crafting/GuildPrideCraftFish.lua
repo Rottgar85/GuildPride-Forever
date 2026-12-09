@@ -1,7 +1,7 @@
 -- GuildPride Handwerk: Angel-Helfer
 -- Mit Angel in der Hand erscheint eine kleine Leiste: „Auswerfen“, „Köder“ (bester Köder aus
 -- den Taschen), Angel-Fertigkeit, ob ein Köder drauf ist, und der Fang dieser Sitzung mit Wert.
--- Gezählt wird auch insgesamt: GuildPrideDB.craftFish = { total = { [itemID] = n }, casts }
+-- Gezählt wird auch insgesamt: GuildPrideDB.craftFishStats = { total = { [itemID] = n }, casts }
 -- Sichere Knöpfe (SecureActionButton): ein-/ausblenden nur außerhalb des Kampfes.
 -- Schalter: craftFish
 local ADDON, ns = ...
@@ -18,8 +18,9 @@ F.LURES = { { 6533, 100 }, { 7307, 75 }, { 6532, 75 }, { 6811, 50 }, { 6530, 50 
 local function Opt() return not (type(GuildPrideDB) == "table" and GuildPrideDB.craftFish == false) end
 local function Stats()
     if type(GuildPrideDB) ~= "table" then return { total = {} } end
-    GuildPrideDB.craftFish = type(GuildPrideDB.craftFish) == "table" and GuildPrideDB.craftFish or {}
-    local s = GuildPrideDB.craftFish
+    if ns.MigrateSwitchData then ns.MigrateSwitchData(GuildPrideDB) end
+    GuildPrideDB.craftFishStats = type(GuildPrideDB.craftFishStats) == "table" and GuildPrideDB.craftFishStats or {}
+    local s = GuildPrideDB.craftFishStats
     s.total = type(s.total) == "table" and s.total or {}
     return s
 end

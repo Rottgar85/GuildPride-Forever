@@ -68,9 +68,15 @@ local function ApplyModules(solo)
     end
 end
 
-function ns.ApplyPreset(word)
+-- full = true nur für brandneue Spieler: dann schaltet die Stufe alles ein, was dazugehört.
+-- Sonst (Wahl in der Tour nach einem Update, /gp stufe, Einstellungen) schaltet sie nur ab, was
+-- nicht dazugehört, und schaltet nur das wieder ein, was eine Stufe vorher selbst abgeschaltet hat
+-- (GuildPrideDB.tierOff). Was jemand selbst ausgeschaltet hat (Messenger, Angel-Leiste …), bleibt aus.
+function ns.ApplyPreset(word, full)
     local key = ns.PresetKey(word)
     if not key or type(GuildPrideDB) ~= "table" then return false end
+    local wasLight = ns.Tier() == "light"
+    local off = type(GuildPrideDB.tierOff) == "table" and GuildPrideDB.tierOff or {}
     local want = {}
     for _, list in ipairs({ GUILD, SOLO, MAX }) do for _, k in ipairs(list) do want[k] = false end end
     for _, list in ipairs(GROUPS[key]) do for _, k in ipairs(list) do want[k] = true end end
@@ -82,12 +88,22 @@ function ns.ApplyPreset(word)
     end
     GuildPrideDB.preset = key
     for k, v in pairs(want) do
-        if GuildPrideDB[k] ~= v then
-            GuildPrideDB[k] = v
+        local new = v
+        if not v then
+            if GuildPrideDB[k] == true then off[k] = true end   -- merken: die Stufe hat es abgeschaltet
+        elseif full or off[k] or GuildPrideDB[k] == nil then   -- nie gesetzt: wie an
+            off[k] = nil
+        else
+            new = nil   -- gehört dazu, bleibt aber so, wie es eingestellt ist
+        end
+        if new ~= nil and GuildPrideDB[k] ~= new then
+            GuildPrideDB[k] = new
             if changed[k] then ns.Try(changed[k]) end
         end
     end
-    ApplyModules(key ~= "light")
+    GuildPrideDB.tierOff = next(off) and off or nil
+    -- Rare-Scanner und Item-Vergleich nur umschalten, wenn Light dazukommt oder wegfällt
+    if full or wasLight ~= (key == "light") then ApplyModules(key ~= "light") end
     if ns.MenuChanged then ns.Try(ns.MenuChanged) end
     if ns.RefreshUI then ns.RefreshUI() end
     return true
@@ -98,7 +114,7 @@ end
 -- nie anfassen. Rückgabe: wurde Medium gesetzt?
 function ns.ApplyDefaultTier(fresh)
     if not fresh or type(GuildPrideDB) ~= "table" or ns.TierChosen() then return false end
-    return ns.ApplyPreset("medium")
+    return ns.ApplyPreset("medium", true)
 end
 
 ---------------------------------------------------------------------
@@ -106,7 +122,7 @@ end
 ---------------------------------------------------------------------
 local CMDS = {}
 for w in ([[handwerk crafting guide track tracker luecken lücken gaps comfort komfort qol ep xp level leveln link links
-    buff essen food lagerfeuer rast rest schlafsack rares scales zettel berufsleiste profbar sammelleiste gatherbar]]):gmatch("%S+") do CMDS[w] = "solo" end
+    buff essen food lagerfeuer rast rest schlafsack rares scales zettel gunst favor berufsleiste profbar sammelleiste gatherbar]]):gmatch("%S+") do CMDS[w] = "solo" end
 CMDS.ah = "max"
 ns.TIER_CMDS = CMDS
 

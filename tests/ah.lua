@@ -7,6 +7,27 @@ return function(test, eq, W, ns)
     -----------------------------------------------------------------
     -- Preis-Speicher und Preisvorschlag
     -----------------------------------------------------------------
+    test("AH: Rezepte zeigen Fertigkeit und ab welcher Charakterstufe man sie lernt", function()
+        local oldSkill, oldItem, oldLevel = ns.RecipeSkill, C_Item, UnitLevel
+        ns.RecipeSkill = { Item = function(id) return ({ [5000] = 225, [5002] = 100 })[id] end }
+        local info = {   -- Name, Link, Qualität, Itemstufe, Mindeststufe, …, classID (12.)
+            [5000] = { 45, 9 }, [5001] = { 30, 9 }, [5002] = { 1, 9 }, [5003] = { 40, 4 } }
+        C_Item = W.Item({ GetItemInfo = function(id)
+            local i = info[id]
+            if not i then return nil end
+            return "Rezept", nil, 1, i[1], i[1], "", "", 1, "", 0, 0, i[2], 0, 1
+        end })
+        UnitLevel = function() return 40 end
+        local L = ns.L
+        eq(AH.RecipeText(5000), "|cffffd100" .. L["Fertigkeit %d"]:format(225) .. "|r · |cffff4040" .. L["ab Stufe %d"]:format(45) .. "|r",
+            "Stufe rot: noch zu niedrig")
+        eq(AH.RecipeText(5001), "|cffffffff" .. L["ab Stufe %d"]:format(30) .. "|r", "Rezept ohne Skill-Daten: nur die Stufe, erreicht = weiß")
+        eq(AH.RecipeText(5002), "|cffffd100" .. L["Fertigkeit %d"]:format(100) .. "|r", "ohne Mindeststufe: nur die Fertigkeit")
+        eq(AH.RecipeText(5003), nil, "kein Rezept (Rüstung mit Stufe)")
+        eq(AH.RecipeText(9999), nil, "Item noch nicht geladen und ohne Daten")
+        ns.RecipeSkill, C_Item, UnitLevel = oldSkill, oldItem, oldLevel
+    end)
+
     test("AH: Schlüssel mit und ohne Suffix", function()
         eq(AH.Key(2589), "2589")
         eq(AH.Key(2589, 0), "2589")

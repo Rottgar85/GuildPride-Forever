@@ -129,6 +129,8 @@ return function(test, eq, W, ns)
         GuildPrideDB.chatFont = 15
         local oldScales = ScalesDB
         ScalesDB = { tooltip = true, bagArrows = true }
+        GuildPrideDB.preset, GuildPrideDB.tierOff = nil, nil
+        GuildPrideDB.buffFood, GuildPrideDB.craftCard, GuildPrideDB.ahTooltip, GuildPrideDB.ahTab, GuildPrideDB.craftSell = true, true, true, true, true
         eq(ns.ApplyPreset("light"), true)
         eq(GuildPrideDB.preset, "light")
         eq(GuildPrideDB.craftCard, false); eq(GuildPrideDB.ahTooltip, false); eq(GuildPrideDB.memberAlerts, true)
@@ -149,12 +151,43 @@ return function(test, eq, W, ns)
         for k, v in pairs(keep) do GuildPrideDB[k] = v end
     end)
 
+    test("Stufe wählen (auch in der Tour nach einem Update) schaltet Abgeschaltetes nicht wieder ein", function()
+        local keep = {}
+        for k, v in pairs(GuildPrideDB) do keep[k] = v end
+        local oldScales = ScalesDB
+        ScalesDB = { tooltip = false, bagArrows = true }
+        GuildPrideDB.preset, GuildPrideDB.tierOff = nil, nil
+        -- selbst ausgeschaltet: Messenger, Fenster beim Anflüstern, Angel-Leiste, Rezeptkarte, AH-Tooltip
+        GuildPrideDB.whisperEnabled, GuildPrideDB.whisperWindow, GuildPrideDB.craftFish = false, false, false
+        GuildPrideDB.craftCard, GuildPrideDB.ahTooltip, GuildPrideDB.craftHints = false, false, true
+        eq(ns.ApplyPreset("medium"), true)
+        eq(GuildPrideDB.whisperEnabled, false, "Messenger bleibt aus")
+        eq(GuildPrideDB.whisperWindow, false, "Fenster beim Anflüstern bleibt aus")
+        eq(GuildPrideDB.craftFish, false, "Angel-Leiste bleibt aus")
+        eq(GuildPrideDB.craftCard, false, "Rezeptkarte bleibt aus")
+        eq(GuildPrideDB.ahTab, false, "Auktionshaus gehört nicht zu Medium")
+        eq(ScalesDB.tooltip, false, "Item-Vergleich bleibt, wie er war")
+        eq(ns.ApplyPreset("max"), true)
+        eq(GuildPrideDB.ahTooltip, false, "war schon vorher aus: bleibt aus")
+        eq(GuildPrideDB.whisperEnabled, false)
+        -- runter und wieder rauf: nur das kommt zurück, was die Stufe selbst abgeschaltet hat
+        eq(ns.ApplyPreset("light"), true)
+        eq(GuildPrideDB.craftHints, false, "Light schaltet Handwerk ab")
+        eq(ns.ApplyPreset("medium"), true)
+        eq(GuildPrideDB.craftHints, true, "zurück, weil Light es abgeschaltet hatte")
+        eq(GuildPrideDB.craftCard, false, "selbst abgeschaltet: bleibt aus")
+        eq(GuildPrideDB.craftFish, false)
+        ScalesDB = oldScales
+        for k in pairs(GuildPrideDB) do GuildPrideDB[k] = nil end
+        for k, v in pairs(keep) do GuildPrideDB[k] = v end
+    end)
+
     test("Neue Spieler: ohne Wahl startet das schlanke Medium, Umsteiger bleiben bei Max", function()
         local keep = {}
         for k, v in pairs(GuildPrideDB) do keep[k] = v end
         local oldScales = ScalesDB
         ScalesDB = {}
-        GuildPrideDB.preset = nil
+        GuildPrideDB.preset, GuildPrideDB.tierOff = nil, nil
         eq(ns.ApplyDefaultTier(false), false, "Umsteiger: nichts ändern")
         eq(ns.TierChosen(), false); eq(ns.Tier(), "max", "ohne Wahl gilt weiter Max")
         eq(ns.ApplyDefaultTier(true), true)

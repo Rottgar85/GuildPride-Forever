@@ -421,6 +421,27 @@ function AH.ItemIcon(item)
 end
 function AH.ItemName(item) return (AH.ItemInfo(item)) end
 
+-- Rezepte (Baupläne, Muster, Formeln): „Fertigkeit 225 · ab Stufe 45“ für die Ergebnisliste.
+-- Fertigkeit aus den Skill-Daten (Crafting/GuildPrideCraftSkill.lua), Charakterstufe vom Spiel
+-- (rot, solange du sie noch nicht hast). nil, wenn es kein Rezept ist.
+local RECIPE_CLASS = 9
+function AH.RecipeText(itemID)
+    itemID = tonumber(itemID)
+    if not itemID then return nil end
+    local K = GP.RecipeSkill
+    local skill = K and K.Item and K.Item(itemID)
+    local _, _, _, _, minLevel, _, _, _, _, _, _, classID = AH.ItemInfo(itemID)
+    if not skill and classID ~= RECIPE_CLASS then return nil end
+    local parts = {}
+    if skill then parts[#parts + 1] = "|cffffd100" .. (GP.L["Fertigkeit %d"]):format(skill) .. "|r" end
+    if type(minLevel) == "number" and minLevel > 1 then
+        local mine = UnitLevel and UnitLevel("player") or 0
+        local color = (type(mine) == "number" and mine >= minLevel) and "ffffff" or "ff4040"
+        parts[#parts + 1] = "|cff" .. color .. (GP.L["ab Stufe %d"]):format(minLevel) .. "|r"
+    end
+    return #parts > 0 and table.concat(parts, " · ") or nil
+end
+
 -- Geldbetrag mit Münz-Symbolen. WoW Forever hat kein globales GetCoinTextureString mehr.
 local COIN = "|TInterface\\MoneyFrame\\UI-%sIcon:0:0:2:0|t"
 function AH.Money(copper)

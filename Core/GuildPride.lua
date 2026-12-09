@@ -263,6 +263,18 @@ local defaults = { sound = true, popup = true, useCustomLogo = false,
                    hearthInfo = true, chatLinks = true, mapNotes = true, mapNotesPublic = true, mapNotesMinimap = true, craftCard = true, craftHints = true, craftTooltip = true, craftBank = true, craftNPCMap = true, craftTips = true, craftTrade = true, craftNodes = true, craftFish = true, craftSell = true,
                    whisperEnabled = true, whisperWindow = true, whisperCombat = true, whisperKnownOnly = false, whisperOutgoing = true }
 ns.DEFAULTS = defaults   -- für /gp export und /gp import
+-- Bis 2.57: Fänge und Sammelpunkte lagen unter dem Namen ihres Schalters. Der erste Fang machte aus
+-- „aus“ wieder eine Tabelle (= an), Stufenwahl und Update löschten die Daten. Daten ziehen um.
+local MOVED = { craftFish = "craftFishStats", craftNodes = "craftNodeList" }
+function ns.MigrateSwitchData(db)
+    if type(db) ~= "table" then return end
+    for switch, data in pairs(MOVED) do
+        if type(db[switch]) == "table" then
+            if type(db[data]) ~= "table" then db[data] = db[switch] end
+            db[switch] = true
+        end
+    end
+end
 
 -- Weitere Meilensteine neben LEVEL (Wert ist Text bzw. ID)
 local EXTRA_KINDS = { ACH = true, BOSS = true, MPLUS = true, MOUNT = true }
@@ -1175,6 +1187,7 @@ end
 f:SetScript("OnEvent", function(_, event, ...)
     if event == "ADDON_LOADED" and ... == ADDON then
         GuildPrideDB = GuildPrideDB or {}
+        ns.MigrateSwitchData(GuildPrideDB)
         for k, v in pairs(defaults) do
             if GuildPrideDB[k] == nil then GuildPrideDB[k] = v end
         end
