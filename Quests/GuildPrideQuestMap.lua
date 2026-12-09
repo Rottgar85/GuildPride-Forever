@@ -5,7 +5,7 @@ local _, ns = ...
 local L = ns.L
 local B = ns.QuestBook
 
-local ICON = "Interface\GossipFrame\AvailableQuestIcon"
+local ICON = "Interface\\GossipFrame\\AvailableQuestIcon"
 local MAX_LINES = 14
 
 local function Color(q, level)
