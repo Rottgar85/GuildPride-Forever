@@ -1,4 +1,4 @@
-GuildPride Forever 2.58.1 (nur WoW Forever / WoW Forever only) - Autor / author: Rottgar85
+GuildPride Forever 2.59.0-beta1 (nur WoW Forever / WoW Forever only) - Autor / author: Rottgar85
 CurseForge: Projekt / project 1788777
 
 DEUTSCH
@@ -48,5 +48,5 @@ rare sightings and auction prices; the group finder and public notes can be turn
 counters only go to the developer with your yes (Settings > Sharing).
 
 Lizenz / License: GNU GPL v3.0 (LICENSE.txt)
-Rare-Fundorte / rare spawn points: ForeverMapNotes (GPL-3.0), QuestieDB Forever data (Questie team),
+Rare-Fundorte / rare spawn points: ForeverMapNotes (GPL-3.0), QuestieDB Forever data (Questie team), BtWQuestsClassic quest chains (Breen), Wowhead and pfQuest (Shagu, MIT) quest levels, Polestar/Questie localized quest and NPC names, and rewards (facts only),
 CMaNGOS classic-db (GPL-3.0). Schriften / fonts: DejaVu (Media/Fonts/LICENSE-DejaVu.txt), Inter (SIL OFL 1.1, Media/Fonts/LICENSE-Inter.txt).

@@ -1,5 +1,25 @@
 # GuildPride Changelog
 
+## 2.59.0-beta1
+
+**Deutsch**
+- **Beta zum Testen.** Bitte meldet, was nicht geht. Nach dem Update das Spiel einmal neu starten, `/reload` reicht nicht
+- Neu: Reiter **Questbuch** (`/gp questbuch`): Questketten je Gebiet zum Abhaken, eigene To-Do-Liste, Übersicht aller Gebiete und Charaktere. Ein Gebiet bekommt einen Haken, wenn alle Quests erledigt sind
+- Neu: **Questgeber auf der Karte** (`/gp questkarte`, auch im Kartenfilter): gelbes Ausrufezeichen an jedem Geber, der Quests für dich hat; der Tooltip listet sie
+- Neu: Klick auf eine Quest setzt einen **Wegpunkt** zum Start-NPC; der Tooltip zeigt Stufe, Kette, Belohnung (Erfahrung, Gold, Ruf) und Gegenstände
+- Neu: **Neue Quests von WoW Forever** sind mit einem blauen **[F]** markiert, dazu 36 weitere Gebiete
+- Namen der Quests und NPCs auf Deutsch, Französisch, Spanisch und Russisch, soweit bekannt; sonst bleibt es Englisch
+- Daten: BtWQuestsClassic (Breen), Wowhead, pfQuest und Polestar. Stufen und Gegenstände sind nur für 13 der 15 klassischen Gebiete mit Wowhead abgeglichen
+
+**English**
+- **Beta for testing.** Please report what does not work. Restart the game once after updating, `/reload` is not enough
+- New: **Quest book** tab (`/gp questbuch`): quest chains per zone to tick off, your own to-do list, overview of all zones and characters. A zone gets a tick once all its quests are done
+- New: **quest givers on the map** (`/gp questkarte`, also in the map filter): a yellow exclamation mark on every giver that has quests for you; the tooltip lists them
+- New: clicking a quest sets a **waypoint** to its start NPC; the tooltip shows level, chain, reward (experience, gold, reputation) and items
+- New: **new WoW Forever quests** are marked with a blue **[F]**, plus 36 more zones
+- Quest and NPC names in German, French, Spanish and Russian where known; otherwise they stay English
+- Data: BtWQuestsClassic (Breen), Wowhead, pfQuest and Polestar. Levels and items are only checked against Wowhead for 13 of the 15 classic zones
+
 ## 2.58.1
 
 **Deutsch**

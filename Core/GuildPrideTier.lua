@@ -50,7 +50,7 @@ local MAX = { "ahTab", "ahTooltip", "ahSellHint", "ahMailSummary", "craftTrade",
 local GROUPS = { light = { GUILD }, medium = { GUILD, SOLO }, max = { GUILD, SOLO, MAX } }
 ns.TIER_KEYS = { guild = GUILD, solo = SOLO, max = MAX }
 -- Reiter im Gildenfenster, die erst ab einer Stufe da sind (Schlüssel = Ordnung aus ns.AddTab)
-ns.TIER_TABS = { ["55"] = "solo" }
+ns.TIER_TABS = { ["54"] = "solo", ["55"] = "solo" }
 
 -- Rare-Scanner und Item-Vergleich haben eigene Daten: ab Medium an
 local function ApplyModules(solo)

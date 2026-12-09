@@ -1,0 +1,534 @@
+-- GuildPride: Questbuch – Questketten je Gebiet als To-Do-Liste zum Abhaken
+-- Daten: GuildPrideQuestData.lua (aus BtWQuestsClassic von Breen, nur Questnummern, Namen, Stufen, Ketten).
+-- Fenster: Quests/GuildPrideQuestBookUI.lua (Reiter „Questbuch“, /gp questbuch).
+-- Was das Spiel als erledigt kennt, ist von selbst abgehakt; zusätzlich kannst du Quests von Hand
+-- abhaken und Quests oder ganze Ketten auf die eigene Liste setzen. Nichts davon wird gesendet.
+-- Gespeichert: GuildPrideDB.questBook[Charakter] = { done = { [id] = true }, pinQ = { [id] = true }, pinC = { [Kettenschlüssel] = true } }
+--              GuildPrideDB.questBookView = { hideDone = bool, level = bool }
+local _, ns = ...
+local L = ns.L
+
+local B = {}
+ns.QuestBook = B
+
+local function Data()
+    local d = ns.QuestData
+    return type(d) == "table" and d or { zones = {}, q = {} }
+end
+
+---------------------------------------------------------------------
+-- Wer bin ich? (für die Filter; in Tests übergeben)
+---------------------------------------------------------------------
+function B.Me()
+    local faction = UnitFactionGroup and UnitFactionGroup("player")
+    local _, race, class
+    if UnitRace then _, race = UnitRace("player") end
+    if UnitClass then _, class = UnitClass("player") end
+    return {
+        faction = faction == "Alliance" and "A" or (faction == "Horde" and "H" or nil),
+        race = type(race) == "string" and race or nil,
+        class = type(class) == "string" and class:upper() or nil,
+        level = tonumber(UnitLevel and UnitLevel("player")) or 1,
+    }
+end
+
+-- Einschränkung einer Quest oder Kette: nil = alle; sonst "A", "H", "rVolk", "cKLASSE", mit „+“ verbunden (alles muss passen)
+function B.Allowed(tag, me)
+    if not tag or tag == false then return true end
+    me = me or B.Me()
+    for part in tostring(tag):gmatch("[^+]+") do
+        local kind, what = part:sub(1, 1), part:sub(2)
+        if part == "A" or part == "H" then
+            if me.faction and me.faction ~= part then return false end
+        elseif kind == "r" then
+            if me.race and me.race ~= what then return false end
+        elseif kind == "c" then
+            if me.class and me.class ~= what then return false end
+        end
+    end
+    return true
+end
+
+---------------------------------------------------------------------
+-- Gespeicherte Haken
+---------------------------------------------------------------------
+local function Mine()
+    if type(GuildPrideDB) ~= "table" then return { done = {}, pinQ = {}, pinC = {} } end
+    if type(GuildPrideDB.questBook) ~= "table" then GuildPrideDB.questBook = {} end
+    local me = ns.Me()
+    local e = GuildPrideDB.questBook[me]
+    if type(e) ~= "table" then e = {}; GuildPrideDB.questBook[me] = e end
+    for _, k in ipairs({ "done", "pinQ", "pinC" }) do
+        if type(e[k]) ~= "table" then e[k] = {} end
+    end
+    return e
+end
+B.Mine = Mine
+
+function B.View()
+    if type(GuildPrideDB) ~= "table" then return {} end
+    if type(GuildPrideDB.questBookView) ~= "table" then GuildPrideDB.questBookView = {} end
+    return GuildPrideDB.questBookView
+end
+
+-- Was das Spiel als erledigt kennt (kurz gemerkt, bis B.Invalidate())
+local gameCache = {}
+function B.Invalidate() gameCache = {} end
+function B.GameDone(id)
+    local c = gameCache[id]
+    if c ~= nil then return c end
+    local done = false
+    local api = C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted
+    if api and api(id) == true then done = true
+    elseif IsQuestFlaggedCompleted and IsQuestFlaggedCompleted(id) == true then done = true end
+    gameCache[id] = done
+    return done
+end
+
+function B.InLog(id)
+    local idx = C_QuestLog and C_QuestLog.GetLogIndexForQuestID and C_QuestLog.GetLogIndexForQuestID(id)
+    return type(idx) == "number" and idx > 0
+end
+
+function B.Done(id) return B.GameDone(id) or Mine().done[id] == true end
+
+-- Von Hand abhaken oder zurücknehmen (was das Spiel weiß, bleibt abgehakt)
+function B.SetDone(id, on)
+    Mine().done[id] = on and true or nil
+end
+function B.Toggle(id)
+    if B.GameDone(id) then return end
+    B.SetDone(id, not Mine().done[id])
+end
+
+function B.Pinned(kind, key) return Mine()[kind == "chain" and "pinC" or "pinQ"][key] == true end
+function B.TogglePin(kind, key)
+    local t = Mine()[kind == "chain" and "pinC" or "pinQ"]
+    if t[key] then t[key] = nil else t[key] = true end
+end
+
+---------------------------------------------------------------------
+-- Namen
+---------------------------------------------------------------------
+local asked = {}
+function B.Name(id)
+    local api = C_QuestLog and C_QuestLog.GetTitleForQuestID
+    local title = api and api(id)
+    if type(title) == "string" and title ~= "" and not ns.IsSecret(title) then return title end
+    if not asked[id] and C_QuestLog and C_QuestLog.RequestLoadQuestByID then
+        asked[id] = true
+        pcall(C_QuestLog.RequestLoadQuestByID, id)
+    end
+    local names = ns.QuestNames
+    local own = type(names) == "table" and type(names.q) == "table" and names.q[id]
+    if type(own) == "string" and own ~= "" then return own end
+    local q = Data().q[id]
+    return q and q[1] ~= "?" and q[1] or ("#" .. tostring(id))
+end
+
+local function Humanize(file)
+    return (tostring(file):gsub("(%l)(%u)", "%1 %2"))
+end
+function B.ZoneName(z)
+    local info = z[2] and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(z[2])
+    if type(info) == "table" and type(info.name) == "string" and info.name ~= "" then return info.name end
+    return Humanize(z[1])
+end
+
+---------------------------------------------------------------------
+-- Gebiete und Ketten für mich
+---------------------------------------------------------------------
+-- Kette = { key, zone (Gebietsname), file, name (Quest-ID), lvl, ids = { erlaubte Quests in Reihenfolge } }
+local function Chains(zone, me)
+    local out, D = {}, Data()
+    for _, c in ipairs(zone[3]) do
+        if B.Allowed(c[3], me) then
+            local ids = {}
+            for _, id in ipairs(c[4]) do
+                local q = D.q[id]
+                if B.Allowed(q and q[4], me) then ids[#ids + 1] = id end
+            end
+            if #ids > 0 then
+                out[#out + 1] = { key = zone[1] .. ":" .. c[4][1], file = zone[1], map = zone[2], name = c[1], lvl = c[2], ids = ids }
+            end
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.lvl ~= b.lvl then return a.lvl < b.lvl end
+        return a.ids[1] < b.ids[1]
+    end)
+    return out
+end
+
+-- Alle Gebiete mit mindestens einer Kette für mich, nach dem Namen
+function B.Zones(me)
+    me = me or B.Me()
+    local out = {}
+    for _, z in ipairs(Data().zones) do
+        local chains = Chains(z, me)
+        if #chains > 0 then out[#out + 1] = { file = z[1], map = z[2], name = B.ZoneName(z), chains = chains } end
+    end
+    table.sort(out, function(a, b) return a.name < b.name end)
+    return out
+end
+
+-- Zahl erledigter Quests in einer Kettenliste: erledigt, gesamt
+function B.Count(chains)
+    local done, total = 0, 0
+    for _, c in ipairs(chains) do
+        for _, id in ipairs(c.ids) do
+            total = total + 1
+            if B.Done(id) then done = done + 1 end
+        end
+    end
+    return done, total
+end
+
+function B.ChainDone(c)
+    for _, id in ipairs(c.ids) do if not B.Done(id) then return false end end
+    return true
+end
+
+-- Ganze Kette abhaken (alles Offene) oder – wenn schon alles erledigt – von Hand Abgehaktes zurücknehmen
+function B.ToggleChain(c)
+    if B.ChainDone(c) then
+        for _, id in ipairs(c.ids) do Mine().done[id] = nil end
+    else
+        for _, id in ipairs(c.ids) do if not B.GameDone(id) then Mine().done[id] = true end end
+    end
+end
+
+-- Zu hohe oder längst graue Ketten ausblenden: Kette ab Stufe lvl, Quests mit Stufe level
+function B.LevelFits(c, me)
+    local lvl = me.level or 1
+    if (c.lvl or 1) > lvl + 3 then return false end
+    local top = 0
+    for _, id in ipairs(c.ids) do
+        local q = Data().q[id]
+        if q and q[2] and q[2] > top then top = q[2] end
+    end
+    return top == 0 or top >= lvl - 8
+end
+
+---------------------------------------------------------------------
+-- Zeilen für die Liste
+-- view: Gebietsdatei (z. B. "Westfall") oder "todo"; opts: hideDone, level; folded[Kettenschlüssel] = true
+-- Zeilen: { t = "chain", c, done, total, folded, pinned } | { t = "quest", id, c, done, game, pinned } | { t = "head", text }
+---------------------------------------------------------------------
+local function AddChain(rows, c, opts, me, folded)
+    local done, total = B.Count({ c })
+    if opts.hideDone and done == total then return false end
+    if opts.level and not B.LevelFits(c, me) and done < total then return false end
+    local isFolded = folded and folded[c.key] == true
+    rows[#rows + 1] = { t = "chain", c = c, done = done, total = total, folded = isFolded, pinned = B.Pinned("chain", c.key) }
+    if not isFolded then
+        for _, id in ipairs(c.ids) do
+            rows[#rows + 1] = { t = "quest", id = id, c = c, done = B.Done(id), game = B.GameDone(id), pinned = B.Pinned("quest", id) }
+        end
+    end
+    return true
+end
+
+function B.Rows(view, opts, me, folded)
+    opts, me = opts or {}, me or B.Me()
+    local zones = B.Zones(me)
+    local rows = {}
+    if view == "todo" then
+        local mine = Mine()
+        local seen = {}
+        for _, z in ipairs(zones) do
+            for _, c in ipairs(z.chains) do
+                if mine.pinC[c.key] then
+                    if AddChain(rows, c, opts, me, folded) then seen[c.key] = true end
+                end
+            end
+        end
+        -- einzelne Quests (nicht schon über eine gemerkte Kette sichtbar)
+        local singles = {}
+        for id in pairs(mine.pinQ) do
+            if not (opts.hideDone and B.Done(id)) then
+                for _, z in ipairs(zones) do
+                    for _, c in ipairs(z.chains) do
+                        if not seen[c.key] then
+                            for _, qid in ipairs(c.ids) do
+                                if qid == id then singles[#singles + 1] = { id = id, c = c, zone = z.name } end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        table.sort(singles, function(a, b)
+            local qa, qb = Data().q[a.id], Data().q[b.id]
+            local la, lb = qa and qa[2] or 0, qb and qb[2] or 0
+            if la ~= lb then return la < lb end
+            return a.id < b.id
+        end)
+        if #singles > 0 then
+            rows[#rows + 1] = { t = "head", text = L["Einzelne Quests"] }
+            local shown = {}
+            for _, s in ipairs(singles) do
+                if not shown[s.id] then
+                    shown[s.id] = true
+                    rows[#rows + 1] = { t = "quest", id = s.id, c = s.c, zone = s.zone, done = B.Done(s.id), game = B.GameDone(s.id), pinned = true }
+                end
+            end
+        end
+        return rows
+    end
+    for _, z in ipairs(zones) do
+        if z.file == view then
+            for _, c in ipairs(z.chains) do AddChain(rows, c, opts, me, folded) end
+            break
+        end
+    end
+    return rows
+end
+
+-- Zahlen für die linke Spalte: Gebiet → erledigt, gesamt; dazu die Zahl der gemerkten Einträge
+function B.Summary(me)
+    me = me or B.Me()
+    local zones = B.Zones(me)
+    local list = {}
+    for _, z in ipairs(zones) do
+        local done, total = B.Count(z.chains)
+        list[#list + 1] = { file = z.file, name = z.name, done = done, total = total }
+    end
+    local mine, n = Mine(), 0
+    for _ in pairs(mine.pinC) do n = n + 1 end
+    for _ in pairs(mine.pinQ) do n = n + 1 end
+    return list, n
+end
+
+---------------------------------------------------------------------
+-- Belohnung und Startpunkt
+---------------------------------------------------------------------
+local parsed = { xp = {}, gold = {} }
+local function Pool(kind, idx)
+    local c = parsed[kind][idx]
+    if c then return c end
+    local list = Data()[kind == "xp" and "xpPool" or "goldPool"]
+    local text = list and list[idx]
+    if type(text) ~= "string" then return nil end
+    local vals = {}
+    for n in text:gmatch("[^,]+") do vals[#vals + 1] = tonumber(n) end
+    c = { min = table.remove(vals, 1) or 1, vals = vals }
+    parsed[kind][idx] = c
+    return c
+end
+
+-- Wert für eine Stufe: Erfahrung fällt über der letzten Stufe auf 0, Gold bleibt beim letzten Wert
+local function PoolValue(kind, idx, level)
+    local c = idx and Pool(kind, idx)
+    if not c then return 0 end
+    local i = (tonumber(level) or 1) - c.min + 1
+    if i < 1 then i = 1 end
+    if i > #c.vals then return kind == "gold" and c.vals[#c.vals] or 0 end
+    return c.vals[i] or 0
+end
+
+-- Erfahrung, Kupfer und Rufliste { { Fraktion, Wert }, … } für eine Stufe
+function B.Reward(id, level)
+    local q = Data().q[id]
+    if not q then return 0, 0, {} end
+    local reps = {}
+    for i = 1, #(q.rep or {}), 2 do reps[#reps + 1] = { q.rep[i], q.rep[i + 1] } end
+    return PoolValue("xp", q.xp, level), PoolValue("gold", q.g, level), reps
+end
+
+-- Gegenstände: feste Belohnung und Auswahl { Gegenstandsnummern }
+function B.Items(id)
+    local q = Data().q[id]
+    return q and q.it or {}, q and q.ch or {}
+end
+
+-- Gegenstand als farbiger Name (der Client kennt ihn in deiner Sprache; sonst wird er angefragt)
+function B.ItemText(itemId)
+    local name, _, quality
+    if ns.ItemInfo then name, _, quality = ns.ItemInfo(itemId) end
+    if type(name) ~= "string" then
+        if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, itemId) end
+        return (L["Item %d (lädt …)"]):format(itemId), false
+    end
+    local color = type(ITEM_QUALITY_COLORS) == "table" and ITEM_QUALITY_COLORS[tonumber(quality) or -1]
+    local hex = type(color) == "table" and type(color.hex) == "string" and color.hex
+    return hex and (hex .. name .. "|r") or name, true
+end
+
+function B.FactionName(id)
+    local name
+    if GetFactionInfoByID then name = GetFactionInfoByID(id) end
+    if type(name) == "string" and name ~= "" and not ns.IsSecret(name) then return name end
+    return L["Ruf"] .. " " .. tostring(id)
+end
+
+-- Start der Quest: { name, map, x, y, object } oder nil
+function B.Start(id)
+    local q = Data().q[id]
+    local s = q and q.s
+    if type(s) ~= "table" then return nil end
+    -- Name in der Sprache des Clients, wenn bekannt; sonst der englische aus den Daten
+    local names, name = ns.QuestNames, s[1]
+    if type(names) == "table" and s[5] then
+        local list = s[6] == "o" and names.o or names.n
+        local own = type(list) == "table" and list[s[5]]
+        if type(own) == "string" and own ~= "" then name = own end
+    end
+    return { name = name, map = s[2] and s[2] > 0 and s[2] or nil, x = s[3], y = s[4], id = s[5], object = s[6] == "o" }
+end
+
+function B.StartText(id)
+    local s = B.Start(id)
+    if not s then return nil end
+    if not s.map then return s.name end
+    local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(s.map)
+    local zone = type(info) == "table" and type(info.name) == "string" and info.name or "?"
+    return ("%s – %s %.1f, %.1f"):format(s.name, zone, s.x, s.y)
+end
+
+-- Wegpunkt zum Start setzen und die Karte öffnen; true, wenn die Karte einen Punkt hat
+function B.ShowStart(id)
+    local s = B.Start(id)
+    local title = B.Name(id)
+    if not (s and s.map) then
+        ns.Print((L["%s: Den Startpunkt kann GuildPride nicht auf der Karte zeigen (%s)."]):format(title, B.StartText(id) or L["Start unbekannt"]))
+        return false
+    end
+    local N = ns.CraftNPC
+    if N and N.Waypoint then N.Waypoint(s.map, s.x / 100, s.y / 100, s.name .. ": " .. title) end
+    if N and N.OpenMap then N.OpenMap(s.map) end
+    ns.Print((L["Wegpunkt: %s – %s"]):format(title, B.StartText(id)))
+    return true
+end
+
+---------------------------------------------------------------------
+-- Übersicht je Charakter
+-- GuildPrideDB.questBookSum[Charakter] = { class, level, t, zones = { [Gebietsdatei] = { erledigt, gesamt } } }
+---------------------------------------------------------------------
+function B.Save(me)
+    if type(GuildPrideDB) ~= "table" then return end
+    if type(GuildPrideDB.questBookSum) ~= "table" then GuildPrideDB.questBookSum = {} end
+    me = me or B.Me()
+    local list = B.Summary(me)
+    local zones = {}
+    for _, z in ipairs(list) do zones[z.file] = { z.done, z.total } end
+    GuildPrideDB.questBookSum[ns.Me()] = { class = me.class, level = me.level, t = time(), zones = zones }
+end
+
+-- Charaktere mit gemerktem Stand, der eigene zuerst
+function B.Characters()
+    local out, mine = {}, ns.Me()
+    local sums = type(GuildPrideDB) == "table" and GuildPrideDB.questBookSum
+    if type(sums) == "table" then
+        for name, sum in pairs(sums) do
+            if type(sum) == "table" and type(sum.zones) == "table" then out[#out + 1] = { key = name, sum = sum } end
+        end
+    end
+    table.sort(out, function(a, b)
+        if (a.key == mine) ~= (b.key == mine) then return a.key == mine end
+        return a.key < b.key
+    end)
+    return out
+end
+
+-- Zeilen der Übersicht: alle Gebiete mit Stand des gewählten Charakters
+function B.OverviewRows(key)
+    local sums = type(GuildPrideDB) == "table" and GuildPrideDB.questBookSum
+    local sum = type(sums) == "table" and sums[key]
+    local rows = {}
+    if type(sum) ~= "table" or type(sum.zones) ~= "table" then return rows, 0, 0 end
+    local done, total = 0, 0
+    for _, z in ipairs(Data().zones) do
+        local e = sum.zones[z[1]]
+        if e then
+            rows[#rows + 1] = { t = "zone", file = z[1], name = B.ZoneName(z), done = e[1], total = e[2] }
+            done, total = done + e[1], total + e[2]
+        end
+    end
+    table.sort(rows, function(a, b) return a.name < b.name end)
+    return rows, done, total
+end
+
+---------------------------------------------------------------------
+-- Questgeber auf der Karte
+---------------------------------------------------------------------
+-- Index: Karte -> Geber ("npc:123" / "obj:45") -> { name, x, y, quests }; dazu Vorgänger je Quest (aus den Ketten)
+local giverIndex, prevOf, indexFor
+local function BuildIndex()
+    giverIndex, prevOf = {}, {}
+    local D = Data()
+    indexFor = D
+    for _, z in ipairs(D.zones) do
+        for _, c in ipairs(z[3]) do
+            local ids = c[4]
+            for i, id in ipairs(ids) do
+                local list = prevOf[id]
+                if not list then list = {}; prevOf[id] = list end
+                list[#list + 1] = { prev = ids[i - 1], tag = c[3] }
+            end
+        end
+    end
+    for id, q in pairs(D.q) do
+        local s = q.s
+        if type(s) == "table" and s[2] and s[2] > 0 and s[3] and s[4] then
+            local m = giverIndex[s[2]]
+            if not m then m = {}; giverIndex[s[2]] = m end
+            local key = (s[6] == "o" and "obj:" or "npc:") .. tostring(s[5] or s[1])
+            local g = m[key]
+            if not g then g = { npc = s[5], object = s[6] == "o", x = s[3] / 100, y = s[4] / 100, quests = {} }; m[key] = g end
+            g.quests[#g.quests + 1] = id
+        end
+    end
+    for _, m in pairs(giverIndex) do
+        for _, g in pairs(m) do table.sort(g.quests) end
+    end
+end
+
+-- Kann ich diese Quest jetzt annehmen? (erlaubt, nicht erledigt, nicht im Log, Stufe passt, Vorgänger erledigt)
+function B.Available(id, me)
+    if not giverIndex or indexFor ~= Data() then BuildIndex() end
+    local q = Data().q[id]
+    if not q or B.Done(id) or B.InLog(id) then return false end
+    me = me or B.Me()
+    if not B.Allowed(q[4] and type(q[4]) == "string" and q[4] or nil, me) then return false end
+    local req, lvl = q[3] or 0, q[2] or 0
+    if req > (me.level or 1) then return false end
+    if lvl > 0 and lvl < (me.level or 1) - 8 then return false end   -- weit darunter (grau)
+    local list = prevOf and prevOf[id]
+    if list then
+        local ok = false
+        for _, e in ipairs(list) do
+            if B.Allowed(e.tag, me) and (not e.prev or B.Done(e.prev)) then ok = true; break end
+        end
+        if not ok then return false end
+    end
+    return true
+end
+
+-- Geber auf einer Karte mit den Quests, die ich annehmen kann: { { name, x, y (0…1), object, quests = { ids } } }
+function B.MapGivers(mapID, me)
+    if not giverIndex or indexFor ~= Data() then BuildIndex() end
+    local m = giverIndex[mapID]
+    local out = {}
+    if not m then return out end
+    me = me or B.Me()
+    for _, g in pairs(m) do
+        local open = {}
+        for _, id in ipairs(g.quests) do
+            if B.Available(id, me) then open[#open + 1] = id end
+        end
+        if #open > 0 then
+            local start = B.Start(open[1])
+            out[#out + 1] = { name = start and start.name or "?", x = g.x, y = g.y, object = g.object, quests = open }
+        end
+    end
+    table.sort(out, function(a, b) return a.x < b.x or (a.x == b.x and a.y < b.y) end)
+    return out
+end
+
+function B.MapPinsOn()
+    return type(GuildPrideDB) ~= "table" or GuildPrideDB.questMap ~= false
+end
+function B.SetMapPins(on)
+    if type(GuildPrideDB) == "table" then GuildPrideDB.questMap = on and true or false end
+end

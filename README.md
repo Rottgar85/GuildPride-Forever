@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.58.1 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.59.0-beta1 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -12,6 +12,7 @@ World of Warcraft addon for WoW Forever only · Version 2.58.1 · Author: Rottga
 
 ### NEW in 2.53
 
+- **Quest book** – quest chains of 15 zones with a tick box per quest (done quests tick themselves, a finished zone gets a check), your own to-do list, an overview per character, and a click on a quest sets a waypoint to its start NPC; the tooltip shows experience, gold and reputation (`/gp questbuch`).
 - **Dungeons** – all 30 dungeons with bosses, loot and quests, a class and slot filter, and a map that opens when you enter (`/gp dungeons`).
 - **Christmas decoration** – advent tree and garland in the window until 26 December.
 
@@ -188,7 +189,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.58.1*
+*Version 2.59.0-beta1*
 
 ### NEU in 2.53
 
@@ -392,5 +393,6 @@ GuildPride is licensed under the **GNU General Public License v3.0** (see `LICEN
 - Rare-Fundorte / rare spawn points: aus / from [ForeverMapNotes](https://www.curseforge.com/wow/addons/forevermapnotes-bysiberiano12) (GPL-3.0), dort aus / based on QuestieDB Forever data ([github.com/Questie/QuestieDB](https://github.com/Questie/QuestieDB)) – danke an das Questie-Team / thanks to the Questie team – und / and CMaNGOS classic-db ([github.com/cmangos/classic-db](https://github.com/cmangos/classic-db), GPL-3.0)
 - Dungeon-Bosse und Beute / dungeon bosses and loot: Nummern und Namen nach dem / ids and names after the [Wowhead Forever Dungeon Journal](https://www.wowhead.com/forever/dungeon-journal)
 - Dungeon-Quests (Vorquests, Startpunkte) / dungeon quests (prior quests, start points): aus / from Polestar Quest Database, dort aus / based on pfQuest (MIT) und / and QuestieDB; Questlisten je Dungeon / quest lists per dungeon: Wowhead Forever
+- Questbuch / quest book: Questketten, Stufen und Fraktionen aus / quest chains, levels and factions from BtWQuestsClassic (Breen), Stufen und Belohnungen abgeglichen mit / levels and rewards checked against Wowhead and pfQuest, names from Polestar (Questie data); neue Forever-Quests mit [F] markiert / new Forever quests marked [F]; Questgeber als Ausrufezeichen auf der Karte (/gp questkarte) / quest givers as ! on the map; nur Tatsachen, keine Texte / facts only, no text (`.github/build-quests.lua`).
 - Boss-Beute / boss drops: ergänzt aus / completed from Polestar Codex (GPL-3.0), dort aus / based on pfQuest (MIT), QuestieDB, Forever-TrinityCore-Daten und Polestars eigenen Aufzeichnungen / and Polestar's own recordings (CC BY 4.0)
 - Schriften / fonts: DejaVu (`Media/Fonts/LICENSE-DejaVu.txt`), Inter (SIL OFL 1.1, `Media/Fonts/LICENSE-Inter.txt`)
