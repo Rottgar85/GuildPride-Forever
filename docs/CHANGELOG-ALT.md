@@ -1,5 +1,89 @@
 # GuildPride Changelog (ältere Versionen)
 
+## 2.22.1
+
+**Deutsch**
+- Der Discord-Support-Knopf im Gildenfenster ist jetzt nur noch das kleine Discord-Logo; der Tooltip nennt weiter „GuildPride Discord Support“, ein Klick zeigt den Einladungslink
+
+**English**
+- The Discord support button in the guild window is now just the small Discord logo; its tooltip still says "GuildPride Discord support", a click shows the invite link
+
+## 2.22.0
+
+**Deutsch**
+- Neu: Knopf **GuildPride Discord Support** oben rechts im Gildenfenster (in allen Layouts). Ein Klick zeigt den Einladungslink zum Kopieren (Strg+C, dann im Browser einfügen)
+- Auktionshaus: Wer das GuildPride-Fenster nicht möchte, schaltet es unter Einstellungen › Auktionshaus › **GuildPride-Auktionshaus nutzen** oder mit `/gp ah aus` ab – sofort, ohne /reload, auch bei offenem Auktionshaus. Dann gibt es nur Blizzards Auktionshaus ohne GuildPride-Knopf; Preise im Tooltip, Mitlesen und Teilen laufen weiter. `/gp ah an` schaltet es wieder ein. Die Tooltips der Umschaltknöpfe nennen den Weg
+
+**English**
+- New: **GuildPride Discord support** button at the top right of the guild window (in every layout). A click shows the invite link to copy (Ctrl+C, then paste it into your browser)
+- Auction house: if you don't want the GuildPride window, turn it off under Settings › Auction House › **Use the GuildPride auction house** or with `/gp ah off` – right away, without /reload, even with the auction house open. You then get Blizzard's auction house only, without the GuildPride button; tooltip prices, reading along and sharing keep running. `/gp ah on` turns it back on. The switch buttons' tooltips show how
+
+## 2.21.0
+
+**Deutsch**
+- Neu: **Auktionshaus**. In WoW Forever ersetzt das Fenster „GuildPride – Auktionshaus“ Blizzards Auktionshaus-Fenster (verschiebbar, ESC schließt; Knopf **Blizzard-Auktionshaus** schaltet zurück, Knopf **GuildPride** in Blizzards Fenster wieder hin, die Wahl wird gemerkt) mit **Suchen** (Kategorien links wie bei Blizzard, ohne WoW-Marke, Liste nach Stückpreis; Klick zeigt alle Angebote zum **Kaufen** direkt im Fenster – bei Waren Menge eingeben oder eine Zeile anklicken, Gesamtpreis, Bestätigung mit dem genauen Preis), **Verkaufen** (rechts die Liste **Deine Taschen** mit allen handelbaren Items, Menge und bekanntem Preis – Klick wählt das Item, oder hineinziehen; große Item-Anzeige mit Menge, Stufe und Händlerpreis; Liste **Gerade im Auktionshaus** mit den aktuellen Angeboten – Klick übernimmt den Preis −1 Kupfer; Preisvorschlag, Menge, Dauer 12/24/48 Std., Einzahlung, **Einstellen**; Ausrüstung immer einzeln), **Meine Auktionen** (alles, was du gerade im Auktionshaus hast, mit Menge, Stück- und Gesamtpreis, Restzeit und dem **Gesamtwert** aller Auktionen; verkaufte Auktionen extra; Knopf **Abbrechen** je Auktion mit Bestätigung und Kosten) und **Scanner** (Komplett-Scan alle 15 Minuten, Stand und bekannte Preise). Jeder Reiter ist in klar abgesetzte Bereiche mit Rahmen und Kopfleisten gegliedert. Zusätzlich liest GuildPride still mit, was du im Blizzard-Auktionshaus oder mit Auctionator suchst. Im alten Auktionshaus (Classic-Clients) hat der Reiter **Suchen** (Liste mit Stückpreis, Klick zeigt die Einzelangebote, Knopf **Kaufen**) und **Verkaufen** (Item hineinziehen, Preisvorschlag, Stapelgröße, Stapel, Dauer 2/8/24 Std., Einzahlung, Knopf **Einstellen**)
+- Preisvorschlag beim Einstellen: immer der niedrigste Preis, der gerade im Auktionshaus steht (fremdes Angebot −1 Kupfer, ist dein eigenes das billigste, derselbe Preis); sonst dein eigener Preis der letzten Stunde, ein bestätigter Serverpreis oder ein älterer Preis – jeweils gekennzeichnet. Deine eigenen Auktionen zählen nie als Marktpreis
+- Preis im Item-Tooltip: „GuildPride Auktionshaus: … (vor 2 Std.)“, ohne bekannten Preis „noch kein Preis bekannt“, mit Umschalt der Preis für den ganzen Stapel
+- Preise werden **für alle serverweit geteilt** (Pflicht, kein Schalter) über den eigenen, ausgeblendeten Kanal `GPAuktionF`: Wer sucht oder einstellt, teilt die gefundenen Preise; fehlt dir ein Preis, fragt GuildPride kurz nach. Nur gleiche Fraktion, Goblin-Auktionshäuser getrennt; ein Serverpreis gilt erst als bestätigt, wenn ihn mindestens zwei Spieler ähnlich melden
+- Mit **Auctionator**: GuildPride liest Auctionators Suchergebnisse still mit und teilt sie; in WoW Forever bleibt das GuildPride-Fenster zusätzlich da
+- Einstellungen › Auktionshaus: Fenster bzw. Reiter, Tooltip-Preis, Tooltip auch mit Auctionator. Befehle: `/gp ah status`, `/gp ah scan`, `/gp ah fenster`
+
+**English**
+- New: **Auction House**. In WoW Forever the "GuildPride – Auction House" window replaces Blizzard's auction house window (movable, ESC closes it; the **Blizzard auction house** button switches back, the **GuildPride** button in Blizzard's window switches again, your choice is remembered) with **Search** (categories on the left like Blizzard's, no WoW Token, list by price per item; click shows every offer to **Buy** right in the window – for commodities enter a quantity or click a row, total price, confirmation with the exact price), **Sell** (on the right the **Your bags** list with every tradeable item, its count and known price – click picks the item, or drag it in; large item display with count, level and vendor price; **Currently in the auction house** list with the current offers – click takes the price −1 copper; price suggestion, quantity, duration 12/24/48 hr, deposit, **Post**; gear always one at a time), **My auctions** (everything you currently have in the auction house with quantity, unit and total price, time left and the **total value** of all auctions; sold auctions listed separately; **Cancel** button per auction with confirmation and cost) and **Scanner** (full scan every 15 minutes, status and known prices). Every tab is split into clearly framed sections with header bars. GuildPride also quietly reads what you search in the Blizzard auction house or with Auctionator. In the old auction house (Classic clients) the tab has **Search** (list with price per item, click shows the single offers, **Buy** button) and **Sell** (drag an item in, price suggestion, stack size, stacks, duration 2/8/24 hr, deposit, **Post** button)
+- Price suggestion when posting: always the lowest price currently in the auction house (an offer from others −1 copper; if yours is the cheapest, the same price); otherwise your own price from the last hour, a confirmed server price or an older price – each one labelled. Your own auctions never count as market price
+- Price in the item tooltip: "GuildPride Auction House: … (2 hr ago)", without a known price "no price known yet", hold Shift for the whole stack
+- Prices are **shared server-wide by everyone** (mandatory, no switch) through the own hidden channel `GPAuktionF`: whoever searches or posts shares the prices found; if you lack a price, GuildPride asks briefly. Same faction only, goblin auction houses kept apart; a server price only counts as confirmed once at least two players report it similarly
+- With **Auctionator**: GuildPride quietly reads Auctionator's search results and shares them; in WoW Forever the GuildPride window stays as well
+- Settings › Auction House: window or tab, tooltip price, tooltip with Auctionator too. Commands: `/gp ah status`, `/gp ah scan`, `/gp ah window`
+
+## 2.20.0
+
+**Deutsch**
+- Weniger Spam im Gildenchat durch die Discord-Anbindung: `[GP]`-Zeilen gehen jetzt automatisch in Blizzards eigenen Discord-Kanal der Gilde, sobald die Gildenleitung **Discord-Chat getrennt** eingeschaltet hat (Gildeneinstellungen → Discord-Einstellungen). Spieler ohne GuildPride sehen sie dann nicht mehr in /g. Landen die Zeilen doch im Gildenchat, bekommen Offiziere einmal einen Hinweis. `/gp discord gilde` erzwingt weiter den Gildenchat
+- Anmeldungen werden 10 Sekunden zurückgehalten: Wer schnell umentscheidet (Zusage, Vielleicht, Absage …), erzeugt nur eine Zeile mit dem letzten Stand
+- Boss-Erstkills gehen nicht mehr einzeln von jedem Raidmitglied an Discord; die Bosse stehen in der Raid-Zusammenfassung
+- Meilensteine (Level, Mythisch+) gehen nur noch von Offizieren an Discord; GameBot nimmt Meilensteine und Umfragen nur von Offizieren an
+- Ist der Discord-Chat getrennt, weicht GuildPride nie in den Gildenchat aus (dort käme nichts in Discord an). Kommen die Zeilen im Spiel nicht zurück oder ist der Discord-Kanal nicht erreichbar, gibt es einen Hinweis. Neu: `/gp discord info` zeigt Schritt für Schritt, welchen Weg GuildPride nimmt
+- Offiziere ohne verknüpftes Discord bekommen einen Hinweis, dass DKP, Ankündigungen und Umfragen sonst nur über einen verknüpften Offizier ankommen. Solche Zeilen geben nur noch Offiziere weiter
+- Neu: Events **bearbeiten** – Knopf „Bearbeiten“ im Event (Ersteller und Offiziere): Titel, Datum, Uhrzeit, Beschreibung und Wiederholung ändern. Die Änderung geht an die Gilde und an Discord (mit aktuellem GameBot)
+- Meldet Blizzard direkt nach einer eigenen Discord-Zeile, dass dein Discord nicht verknüpft ist, stellt GuildPride das selbst um und gibt die Zeile über ein verknüpftes Mitglied weiter
+- Wartende Discord-Zeilen gehen beim Ausloggen nicht mehr verloren, sie werden beim nächsten Einloggen gesendet (bis 6 Stunden)
+- Einstellungen › Gilde: neue Schalter „Discord-Zeilen immer in den Gildenchat“ und „Discord-Zeilen im Chat anzeigen“ sowie ein Knopf **Discord testen**
+- GuildPride meldet GameBot höchstens einmal pro Woche (und nach einem Update) die eigene Version, nur über den eigenen Discord-Kanal der Gilde. Im Dashboard sehen Offiziere, wer eine veraltete Version nutzt
+
+**English**
+- Less guild chat spam from the Discord bridge: `[GP]` lines now automatically go to Blizzard's own Discord channel of the guild once the guild leader has turned on **Separate Discord chat** (Guild Settings → Discord Settings). Players without GuildPride no longer see them in /g. If the lines still end up in guild chat, officers get a one-time hint. `/gp discord guild` still forces guild chat
+- Sign-ups are held back for 10 seconds: changing your mind quickly (attending, maybe, declined …) produces only one line with the final choice
+- First boss kills are no longer sent to Discord by every raid member separately; the bosses are listed in the raid summary
+- Milestones (level, Mythic+) are only sent to Discord by officers; GameBot only accepts milestones and polls from officers
+- With separate Discord chat, GuildPride never falls back to guild chat (nothing would reach Discord there). If the lines do not come back in game or the Discord channel cannot be reached, you get a hint. New: `/gp discord info` shows step by step which way GuildPride takes
+- Officers without a linked Discord get a hint that DKP, announcements and polls otherwise only arrive through a linked officer. Only officers pass such lines on
+- New: **edit** events – "Edit" button in the event (creator and officers): change title, date, time, description and repeat. The change goes to the guild and to Discord (with the current GameBot)
+- If Blizzard reports right after one of your Discord lines that your Discord is not linked, GuildPride switches this by itself and passes the line on through a linked guildmate
+- Waiting Discord lines are no longer lost when you log out, they are sent at your next login (up to 6 hours)
+- Settings › Guild: new switches "Always send Discord lines to guild chat" and "Show Discord lines in chat", plus a **Test Discord** button
+- GuildPride reports its version to GameBot at most once a week (and after an update), only through the guild's own Discord channel. Officers see in the dashboard who uses an outdated version
+
+## 2.19.1
+
+**Deutsch**
+- Behoben: Das Menü links wird beim Verkleinern des Fensters nicht mehr zusammengeschoben. Die Reiter oben und „Einstellungen“ mit den Layer-Knöpfen unten überlappen nicht mehr; das Fenster ist immer hoch genug für das ganze Menü und wächst und schrumpft gleichmäßig mit
+
+**English**
+- Fixed: the menu on the left no longer gets squeezed when you make the window smaller. The tabs at the top and "Settings" with the layer buttons at the bottom no longer overlap; the window is always tall enough for the whole menu and scales evenly
+
+## 2.19.0
+
+**Deutsch**
+- Neu: Die **Layer-Liste** zeigt jetzt serverweit alle Spieler mit GuildPride, nicht nur die Gilde (eigene Fraktion). Gildenmitglieder stehen grün, deine Zone steht oben, mit dem Mausrad scrollst du durch längere Listen. Mit **Hierhin** wechselst du auf den Layer jedes Spielers in deiner Zone
+- Wer den serverweiten GuildPride-Kanal an hat, meldet dort Zone und Layer (höchstens alle 30 Sekunden). Abschalten mit `/gp server`
+- Gildenmitglieder mit GuildPride stehen auch ohne Layer-Angabe in der Liste, mit ihrer Zone. Ältere Versionen ohne Layer-Teilen sind mit „alt“ markiert
+
+**English**
+- New: the **layer list** now shows every player with GuildPride server-wide, not just the guild (own faction). Guild members are green, your zone comes first, scroll longer lists with the mouse wheel. **Go here** switches you to the layer of any player in your zone
+- Everyone with the server-wide GuildPride channel on reports zone and layer there (at most every 30 seconds). Turn it off with `/gp server`
+- Guild members with GuildPride are listed even without a layer, with their zone. Older versions that do not share layers are marked "old"
+
 ## 2.18.0
 
 **Deutsch**

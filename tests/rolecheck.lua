@@ -1,6 +1,7 @@
 -- Tests: Gruppen-Rollenabgleich (GroupFinder/GuildPrideRoleCheck.lua) – aus tests/run.lua
 return function(test, eq, W, ns)
     if not ns.Needs then W.Load("GuildPrideNeeds.lua") end
+    if not ns.TalentTree then W.Load("GuildPrideTalents.lua") end
     W.Load("GuildPrideRoleCheck.lua")
     local RC, L = ns.RoleCheck, ns.L
     local SEP = "\031"

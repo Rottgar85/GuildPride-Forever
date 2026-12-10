@@ -44,6 +44,8 @@ local function Info(i)
     if type(r[1]) == "number" then return r[2], r[4] end
     if r[1] then return r[1], r[2] end
   end
+  local trees = not C.isRetail and GP.TalentTrees and GP.TalentTrees()
+  if trees and trees[i] then return trees[i].name end
 end
 
 -- Number of specs the class has in Scales's tables.

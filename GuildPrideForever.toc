@@ -3,7 +3,7 @@
 ## Notes: Guild window, events, raid tools, crafting, auction house, departures and rares for your guild
 ## Notes-deDE: Gildenfenster, Events, Raid-Werkzeuge, Handwerk, Auktionshaus, Abfahrten und Rares für deine Gilde
 ## Author: Rottgar85
-## Version: 2.60.0-beta2
+## Version: 2.60.0-beta3
 ## SavedVariables: GuildPrideDB, GuildPrideBackupDB, GuildPrideRaresDB, ScalesDB, GuildPrideAHDB
 ## SavedVariablesPerCharacter: ScalesCharDB
 ## OptionalDeps: EllesmereUIBags, BagBrother, Bagnon, Bagnonium, Combuctor, ElvUI, Baganator, AdiBags, BetterBags
@@ -18,6 +18,7 @@ UI\GuildPrideTheme.lua
 UI\GuildPrideReadable.lua
 Core\GuildPride.lua
 Core\GuildPrideCleanup.lua
+Core\GuildPrideTalents.lua
 Dev\GuildPrideTester.lua
 Core\GuildPrideTier.lua
 UI\GuildPrideTooltip.lua

@@ -314,7 +314,7 @@ end)
 -- Neu rechnen, wenn sich Ausrüstung, Stufe, Spezialisierung oder Taschen ändern oder Item-Daten eintreffen
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LEVEL_UP", "BAG_UPDATE_DELAYED", "CHARACTER_POINTS_CHANGED",
-    "GET_ITEM_INFO_RECEIVED", "PLAYER_SPECIALIZATION_CHANGED")
+    "GET_ITEM_INFO_RECEIVED", "PLAYER_SPECIALIZATION_CHANGED", "TRAIT_CONFIG_UPDATED")
 ev:SetScript("OnEvent", function(_, event)
     if event == "GET_ITEM_INFO_RECEIVED" then
         -- nur, wenn noch Beute fehlte (sonst kommt das Ereignis zu oft)

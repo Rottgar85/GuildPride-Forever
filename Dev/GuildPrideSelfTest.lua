@@ -363,9 +363,17 @@ local function CheckGroup()
         status = ST.MISSING; out[#out + 1] = (L["fehlt: %s"]):format("C_PartyInfo.InviteUnit")
     end
     -- Talente: Form der Rückgabe (Era: Name, Symbol, Punkte …; neuer: ID, Name, Text, Symbol, Punkte …)
-    if type(rawget(_G, "GetNumTalentTabs")) ~= "function" or type(rawget(_G, "GetTalentTabInfo")) ~= "function" then
+    local trees, src
+    if ns.TalentTrees then trees, src = ns.TalentTrees() end
+    if src == "traits" then
+        local parts = {}
+        for i, t in ipairs(trees) do parts[i] = ("%d:%d%s"):format(i, t.points, t.name and (" " .. t.name) or "") end
+        out[#out + 1] = "C_Traits: " .. table.concat(parts, " · ")
+        local okS, spec = pcall(function() return ns.Scales and ns.Scales.C.GetSpecIndex() end)
+        out[#out + 1] = "Scales: " .. Show(okS and spec)
+    elseif type(rawget(_G, "GetNumTalentTabs")) ~= "function" or type(rawget(_G, "GetTalentTabInfo")) ~= "function" then
         status = ST.Worst(status, ST.UNSURE)
-        out[#out + 1] = (L["fehlt: %s"]):format("GetNumTalentTabs/GetTalentTabInfo") .. " – " .. L["Rolle nur aus Klasse"]
+        out[#out + 1] = (L["fehlt: %s"]):format("C_Traits, GetTalentTabInfo") .. " – " .. L["Rolle nur aus Klasse"]
     else
         local okT, tabs = pcall(GetNumTalentTabs)
         local parts = {}

@@ -30,6 +30,11 @@ C.NUM_BAGS = NUM_BAG_SLOTS or 4
 
 -- Returns specIndex (1-4) of the active spec; classic without specs falls back to talent tree with most points.
 function C.GetSpecIndex()
+  -- Forever: Punkte je Talentbaum aus C_Traits (Core/GuildPrideTalents.lua)
+  if C.isClassic and GP.TalentTree then
+    local best = GP.TalentTree()
+    if best then return best end
+  end
   if GetSpecialization then
     local s = GetSpecialization()
     if s and s > 0 then return s end

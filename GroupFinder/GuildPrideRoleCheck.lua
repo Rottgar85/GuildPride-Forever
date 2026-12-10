@@ -69,25 +69,18 @@ end
 function RC.TalentRoles(class)
     local tree = TREE[class or ""]
     if not tree then return nil end
+    -- Forever: C_Traits (Core/GuildPrideTalents.lua)
+    if ns.TalentTree then
+        local best, total = ns.TalentTree()
+        if best then return total >= 10 and tree[best] or nil end
+    end
     if GetSpecialization and GetSpecializationRole then
         local ok, spec = pcall(GetSpecialization)
         local ok2, role = false, nil
         if ok and type(spec) == "number" and spec > 0 then ok2, role = pcall(GetSpecializationRole, spec) end
         if ok2 and SPEC_ROLE[role or ""] then return SPEC_ROLE[role] end
     end
-    if not (GetNumTalentTabs and GetTalentTabInfo) then return nil end
-    local best, bestPts, total = nil, -1, 0
-    for i = 1, math.min(3, tonumber(GetNumTalentTabs()) or 0) do
-        -- Era: (Name, Symbol, Punkte, …); neuere Classic-Clients: (ID, Name, Text, Symbol, Punkte, …)
-        local ok, a, _, c, _, e = pcall(GetTalentTabInfo, i)
-        local pts = ok and (type(a) == "number" and e or c) or nil
-        if type(pts) == "number" and not ns.IsSecret(pts) then
-            total = total + pts
-            if pts > bestPts then best, bestPts = i, pts end
-        end
-    end
-    if not best or total < 10 then return nil end
-    return tree[best]
+    return nil
 end
 
 -- { roles, sure, src } für den eigenen Charakter
@@ -203,7 +196,7 @@ ns.On("GRQ", function(_, sender)
 end)
 
 local ev = CreateFrame("Frame")
-ns.RegisterEvents(ev, "PLAYER_LOGIN", "CHARACTER_POINTS_CHANGED", "PLAYER_TALENT_UPDATE")
+ns.RegisterEvents(ev, "PLAYER_LOGIN", "CHARACTER_POINTS_CHANGED", "PLAYER_TALENT_UPDATE", "TRAIT_CONFIG_UPDATED")
 ev:SetScript("OnEvent", function(_, event)
     if not GuildPrideDB then return end
     if event == "PLAYER_LOGIN" then

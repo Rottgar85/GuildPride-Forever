@@ -52,6 +52,7 @@ if C_EventUtils == nil or C_EventUtils.IsEventValid("PLAYER_SPECIALIZATION_CHANG
   pcall(ev.RegisterEvent, ev, "PLAYER_SPECIALIZATION_CHANGED")
 end
 pcall(ev.RegisterEvent, ev, "CHARACTER_POINTS_CHANGED")
+pcall(ev.RegisterEvent, ev, "TRAIT_CONFIG_UPDATED")
 
 ev:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" and arg1 == ADDON then
@@ -64,6 +65,8 @@ ev:SetScript("OnEvent", function(_, event, arg1)
     ns.Bags.Init()
     ns.Minimap.Init()
     Resim()
+    -- Die Talente stehen beim Einloggen nicht immer sofort bereit
+    C_Timer.After(5, QueueResim)
   elseif event == "BAG_UPDATE_DELAYED" then
     ns.Bags.QueueRefresh()
   elseif event == "GET_ITEM_INFO_RECEIVED" then
