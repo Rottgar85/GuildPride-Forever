@@ -1,5 +1,31 @@
 # GuildPride Changelog
 
+## 2.61.0
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Questbelohnungen für alle**: Belohnungen, die im Questbuch fehlen, lernt GuildPride beim Spielen und teilt sie auf Wunsch mit allen GuildPride-Spielern. Gesendet werden nur Questnummer, Erfahrung, Gold und Gegenstände, und erst nach deinem Ja (Einstellungen › Gilde)
+- Neu: **Questlog aufräumen** (`/gp questlog`): zeigt graue und zu schwere Quests; abgebrochen wird nur per Klick und mit Rückfrage
+- Neu: **Abgabe-Runde** (`/gp abgabe`): kurze Runde mit Wegpunkten, um fertige Quests abzugeben
+- Neu: **Beste Belohnung** im Questfenster markiert: Pfeil für eine Verbesserung, Münze für den höchsten Verkaufswert
+- Neu: **Hinweis beim Vorbeilaufen**, wenn ein Questgeber von deiner To-Do-Liste in der Nähe steht
+- Neu: **Was bringt die nächste Stufe?** (`/gp aufstieg`): Zauber, Dungeons und Quests
+- Neu: **Meine Charaktere** (`/gp twinks`): Stufe, Gold, Ruhebonus, Berufe und ablaufende Post
+- Neu: **Filter und Sortierung im Questbuch**; Kacheln zeigen Gildenmitglieder, die gerade an derselben Quest sind
+- Verbessert: Quests mit gleichem Namen sind im Questbuch unterscheidbar, die Suche ist schneller
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **quest rewards for everyone**: GuildPride learns rewards missing from the quest book while you play and, if you like, shares them with all GuildPride players. Only quest number, experience, gold and items are sent, and only after you agree (Settings › Guild)
+- New: **clean up your quest log** (`/gp questlog`): lists grey and too hard quests; abandoning always needs a click and a confirmation
+- New: **turn-in round** (`/gp turnin`): a short route with waypoints to hand in finished quests
+- New: **best reward** marked in the quest window: an arrow for an upgrade, a coin for the highest vendor price
+- New: **hint when passing by** a quest giver from your to-do list
+- New: **what does the next level bring?** (`/gp nextlevel`): spells, dungeons and quests
+- New: **my characters** (`/gp twinks`): level, gold, rested XP, professions and expiring mail
+- New: **filter and sorting in the quest book**; tiles show guild members on the same quest
+- Improved: quests with the same name can be told apart in the quest book, and the search is faster
+
 ## 2.60.2
 
 **Deutsch**

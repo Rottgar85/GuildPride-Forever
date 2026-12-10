@@ -4,7 +4,7 @@
 -- Was das Spiel als erledigt kennt, ist von selbst abgehakt; zusätzlich kannst du Quests von Hand
 -- abhaken und Quests oder ganze Ketten auf die eigene Liste setzen. Nichts davon wird gesendet.
 -- Gespeichert: GuildPrideDB.questBook[Charakter] = { done = { [id] = true }, pinQ = { [id] = true }, pinC = { [Kettenschlüssel] = true } }
---              GuildPrideDB.questBookView = { hideDone = bool, level = bool }
+--              GuildPrideDB.questBookView = { hideDone = bool, level = bool, only = nil|"open"|"dungeon", sort = nil|"xp"|"name" }
 --              GuildPrideDB.questLearned[id] = { Name, Karte, x, y, Nummer [, "o"] }: Questgeber, die du selbst gefunden hast (nur lokal)
 local _, ns = ...
 local L = ns.L
@@ -106,6 +106,7 @@ function B.Pinned(kind, key) return Mine()[kind == "chain" and "pinC" or "pinQ"]
 function B.TogglePin(kind, key)
     local t = Mine()[kind == "chain" and "pinC" or "pinQ"]
     if t[key] then t[key] = nil else t[key] = true end
+    if ns.QuestHelp and ns.QuestHelp.Forget then ns.QuestHelp.Forget() end
 end
 
 ---------------------------------------------------------------------
@@ -389,7 +390,92 @@ end
 ---------------------------------------------------------------------
 local ALL_FOLDED = setmetatable({}, { __index = function() return true end })
 
+-- Name ohne Anfrage an das Spiel (fürs Suchen und Sortieren vieler Quests)
+function B.PlainName(id)
+    local names = type(ns.QuestNames) == "table" and ns.QuestNames.q
+    local q = Data().q[id]
+    return type(names) == "table" and names[id] or (q and q[1]) or ""
+end
+
+local function IdsOf(it) return it.t == "chain" and it.c.ids or { it.id } end
+
+-- Erfahrung, die eine Kachel noch bringt (Kette: alle offenen Quests; unbekannt = 0)
+function B.TileXP(it, me)
+    local sum = 0
+    for _, id in ipairs(IdsOf(it)) do
+        if not B.Done(id) then sum = sum + (B.Reward(id, me and me.level or 1)) end
+    end
+    return sum
+end
+
+-- Passt eine Kachel zum Filter? only: "open" = etwas annehmbar, "dungeon" = Dungeonquest dabei
+function B.TileFits(it, only, me)
+    if not only then return true end
+    for _, id in ipairs(IdsOf(it)) do
+        if only == "open" and B.Available(id, me) or only == "dungeon" and B.IsDungeon(id) then return true end
+    end
+    return false
+end
+
+-- Filtern und sortieren; Überschriften bleiben stehen, sortiert wird nur dazwischen
+local function Arrange(items, opts, me)
+    local out, part = {}, {}
+    local function flush()
+        if opts.sort then
+            for i, p in ipairs(part) do
+                p.at = i
+                p.key = opts.sort == "xp" and -B.TileXP(p.it, me) or B.Lower(B.PlainName(p.it.t == "chain" and p.it.c.name or p.it.id))
+            end
+            table.sort(part, function(a, b)
+                if a.key ~= b.key then return a.key < b.key end
+                return a.at < b.at
+            end)
+        end
+        for _, p in ipairs(part) do out[#out + 1] = p.it end
+        part = {}
+    end
+    for _, it in ipairs(items) do
+        if it.t == "head" then
+            flush()
+            out[#out + 1] = it
+        elseif B.TileFits(it, opts.only, me) then
+            if opts.sort == "xp" then it.xp = B.TileXP(it, me) end
+            part[#part + 1] = { it = it }
+        end
+    end
+    flush()
+    -- Überschrift ohne Kacheln darunter: weg
+    for i = #out, 1, -1 do
+        if out[i].t == "head" and (not out[i + 1] or out[i + 1].t == "head") then table.remove(out, i) end
+    end
+    return out
+end
+
+-- Bei wem man die Quest abgibt (nur bei Quests, deren Kette mehrere gleichen Namens hat)
+function B.Finish(id)
+    local q = Data().q[id]
+    local e = q and q.e
+    if type(e) ~= "table" then return nil end
+    local names = ns.QuestNames
+    local list = type(names) == "table" and (e[3] == "o" and names.o or names.n)
+    local own = type(list) == "table" and list[e[2]]
+    return type(own) == "string" and own ~= "" and own or e[1]
+end
+
+-- Mitglieder der Gilde, die eine Quest der Kachel gerade offen haben (je einmal). byQuest: ns.GuildQuests.ByQuest()
+function B.TileGuild(it, byQuest)
+    local out, seen = {}, {}
+    if it.t ~= "quest" and it.t ~= "chain" then return out end
+    for _, id in ipairs(IdsOf(it)) do
+        for _, w in ipairs(byQuest and byQuest[id] or {}) do
+            if not seen[w.name] then seen[w.name] = true; out[#out + 1] = w end
+        end
+    end
+    return out
+end
+
 function B.Tiles(view, opts, me)
+    opts, me = opts or {}, me or B.Me()
     local out = {}
     for _, r in ipairs(B.Rows(view, opts, me, ALL_FOLDED)) do
         if r.t == "chain" and #r.c.ids == 1 then
@@ -400,6 +486,7 @@ function B.Tiles(view, opts, me)
             out[#out + 1] = r
         end
     end
+    if opts.only or opts.sort then return Arrange(out, opts, me) end
     return out
 end
 
@@ -467,6 +554,17 @@ end
 -- Suche über alle Gebiete: Questname, Questgeber oder Dungeon; jedes Wort muss vorkommen.
 -- Fragt das Spiel nicht nach Namen (das wären tausende Anfragen).
 B.MAX_HITS = 80
+local low, lowFor, lowNames = {}, nil, nil   -- Quest -> Name klein geschrieben (deutsch und englisch), einmal je Sitzung
+local function LowName(id, q)
+    local names = type(ns.QuestNames) == "table" and ns.QuestNames.q
+    if lowFor ~= ns.QuestData or lowNames ~= names then low, lowFor, lowNames = {}, ns.QuestData, names end
+    local t = low[id]
+    if not t then
+        t = B.Lower((type(names) == "table" and names[id] or "") .. " " .. q[1])
+        low[id] = t
+    end
+    return t
+end
 function B.Search(text, me)
     local words = {}
     for w in B.Lower(text):gmatch("%S+") do words[#words + 1] = w end
@@ -476,13 +574,12 @@ function B.Search(text, me)
         for _, w in ipairs(words) do if not hay:find(w, 1, true) then return false end end
         return true
     end
-    local names = type(ns.QuestNames) == "table" and ns.QuestNames.q
     for _, z in ipairs(B.Zones(me)) do
         for _, c in ipairs(z.chains) do
             for _, id in ipairs(c.ids) do
                 local q = not seen[id] and Data().q[id]
                 if q then
-                    local title = B.Lower((type(names) == "table" and names[id] or "") .. " " .. q[1])
+                    local title = LowName(id, q)
                     local inName = all(title)
                     local start = not inName and B.Start(id)
                     if inName or all(title .. " " .. B.Lower((start and start.name or "") .. " " .. table.concat(B.Dungeons(id), " "))) then
@@ -576,19 +673,72 @@ local function PoolValue(kind, idx, level)
     return c.vals[i] or 0
 end
 
+-- Belohnungen, die du im Spiel gesehen hast, wo die Daten nichts wissen:
+-- GuildPrideDB.questRewards[id] = { xp, full = volle Erfahrung gesehen, money, it = { Gegenstände }, ch = { zur Wahl } }
+-- Teilen mit allen (nur nach Zustimmung): Quests/GuildPrideQuestShare.lua
+local function Rewards()
+    if type(GuildPrideDB) ~= "table" then return {} end
+    if type(GuildPrideDB.questRewards) ~= "table" then GuildPrideDB.questRewards = {} end
+    return GuildPrideDB.questRewards
+end
+B.OwnRewards = Rewards
+function B.OwnReward(id)
+    local e = Rewards()[id]
+    return type(e) == "table" and e or nil
+end
+-- Selbst gesehen, sonst von anderen geteilt: { xp, money, it, ch }
+local function Learnt(id)
+    local own = B.OwnReward(id) or {}
+    local other = ns.QuestShare and ns.QuestShare.Get(id)
+    if not other then return own end
+    local items = (own.it or own.ch) and own or other
+    local xp = own.xp
+    if not own.full and other.xp then xp = math.max(own.xp or 0, other.xp) end
+    return { xp = xp, money = own.money or other.money, it = items.it, ch = items.ch }
+end
+-- r = { xp, full (volle Erfahrung: Quest nicht weit unter deiner Stufe), money, it, ch }; true, wenn etwas Neues gemerkt wurde
+function B.LearnReward(id, r)
+    local q = Data().q[id]
+    if not q then return false end
+    local all, new = Rewards(), false
+    local e = type(all[id]) == "table" and all[id] or {}
+    -- unter deiner Stufe gibt es weniger: der höchste gesehene Wert zählt
+    if not q.xp and (r.xp or 0) > 0 then
+        if r.full and (not e.full or e.xp ~= r.xp) then e.xp, e.full = r.xp, true; new = true
+        elseif not r.full and not e.full and r.xp > (e.xp or 0) then e.xp = r.xp; new = true end
+    end
+    if not q.g and (r.money or 0) > (e.money or 0) then e.money = r.money; new = true end
+    if not q.it and not q.ch then
+        for _, k in ipairs({ "it", "ch" }) do
+            if not e[k] and r[k] and #r[k] > 0 then e[k] = r[k]; new = true end
+        end
+    end
+    if new then
+        all[id] = e
+        if ns.QuestShare then ns.QuestShare.Own(id) end
+    end
+    return new
+end
+
 -- Erfahrung, Kupfer und Rufliste { { Fraktion, Wert }, … } für eine Stufe
 function B.Reward(id, level)
     local q = Data().q[id]
     if not q then return 0, 0, {} end
     local reps = {}
     for i = 1, #(q.rep or {}), 2 do reps[#reps + 1] = { q.rep[i], q.rep[i + 1] } end
-    return PoolValue("xp", q.xp, level), PoolValue("gold", q.g, level), reps
+    local own = Learnt(id)
+    return q.xp and PoolValue("xp", q.xp, level) or own.xp or 0, q.g and PoolValue("gold", q.g, level) or own.money or 0, reps
 end
 
 -- Gegenstände: feste Belohnung und Auswahl { Gegenstandsnummern }
 function B.Items(id)
     local q = Data().q[id]
-    return q and q.it or {}, q and q.ch or {}
+    if not q then return {}, {} end
+    if not (q.it or q.ch) then
+        local own = Learnt(id)
+        return own.it or {}, own.ch or {}
+    end
+    return q.it or {}, q.ch or {}
 end
 
 -- Gegenstand als farbiger Name (der Client kennt ihn in deiner Sprache; sonst wird er angefragt)
@@ -652,6 +802,24 @@ do
     end)
 end
 
+-- Ort aus den Daten { Name, Karte, x, y, Nummer [, "o"] } → { name, map, x, y, id, object }; Name in deiner Sprache, wenn bekannt
+local function Place(s)
+    local names, name = ns.QuestNames, s[1]
+    if type(names) == "table" and s[5] then
+        local list = s[6] == "o" and names.o or names.n
+        local own = type(list) == "table" and list[s[5]]
+        if type(own) == "string" and own ~= "" then name = own end
+    end
+    return { name = name, map = s[2] and s[2] > 0 and s[2] or nil, x = s[3], y = s[4], id = s[5], object = s[6] == "o" }
+end
+-- Abgabe der Quest (wie B.Start) oder nil
+function B.End(id)
+    local D = Data()
+    local q = D.q[id]
+    local e = q and q.f and D.ends and D.ends[q.f]
+    return e and Place(e) or nil
+end
+
 -- Start der Quest: { name, map, x, y, object } oder nil
 function B.Start(id)
     local q = Data().q[id]
@@ -661,14 +829,7 @@ function B.Start(id)
         if type(own) == "table" then s = own end
     end
     if type(s) ~= "table" then return nil end
-    -- Name in der Sprache des Clients, wenn bekannt; sonst der englische aus den Daten
-    local names, name = ns.QuestNames, s[1]
-    if type(names) == "table" and s[5] then
-        local list = s[6] == "o" and names.o or names.n
-        local own = type(list) == "table" and list[s[5]]
-        if type(own) == "string" and own ~= "" then name = own end
-    end
-    return { name = name, map = s[2] and s[2] > 0 and s[2] or nil, x = s[3], y = s[4], id = s[5], object = s[6] == "o" }
+    return Place(s)
 end
 
 function B.MapName(map)

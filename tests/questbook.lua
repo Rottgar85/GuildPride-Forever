@@ -308,6 +308,45 @@ return function(test, eq, W, ns)
         eq(n >= 3700, true, "Quests mit Ort: " .. n)
     end)
 
+    test("Questbuch: Filter (annehmbar, Dungeon) und Reihenfolge (Erfahrung, Name)", function()
+        fresh()
+        local old = ns.QuestData
+        ns.QuestData = { xpPool = { [98] = "1,100", [99] = "1,300" }, goldPool = {}, zones = { { "X", nil, {
+            { 11, 1, false, { 11 } }, { 12, 2, false, { 12, 13 } }, { 14, 3, false, { 14 } } } } },
+            q = { [11] = { "Mitte", 8, 1 }, [12] = { "Zebra", 9, 1, xp = 98 }, [13] = { "Zebra 2", 9, 1, xp = 99 }, [14] = { "Äpfel", 10, 60, xp = 99 } } }
+        local who = { faction = "A", race = "Human", class = "WARRIOR", level = 1 }
+        local function ids(opts)
+            local t = {}
+            for _, it in ipairs(B.Tiles("X", opts, who)) do t[#t + 1] = it.t == "chain" and it.c.name or it.id end
+            return table.concat(t, ",")
+        end
+        eq(ids({}), "11,12,14")
+        eq(ids({ only = "open" }), "11,12", "14 erst ab Stufe 60")
+        eq(ids({ only = "dungeon" }), "")
+        eq(ids({ sort = "xp" }), "12,14,11", "Kette zählt zusammen")
+        eq(ids({ sort = "name" }), "11,12,14")
+        B.SetDone(12, true); B.SetDone(13, true)
+        eq(ids({ sort = "xp" }), "14,11,12", "Erledigtes bringt nichts mehr")
+        -- Überschrift ohne Kacheln verschwindet
+        B.TogglePin("quest", 14)
+        eq(#B.Tiles("todo", { only = "open" }, who), 0); eq(#B.Tiles("todo", { sort = "name" }, who), 2)
+        ns.QuestData = old
+        fresh()
+    end)
+
+    test("Questbuch: Abgabe bei gleichnamigen Quests, Gilde je Kachel", function()
+        eq(B.Finish(1), nil)
+        local old, oldNames = ns.QuestData, ns.QuestNames
+        ns.QuestData, ns.QuestNames = real, nil
+        eq(B.Finish(135), "Master Mathias Shaw"); eq(B.Finish(102), nil, "eigener Name: nicht nötig")
+        ns.QuestNames = { q = {}, n = { [332] = "Meister Mathias Shaw" } }
+        eq(B.Finish(135), "Meister Mathias Shaw")
+        ns.QuestData, ns.QuestNames = old, oldNames
+        local by = { [1] = { { name = "Anna" } }, [2] = { { name = "Anna" }, { name = "Bert" } }, [3] = false }
+        eq(#B.TileGuild({ t = "quest", id = 1 }, by), 1); eq(#B.TileGuild({ t = "quest", id = 3 }, by), 0)
+        eq(#B.TileGuild({ t = "chain", c = { ids = { 1, 2, 3 } } }, by), 2); eq(#B.TileGuild({ t = "zone" }, by), 0)
+    end)
+
     test("Questbuch: eigene Liste mit ganzen Ketten und einzelnen Quests", function()
         fresh()
         eq(#B.Rows("todo", {}, me, {}), 0)

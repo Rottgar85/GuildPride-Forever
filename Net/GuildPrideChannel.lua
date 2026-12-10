@@ -265,7 +265,8 @@ function ns.UpdatePublicChannel(farewell)
         -- Gruppensuche aus, Kanal bleibt für die Schiffs-Zähler: nur Gruppensuche-Einträge
         -- aus der Warteschlange nehmen und den eigenen Eintrag zurückziehen
         for i = #publicQueue, 1, -1 do
-            if publicQueue[i].kind:sub(1, 2) ~= "TP" then table.remove(publicQueue, i) end
+            local art = publicQueue[i].kind:sub(1, 2)
+            if art ~= "TP" and art ~= "QR" then table.remove(publicQueue, i) end
         end
         SendFarewell()
     end

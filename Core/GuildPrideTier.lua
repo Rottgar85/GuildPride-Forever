@@ -46,7 +46,7 @@ local GUILD = { "memberAlerts", "popup", "shareMilestones", "welcomePack", "mapS
     "weeklyGoals", "roleCheck", "roleCheckAuto", "yearReview", "guildDashboard", "attendanceStats" }
 local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "profBar", "gatherBar", "repTrack", "supplyWarn", "bagWarn", "dungeonCheck", "bagClean",
     "hearthInfo", "dungeonMapAuto", "dungeonLivePos", "chatLinks", "mapNotes", "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips",
-    "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI", "levelRoute", "travelTime", "upgradeFinder", "repPlanner" }
+    "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI", "levelRoute", "questNear", "questReward", "nextLevel", "travelTime", "upgradeFinder", "repPlanner" }
 local MAX = { "ahTab", "ahTooltip", "ahSellHint", "ahMailSummary", "craftTrade", "craftSell", "ahPriceHints" }
 local GROUPS = { light = { GUILD }, medium = { GUILD, SOLO }, max = { GUILD, SOLO, MAX } }
 ns.TIER_KEYS = { guild = GUILD, solo = SOLO, max = MAX }

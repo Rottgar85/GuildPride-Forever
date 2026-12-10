@@ -125,6 +125,7 @@ local options = {
       changed = function() if ns.MapShowChanged then ns.MapShowChanged() end end },
     { key = "mapShare",      label = L["Eigene Position auf der Weltkarte mit der Gilde teilen"],
       changed = function() if ns.MapShareChanged then ns.MapShareChanged() end end },
+    { key = "questShare",    label = L["Questbelohnungen mit allen GuildPride-Spielern teilen (nur Questnummer, Erfahrung, Gold und Gegenstände)"] },
     { key = "publicLFG",     label = L["Serverweite Gruppensuche (Schiffe, Rares und Auktionshaus teilen immer)"], public = true,
       changed = function() if ns.PublicLFGChanged then ns.PublicLFGChanged() end end },
     { key = "welcome",       label = L["Neue Mitglieder automatisch im Gildenchat begrüßen"] },
@@ -184,6 +185,9 @@ local options = {
     { key = "travelTime",    label = L["Reisezeit-Rechner: schnellster Weg mit Flug, Schiff, Ruhestein oder zu Fuß (/gp reise)"] },
     { key = "levelRoute",    label = L["Levelroute im Questbuch: passende Gebiete und nächste Questgeber zur Stufe (/gp route)"],
       changed = function() if ns.QuestBook and ns.QuestBook.Refresh then ns.Try(ns.QuestBook.Refresh) end end },
+    { key = "questNear",     label = L["Questbuch: Hinweis, wenn ein Questgeber von deiner To-Do-Liste in der Nähe steht"] },
+    { key = "questReward",   label = L["Questfenster: beste Belohnung markieren (Pfeil: Verbesserung, Münze: bester Verkaufspreis)"] },
+    { key = "nextLevel",     label = L["Beim Stufenaufstieg zeigen, was die Stufe bringt (/gp aufstieg)"] },
     { key = "upgradeFinder", label = L["Upgrade-Finder: welcher Dungeon-Boss Verbesserungen für deine Ausrüstung droppt (Dungeon-Fenster, Tagesplaner, /gp upgrades)"],
       changed = function() if ns.Upgrades then ns.Upgrades.Invalidate() end if ns.RefreshUI then ns.RefreshUI() end end },
     { key = "mapNotes",      label = L["Notizzettel auf der Karte (Gilde blau, alle anderen weiß; gehen auf ~5 m auf)"],
@@ -263,7 +267,7 @@ end
 -- Kurzansicht: je Abschnitt nur das, was die meisten brauchen, und alles, was eigene Daten teilt.
 -- Der Rest steht hinter „… weitere“ am Abschnitt oder „Alle Einstellungen zeigen“.
 local TOP = {}
-for key in ([[replaceGuildFrame easyRead minimap popup helpAlerts shareMilestones raidReady cooldownShare guildQuests
+for key in ([[replaceGuildFrame easyRead minimap popup helpAlerts shareMilestones raidReady cooldownShare guildQuests questShare
     usageShare errorShare testFeatures mapShow mapShare publicLFG ahTooltip bagMarks craftCard craftSell transitUI mapNotes buffFood restReminder levelInfo autoRepair scalesTooltip
     plateColors whisperEnabled discordBridge ausweisAuto weeklyGoals roleCheck]]):gmatch("%a+") do TOP[key] = true end
 -- → sichtbare Zeilen in Reihenfolge, verborgene je Überschrift, verborgene insgesamt

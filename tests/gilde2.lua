@@ -140,6 +140,11 @@ return function(test, eq, W, ns)
         W.Receive("Bert", msg("GQL", "100"))
         W.Receive("Carl", msg("GQL", "100"))   -- offline
         local list = Q.List()
+        local all = Q.ByQuest()
+        eq(#all[100], 2); eq(all[100][1].name, "Bert"); eq(all[999][1].name, "Anna", "auch Quests, die ich nicht habe")
+        GuildPrideDB.guildQuests = false
+        eq(next(Q.ByQuest()), nil, "wer nicht teilt, sieht nichts")
+        GuildPrideDB.guildQuests = nil
         GetGuildRosterInfo, GetRealZoneText = oldInfo, oldZone
         eq(#list, 2, "nur Quests mit anderen")
         eq(list[1].id, 100); eq(#list[1].who, 2, "Carl ist offline")

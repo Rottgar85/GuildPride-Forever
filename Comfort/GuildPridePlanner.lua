@@ -268,6 +268,8 @@ P.SOURCES = {
     { "craft", Craft, "solo" }, { "goals", Goals }, { "rares", Rares, "solo" },
     -- Upgrade-Finder (Dungeons/GuildPrideUpgrades.lua): die zwei stärksten Boss-Drops für deine Ausrüstung
     { "upgrades", function(add, ctx) if ns.Upgrades and ns.Upgrades.PlannerRows then ns.Upgrades.PlannerRows(add, ctx) end end, "solo" },
+    -- Abgabe-Runde (Quests/GuildPrideQuestHelp.lua): fertige Quests
+    { "turnin", function(add, ctx) if ns.QuestHelp then ns.QuestHelp.PlannerRows(add, ctx) end end, "solo" },
     -- Ruf-Planer (Comfort/GuildPrideReputation.lua): nur verfolgte Fraktionen, Rest bis zur nächsten Stufe
     { "rep", function(add, ctx) if ns.Rep and ns.Rep.PlannerRows then ns.Rep.PlannerRows(add, ctx) end end, "solo" },
 }

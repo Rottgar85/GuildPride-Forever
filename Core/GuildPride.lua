@@ -258,7 +258,7 @@ local defaults = { sound = true, popup = true, useCustomLogo = false,
                    albumShot = false, easyRead = false, colorSafe = false,
                    buffFood = false, buffFoodGroupOnly = false, buffFoodReady = true, restReminder = false,
                    dungeonMapAuto = true, dungeonLivePos = true, levelInfo = true, levelBar = true, profBar = false, gatherBar = false, repTrack = true, supplyWarn = true, bagWarn = true,
-                   dayPlanner = true, dungeonCheck = true, bagClean = true, levelRoute = true, travelTime = true,
+                   dayPlanner = true, dungeonCheck = true, bagClean = true, levelRoute = true, questNear = true, questReward = true, nextLevel = true, travelTime = true,
                    weeklyGoals = true, roleCheck = true, roleCheckAuto = true, yearReview = true, guildDashboard = true,
                    craftAskServer = false, craftAskServerAlways = false,
                    upgradeFinder = true, ahPriceHints = true, perfWarn = true, repPlanner = true, attendanceStats = true,
@@ -1286,6 +1286,9 @@ f:SetScript("OnEvent", function(_, event, ...)
                 -- Serverweite Handwerksanfrage (Crafting/GuildPrideCraftAsk.lua): nur CXQ, prüft selbst
                 elseif message:sub(1, 2) == "CX" then
                     if ns.OnCraftAskPublic then ns.OnCraftAskPublic(message, sender, "CHANNEL") end
+                -- Questbelohnungen (Quests/GuildPrideQuestShare.lua): QRS/QRQ, prüft selbst
+                elseif message:sub(1, 2) == "QR" then
+                    if ns.OnQuestSharePublic then ns.OnQuestSharePublic(message, sender) end
                 elseif ns.OnPublicMessage then ns.OnPublicMessage(message, sender) end
                 return
             end

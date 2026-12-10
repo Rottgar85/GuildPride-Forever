@@ -170,6 +170,7 @@ local function exists(id)
     return available[id] ~= nil
 end
 local dropped = 0
+local polFinish, polEnd = function() end, function() end
 local polGiver, polFields = function() end, function() end   -- (Quest, Karte) -> Geber; Quest -> Felder aus Polestar
 local classic = dofile(".github/quest-classic.lua")   -- alte Quests der Gebiete ohne BtWQuests-Datei
 -- Bitmaske -> "A/B" (nil = keine oder alle)
@@ -208,9 +209,15 @@ if arg[3] then
         return fieldCache[id] or nil
     end
     -- Geber: Nummer eines NPCs, negativ = Objekt (Aushang), „{1,2“ = mehrere; der erste mit Ort auf der gewünschten Karte zählt
-    polGiver = function(id, map)
+    polFinish = function(id)
+        local f = polFields(id)
+        local npc = f and tonumber((f[8] or ""):match("-?%d+") or "")
+        local rec = npc and (npc < 0 and po[-npc] or pn[npc])
+        if rec then return { id = math.abs(npc), name = unesc(split(rec)[1]), obj = npc < 0 } end
+    end
+    local function place(id, map, field)
         local f, best = polFields(id), nil
-        for num in (f and f[7] or ""):gmatch("-?%d+") do
+        for num in (f and f[field] or ""):gmatch("-?%d+") do
             local npc = tonumber(num)
             local rec = npc < 0 and po[-npc] or pn[npc]
             if rec and not (best and best.map == map) then
@@ -229,6 +236,8 @@ if arg[3] then
         end
         return best
     end
+    polGiver = function(id, map) return place(id, map, 7) end
+    polEnd = function(id, map) return place(id, map, 8) end
     local ids = {}
     for id in pairs(pq) do if (id >= 86500 or classic[id]) and not qUsed[id] and exists(id) then ids[#ids + 1] = id end end
     table.sort(ids)
@@ -568,8 +577,21 @@ if arg[4] then
         f:close()
     end
 end
+-- Quests, deren Kette eine gleichnamige enthält: dort hilft nur, bei wem man sie abgibt
+local sameName = {}
+for _, z in ipairs(zoneList) do
+    for _, ch in ipairs(z.chains) do
+        local by = {}
+        for _, id in ipairs(ch.q) do
+            local n = extra[id] and extra[id].name or (quests[id] and quests[id].name) or ""
+            if by[n] then sameName[id], sameName[by[n]] = true, true end
+            by[n] = id
+        end
+    end
+end
 local diff = { level = 0, req = 0, items = 0 }
 local qLines = {}
+local ends, endIndex = {}, {}   -- Abgabeorte, jeder nur einmal
 local usedNpc = { npc = {}, object = {} }
 local ids = {}
 for id in pairs(qUsed) do ids[#ids + 1] = id end
@@ -596,6 +618,18 @@ for _, id in ipairs(ids) do
     if id >= 80000 then parts[#parts + 1] = "fv = 1" end   -- neu in WoW Forever
     if x and x.pre then parts[#parts + 1] = "p = { " .. table.concat(x.pre, ",") .. " }" end
     if x and x.preAll then parts[#parts + 1] = "pa = { " .. table.concat(x.preAll, ",") .. " }" end
+    local fin = sameName[id] and polFinish(id)
+    if fin then
+        parts[#parts + 1] = string.format('e = { "%s", %d%s }', esc(fin.name), fin.id, fin.obj and ', "o"' or "")
+        usedNpc[fin.obj and "object" or "npc"][fin.id] = true
+    end
+    local last = polEnd(id, qMap[id])
+    if last and last.map > 0 then
+        local line = string.format('  { "%s", %d, %.1f, %.1f, %d%s },', esc(last.name), last.map, last.x, last.y, last.id, last.obj and ', "o"' or "")
+        if not endIndex[line] then ends[#ends + 1] = line; endIndex[line] = #ends end
+        parts[#parts + 1] = "f = " .. endIndex[line]
+        usedNpc[last.obj and "object" or "npc"][last.id] = true
+    end
     local st = startOf(id)
     if st then
         parts[#parts + 1] = string.format('s = { "%s", %d, %.1f, %.1f, %d%s }', esc(st.name), st.map, st.x, st.y, st.id, st.obj and ', "o"' or "")
@@ -623,11 +657,15 @@ for _, id in ipairs(ids) do
 end
 
 out[#out + 1] = "-- q[Questnummer] = { englischer Name, Level, nötiges Level, [Einschränkung A/H/rVolk/cKLASSE], s = { Start-NPC, Karte, x, y [, \"o\" = Objekt] },"
-out[#out + 1] = "--   si = Gegenstand, der die Quest startet (ohne Questgeber), p = Vorquests (eine davon), pa = Vorquests (alle),"
+out[#out + 1] = "--   e = { Abgabe-NPC, Nummer [, \"o\"] } (nur bei gleichnamigen Quests einer Kette), si = Gegenstand, der die Quest startet (ohne Questgeber), p = Vorquests (eine davon), pa = Vorquests (alle),"
 out[#out + 1] = "--   xp = Nr. in xpPool, g = Nr. in goldPool (beide: \"ab Stufe,Wert für diese Stufe,Wert für die nächste …\"), rep = { Fraktion, Wert, … } }"
 io.stderr:write(string.format("Wowhead: %d Stufen, %d nötige Stufen abweichend; %d Quests mit Gegenständen\n", diff.level, diff.req, diff.items))
 out[#out + 1] = "q = {"
 for _, l in ipairs(qLines) do out[#out + 1] = l end
+out[#out + 1] = "},"
+out[#out + 1] = "-- ends[Nr.] = Abgabeort wie s; q.f = Nr."
+out[#out + 1] = "ends = {"
+for _, l in ipairs(ends) do out[#out + 1] = l end
 out[#out + 1] = "},"
 out[#out + 1] = "xpPool = {"
 for _, k in ipairs(pools.xp) do out[#out + 1] = '  "' .. k .. '",' end

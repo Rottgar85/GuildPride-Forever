@@ -34,6 +34,10 @@ M.WATCH = {
     { "Review", "Compute", "Jahresrückblick" },
     { "LevelRoute", "Plan", "Quest-Route" },
     { "BagClean", "Suggestions", "Taschen aufräumen" },
+    { "QuestBook", "Search", "Questbuch: Suche" },
+    { "QuestBook", "Tiles", "Questbuch: Kacheln" },
+    { "QuestHelp", "Pinned", "Questgeber in der Nähe" },
+    { "NextLevel", "Summary", "Nächste Stufe" },
 }
 
 local function WarnOn() return type(GuildPrideDB) == "table" and GuildPrideDB.perfWarn ~= false end

@@ -43,6 +43,7 @@ ns.On("GQL", function(payload, sender)
     end
     Q.data[sender] = { set = set }
     if Q.Refresh then Q.Refresh() end
+    if Q.onChange then ns.Try(Q.onChange) end
 end)
 ns.On("GQQ", function(_, sender)
     if sender == Me() or not Q.Enabled() then return end
@@ -80,6 +81,25 @@ function Q.Who(questID, online)
     return out, n
 end
 
+-- Alles auf einmal für das Questbuch: [Questnummer] = { Mitglieder wie bei Q.Who }; 3 Sekunden gemerkt.
+-- Wer selbst nicht teilt, sieht auch nichts.
+Q.onChange = nil   -- function(): neue Listen da (Quests/GuildPrideQuestBookUI.lua)
+local byQuest, byAt
+function Q.ByQuest()
+    if not Q.Enabled() then return {} end
+    if byQuest and GetTime() - byAt < 3 then return byQuest end
+    local online, out = Online(), {}
+    for _, d in pairs(Q.data) do
+        for id in pairs(d.set) do
+            if out[id] == nil then
+                local who = Q.Who(id, online)
+                out[id] = #who > 0 and who or false
+            end
+        end
+    end
+    byQuest, byAt = out, GetTime()
+    return out
+end
 function Q.List()
     local online, list = Online(), {}
     for _, q in ipairs(Log()) do
@@ -193,6 +213,7 @@ end)
 
 -- Einstellungen: ausschalten zieht die eigene Liste zurück
 function Q.Changed()
+    byQuest = nil
     if Q.Enabled() then Q.Share(true)
     elseif IsInGuild() then lastText = nil; ns.Queue("GQL", "@CHANNEL", "-") end
     Q.Refresh()

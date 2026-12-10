@@ -94,7 +94,9 @@ local refreshing = false
 
 local function Opts()
     local v = B.View()
-    return { hideDone = v.hideDone == true, level = v.level == true }
+    local only = (v.only == "open" or v.only == "dungeon") and v.only or nil
+    local sort = (v.sort == "xp" or v.sort == "name") and v.sort or nil
+    return { hideDone = v.hideDone == true, level = v.level == true, only = only, sort = sort }
 end
 
 local title = Text(page, "GPFont_TextBold")
@@ -177,6 +179,9 @@ local function Refresh()
     page.bChar:SetShown(plain and view == "overview")
     page.bHide:SetShown(filters)
     page.bLevel:SetShown(filters)
+    page.bFilter:SetShown(filters)
+    local active = (opts.only and 1 or 0) + (opts.sort and 1 or 0)
+    page.bFilter:SetText(active > 0 and (L["Filter (%d)"]):format(active) or L["Filter"])
     page.bNext:SetShown(plain and view == "route")
     page.bTravel:SetShown(plain and view == "route" and ns.Travel ~= nil and ns.Travel.Wanted())
     if chain or searching or view == "overview" or view == "route" then
@@ -184,7 +189,7 @@ local function Refresh()
     elseif view == "todo" then
         title:SetText(L["Meine To-Do-Liste"])
         sub:SetText(L["Zettel rechts setzt Quests oder ganze Ketten hierher. Haken links = erledigt."])
-        empty:SetText(L["Noch nichts auf deiner Liste. Wähle links ein Gebiet und setze den Zettel hinter eine Quest oder Kette."])
+        empty:SetText(pinned > 0 and L["Hier ist nichts offen, was zu deinem Filter passt."] or L["Noch nichts auf deiner Liste. Wähle links ein Gebiet und setze den Zettel hinter eine Quest oder Kette."])
     else
         local done, total = 0, 0
         for _, z in ipairs(summary) do
@@ -404,6 +409,18 @@ local function MakeTile(parent)
         local it = self.item
         if not it then return end
         if it.t == "quest" then QuestTooltip(self, it) elseif it.t == "chain" then ChainTooltip(self, it) end
+        local Q = ns.GuildQuests
+        local guild = Q and Q.ByQuest and B.TileGuild(it, Q.ByQuest()) or {}
+        if #guild > 0 then
+            GameTooltip:AddLine(" ")
+            GameTooltip:AddLine(L["Haben sie gerade auch:"], 1, 0.82, 0)
+            for i, w in ipairs(guild) do
+                if i > 8 then GameTooltip:AddLine("…", 0.6, 0.6, 0.6); break end
+                local g = w.here and 1 or 0.9
+                GameTooltip:AddLine("  " .. Ambiguate(w.name, "guild") .. (type(w.zone) == "string" and w.zone ~= "" and (" – " .. w.zone) or ""), w.here and 0.25 or 0.9, g, w.here and 0.25 or 0.9)
+            end
+            GameTooltip:Show()
+        end
     end)
     r:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return r
@@ -412,6 +429,11 @@ end
 local function Edge(r, state)
     local e = EDGE[state]
     r.edge:SetColorTexture(e[1], e[2], e[3], 0.9)
+end
+
+local function GuildOf(it)
+    local Q = ns.GuildQuests
+    return Q and Q.ByQuest and B.TileGuild(it, Q.ByQuest()) or {}
 end
 
 local function UpgradeOf(id) return ns.Upgrades and ns.Upgrades.Item(id) end
@@ -458,8 +480,12 @@ local function PaintTile(r, it)
         local away = it.hit and it.zone or (start and start.map and it.c.map and start.map ~= it.c.map and B.MapName(start.map))
         if away then giver = (giver and (giver .. ", ") or "") .. away end
         r.line:SetText(("%s%s %d|r%s"):format(it.done and "" or Level(q, meCache), L["Stufe"], q and q[2] or 0, giver and ("  ·  " .. giver) or ""))
+        local finish, guild = B.Finish(it.id), GuildOf(it)
         r.foot:SetText(strtrim((state == "log" and ("|cff66ccff" .. L["im Log"] .. "|r") or "") .. B.DungeonTag(it.id)
-            .. (q and q.fv and "  |cff33ccff[F]|r" or "")))
+            .. (q and q.fv and "  |cff33ccff[F]|r" or "")
+            .. (finish and ("  |cffb8b0a6" .. (L["Abgabe: %s"]):format(finish) .. "|r") or "")
+            .. (#guild > 0 and ("  |cff40ff40" .. (L["Gilde: %s"]):format(Ambiguate(guild[1].name, "guild") .. (#guild > 1 and (" +" .. #guild - 1) or "")) .. "|r") or "")))
+        if it.xp and it.xp > 0 then r.line:SetText(r.line:GetText() .. "  ·  " .. (L["%d Erfahrung"]):format(it.xp)) end
         r:SetAlpha(it.done and 0.65 or 1)
         return
     end
@@ -487,6 +513,9 @@ local function PaintTile(r, it)
     if next and done > 0 and B.Name(next) ~= B.Name(it.c.name) then
         r.line:SetText(("%d/%d  ·  |cffe6e0da%s|r"):format(done, total, (L["Weiter: %s"]):format(B.Name(next))))
     end
+    if it.xp and it.xp > 0 then r.line:SetText(("%d/%d  ·  %s"):format(done, total, (L["%d Erfahrung"]):format(it.xp))) end
+    local guild = GuildOf(it)
+    if #guild > 0 then r.line:SetText(r.line:GetText() .. "  |cff40ff40" .. (L["Gilde: %s"]):format(#guild) .. "|r") end
 end
 
 grid = CreateFrame("Frame", nil, page)
@@ -556,6 +585,42 @@ page.bLevel = Button(page, "", 130, function()
     Refresh()
 end)
 page.bLevel:SetPoint("LEFT", page.bHide, "RIGHT", 4, 0)
+-- Filter und Reihenfolge
+function B.SetFilter(key, value)
+    B.View()[key] = value
+    grid.offset = 0
+    Refresh()
+end
+page.bFilter = Button(page, "", 110, function(self)
+    if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
+    MenuUtil.CreateContextMenu(self, function(_, root)
+        local function add(key, value, label)
+            root:CreateRadio(label, function() return Opts()[key] == value end, function() B.SetFilter(key, value) end)
+        end
+        root:CreateTitle(L["Zeigen"])
+        add("only", nil, L["Alle Quests"])
+        add("only", "open", L["Nur annehmbare Quests"])
+        add("only", "dungeon", L["Nur Dungeonquests"])
+        root:CreateDivider()
+        root:CreateTitle(L["Reihenfolge"])
+        add("sort", nil, L["Nach Stufe"])
+        add("sort", "xp", L["Nach Erfahrung"])
+        add("sort", "name", L["Nach Name"])
+    end)
+end)
+page.bFilter:SetPoint("LEFT", page.bLevel, "RIGHT", 4, 0)
+
+page.bMore = Button(page, L["Mehr"], 76, function(self)
+    local H = ns.QuestHelp
+    if not (H and MenuUtil and MenuUtil.CreateContextMenu) then return end
+    MenuUtil.CreateContextMenu(self, function(_, root)
+        root:CreateButton(L["Questlog aufräumen"], function() H.OpenLog() end)
+        root:CreateButton(L["Abgabe-Runde"], function() H.OpenTurnIn() end)
+        root:CreateButton(L["Was bringt die nächste Stufe?"], function() ns.NextLevel.Open() end)
+        root:CreateButton(L["Meine Charaktere"], function() ns.Twinks.Open() end)
+    end)
+end)
+page.bMore:SetPoint("TOPLEFT", LEFT_W + 8 + RIGHT_W - 78, -48 - ROWS * ROW_H - 6)
 
 -- Levelroute: Wegpunkt zum nächsten Questgeber, Reisezeit dorthin (Travel/GuildPrideTravelTime.lua)
 page.bNext = Button(page, L["Nächster Questgeber"], 160, function()
@@ -643,6 +708,12 @@ page:SetScript("OnShow", function()
     meCache = nil
     B.Invalidate()
     if not explicit then ns.Try(GoHere) end
+    -- neue Questlisten aus der Gilde (GroupFinder/GuildPrideGuildQuests.lua)
+    if ns.GuildQuests then
+        ns.GuildQuests.onChange = function()
+            if page:IsShown() then ns.Debounce("questbookGuild", 3, function() if page:IsShown() then ns.Try(grid.Paint, grid) end end) end
+        end
+    end
     Refresh()
 end)
 

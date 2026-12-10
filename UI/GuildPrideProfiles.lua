@@ -39,7 +39,7 @@ P.PROFILES = {
                off = { "levelBar", "gatherBar" } },
 }
 -- Nie von einem Profil geschaltet (Zustimmung oder Teilen mit Fremden)
-P.NEVER = { errorShare = true, usageShare = true, discordBridge = true, discordLinked = true, craftAskServer = true,
+P.NEVER = { errorShare = true, questShare = true, usageShare = true, discordBridge = true, discordLinked = true, craftAskServer = true,
     craftAskServerAlways = true, publicLFG = true, mapNotesPublic = true, testFeatures = true }
 
 local ALIAS = { leveler = "leveler", leveln = "leveler", level = "leveler", lvl = "leveler",

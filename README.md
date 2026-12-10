@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.60.2 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.61.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -23,7 +23,9 @@ World of Warcraft addon for WoW Forever only · Version 2.60.2 · Author: Rottga
 
 ### NEW in 2.53
 
-- **Quest book** – quest chains of 50 zones as tiles (a click opens the chain) with a search box, reward icons (an arrow marks upgrades for you) and a tick box per quest; it opens in the zone you are in (done quests tick themselves, a finished zone gets a check), your own to-do list, an overview per character, and a click on a quest sets a waypoint to its start NPC; the tooltip shows experience, gold and reputation; dungeon quests are marked [D] with the dungeon name (`/gp questbuch`).
+- **Quest book** – quest chains of 50 zones as tiles (a click opens the chain) with a search box, reward icons (an arrow marks upgrades for you) and a tick box per quest; it opens in the zone you are in; filter and sort (available, dungeon, experience), and tiles show guild members on the same quest (done quests tick themselves, a finished zone gets a check), your own to-do list, an overview per character, and a click on a quest sets a waypoint to its start NPC; the tooltip shows experience, gold and reputation; dungeon quests are marked [D] with the dungeon name (`/gp questbuch`).
+- **Quest helpers** – `/gp questlog` lists grey and too hard quests to abandon, `/gp turnin` plans a short route to hand in finished quests, the best quest reward is marked, a hint appears near quest givers from your to-do list, and missing rewards are learned while you play and, if you agree, shared with all GuildPride players.
+- **Next level and characters** – `/gp nextlevel` shows spells, dungeons and quests of the next level, `/gp twinks` lists your characters with gold, rested XP, professions and expiring mail.
 - **Dungeons** – all 30 dungeons with bosses, loot and quests, a class and slot filter, and a map that opens when you enter (`/gp dungeons`).
 - **Christmas decoration** – advent tree and garland in the window until 26 December.
 
@@ -205,7 +207,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.60.2*
+*Version 2.61.0*
 
 ### NEU in 2.60
 
@@ -220,6 +222,8 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 ### NEU in 2.53
 
+- **Quest-Helfer** – `/gp questlog` zeigt graue und zu schwere Quests zum Abbrechen, `/gp abgabe` plant eine kurze Runde für fertige Quests, die beste Questbelohnung wird markiert, ein Hinweis kommt bei Questgebern von deiner To-Do-Liste, und fehlende Belohnungen lernt GuildPride beim Spielen und teilt sie mit deiner Zustimmung mit allen GuildPride-Spielern.
+- **Nächste Stufe und Charaktere** – `/gp aufstieg` zeigt Zauber, Dungeons und Quests der nächsten Stufe, `/gp twinks` deine Charaktere mit Gold, Ruhebonus, Berufen und ablaufender Post.
 - **Dungeons** – alle 30 Dungeons mit Bossen, Beute und Quests, Filter nach Klasse und Slot und eine Karte, die beim Betreten aufgeht (`/gp dungeons`).
 - **Weihnachtsschmuck** – Adventsbaum und Girlande im Fenster bis zum 26. Dezember.
 

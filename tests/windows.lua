@@ -259,7 +259,7 @@ guard("Einstellungen: das Wichtige zuerst, Rest auf Wunsch, jeder Abschnitt vert
     -- Was eigene Daten teilt, ist immer sichtbar
     local vis = {}
     for _, o in ipairs(rows) do if o.key then vis[o.key] = true end end
-    for _, k in ipairs({ "shareMilestones", "raidReady", "cooldownShare", "guildQuests", "usageShare", "errorShare", "mapShare", "discordBridge", "ausweisAuto" }) do
+    for _, k in ipairs({ "shareMilestones", "raidReady", "cooldownShare", "guildQuests", "questShare", "usageShare", "errorShare", "mapShare", "discordBridge", "ausweisAuto" }) do
         assert(vis[k], k .. " muss sichtbar sein")
     end
     -- Ein Abschnitt aufgeklappt, alles aufgeklappt
@@ -460,6 +460,7 @@ guard("Questbuch: Kacheln zeigen, Tooltip, Kette öffnen, Haken, Zettel", functi
     Run(tiles[1].hit, "OnClick")
     if not was and not B.Done(chain.ids[1]) then error("Haken wirkt nicht", 0) end
     Run(tiles[1].hit, "OnClick")
+    for _, f in ipairs({ { "only", "open" }, { "only", "dungeon" }, { "only" }, { "sort", "xp" }, { "sort", "name" }, { "sort" } }) do B.SetFilter(f[1], f[2]) end
     B.SetSearch("die")
     tiles = Tiles()
     if #tiles == 0 or not tiles[1].item.hit then error("Suche zeigt nichts", 0) end
@@ -477,6 +478,7 @@ call("ErrorShare.Toggle"); call("ErrorShare.Refresh")
 call("ToggleApps"); call("ShowCreateDialog"); call("ShowPollDialog")
 call("Players.Toggle"); call("Transit.UpdateWindow")
 call("Zettel.OpenWriter"); call("Zettel.UpdateMinimap")
+call("QuestHelp.OpenLog"); call("QuestHelp.OpenTurnIn"); call("QuestHelp.PaintReward"); call("NextLevel.Open", 20); call("Twinks.Open")
 call("Ready.Open"); call("GuildQuests.Open"); call("BossNotes.Open"); call("Stock.Open"); call("EventStats.Open")
 call("Loot.Open"); call("Album.Open"); call("Cooldowns.Open"); call("Mentor.Open"); call("Quiz.Open"); call("Search.Open", "hand")
 for _, p in ipairs({ "guild", "raid", "all", "light", "medium", "max" }) do call("ApplyPreset", p) end

@@ -84,8 +84,9 @@ X.GuideByName = GuideByName
 
 local function ServiceName(i)
     if not GetTrainerServiceInfo then return nil end
-    local ok, name, _, kind = pcall(GetTrainerServiceInfo, i)
-    if ok then return name, kind end
+    -- Forever: Name, Zustand, Symbol, Stufe; alte Clients: Name, Rang, Zustand
+    local ok, name, a, b = pcall(GetTrainerServiceInfo, i)
+    if ok then return name, (a == "available" or a == "unavailable" or a == "used" or a == "header") and a or b end
 end
 
 if GameTooltip and GameTooltip.SetTrainerService and hooksecurefunc then
