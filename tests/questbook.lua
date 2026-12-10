@@ -54,12 +54,62 @@ return function(test, eq, W, ns)
         for id, q in pairs(real.q) do if q.fv then fvN = fvN + 1; eq(id >= 80000, true, "fv nur ab 80000: " .. id) end end
         eq(fvN >= 1000, true, "Forever-Quests: " .. fvN)
         eq(real.q[6].fv, nil)
-        eq(real.q[81730].fv, 1)   -- Duskwood-Auftrag aus Polestar_QuestDB
+        eq(real.q[81730], nil, "Reste der Saison der Entdeckungen gibt es in Forever nicht")
+        eq(real.q[84147], nil)
+        -- nichts Namenloses, keine Platzhalter, nur Quests aus der Liste der verfügbaren
+        local available = dofile(".github/quest-available.lua")
+        for id, q in pairs(real.q) do
+            eq(q[1] ~= "?" and q[1] ~= "REUSEME" and not q[1]:find("UNUSED", 1, true), true, "Name: " .. id)
+            eq(available[id] ~= nil, true, "in Forever verfügbar: " .. id .. " " .. q[1])
+            for part in (q[4] or ""):gmatch("[^+]+") do
+                if part:sub(1, 1) == "c" then eq(part:sub(2), available[id] ~= "" and available[id] or part:sub(2), "Klasse: " .. id) end
+            end
+            if available[id] ~= "" then eq((q[4] or ""):find("c" .. available[id], 1, true) ~= nil, true, "Klasse fehlt: " .. id) end
+        end
         eq(#real.zones >= 40, true, "Gebiete: " .. #real.zones)
         eq(real.q[91723][2], 8)     -- Stufe aus Wowhead ergänzt (BtWQuests hatte 0)
         -- Gebiet eines Start-NPCs liegt auf der Karte seines Gebiets (hier: „Der Vormarsch der Defias“ in Westfall)
         local b = real.q[783]
         eq(b.s[1], "Deputy Willem"); eq(b.s[2], 1429)
+    end)
+
+    test("Questbuch: auch klassische Quests in den Gebieten ohne BtWQuests-Datei", function()
+        for _, map in ipairs({ 1434, 1446, 1440, 1423, 1444, 1417 }) do
+            local old, seen = 0, {}
+            for _, z in ipairs(real.zones) do
+                if z[2] == map then
+                    for _, c in ipairs(z[3]) do
+                        for _, id in ipairs(c[4]) do
+                            if id < 80000 then old = old + 1 end
+                            eq(seen[id], nil, "doppelt: " .. id); seen[id] = true
+                        end
+                    end
+                end
+            end
+            eq(old >= 30, true, "klassische Quests auf Karte " .. map .. ": " .. old)
+        end
+        for id, q in pairs(real.q) do   -- Vorquests sind Nummern, nie die Quest selbst
+            for _, pid in ipairs(q.p or {}) do eq(pid ~= id, true) end
+            for _, pid in ipairs(q.pa or {}) do eq(pid ~= id, true) end
+        end
+    end)
+
+    test("Questbuch: Vorquests aus anderen Ketten und mehrere Völker", function()
+        local oldData, oldLog = ns.QuestData, C_QuestLog
+        local done = {}
+        C_QuestLog = { IsQuestFlaggedCompleted = function(id) return done[id] == true end }
+        ns.QuestData = { xpPool = {}, goldPool = {}, zones = { { "X", nil, { { 1, 1, false, { 1 } }, { 2, 1, false, { 2 } }, { 3, 1, false, { 3 } } } } },
+            q = { [1] = { "Eine", 5, 1, p = { 70, 71 } }, [2] = { "Alle", 5, 1, pa = { 70, 71 } }, [3] = { "Volk", 5, 1, "rDwarf/Gnome" } } }
+        local who = { faction = "A", race = "Gnome", class = "MAGE", level = 5 }
+        B.Invalidate()
+        eq(B.Available(1, who), false); eq(B.Available(2, who), false); eq(B.Available(3, who), true)
+        eq(B.Available(3, { faction = "A", race = "Human", class = "MAGE", level = 5 }), false)
+        done = { [71] = true }; B.Invalidate()
+        eq(B.Available(1, who), true); eq(B.Available(2, who), false)
+        done = { [70] = true, [71] = true }; B.Invalidate()
+        eq(B.Available(2, who), true)
+        ns.QuestData, C_QuestLog = oldData, oldLog
+        B.Invalidate()
     end)
 
     local me = { faction = "A", race = "Human", class = "WARRIOR", level = 10 }
@@ -91,6 +141,12 @@ return function(test, eq, W, ns)
         eq(B.Allowed("rOrc", me), false)
         eq(B.Allowed("rHuman+cWARRIOR", me), true)
         eq(B.Allowed("rHuman+cMAGE", me), false)
+    end)
+
+    test("Questbuch: Quests für mehrere Klassen", function()
+        eq(B.Allowed("A+cMAGE/PRIEST", { faction = "A", class = "PRIEST" }), true)
+        eq(B.Allowed("A+cMAGE/PRIEST", { faction = "A", class = "ROGUE" }), false)
+        eq(B.Allowed("A+cMAGE/PRIEST", { faction = "H", class = "MAGE" }), false)
     end)
 
     test("Questbuch: Gebiete und Ketten nur für mich, Quests nach Klasse gefiltert", function()
@@ -178,13 +234,13 @@ return function(test, eq, W, ns)
         local found
         for _, g in ipairs(list) do
             eq(g.x >= 0 and g.x <= 1 and g.y >= 0 and g.y <= 1, true)
-            if g.name == "Field Captain Palandar" then found = g end
+            if g.name == "Commander Althea Ebonlocke" then found = g end
         end
         eq(found ~= nil, true)
         eq(#found.quests >= 1, true)
-        eq(B.Available(81730, me), true)
+        eq(B.Available(56, me), true)
         -- zu niedrige Stufe: nichts
-        eq(B.Available(81730, { faction = "A", race = "Human", class = "WARRIOR", level = 5 }), false)
+        eq(B.Available(56, { faction = "A", race = "Human", class = "WARRIOR", level = 5 }), false)
         eq(#B.MapGivers(999999, me), 0)
         eq(B.MapPinsOn(), true)
         C_QuestLog = oldLog
@@ -218,6 +274,37 @@ return function(test, eq, W, ns)
         eq(B.ShowStart(1), true)
         eq(waypoint[1], 1436); eq(math.abs(waypoint[2] - 0.562) < 1e-6, true)
         eq(B.ShowStart(2), false)         -- kein Startpunkt bekannt: nur Hinweis im Chat
+    end)
+
+    test("Questbuch: Dungeonquests sind markiert (Daten und Spiel-Kennzeichen)", function()
+        local oldData, oldD, oldTag, oldZone = ns.DungeonQuestData, ns.Dungeons, C_QuestLog.GetQuestTagInfo, rawget(_G, "GetRealZoneText")
+        local ok, err = pcall(function()
+            W.Load("GuildPrideDungeonQuestData.lua")
+            local n = 0
+            for id in pairs(real.q) do if #B.Dungeons(id) > 0 then n = n + 1 end end
+            eq(n >= 60, true, "Dungeonquests im Questbuch: " .. n)
+
+            local list = { dm = { key = "dm", map = 36, n = "Todesminen" }, zf = { key = "zf", map = 209, n = "Zul'Farrak" },
+                a1 = { key = "a1", map = 189, n = "Kloster: Friedhof" }, a2 = { key = "a2", map = 189, n = "Kloster: Bibliothek" },
+                rfd = { key = "rfd", map = 129, n = "Hügel" } }
+            ns.Dungeons = { Get = function(k) return list[k] end, Name = function(d) return d.n end }
+            ns.DungeonQuestData = { q = {}, inst = { dm = { 1, 9 }, zf = { 2, 9 }, a2 = { 3 }, a1 = { 3 }, rfd = { 9 } } }
+            C_QuestLog.GetQuestTagInfo = function(id) return id == 5 and { tagID = 81 } or (id == 6 and { tagID = 62 }) or nil end
+            rawset(_G, "GetRealZoneText", false)
+            eq(B.IsDungeon(1), true); eq(B.DungeonText(1), "Todesminen")
+            eq(table.concat(B.Dungeons(3), "|"), "Kloster", "Flügel einer Instanz nur einmal")
+            eq(#B.Dungeons(9), 3); eq(B.DungeonText(9), ns.L["mehrere Dungeons"])
+            eq(B.IsDungeon(5), true, "das Spiel nennt sie Dungeonquest"); eq(B.DungeonText(5), nil)
+            eq(B.IsDungeon(6), false, "Schlachtzug"); eq(B.IsDungeon(4), false)
+            eq(B.DungeonTag(4), ""); eq(B.DungeonTag(1):find("[D] Todesminen", 1, true) ~= nil, true)
+            eq(B.DungeonTag(5):find("[D]", 1, true) ~= nil, true)
+            eq(B.ChainDungeon({ ids = { 4, 1 } }), true); eq(B.ChainDungeon({ ids = { 4, 6 } }), false)
+            C_QuestLog.GetQuestTagInfo = function() error("gesperrt") end
+            eq(B.IsDungeon(4), false, "Fehler wird abgefangen")
+        end)
+        ns.DungeonQuestData, ns.Dungeons, C_QuestLog.GetQuestTagInfo = oldData, oldD, oldTag
+        rawset(_G, "GetRealZoneText", oldZone)
+        if not ok then error(err, 0) end
     end)
 
     test("Questbuch: Übersicht je Charakter wird gemerkt", function()

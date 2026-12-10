@@ -155,7 +155,27 @@ end
 -- Neue Forever-Quests (Nummer ab 80000) aus Polestar_QuestDB (pfQuest, MIT): arg[3] = Ordner. Nur Tatsachen: Stufe, Rasse, Start-NPC.
 local extra = {}
 local RACE = { [1] = "Human", [2] = "Orc", [4] = "Dwarf", [8] = "NightElf", [16] = "Scourge", [32] = "Tauren", [64] = "Gnome", [128] = "Troll" }
-local CLASS = { [1] = "WARRIOR", [2] = "PALADIN", [4] = "HUNTER", [8] = "ROGUE", [16] = "PRIEST", [32] = "SHAMAN", [64] = "MAGE", [128] = "WARLOCK", [1024] = "DRUID" }
+local CLASS = { [1] = "WARRIOR", [2] = "PALADIN", [4] = "HUNTER", [8] = "ROGUE", [16] = "PRIEST", [64] = "SHAMAN", [128] = "MAGE", [256] = "WARLOCK", [1024] = "DRUID" }
+-- Was es in Forever wirklich gibt: .github/quest-available.lua (Wowhead). Dazu fliegen Quests ohne Namen raus
+-- und aus Polestar die Nummern unter 86500: Reste der „Saison der Entdeckungen“, für Forever nicht belegt.
+local available = dofile(".github/quest-available.lua")
+local function badName(n) return not n or n == "" or n == "?" or n == "REUSEME" or n:find("UNUSED", 1, true) ~= nil end
+local function exists(id)
+    return available[id] ~= nil
+end
+local dropped = 0
+local classic = dofile(".github/quest-classic.lua")   -- alte Quests der Gebiete ohne BtWQuests-Datei
+-- Bitmaske -> "A/B" (nil = keine oder alle)
+local function maskTag(mask, names)
+    local parts, bit, all = {}, 1, 0
+    for _ in pairs(names) do all = all + 1 end
+    while bit <= 1024 do
+        if names[bit] and math.floor(mask / bit) % 2 == 1 then parts[#parts + 1] = names[bit] end
+        bit = bit * 2
+    end
+    if #parts == 0 or #parts == all then return nil end
+    return table.concat(parts, "/")
+end
 if arg[3] then
     local function lines(path)
         local t = {}
@@ -172,10 +192,11 @@ if arg[3] then
     end
     local function unesc(x) return (x:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end)) end
     local pq, pn = lines(arg[3] .. "/Quests.lua"), lines(arg[3] .. "/Npcs.lua")
+    local po = lines(arg[3] .. "/Objects.lua")
     local byMap = {}
     for _, z in ipairs(zoneList) do if z.map then byMap[z.map] = z end end
     local ids = {}
-    for id in pairs(pq) do if id >= 80000 and not qUsed[id] then ids[#ids + 1] = id end end
+    for id in pairs(pq) do if (id >= 86500 or classic[id]) and not qUsed[id] and exists(id) then ids[#ids + 1] = id end end
     table.sort(ids)
     local groups = {}
     for _, id in ipairs(ids) do
@@ -192,13 +213,22 @@ if arg[3] then
             local fac = tonumber(f[6])
             if fac == 1 then tags[#tags + 1] = "A" elseif fac == 2 then tags[#tags + 1] = "H" end
             local rm, cm = tonumber(f[4]) or 0, tonumber(f[5]) or 0
-            if RACE[rm] then tags[#tags + 1] = "r" .. RACE[rm] end
-            if CLASS[cm] then tags[#tags + 1] = "c" .. CLASS[cm] end
+            if #tags == 0 and rm == 77 then fac = 1 elseif #tags == 0 and rm == 178 then fac = 2 end
+            if #tags == 0 and (fac == 1 or classic[id] == "A") then tags[1] = "A" elseif #tags == 0 and (fac == 2 or classic[id] == "H") then tags[1] = "H" end
+            local races = rm ~= 77 and rm ~= 178 and maskTag(rm, RACE)
+            if races then tags[#tags + 1] = "r" .. races end
+            local classes = available[id] == "" and maskTag(cm, CLASS)
+            if classes then tags[#tags + 1] = "c" .. classes end
             local e = { name = unesc(f[1]), lvl = tonumber(f[2]) or 0, req = tonumber(f[3]) or 0,
                 tag = #tags > 0 and table.concat(tags, "+") or nil, map = map }
-            local npc = tonumber(f[7])
-            if npc and npc > 0 and pn[npc] then
-                local nf = split(pn[npc])
+            -- Geber: Nummer eines NPCs, negativ = Objekt (Aushang), „{1,2“ = mehrere; der erste mit Ort auf der Karte des Gebiets zählt
+            for num in (f[7] or ""):gmatch("-?%d+") do
+            local npc = tonumber(num)
+            local isObj = npc < 0
+            local rec = isObj and po[-npc] or pn[npc]
+            npc = math.abs(npc)
+            if rec and not (e.npc and e.npc.map > 0) then
+                local nf = split(rec)
                 local x, y
                 local i = 2
                 while nf[i] do
@@ -206,11 +236,31 @@ if arg[3] then
                     if m == map and cnt > 0 then x, y = tonumber(nf[i + 3]), tonumber(nf[i + 4]) break end
                     i = i + 3 + cnt * 3
                 end
-                e.npc = { id = npc, name = unesc(nf[1]), map = x and map or 0, x = x or 0, y = y or 0 }
+                e.npc = { id = npc, name = unesc(nf[1]), map = x and map or 0, x = x or 0, y = y or 0, obj = isObj }
+                if not x then   -- Geber steht in einem Nachbargebiet
+                    local m, cnt = tonumber(nf[2]), tonumber(nf[4]) or 0
+                    if m and m > 0 and cnt > 0 then
+                        e.npc.map, e.npc.x, e.npc.y = m, tonumber(nf[5]) or 0, tonumber(nf[6]) or 0
+                    end
+                end
             end
+            end
+            -- ohne bekannten Questgeber und ohne Gegenstand, der sie startet, kann man sie nicht annehmen
+            if badName(e.name) or not (e.npc or (f[9] or "") ~= "") then
+                dropped = dropped + 1
+            else
             extra[id] = e
             qUsed[id] = true
             qMap[id] = map
+            if classic[id] then
+                -- Vorquests: eine davon (Feld 10) oder alle (Feld 17); nur was es in Forever gibt
+                local function pres(v)
+                    local t = {}
+                    for num in (v or ""):gmatch("%d+") do if exists(tonumber(num)) and tonumber(num) ~= id then t[#t + 1] = tonumber(num) end end
+                    return #t > 0 and t or nil
+                end
+                e.pre, e.preAll, e.zone = pres(f[10]), pres(f[17]), z
+            else
             local key = map .. "|" .. e.name
             if not groups[key] then
                 groups[key] = { z = z, name = id, lvl = e.lvl, tag = e.tag, q = {} }
@@ -220,14 +270,39 @@ if arg[3] then
             g.q[#g.q + 1] = id
             if e.lvl < g.lvl then g.lvl = e.lvl end
             if g.tag ~= e.tag then g.tag = false end
+            end
+            end
         end
     end
+    -- alte Quests: Ketten aus den Vorquests. Nur eine Vorquest am Ende ihrer Kette -> anhängen, sonst neue Kette.
+    local chainOf, busy = {}, {}
+    local function place(id)
+        local e = extra[id]
+        if not e or not e.zone or chainOf[id] or busy[id] then return end
+        busy[id] = true
+        local all = e.preAll and #e.preAll == 1 and not e.pre and e.preAll[1]
+        local one = all or (e.pre and #e.pre == 1 and not e.preAll and e.pre[1]) or nil
+        if one then place(one) end
+        local ch = one and chainOf[one]
+        if ch and ch.z == e.zone and ch.q[#ch.q] == one then
+            e.pre, e.preAll = nil, nil
+            ch.q[#ch.q + 1] = id
+            if e.lvl < ch.lvl then ch.lvl = e.lvl end
+            if ch.tag ~= e.tag then ch.tag = false end
+        else
+            ch = { z = e.zone, name = id, lvl = e.lvl, tag = e.tag, q = { id } }
+            groups["alt" .. id] = ch
+            e.zone.chains[#e.zone.chains + 1] = ch
+        end
+        chainOf[id] = ch
+    end
+    for _, id in ipairs(ids) do place(id) end
     for _, g in pairs(groups) do g.fac = g.tag or nil; g.z = nil end
 end
 
 -- Namen in den Sprachen aus Polestar_<Sprache> (Questie/pfQuest/Client-Tabellen), nur wo BtWQuests keinen hat: arg[4] = AddOns-Ordner
-local polQ, polN = {}, {}
-for _, l in ipairs(LOCALES) do polQ[l], polN[l] = {}, {} end
+local polQ, polN, polO = {}, {}, {}
+for _, l in ipairs(LOCALES) do polQ[l], polN[l], polO[l] = {}, {}, {} end
 if arg[4] then
     local function utf8ok(x) return not x:gsub("[\194-\223][\128-\191]", ""):gsub("[\224-\239][\128-\191][\128-\191]", ""):gsub("[\240-\244][\128-\191][\128-\191][\128-\191]", ""):find("[\128-\255]") end
     local function latin1(x) return (x:gsub("[\128-\255]", function(c) local b = c:byte() return string.char(0xC0 + math.floor(b / 64), 0x80 + b % 64) end)) end
@@ -236,17 +311,49 @@ if arg[4] then
         for line in readfile(arg[4] .. "/Polestar_" .. l .. "/Names.lua"):gmatch("[^\r\n]+") do
             local k = line:match('^R%("(%w+)"')
             if k then kind = k
-            elseif kind == "quest" or kind == "npc" then
+            elseif kind == "quest" or kind == "npc" or kind == "object" then
                 local id, nm = line:match("^(%d+)\t(.*)$")
                 if id then
                     nm = nm:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end)
                     if not utf8ok(nm) then nm = latin1(nm) end
-                    (kind == "quest" and polQ or polN)[l][tonumber(id)] = nm
+                    (kind == "quest" and polQ or kind == "npc" and polN or polO)[l][tonumber(id)] = nm
                 end
             end
         end
     end
 end
+
+-- Klassen aus der Liste der verfügbaren Quests; nicht vorhandene und namenlose Quests aus den Ketten nehmen
+local whAll = {}
+do local f = io.open(".github/quest-wowhead.lua", "rb"); if f then f:close(); whAll = dofile(".github/quest-wowhead.lua") end end
+for id in pairs(qUsed) do
+    local name = extra[id] and extra[id].name or (quests[id] and quests[id].name) or ""
+    if name == "" or name == "?" then name = whAll[id] and whAll[id].name end
+    if not exists(id) or badName(name) then qUsed[id] = nil; dropped = dropped + 1 end
+end
+for id in pairs(qUsed) do
+    local cls = available[id]
+    if cls ~= "" then
+        local x = extra[id]
+        local tag, keep = x and x.tag or qtags[id], {}
+        for part in (tag or ""):gmatch("[^+]+") do if part:sub(1, 1) ~= "c" then keep[#keep + 1] = part end end
+        keep[#keep + 1] = "c" .. cls
+        qtags[id] = table.concat(keep, "+")
+        if x then x.tag = qtags[id] end
+    end
+end
+for i = #zoneList, 1, -1 do
+    local z = zoneList[i]
+    for k = #z.chains, 1, -1 do
+        local ch, list = z.chains[k], {}
+        for _, id in ipairs(ch.q) do if qUsed[id] then list[#list + 1] = id end end
+        ch.q = list
+        if #list == 0 then table.remove(z.chains, k)
+        elseif not qUsed[ch.name] then ch.name = list[1] end
+    end
+    if #z.chains == 0 then table.remove(zoneList, i) end
+end
+io.stderr:write("Nicht in Forever belegt, ausgelassen: " .. dropped .. "\n")
 
 local function esc(s) return (tostring(s):gsub("\\", "\\\\"):gsub('"', '\\"')) end
 
@@ -339,9 +446,11 @@ for _, id in ipairs(ids) do
     if x and x.tag then qtags[id] = x.tag end
     if qtags[id] then parts[#parts + 1] = '"' .. qtags[id] .. '"' end
     if id >= 80000 then parts[#parts + 1] = "fv = 1" end   -- neu in WoW Forever
+    if x and x.pre then parts[#parts + 1] = "p = { " .. table.concat(x.pre, ",") .. " }" end
+    if x and x.preAll then parts[#parts + 1] = "pa = { " .. table.concat(x.preAll, ",") .. " }" end
     if x and x.npc then
-        parts[#parts + 1] = string.format('s = { "%s", %d, %.1f, %.1f, %d }', esc(x.npc.name), x.npc.map, x.npc.x, x.npc.y, x.npc.id)
-        usedNpc.npc[x.npc.id] = true
+        parts[#parts + 1] = string.format('s = { "%s", %d, %.1f, %.1f, %d%s }', esc(x.npc.name), x.npc.map, x.npc.x, x.npc.y, x.npc.id, x.npc.obj and ', "o"' or "")
+        usedNpc[x.npc.obj and "object" or "npc"][x.npc.id] = true
     end
     local src = q.source
     if type(src) == "table" and (src.type == "npc" or src.type == "object") and src.id then
@@ -370,6 +479,7 @@ for _, id in ipairs(ids) do
 end
 
 out[#out + 1] = "-- q[Questnummer] = { englischer Name, Level, nötiges Level, [Einschränkung A/H/rVolk/cKLASSE], s = { Start-NPC, Karte, x, y [, \"o\" = Objekt] },"
+out[#out + 1] = "--   p = Vorquests (eine davon), pa = Vorquests (alle),"
 out[#out + 1] = "--   xp = Nr. in xpPool, g = Nr. in goldPool (beide: \"ab Stufe,Wert für diese Stufe,Wert für die nächste …\"), rep = { Fraktion, Wert, … } }"
 io.stderr:write(string.format("Wowhead: %d Stufen, %d nötige Stufen abweichend; %d Quests mit Gegenständen\n", diff.level, diff.req, diff.items))
 out[#out + 1] = "q = {"
@@ -410,7 +520,7 @@ if outDir then
         lines[#lines + 1] = "},"
         lines[#lines + 1] = "o = {"
         for _, id in ipairs(sorted(usedNpc.object)) do
-            local n, en = locO[l][id], objects[id] and objects[id].name
+            local n, en = locO[l][id] or polO[l][id], objects[id] and objects[id].name
             if n and n ~= en then lines[#lines + 1] = string.format('  [%d] = "%s",', id, esc(n)) end
         end
         lines[#lines + 1] = "},"

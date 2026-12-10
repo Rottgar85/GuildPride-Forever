@@ -563,7 +563,9 @@ function Craft.CheapestPrice(itemID, depth)
     local AH = ns.AH
     local best, how, via
     local vendor = type(GuildPrideDB) == "table" and type(GuildPrideDB.craftVendor) == "table" and GuildPrideDB.craftVendor[itemID]
-    if vendor and vendor.p then best, how = vendor.p, "vendor" end
+    local fixed = ns.CraftRouteData and ns.CraftRouteData.vendor[itemID]   -- Faden, Phiolen …: gibt es überall
+    if vendor and vendor.p then best, how = vendor.p, "vendor"
+    elseif fixed then best, how = fixed, "vendor" end
     local ah = AH and AH.PriceFor and AH.Key and AH.PriceFor(AH.Key(itemID))
     if ah and (not best or ah < best) then best, how = ah, "ah" end
     if depth < 2 then

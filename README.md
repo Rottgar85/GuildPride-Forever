@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.60.0-beta3 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.60.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -23,7 +23,7 @@ World of Warcraft addon for WoW Forever only · Version 2.60.0-beta3 · Author: 
 
 ### NEW in 2.53
 
-- **Quest book** – quest chains of 15 zones with a tick box per quest (done quests tick themselves, a finished zone gets a check), your own to-do list, an overview per character, and a click on a quest sets a waypoint to its start NPC; the tooltip shows experience, gold and reputation (`/gp questbuch`).
+- **Quest book** – quest chains of 50 zones with a tick box per quest (done quests tick themselves, a finished zone gets a check), your own to-do list, an overview per character, and a click on a quest sets a waypoint to its start NPC; the tooltip shows experience, gold and reputation; dungeon quests are marked [D] with the dungeon name (`/gp questbuch`).
 - **Dungeons** – all 30 dungeons with bosses, loot and quests, a class and slot filter, and a map that opens when you enter (`/gp dungeons`).
 - **Christmas decoration** – advent tree and garland in the window until 26 December.
 
@@ -98,7 +98,7 @@ World of Warcraft addon for WoW Forever only · Version 2.60.0-beta3 · Author: 
 
 ### Crafting & auction house
 
-- **Crafting window** (`/gp handwerk`, own **Crafting** entry in the guild window) – levelling path from 1 to 300 for every profession with "Next up", reagents, stock and cost to your goal. Under **"More …"**: recipes, profit, guild & alts, tracker and compact view.
+- **Crafting window** (`/gp handwerk`, own **Crafting** entry in the guild window) – levelling path from 1 to 300 for every profession with "Next up", reagents, stock and cost to your goal. The button **Route: cheapest** picks the cheapest recipe for every skill level from the auction prices GuildPride knows. Under **"More …"**: recipes, profit, guild & alts, tracker and compact view.
 - **Tracker** (`/gp tracker`) – counts what you gather, buys what is missing at a vendor or searches it at the auction house, and crafts tracked recipes one click at a time (intermediates first).
 - **Recipe card, trainers on the map, gathering spots, fishing bar** with one key for fishing, **sell advisor** in the tooltip. Ctrl-click a step to see the trainer or vendor of the recipe on the map; tooltips name guild members who already know a recipe; every recipe shows its **skill levels** (learnable from, orange, yellow, green, grey) in tooltips and lists; **Where do they bite?** (`/gp fische`) shows which fish bite in which zone – everything can be turned off one by one under "Crafting".
 - **Crafting directory** (*Crafting* entry) – who has which profession at which skill and which recipes, searchable by name, profession or recipe.
@@ -205,7 +205,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.60.0-beta3*
+*Version 2.60.0*
 
 ### NEU in 2.60
 
@@ -293,7 +293,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 ### Handwerk & Auktionshaus
 
-- **Handwerk-Fenster** (`/gp handwerk`, eigener Eintrag **Handwerk** im Gildenfenster) – Weg von 1 bis 300 für jeden Beruf mit „Als Nächstes“, Zutaten, Bestand und Kosten bis zum Ziel. Unter **„Mehr …“**: Rezepte, Gewinn, Gilde & Twinks, Tracker und Kompaktansicht.
+- **Handwerk-Fenster** (`/gp handwerk`, eigener Eintrag **Handwerk** im Gildenfenster) – Weg von 1 bis 300 für jeden Beruf mit „Als Nächstes“, Zutaten, Bestand und Kosten bis zum Ziel. Der Knopf **Route: günstigste** wählt mit den bekannten Auktionspreisen für jede Stufe das billigste Rezept. Unter **„Mehr …“**: Rezepte, Gewinn, Gilde & Twinks, Tracker und Kompaktansicht.
 - **Tracker** (`/gp tracker`) – zählt, was du sammelst, kauft Fehlendes beim Händler oder sucht es im Auktionshaus und stellt getrackte Rezepte Klick für Klick her (Zwischenprodukte zuerst).
 - **Rezeptkarte, Lehrer auf der Karte, Sammel-Fundorte, Angel-Leiste** mit einer Taste fürs Angeln, **Verkaufs-Berater** im Tooltip. Strg+Klick auf einen Schritt zeigt Lehrer oder Händler des Rezepts auf der Karte; Tooltips nennen Gildenmitglieder, die ein Rezept schon können; **Wo beißt was?** (`/gp fische`) zeigt, welcher Fisch in welchem Gebiet beißt – alles einzeln abschaltbar unter „Handwerk“.
 - **Handwerker-Verzeichnis** (Eintrag *Handwerk*) – wer welchen Beruf auf welcher Stufe hat und welche Rezepte er kann, durchsuchbar nach Name, Beruf oder Rezept.
@@ -425,6 +425,6 @@ GuildPride is licensed under the **GNU General Public License v3.0** (see `LICEN
 - Rare-Fundorte / rare spawn points: aus / from [ForeverMapNotes](https://www.curseforge.com/wow/addons/forevermapnotes-bysiberiano12) (GPL-3.0), dort aus / based on QuestieDB Forever data ([github.com/Questie/QuestieDB](https://github.com/Questie/QuestieDB)) – danke an das Questie-Team / thanks to the Questie team – und / and CMaNGOS classic-db ([github.com/cmangos/classic-db](https://github.com/cmangos/classic-db), GPL-3.0)
 - Dungeon-Bosse und Beute / dungeon bosses and loot: Nummern und Namen nach dem / ids and names after the [Wowhead Forever Dungeon Journal](https://www.wowhead.com/forever/dungeon-journal)
 - Dungeon-Quests (Vorquests, Startpunkte) / dungeon quests (prior quests, start points): aus / from Polestar Quest Database, dort aus / based on pfQuest (MIT) und / and QuestieDB; Questlisten je Dungeon / quest lists per dungeon: Wowhead Forever
-- Questbuch / quest book: Questketten, Stufen und Fraktionen aus / quest chains, levels and factions from BtWQuestsClassic (Breen), Stufen und Belohnungen abgeglichen mit / levels and rewards checked against Wowhead and pfQuest, names from Polestar (Questie data); neue Forever-Quests mit [F] markiert / new Forever quests marked [F]; Questgeber als Ausrufezeichen auf der Karte (/gp questkarte) / quest givers as ! on the map; nur Tatsachen, keine Texte / facts only, no text (`.github/build-quests.lua`).
+- Questbuch / quest book: Questketten, Stufen und Fraktionen aus / quest chains, levels and factions from BtWQuestsClassic (Breen), nur Quests, die es in Forever laut Wowhead gibt; Stufen und Belohnungen abgeglichen mit / only quests available in Forever according to Wowhead; levels and rewards checked against Wowhead and pfQuest, names from Polestar (Questie data); neue Forever-Quests mit [F] markiert / new Forever quests marked [F]; Dungeonquests mit [D] markiert / dungeon quests marked [D]; Questgeber als Ausrufezeichen auf der Karte (/gp questkarte) / quest givers as ! on the map; nur Tatsachen, keine Texte / facts only, no text (`.github/build-quests.lua`).
 - Boss-Beute / boss drops: ergänzt aus / completed from Polestar Codex (GPL-3.0), dort aus / based on pfQuest (MIT), QuestieDB, Forever-TrinityCore-Daten und Polestars eigenen Aufzeichnungen / and Polestar's own recordings (CC BY 4.0)
 - Schriften / fonts: DejaVu (`Media/Fonts/LICENSE-DejaVu.txt`), Inter (SIL OFL 1.1, `Media/Fonts/LICENSE-Inter.txt`)

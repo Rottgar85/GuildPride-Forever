@@ -560,6 +560,17 @@ local function Build()
     win.now.where:SetHeight(18)
     win.now.where:SetPoint("TOPRIGHT", -8, -5)
     Tip(win.now.where, L["Auf der Karte"], L["Zeigt, wo es das Rezept gibt – beim Lehrer, beim Händler oder als Beute von Gegnern – und setzt einen Wegpunkt."])
+    win.now.cheap = Button(win.now, "", 170, function()
+        local R = ns.CraftRoute
+        if not R then return end
+        R.Set(not R.On())
+        win.offset = 0; win.jump = true
+        if R.On() and selLine then ns.Print(R.Summary(selLine)) end
+        W.Refresh()
+    end)
+    win.now.cheap:SetHeight(18)
+    win.now.cheap:SetPoint("RIGHT", win.now.where, "LEFT", -6, 0)
+    Tip(win.now.cheap, L["Günstigste Route"], L["Rechnet mit den Auktionspreisen, die GuildPride kennt, für jede Stufe das billigste Rezept aus, das noch Punkte bringt (Rezepte vom Lehrer, aus dem Guide und die du schon kannst). Ohne Preise bleibt die Standardroute. Je frischer die Preise, desto besser – am besten vorher das Auktionshaus scannen."])
     win.now.lines = {}
     for i = 1, 4 do
         local t = win.now:CreateFontString(nil, "OVERLAY", i == 1 and "GPFont_Text" or "GPFont_TextSmall")
@@ -856,6 +867,8 @@ local function RefreshHead()
         local l = now[i]
         t:SetText(l and (Icon(W.RowIcon(l)) .. (l.text:gsub("^%s+", ""))) or "")
     end
+    win.now.cheap:SetShown(ns.CraftRoute ~= nil and not G.GATHER[selLine])
+    win.now.cheap:SetText(ns.CraftRoute and ns.CraftRoute.On() and L["Route: günstigste"] or L["Route: Standard"])
     win.now.where:SetShown(#now > 0 and now[1].step and now[1].step.spell ~= nil)
     if #now > 4 then win.now.lines[4]:SetText("|cffaaaaaa" .. (L["… und %d weitere Zutaten (Maus über den Schritt)"]):format(#now - 3) .. "|r") end
     if not skill then

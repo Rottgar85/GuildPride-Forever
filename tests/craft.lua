@@ -947,6 +947,77 @@ return function(test, eq, W, ns)
         ns.AH = oldAH
     end)
 
+    test("Handwerk: günstigste Route – Daten passen zusammen", function()
+        W.Load("GuildPrideCraftSkillData.lua")
+        W.Load("GuildPrideCraftRouteData.lua")
+        W.Load("GuildPrideCraftRoute.lua")
+        local n = 0
+        for line, list in pairs(ns.CraftRouteData.lines) do
+            eq(G.STEPS[line] ~= nil, true, "Beruf " .. line)
+            for id, e in pairs(list) do
+                n = n + 1
+                local d = ns.RecipeSkillData.spells[id]
+                eq(type(d) == "table" and #d == 5, true, "Stufen: " .. id)
+                eq(#e[4] >= 2 and #e[4] % 2 == 0, true, "Zutaten: " .. id)
+            end
+        end
+        eq(n > 300, true, "Rezepte: " .. n)
+    end)
+
+    test("Handwerk: günstigste Route – Versuche je Punkt", function()
+        local R = ns.CraftRoute
+        local d = { 25, 25, 45, 65, 85 }
+        eq(R.Tries(d, 24), nil); eq(R.Tries(d, 25), 1); eq(R.Tries(d, 45) > 1, true)
+        eq(R.Tries(d, 65), 4); eq(R.Tries(d, 85), nil, "grau"); eq(R.Tries(d, 5, 1), 1, "Startrezept")
+    end)
+
+    test("Handwerk: günstigste Route – Preise entscheiden, Standard bleibt sonst", function()
+        local R, oldAH, oldCheap = ns.CraftRoute, ns.AH, GuildPrideDB.craftCheap
+        local price = {}
+        ns.AH = { Key = function(id) return id end, PriceFor = function(id) return price[id] end, Money = tostring }
+        GuildPrideDB.craftReagents, GuildPrideDB.craftVendor, GuildPrideDB.craftAll = {}, nil, nil
+        local ok, err = pcall(function()
+            -- ausgeschaltet oder ohne jeden Preis: Standardroute
+            R.Set(false)
+            eq(#G.Steps(164), #G.StandardSteps(164))
+            R.Set(true)
+            eq(#G.Steps(164), #G.StandardSteps(164), "ohne Preise")
+            eq(R.Summary(164):find(G.Name(164), 1, true) ~= nil, true)
+            -- jede Route ist lückenlos und jeder Schritt bringt Punkte
+            for id = 1, 25000 do price[id] = 100 end
+            R.Invalidate()
+            for _, line in ipairs({ 164, 165, 171, 197, 202, 333, 185, 129 }) do
+                local steps = G.Steps(line)
+                eq(steps[1].from, 1); eq(steps[#steps].to, 300, "Ende " .. line)
+                for i = 2, #steps do eq(steps[i].from, steps[i - 1].to, line .. " ohne Lücke bei " .. steps[i].from) end
+                for _, s in ipairs(steps) do
+                    if s.spell then eq(s.count >= 1, true); eq(s.to > s.from, true) end
+                end
+            end
+            -- teures Kupfer, billige Steine: der Weg geht über die Steine, und umgekehrt
+            local function spellAt(line, k)
+                for _, s in ipairs(G.Steps(line)) do if k >= s.from and k < s.to then return s.spell end end
+            end
+            price[2835], price[2840] = 1, 100000; R.Invalidate()
+            eq(spellAt(164, 30), 2660, "Wetzstein: ein Stein, 1,3 Versuche")
+            eq(spellAt(164, 40), 3320, "Schleifstein: zwei Steine, ein Versuch")
+            price[2835], price[2840] = 100000, 1; R.Invalidate()
+            eq(spellAt(164, 30) ~= 2660 and spellAt(164, 40) ~= 3320, true)
+            -- Werkzeug-Schritte der Standardroute bleiben
+            eq(spellAt(333, 100), 7795)
+            eq(spellAt(333, 10), nil, "entzaubern")
+            -- nie teurer als die Standardroute
+            local _, info = R.Compute(171)
+            eq(info.priced > 0, true)
+            if info.standard and info.priced == info.points then eq(info.cost <= info.standard * 1.02 + 20000, true) end
+            -- Sammelberufe: unverändert
+            eq(R.Steps(186), nil); eq(#G.Steps(186) > 0, true)
+        end)
+        R.Set(oldCheap)
+        ns.AH = oldAH
+        if not ok then error(err, 0) end
+    end)
+
     C_Item, C_Spell = oldCItem, oldSpell
     GuildPrideDB.craftChars, GuildPrideDB.craftReagents, GuildPrideDB.craftTrack = nil, nil, nil
 end

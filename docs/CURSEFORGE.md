@@ -8,7 +8,7 @@
 
 ## 🇬🇧 English
 
-**New in 2.59.0:** Restart the game once after updating
+**New in 2.60.0:** Restart the game once after updating
 
 - **Guild window:** New guild window · Overview · Milestones with badges · Guild goals · Notice board · Guild & Chat · Member list · Alts detected automatically · Applications, even without the addon · Guild on the world map · Christmas decoration
 - **Plan:** Event planner · Group finder & quest help · Server-wide group finder · Polls · Wishlist
@@ -29,7 +29,7 @@
 
 **Deine Gilde im Mittelpunkt.** Ein eigenes Gildenfenster und alles, was WoW Forever fehlt: Abfahrten von Schiffen, Zeppelinen und Tiefenbahn, Rare-Scanner, Auktionshaus, Handwerk, Raid-Werkzeuge, Discord und DKP. Nur für WoW Forever.
 
-**Neu in 2.59.0:** Nach dem Update das Spiel einmal neu starten
+**Neu in 2.60.0:** Nach dem Update das Spiel einmal neu starten
 
 - **Gildenfenster:** Neues Gildenfenster · Übersicht · Meilensteine mit Abzeichen · Gildenziele · Schwarzes Brett · Gilde & Chat · Mitgliederliste · Twinks automatisch erkannt · Bewerbungen, auch ohne Addon · Gilde auf der Weltkarte · Weihnachtsschmuck
 - **Planen:** Event-Planer · Gruppensuche & Quest-Hilfe · Serverweite Gruppensuche · Umfragen · Wunschliste

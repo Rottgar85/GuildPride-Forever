@@ -262,6 +262,10 @@ local function MakeRow(r)
         local q = ns.QuestData and ns.QuestData.q[it.id]
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(B.Name(it.id), 1, 0.82, 0)
+        if B.IsDungeon(it.id) then
+            local names = B.Dungeons(it.id)
+            GameTooltip:AddLine("[D] " .. (#names > 0 and (L["Dungeonquest: %s"]):format(table.concat(names, ", ")) or L["Dungeonquest"]), 1, 0.6, 0.2, true)
+        end
         if q and q.fv then GameTooltip:AddLine("[F] " .. L["Neu in WoW Forever"], 0.2, 0.8, 1) end
         if q and q[2] and q[2] > 0 then
             GameTooltip:AddLine((L["Stufe %d (ab Stufe %d)"]):format(q[2], q[3] or 0), 0.9, 0.9, 0.9)
@@ -329,17 +333,18 @@ rowList = List(page, RIGHT_W, ROWS, function(r, it)
     if it.t == "chain" then
         local finished = it.done >= it.total
         r.tick:SetVertexColor(0.4, 1, 0.4)
-        r.text:SetText(("%s%s %s|r  |cff888888(%d/%d) · %s %d|r"):format(
+        r.text:SetText(("%s%s %s|r%s  |cff888888(%d/%d) · %s %d|r"):format(
             finished and "|cff40ff40" or "|cffffffff", it.folded and "+" or "-", B.Name(it.c.name),
-            it.done, it.total, L["Stufe"], it.c.lvl))
+            B.ChainDungeon(it.c) and "  |cffff9933[D]|r" or "", it.done, it.total, L["Stufe"], it.c.lvl))
     else
         local q = ns.QuestData and ns.QuestData.q[it.id]
         if it.game then r.tick:SetVertexColor(0.4, 1, 0.4) else r.tick:SetVertexColor(1, 0.82, 0) end
         local name = B.Name(it.id)
         if it.done then
-            r.text:SetText("    |cff888888" .. name .. "|r")
+            r.text:SetText("    |cff888888" .. name .. B.DungeonTag(it.id, false, true) .. "|r")
         else
-            r.text:SetText(("    %s[%d]|r %s%s%s"):format(Level(q, meCache), q and q[2] or 0, name,
+            r.text:SetText(("    %s[%d]|r %s%s%s%s"):format(Level(q, meCache), q and q[2] or 0, name,
+                B.DungeonTag(it.id),
                 q and q.fv and "  |cff33ccff[F]|r" or "",
                 B.InLog(it.id) and ("  |cff66ccff" .. L["im Log"] .. "|r") or ""))
         end

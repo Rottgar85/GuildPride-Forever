@@ -336,9 +336,9 @@ function G.Rank(max)
     return G.RANKS[#G.RANKS], nil
 end
 
--- Alle Schritte eines Berufs, sortiert (Rezepte, Sonderschritte, Sammeln)
+-- Alle Schritte der Standardroute, sortiert (Rezepte, Sonderschritte, Sammeln)
 -- Ergebnis: { { from, to, spell, count, pattern, vendor, text, gather } }
-function G.Steps(line)
+function G.StandardSteps(line)
     local out = {}
     for _, s in ipairs(G.STEPS[line] or {}) do
         out[#out + 1] = { from = s[1], to = s[2], spell = s[3], count = s[4], pattern = s[5], vendor = s[6] }
@@ -351,6 +351,12 @@ function G.Steps(line)
     end
     table.sort(out, function(a, b) return a.from < b.from end)
     return out
+end
+
+-- Die gewählte Route: günstigste (GuildPrideCraftRoute.lua), sonst die Standardroute
+function G.Steps(line)
+    local R = ns.CraftRoute
+    return R and R.On() and R.Steps(line) or G.StandardSteps(line)
 end
 
 -- Index des Schritts für diese Stufe (der erste, dessen Ende über der Stufe liegt)

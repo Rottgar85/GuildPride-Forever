@@ -1,49 +1,13 @@
 # GuildPride Changelog
 
-## 2.60.0-beta3
+## 2.60.0
 
 **Deutsch**
 - **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
-- Behoben: **Talente** wurden in WoW Forever nicht erkannt. Scales und der Upgrade-Finder bewerten Gegenstände jetzt nach deinem Talentbaum mit den meisten Punkten, und der Rollenabgleich erkennt deine Rolle daraus
-- Der **Selbsttest** (`/gp selbsttest`) zeigt jetzt die Talentpunkte je Baum
-
-**English**
-- **Restart the game once after updating**, `/reload` is not enough
-- Fixed: **talents** were not recognised in WoW Forever. Scales and the upgrade finder now rate items by the talent tree you put most points in, and the role check derives your role from it
-- The **self test** (`/gp selbsttest`) now shows the talent points per tree
-
-## 2.60.0-beta2
-
-**Deutsch**
-- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
-- Neu: **Selbsttest** (`/gp selbsttest`): prüft im Spiel, ob der Client liefert, was GuildPride braucht (Gegenstandsklassen, Taschen und Bank, Wochenreset, Ruhestein, Karte, Flugkarte, Gruppe und Talente, Addon-Kanäle, Dungeon-Eingänge, Datengröße). Ergebnis zum Kopieren mit OK, FEHLT oder UNSICHER je Punkt. Es wird nichts gesendet und nichts verändert. **Bitte nach dem Update einmal ausführen und das Ergebnis schicken**
-- Neu: **Leistungs-Monitor** (`/gp leistung`): zeigt die teuersten Rechnungen (zuletzt, am längsten, Anzahl) und die geschätzte Größe der gespeicherten Daten. Einmaliger Hinweis im Chat, wenn eine Rechnung über 50 ms braucht (abschaltbar unter Einstellungen › Allgemein)
-- Neu: **Handwerksanfrage an den ganzen Server** (ab Werk **aus**, unter Handwerk einschaltbar): „Wer kann das?“ fragt zuerst die Gilde und nach 20 Sekunden ohne Antwort alle GuildPride-Spieler des Servers. Antworten stehen als „vom Server“ im Handwerk-Fenster, ein Klick flüstert an. Fremde sehen nur Charaktername, Rezept und einen kurzen Wunsch (`/gp wunschtext`), nie Gilde oder Twinks. Gold und Material bewegt GuildPride nie
-- Neu: **Einrichtung nach Spielstil** (`/gp profil`, Einstellungen „Spielstil …“, Tour): Leveler, Handwerker, Raider, Gildenleitung. Eine Vorschau zeigt genau, was ein- und ausgeschaltet wird; alles lässt sich rückgängig machen
-- Neu: **Gilden-Dashboard** auf der Übersicht: Mitglieder online, nächstes Event mit offenen Antworten und Wochenziel-Fortschritt; jede Kachel öffnet per Klick die passende Seite
-- Neu: **Dungeon-Eingänge** im Reisezeit-Rechner (`/gp reise onyxia`) und Knopf „Reisezeit dorthin“ im Dungeon-Reiter. Koordinaten aus belegten Quellen; bei der Schwarzfelsspitze wird der schnellere Eingang gewählt
-- Neu: **Ruf-Planer** (`/gp ruf`): jede Fraktion mit Stufe, Fortschritt und Rest bis zur nächsten Stufe, dazu offene Quests mit Ruf für die Fraktion. Bis zu 8 Fraktionen lassen sich verfolgen und erscheinen im Tagesplaner
-- Neu: **Raid-Anwesenheit** (`/gp anwesenheit`, nur Offiziere): Rangliste je Mitglied mit Quote, Pünktlichkeit, Absagen und Abmeldungen, Filter „Nur Raids“ und Monat, Export als Text. Bleibt auf deinem PC, abschaltbar unter Einstellungen › Gilde
-- Verbessert: Der Dungeon-Check erkennt **Essen und Trinken** jetzt auch ohne passende Gegenstands-Unterklasse, über den Nutzungstext im Tooltip oder den Namen
-- Die neuen Texte der Versionen 2.60 sind auch auf **Französisch, Spanisch und Russisch** übersetzt; bitte von Muttersprachlern gegenlesen lassen
-
-**English**
-- **Restart the game once after updating**, `/reload` is not enough
-- New: **self test** (`/gp selbsttest`): checks in the game whether the client provides what GuildPride needs (item classes, bags and bank, weekly reset, hearthstone, map, flight map, group and talents, addon channels, dungeon entrances, data size). Copyable result with OK, MISSING or UNSURE per check. Nothing is sent or changed. **Please run it once after updating and send the result**
-- New: **performance monitor** (`/gp leistung`): shows the most expensive calculations (last, longest, count) and the estimated size of the saved data. One-time chat notice when a calculation takes over 50 ms (can be turned off under Settings › General)
-- New: **crafting request to the whole server** (**off** by default, can be turned on under Crafting): "Who can make this?" asks the guild first and, after 20 seconds without an answer, all GuildPride players on the server. Answers show up as "from the server" in the crafting window, a click whispers. Strangers only see character name, recipe and a short wish (`/gp wunschtext`), never guild or alts. GuildPride never moves gold or materials
-- New: **setup by play style** (`/gp profil`, settings "Play style …", tour): leveler, crafter, raider, guild leadership. A preview shows exactly what gets turned on and off; everything can be undone
-- New: **guild dashboard** on the overview: members online, next event with open replies and weekly goal progress; each tile opens the matching page on click
-- New: **dungeon entrances** in the travel time calculator (`/gp reise onyxia`) and a "Travel time there" button on the Dungeons tab. Coordinates from verified sources; for Blackrock Mountain the faster entrance is picked
-- New: **reputation planner** (`/gp ruf`): every faction with standing, progress and amount left to the next level, plus open quests that give reputation with the faction. Up to 8 factions can be tracked and appear in the day planner
-- New: **raid attendance** (`/gp anwesenheit`, officers only): ranking per member with attendance rate, punctuality, declines and absences, filters "Raids only" and month, export as text. Stays on your PC, can be turned off under Settings › Guild
-- Improved: the dungeon check now recognises **food and drink** even without the matching item subclass, via the tooltip use text or the name
-- The new texts of version 2.60 are also translated into **French, Spanish and Russian**; please have native speakers proofread them
-
-## 2.60.0-beta1
-
-**Deutsch**
-- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **1.709 klassische Quests im Questbuch**: 35 Gebiete, die bisher nur die neuen Forever-Quests hatten, zeigen jetzt auch die alten (fast 4.000 Quests in 50 Gebieten). Vorquests zählen mit: Eine Quest erscheint auf der Karte erst, wenn du sie annehmen kannst
+- Neu: **Dungeonquests** sind im Questbuch mit **[D]** und dem Namen des Dungeons markiert
+- Neu: **Günstigste Berufe-Route** (`/gp handwerk`, Knopf „Route: Standard“): wählt mit den bekannten Auktionspreisen für jede Stufe das billigste Rezept, das noch Punkte bringt. Vorgabe bleibt die Standardroute
+- Behoben: Das Questbuch zeigte Quests, die es in WoW Forever nicht gibt, und ordnete manche Quests der falschen Klasse zu
 - Neu: **Was mache ich heute?** (`/gp heute`, Knopf auf der Übersicht): eine Liste für deinen Charakter, das Dringendste zuerst: Events, Post und Auktionen, nächster Questbuch-Schritt, passende Dungeons, Berufs-Guide, Gildenziele und Rares im Gebiet. Ein Klick setzt einen Wegpunkt oder öffnet die passende Seite
 - Neu: **Dungeon-Check**: Beim Betreten eines Dungeons oder Raids kommt einmal eine kurze Warnung bei kaputter Ausrüstung, fast vollen Taschen, fehlenden Tränken, Essen und Trinken, Reagenzien oder Munition (`/gp vorrat` prüft von Hand)
 - Neu: **Taschen-Aufräumer** (`/gp aufraeumen`, Knopf am Händler): zeigt, was du verkaufen, entzaubern oder in die Gilden- bzw. eigene Bank legen kannst. Verkauft wird nur per Klick, nie automatisch. Grünes und Besseres, Gebundenes, Quest-Gegenstände und Ausrüstungssets werden nie zum Verkauf vorgeschlagen; eigene Schutzliste
@@ -54,11 +18,25 @@
 - Neu: **Gilden-Wochenziele** im Reiter Ziele: Dungeonläufe, besiegte Bosse oder Gold in die Gildenbank mit Fortschrittsbalken und Neustart nach dem Wochenreset. Belohnung: Ehrentitel, Verlaufseintrag und Meilenstein-Meldung. Ohne Ziel der Gildenleitung gilt eine Vorgabe (10 Dungeonläufe). Gezählt werden nur Mitglieder mit GuildPride
 - Neu: **Rollenabgleich** (`/gp rollen`, Knopf „Rollen prüfen“ in der Gruppensuche): zeigt, welche Rollen der Gruppe fehlen und welche Gildenmitglieder online dazu passen. Die Rolle kommt aus eigener Angabe, Talenten, Event-Anmeldung oder Klasse; Unsicheres ist mit „?“ markiert. Flüstern und Einladen nur per Klick
 - Neu: **Jahresrückblick** (`/gp rueckblick`, auch `jahr` oder `gesamt`): Statistik der Gilde für ein Jahr oder die ganze Zeit mit neuen und gegangenen Mitgliedern, Events, Meilensteinen, Bossen, Wochenzielen, aktivsten Mitgliedern und meistgenutzten Instanzen. Fehlende Daten werden angezeigt
-- Alle neuen Funktionen lassen sich unter Einstellungen einzeln abschalten
-- Noch nicht im Spiel erprobt: Reisezeiten und die Schwellen der Preis-Hinweise sind Schätzwerte. Fehler bitte mit `/gp diag` und `/gp fehler` melden
+- Neu: **Selbsttest** (`/gp selbsttest`): prüft im Spiel, ob der Client liefert, was GuildPride braucht (Gegenstandsklassen, Taschen und Bank, Wochenreset, Ruhestein, Karte, Flugkarte, Gruppe und Talente, Addon-Kanäle, Dungeon-Eingänge, Datengröße). Ergebnis zum Kopieren mit OK, FEHLT oder UNSICHER je Punkt. Es wird nichts gesendet und nichts verändert
+- Neu: **Leistungs-Monitor** (`/gp leistung`): zeigt die teuersten Rechnungen (zuletzt, am längsten, Anzahl) und die geschätzte Größe der gespeicherten Daten. Einmaliger Hinweis im Chat, wenn eine Rechnung über 50 ms braucht (abschaltbar unter Einstellungen › Allgemein)
+- Neu: **Handwerksanfrage an den ganzen Server** (ab Werk **aus**, unter Handwerk einschaltbar): „Wer kann das?“ fragt zuerst die Gilde und nach 20 Sekunden ohne Antwort alle GuildPride-Spieler des Servers. Antworten stehen als „vom Server“ im Handwerk-Fenster, ein Klick flüstert an. Fremde sehen nur Charaktername, Rezept und einen kurzen Wunsch (`/gp wunschtext`), nie Gilde oder Twinks. Gold und Material bewegt GuildPride nie
+- Neu: **Einrichtung nach Spielstil** (`/gp profil`, Einstellungen „Spielstil …“, Tour): Leveler, Handwerker, Raider, Gildenleitung. Eine Vorschau zeigt genau, was ein- und ausgeschaltet wird; alles lässt sich rückgängig machen
+- Neu: **Gilden-Dashboard** auf der Übersicht: Mitglieder online, nächstes Event mit offenen Antworten und Wochenziel-Fortschritt; jede Kachel öffnet per Klick die passende Seite
+- Neu: **Dungeon-Eingänge** im Reisezeit-Rechner (`/gp reise onyxia`) und Knopf „Reisezeit dorthin“ im Dungeon-Reiter. Koordinaten aus belegten Quellen; bei der Schwarzfelsspitze wird der schnellere Eingang gewählt
+- Neu: **Ruf-Planer** (`/gp ruf`): jede Fraktion mit Stufe, Fortschritt und Rest bis zur nächsten Stufe, dazu offene Quests mit Ruf für die Fraktion. Bis zu 8 Fraktionen lassen sich verfolgen und erscheinen im Tagesplaner
+- Neu: **Raid-Anwesenheit** (`/gp anwesenheit`, nur Offiziere): Rangliste je Mitglied mit Quote, Pünktlichkeit, Absagen und Abmeldungen, Filter „Nur Raids“ und Monat, Export als Text. Bleibt auf deinem PC, abschaltbar unter Einstellungen › Gilde
+- Verbessert: Der Dungeon-Check erkennt **Essen und Trinken** jetzt auch ohne passende Gegenstands-Unterklasse, über den Nutzungstext im Tooltip oder den Namen
+- Die neuen Texte der Versionen 2.60 sind auch auf **Französisch, Spanisch und Russisch** übersetzt; bitte von Muttersprachlern gegenlesen lassen
+- Verbessert: **Talente** werden in WoW Forever erkannt; Scales, Upgrade-Finder und Rollenabgleich richten sich nach deinem Talentbaum mit den meisten Punkten
+- Alle neuen Funktionen lassen sich unter Einstellungen einzeln abschalten. Reisezeiten, Preis-Hinweise und die Kosten der Berufe-Route sind Schätzwerte. Fehler bitte mit `/gp diag` und `/gp fehler` melden
 
 **English**
 - **Restart the game once after updating**, `/reload` is not enough
+- New: **1,709 classic quests in the quest book**: 35 zones that only had the new Forever quests now show the old ones too (almost 4,000 quests in 50 zones). Prior quests count: a quest only appears on the map once you can accept it
+- New: **dungeon quests** are marked with **[D]** and the dungeon name in the quest book
+- New: **cheapest profession route** (`/gp handwerk`, button "Route: standard"): uses the known auction prices to pick the cheapest recipe that still gives points at every skill level. The standard route stays the default
+- Fixed: the quest book showed quests that do not exist in WoW Forever and assigned some quests to the wrong class
 - New: **What should I do today?** (`/gp heute`, button on the overview): a list for your character, most urgent first: events, mail and auctions, next quest book step, fitting dungeons, profession guide, guild goals and rares in your zone. A click sets a waypoint or opens the right page
 - New: **dungeon check**: on entering a dungeon or raid you get one short warning about broken gear, almost full bags, missing potions, food and drink, reagents or ammo (`/gp vorrat` checks by hand)
 - New: **bag tidy-up** (`/gp aufraeumen`, button at vendors): shows what you can sell, disenchant or put into the guild bank or your own bank. Selling only happens on click, never automatically. Green and better, bound items, quest items and equipment sets are never suggested for sale; your own protection list
@@ -69,8 +47,18 @@
 - New: **guild weekly goals** on the Goals tab: dungeon runs, defeated bosses or gold into the guild bank with progress bars and a fresh start after the weekly reset. Reward: honorary title, history entry and milestone message. Without a goal from the guild leadership a default applies (10 dungeon runs). Only members with GuildPride are counted
 - New: **role check** (`/gp rollen`, "Check roles" button in the group finder): shows which roles your group is missing and which online guild members fit. The role comes from your own choice, talents, event sign-up or class; uncertain ones are marked with "?". Whisper and invite only on click
 - New: **year review** (`/gp rueckblick`, also `jahr` or `gesamt`): guild statistics for a year or all time with new and departed members, events, milestones, bosses, weekly goals, most active members and most used instances. Missing data is shown
-- All new features can be turned off one by one under Settings
-- Not yet tried in the game: travel times and the thresholds of the price hints are estimates. Please report bugs with `/gp diag` and `/gp fehler`
+- New: **self test** (`/gp selbsttest`): checks in the game whether the client provides what GuildPride needs (item classes, bags and bank, weekly reset, hearthstone, map, flight map, group and talents, addon channels, dungeon entrances, data size). Copyable result with OK, MISSING or UNSURE per check. Nothing is sent or changed
+- New: **performance monitor** (`/gp leistung`): shows the most expensive calculations (last, longest, count) and the estimated size of the saved data. One-time chat notice when a calculation takes over 50 ms (can be turned off under Settings › General)
+- New: **crafting request to the whole server** (**off** by default, can be turned on under Crafting): "Who can make this?" asks the guild first and, after 20 seconds without an answer, all GuildPride players on the server. Answers show up as "from the server" in the crafting window, a click whispers. Strangers only see character name, recipe and a short wish (`/gp wunschtext`), never guild or alts. GuildPride never moves gold or materials
+- New: **setup by play style** (`/gp profil`, settings "Play style …", tour): leveler, crafter, raider, guild leadership. A preview shows exactly what gets turned on and off; everything can be undone
+- New: **guild dashboard** on the overview: members online, next event with open replies and weekly goal progress; each tile opens the matching page on click
+- New: **dungeon entrances** in the travel time calculator (`/gp reise onyxia`) and a "Travel time there" button on the Dungeons tab. Coordinates from verified sources; for Blackrock Mountain the faster entrance is picked
+- New: **reputation planner** (`/gp ruf`): every faction with standing, progress and amount left to the next level, plus open quests that give reputation with the faction. Up to 8 factions can be tracked and appear in the day planner
+- New: **raid attendance** (`/gp anwesenheit`, officers only): ranking per member with attendance rate, punctuality, declines and absences, filters "Raids only" and month, export as text. Stays on your PC, can be turned off under Settings › Guild
+- Improved: the dungeon check now recognises **food and drink** even without the matching item subclass, via the tooltip use text or the name
+- The new texts of version 2.60 are also translated into **French, Spanish and Russian**; please have native speakers proofread them
+- Improved: **talents** are recognised in WoW Forever; Scales, the upgrade finder and the role check follow the talent tree you put most points in
+- All new features can be turned off one by one under Settings. Travel times, price hints and the cost of the profession route are estimates. Please report bugs with `/gp diag` and `/gp fehler`
 
 ## 2.59.0
 

@@ -30,7 +30,7 @@ local function Enter(pin)
         end
         local q = ns.QuestData and ns.QuestData.q[id]
         local r, gr, b = Color(q, me.level or 1)
-        GameTooltip:AddLine(("[%d] %s%s"):format(q and q[2] or 0, B.Name(id), q and q.fv and "  |cff33ccff[F]|r" or ""), r, gr, b)
+        GameTooltip:AddLine(("[%d] %s%s%s"):format(q and q[2] or 0, B.Name(id), B.DungeonTag(id), q and q.fv and "  |cff33ccff[F]|r" or ""), r, gr, b)
     end
     GameTooltip:Show()
 end

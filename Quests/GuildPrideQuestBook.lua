@@ -32,7 +32,7 @@ function B.Me()
     }
 end
 
--- Einschränkung einer Quest oder Kette: nil = alle; sonst "A", "H", "rVolk", "cKLASSE", mit „+“ verbunden (alles muss passen)
+-- Einschränkung einer Quest oder Kette: nil = alle; sonst "A", "H", "rVolk", "cKLASSE" (mehrere: "rHuman/Dwarf", "cMAGE/PRIEST"), mit „+“ verbunden (alles muss passen)
 function B.Allowed(tag, me)
     if not tag or tag == false then return true end
     me = me or B.Me()
@@ -41,9 +41,9 @@ function B.Allowed(tag, me)
         if part == "A" or part == "H" then
             if me.faction and me.faction ~= part then return false end
         elseif kind == "r" then
-            if me.race and me.race ~= what then return false end
+            if me.race and not (("/" .. what .. "/"):find("/" .. me.race .. "/", 1, true)) then return false end
         elseif kind == "c" then
-            if me.class and me.class ~= what then return false end
+            if me.class and not (("/" .. what .. "/"):find("/" .. me.class .. "/", 1, true)) then return false end
         end
     end
     return true
@@ -133,6 +133,75 @@ function B.ZoneName(z)
     local info = z[2] and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(z[2])
     if type(info) == "table" and type(info.name) == "string" and info.name ~= "" then return info.name end
     return Humanize(z[1])
+end
+
+---------------------------------------------------------------------
+-- Dungeonquests: aus den Quests je Dungeon (GuildPrideDungeonQuestData.lua), sonst so, wie das Spiel sie kennzeichnet
+---------------------------------------------------------------------
+local TAG_DUNGEON = 81          -- Enum.QuestTag.Dungeon
+local dungeonKeys, dungeonFor   -- Quest -> { Dungeon-Schlüssel }
+local function DungeonKeys(id)
+    local d = ns.DungeonQuestData
+    if not dungeonKeys or dungeonFor ~= d then
+        dungeonKeys, dungeonFor = {}, d
+        for key, ids in pairs(type(d) == "table" and type(d.inst) == "table" and d.inst or {}) do
+            for _, qid in ipairs(ids) do
+                local list = dungeonKeys[qid]
+                if not list then list = {}; dungeonKeys[qid] = list end
+                list[#list + 1] = key
+            end
+        end
+        for _, list in pairs(dungeonKeys) do table.sort(list) end
+    end
+    return dungeonKeys[id]
+end
+
+-- Namen der Dungeons einer Quest; Flügel derselben Instanz zählen als einer
+function B.Dungeons(id)
+    local out, at = {}, {}
+    local D = ns.Dungeons
+    for _, key in ipairs(DungeonKeys(id) or {}) do
+        local d = D and D.Get and D.Get(key)
+        local name = d and D.Name and D.Name(d) or key
+        local map = d and d.map or key
+        if not at[map] then
+            out[#out + 1] = name
+            at[map] = #out
+        else
+            local zone = type(map) == "number" and GetRealZoneText and GetRealZoneText(map)
+            out[at[map]] = type(zone) == "string" and zone ~= "" and zone or out[at[map]]:gsub(":.*$", "")
+        end
+    end
+    return out
+end
+
+function B.IsDungeon(id)
+    if DungeonKeys(id) then return true end
+    local fn = C_QuestLog and C_QuestLog.GetQuestTagInfo
+    if not fn then return false end
+    local ok, info = pcall(fn, id)
+    local tag = ok and type(info) == "table" and info.tagID
+    return not ns.IsSecret(tag) and tag == TAG_DUNGEON
+end
+
+-- Name für die Zeile: der Dungeon, „mehrere Dungeons“ oder nil (nur vom Spiel gekennzeichnet)
+function B.DungeonText(id)
+    local names = B.Dungeons(id)
+    if #names > 1 then return L["mehrere Dungeons"] end
+    return names[1]
+end
+
+-- Kennzeichen „[D] Dungeonname“ zum Anhängen, "" bei anderen Quests; short: nur [D], plain: ohne Farbe
+function B.DungeonTag(id, short, plain)
+    if not B.IsDungeon(id) then return "" end
+    local name = not short and B.DungeonText(id)
+    local text = "[D]" .. (name and (" " .. name) or "")
+    return plain and ("  " .. text) or ("  |cffff9933" .. text .. "|r")
+end
+
+function B.ChainDungeon(c)
+    for _, id in ipairs(c.ids) do if B.IsDungeon(id) then return true end end
+    return false
 end
 
 ---------------------------------------------------------------------
@@ -502,6 +571,12 @@ function B.Available(id, me)
         end
         if not ok then return false end
     end
+    if q.p then   -- eine dieser Vorquests
+        local ok = false
+        for _, pid in ipairs(q.p) do if B.Done(pid) then ok = true; break end end
+        if not ok then return false end
+    end
+    for _, pid in ipairs(q.pa or {}) do if not B.Done(pid) then return false end end   -- alle diese Vorquests
     return true
 end
 
