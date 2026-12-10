@@ -227,6 +227,87 @@ return function(test, eq, W, ns)
         fresh()
     end)
 
+    test("Questbuch: dieselbe Quest steht in einem Gebiet nur einmal", function()
+        fresh()
+        local old = ns.QuestData
+        ns.QuestData = { zones = { { "X", nil, { { 1, 1, false, { 1, 2 } }, { 3, 2, false, { 3, 2 } }, { 2, 3, false, { 2 } } } } }, q = old.q }
+        local z = B.Zones(me)[1]
+        eq(#z.chains, 2); eq(#z.chains[2].ids, 1); eq(z.chains[2].ids[1], 3)
+        ns.QuestData = old
+    end)
+
+    test("Questbuch: Suche nach Name, Questgeber und mehreren Wörtern", function()
+        fresh()
+        eq(B.Lower("ÄRGER Über ЁЖ ЯМА É"), "ärger über ёж яма é")
+        local hits = B.Search("zwei", me)
+        eq(#hits, 1); eq(hits[1].id, 2); eq(hits[1].t, "quest")
+        eq(B.Search("HANS", me)[1].id, 1)
+        eq(B.Search("eins hans", me)[1].id, 1)
+        eq(#B.Search("eins zwei", me), 0); eq(#B.Search("  ", me), 0)
+        eq(#B.Search("horde", me), 0, "Quests der anderen Fraktion nicht")
+        local oldMax = B.MAX_HITS; B.MAX_HITS = 2
+        local few, total = B.Search("e", me); eq(#few, 2); eq(total > 2, true)
+        B.MAX_HITS = oldMax
+    end)
+
+    test("Questbuch: Questgeber lernen, nur wo er fehlt", function()
+        fresh()
+        GuildPrideDB.questLearned = nil
+        local here = { map = 1431, x = 0.5, y = 0.2512 }
+        eq(B.LearnStart(2, "Eva", "Creature-0-1-2-3-265-000", here), true)
+        local s = B.Start(2)
+        eq(s.name, "Eva"); eq(s.map, 1431); eq(s.x, 50); eq(s.y, 25.1); eq(s.id, 265); eq(s.object, false)
+        eq(B.LearnStart(1, "Wer anders", "Creature-0-1-2-3-4-5", here), false, "Ort schon bekannt")
+        eq(B.LearnStart(3, "Uwe", "Player-1-ABC", here), false, "geteilt von Mitspielern zählt nicht")
+        eq(B.LearnStart(3, "Eva", "Creature-0-1-2-3-4-5", { map = 1 }), false, "ohne Position nicht")
+        eq(B.LearnStart(12345, "Eva", "Creature-0-1-2-3-4-5", here), false)
+        GuildPrideDB.questLearned = nil
+        eq(B.Start(2), nil)
+    end)
+
+    test("Questbuch: Belohnungen der Kachel, Verbesserungen zuerst", function()
+        fresh()
+        local it = { t = "quest", id = 1 }
+        local up = function(id) return id == 6948 and { pct = 10 } or nil end
+        local list = B.TileItems(it, up)
+        eq(#list, 3); eq(list[1].id, 6948); eq(list[1].up.pct, 10); eq(list[2].id, 1)
+        eq(#B.TileItems(it, up, 2), 2)
+        eq(B.TileItems({ t = "quest", id = 1, done = true }, up)[1].up, nil, "erledigt: kein Pfeil")
+        local c = B.Zones(me)[1].chains[1]
+        eq(#B.TileItems({ t = "chain", c = c }, up), 3)
+        B.SetDone(1, true); eq(#B.TileItems({ t = "chain", c = c }, up), 0)
+        fresh()
+    end)
+
+    test("Questbuch: gemerkte Ketten ziehen mit um, wenn sich ihr Gebiet ändert", function()
+        fresh()
+        B.Mine().pinC["Altes:2"] = true; B.Mine().pinC["Altes:999"] = true
+        B.FixPins()
+        eq(B.Pinned("chain", "Testtal:1"), true); eq(B.Pinned("chain", "Altes:2"), false); eq(B.Pinned("chain", "Altes:999"), false)
+        fresh()
+    end)
+
+    test("Questbuch: echte Daten – Gebiete berichtigt, keine Kette doppelt, Fraktionen ohne Widerspruch", function()
+        local at = {}
+        for _, z in ipairs(real.zones) do
+            for _, c in ipairs(z[3]) do
+                local key = z[1] .. ":" .. table.concat(c[4], ",")
+                eq(at[key], nil, "doppelt: " .. key); at[key] = true
+                for _, id in ipairs(c[4]) do
+                    at[id] = at[id] or {}; at[id][z[1]] = true
+                    local t = "+" .. (real.q[id][4] or "") .. "+"
+                    if c[3] == "A" then eq(t:find("+H+", 1, true), nil, "Fraktion " .. id) end
+                    if c[3] == "H" then eq(t:find("+A+", 1, true), nil, "Fraktion " .. id) end
+                end
+            end
+        end
+        eq(at[333].ElwynnForest, nil); eq(at[333].Map1453, true)        -- Harlan steht in Sturmwind
+        eq(at[232].TirisfalGlades, nil); eq(at[232].Map1458, true)      -- Apotheker Zinge in Unterstadt
+        local n = 0
+        for _, q in pairs(real.q) do if q.s and q.s[2] > 0 then n = n + 1 end; if q.si then eq(q.s, nil) end end
+        eq(n >= 3700, true, "Quests mit Ort: " .. n)
+    end)
+
     test("Questbuch: eigene Liste mit ganzen Ketten und einzelnen Quests", function()
         fresh()
         eq(#B.Rows("todo", {}, me, {}), 0)

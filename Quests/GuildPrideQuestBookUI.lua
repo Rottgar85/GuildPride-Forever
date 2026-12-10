@@ -84,6 +84,9 @@ end
 local view = "todo"       -- Gebietsdatei, "todo" oder "overview"
 local ovChar            -- Charakter in der Übersicht (nil = ich)
 local openChain           -- Schlüssel der geöffneten Kette (nil = Kacheln des Gebiets)
+local query = ""          -- Suchtext (ab zwei Zeichen)
+local scrollTo            -- Gebiet, das links sichtbar werden soll
+local lastMap             -- Karte, für die sich das Buch zuletzt von selbst eingestellt hat
 local lastShown           -- was zuletzt zu sehen war (neue Ansicht beginnt oben)
 local zoneList, grid
 local summary = {}
@@ -96,7 +99,7 @@ end
 
 local title = Text(page, "GPFont_TextBold")
 title:SetPoint("TOPLEFT", LEFT_W + 8, -4)
-title:SetWidth(RIGHT_W)
+title:SetWidth(RIGHT_W - 170)
 if ns.Paint then ns.Paint(title, "heading") end
 local sub = Text(page, "GPFont_MutedSmall")
 sub:SetPoint("TOPLEFT", LEFT_W + 8, -22)
@@ -122,6 +125,10 @@ local function Refresh()
     local items = { { overview = true }, { todo = true, n = pinned } }
     if RouteOn() then items[#items + 1] = { route = true } end
     for _, z in ipairs(list) do items[#items + 1] = z end
+    if scrollTo then
+        for i, z in ipairs(items) do if z.file == scrollTo then zoneList.offset = i - 9 end end
+        scrollTo = nil
+    end
     zoneList:Set(items, true)
 
     local rows, chain
@@ -129,13 +136,21 @@ local function Refresh()
         rows, chain = B.ChainTiles(openChain, me)
         if not chain then openChain = nil end
     end
-    local shown = tostring(openChain or view) .. tostring(ovChar)
+    local searching = not chain and #query >= 2
+    local shown = tostring(openChain or (searching and "?" .. query) or view) .. tostring(ovChar)
     if shown ~= lastShown then grid.offset = 0; lastShown = shown end
     if chain then
         local done, total = B.Count({ chain })
         grid:Set(rows)
         title:SetText(B.Name(chain.name))
         sub:SetText((L["%d von %d Quests erledigt · Klick auf eine Quest setzt den Wegpunkt"]):format(done, total))
+    elseif searching then
+        local total
+        rows, total = B.Search(query, me)
+        grid:Set(rows)
+        title:SetText(L["Suchen"])
+        sub:SetText((L["%d Treffer in allen Gebieten"]):format(total or #rows))
+        empty:SetText(L["Nichts gefunden."])
     elseif view == "route" then
         local R = ns.LevelRoute
         rows = R.Rows(me, R.Here())
@@ -156,14 +171,15 @@ local function Refresh()
         rows = B.Tiles(view, opts, me)
         grid:Set(rows)
     end
-    local filters = not chain and view ~= "overview" and view ~= "route"
+    local plain = not chain and not searching
+    local filters = plain and view ~= "overview" and view ~= "route"
     page.bBack:SetShown(chain ~= nil)
-    page.bChar:SetShown(not chain and view == "overview")
+    page.bChar:SetShown(plain and view == "overview")
     page.bHide:SetShown(filters)
     page.bLevel:SetShown(filters)
-    page.bNext:SetShown(not chain and view == "route")
-    page.bTravel:SetShown(not chain and view == "route" and ns.Travel ~= nil and ns.Travel.Wanted())
-    if chain or view == "overview" or view == "route" then
+    page.bNext:SetShown(plain and view == "route")
+    page.bTravel:SetShown(plain and view == "route" and ns.Travel ~= nil and ns.Travel.Wanted())
+    if chain or searching or view == "overview" or view == "route" then
         -- Titel und Untertitel stehen schon
     elseif view == "todo" then
         title:SetText(L["Meine To-Do-Liste"])
@@ -209,6 +225,7 @@ zoneList = List(page, LEFT_W, ROWS + 3, function(r, z)
     end
 end, function(z)
     openChain = nil
+    page.ClearSearch()
     view = z.overview and "overview" or (z.todo and "todo" or (z.route and "route" or z.file))
     Refresh()
 end)
@@ -218,6 +235,7 @@ zoneList:SetPoint("TOPLEFT", 0, -4)
 -- Rechte Seite: Kacheln mit Haken und Zettel
 ---------------------------------------------------------------------
 local COLS, LINES, GAP, TILE_H = 2, 6, 6, 53
+local ICONS, ICON = 4, 16   -- Belohnungen je Kachel
 local TILE_W = (RIGHT_W - 8 - GAP) / COLS
 local TICK = "Interface\\Buttons\\UI-CheckBox-Check"
 local BOX = "Interface\\Buttons\\UI-CheckBox-Up"
@@ -253,7 +271,8 @@ local function QuestTooltip(self, it)
     GameTooltip:AddLine(" ")
     if start then
         GameTooltip:AddLine((L["Start: %s"]):format(start), 0.8, 0.9, 1)
-        GameTooltip:AddLine(L["Klick: Wegpunkt zum Start setzen"], 0.5, 0.5, 0.5)
+        local at = B.Start(it.id)
+        if at and at.map then GameTooltip:AddLine(L["Klick: Wegpunkt zum Start setzen"], 0.5, 0.5, 0.5) end
     else
         GameTooltip:AddLine(L["Start unbekannt"], 0.6, 0.6, 0.6)
     end
@@ -347,12 +366,34 @@ local function MakeTile(parent)
     end)
     r.pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
     r.name = Text(r, "GPFont_Text")
-    r.name:SetPoint("TOPLEFT", 29, -5); r.name:SetPoint("RIGHT", -25, 0)
+    r.name:SetPoint("TOPLEFT", 29, -5); r.name:SetWidth(TILE_W - 54)
     r.line = Text(r)
     r.line:SetTextColor(0.72, 0.69, 0.65)
-    r.line:SetPoint("TOPLEFT", 10, -22); r.line:SetPoint("RIGHT", -8, 0)
+    r.line:SetPoint("TOPLEFT", 10, -22); r.line:SetWidth(TILE_W - 18)
     r.foot = Text(r)
-    r.foot:SetPoint("TOPLEFT", 10, -37); r.foot:SetPoint("RIGHT", -8, 0)
+    r.foot:SetPoint("TOPLEFT", 10, -37); r.foot:SetWidth(TILE_W - 18)
+    r.icons = {}
+    for i = 1, ICONS do
+        local b = CreateFrame("Button", nil, r)
+        b:SetSize(ICON, ICON)
+        b:SetPoint("BOTTOMRIGHT", -8 - (i - 1) * (ICON + 2), 10)
+        b.tex = b:CreateTexture(nil, "ARTWORK")
+        b.tex:SetAllPoints()
+        b.tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        b.up = b:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+        b.up:SetPoint("BOTTOMRIGHT", 4, -3)
+        b:SetScript("OnEnter", function(self)
+            if not self.item then return end
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:SetItemByID(self.item)
+            local U = ns.Upgrades
+            if self.hit and U then GameTooltip:AddLine(U.Note(self.hit), 0.4, 1, 0.4) end
+            GameTooltip:Show()
+        end)
+        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        b:SetScript("OnClick", function() if r.item then TileClick(r.item) end end)
+        r.icons[i] = b
+    end
     r.bar = CreateFrame("StatusBar", nil, r)
     r.bar:SetPoint("BOTTOMLEFT", 10, 4); r.bar:SetPoint("BOTTOMRIGHT", -8, 4); r.bar:SetHeight(4)
     r.bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8")
@@ -373,11 +414,33 @@ local function Edge(r, state)
     r.edge:SetColorTexture(e[1], e[2], e[3], 0.9)
 end
 
+local function UpgradeOf(id) return ns.Upgrades and ns.Upgrades.Item(id) end
+
+-- Symbole der Belohnungen unten rechts; die Texte daneben werden schmaler
+local function PaintIcons(r, it)
+    local list = it.t ~= "zone" and B.TileItems(it, UpgradeOf, ICONS) or {}
+    local getIcon = C_Item and C_Item.GetItemIconByID
+    for i, b in ipairs(r.icons) do
+        local e = list[i]
+        b.item, b.hit = e and e.id, e and e.up
+        b:SetShown(e ~= nil)
+        if e then
+            b.tex:SetTexture(getIcon and getIcon(e.id) or 134400)
+            b.up:SetText(e.up and ns.Upgrades.ARROW or "")
+        end
+    end
+    local w = TILE_W - 18 - #list * (ICON + 2) - (#list > 0 and 4 or 0)
+    r.line:SetWidth(w)
+    r.foot:SetWidth(w)
+end
+
 local function PaintTile(r, it)
     r.item = it
     r:Show()
+    PaintIcons(r, it)
     local zone = it.t == "zone"
     r.hit:SetShown(not zone); r.pin:SetShown(not zone)
+    r.name:ClearAllPoints()
     r.name:SetPoint("TOPLEFT", zone and 10 or 29, -5)
     r.pinIcon:SetAlpha(it.pinned and 1 or 0.25)
     r.bar:SetShown(it.t ~= "quest")
@@ -390,7 +453,11 @@ local function PaintTile(r, it)
         if it.game then r.tick:SetVertexColor(0.4, 1, 0.4) else r.tick:SetVertexColor(1, 0.82, 0) end
         r.name:SetText((it.done and "|cff888888" or "|cffffffff") .. (it.nr and (it.nr .. ". ") or "") .. B.Name(it.id) .. "|r")
         local start = B.Start(it.id)
-        r.line:SetText(("%s%s %d|r%s"):format(it.done and "" or Level(q, meCache), L["Stufe"], q and q[2] or 0, start and ("  ·  " .. start.name) or ""))
+        local giver = start and start.name or (B.StartItem(it.id) and (L["Gegenstand %s"]):format((B.ItemText(B.StartItem(it.id)))))
+        -- Questgeber steht in einem anderen Gebiet: dazuschreiben (in der Suche: das Gebiet der Quest)
+        local away = it.hit and it.zone or (start and start.map and it.c.map and start.map ~= it.c.map and B.MapName(start.map))
+        if away then giver = (giver and (giver .. ", ") or "") .. away end
+        r.line:SetText(("%s%s %d|r%s"):format(it.done and "" or Level(q, meCache), L["Stufe"], q and q[2] or 0, giver and ("  ·  " .. giver) or ""))
         r.foot:SetText(strtrim((state == "log" and ("|cff66ccff" .. L["im Log"] .. "|r") or "") .. B.DungeonTag(it.id)
             .. (q and q.fv and "  |cff33ccff[F]|r" or "")))
         r:SetAlpha(it.done and 0.65 or 1)
@@ -518,10 +585,73 @@ page.bChar = Button(page, "", 200, function(self)
         end
     end)
 end)
-page.bChar:SetPoint("TOPRIGHT", page, "TOPRIGHT", -4, -2)
+page.bChar:SetPoint("TOPLEFT", LEFT_W + 8, -48 - ROWS * ROW_H - 6)
 page.bChar:Hide()
 
-page:SetScript("OnShow", function() meCache = nil; B.Invalidate(); Refresh() end)
+-- Suchfeld oben rechts
+local search = CreateFrame("EditBox", nil, page, "InputBoxTemplate")
+search:SetSize(150, 20)
+search:SetPoint("TOPLEFT", LEFT_W + 8 + RIGHT_W - 160, -2)
+search:SetAutoFocus(false)
+search:SetMaxLetters(40)
+local hint = search:CreateFontString(nil, "OVERLAY", "GPFont_Muted")
+hint:SetPoint("LEFT", 4, 0)
+hint:SetText(L["Suchen …"])
+local function SetQuery(text)
+    text = strtrim(text or "")
+    if text == query then return end
+    query, openChain = text, nil
+    Refresh()
+end
+search:SetScript("OnTextChanged", function(self, byUser)
+    local text = self:GetText() or ""
+    hint:SetShown(text == "")
+    if byUser then ns.Debounce("questbookSearch", 0.3, function() SetQuery(search:GetText()) end) end
+end)
+search:SetScript("OnEnterPressed", function(self) self:ClearFocus(); SetQuery(self:GetText()) end)
+search:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus(); SetQuery("") end)
+search:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:SetText(L["Questname, Questgeber oder Dungeon"])
+    GameTooltip:Show()
+end)
+search:SetScript("OnLeave", function() GameTooltip:Hide() end)
+function page.ClearSearch()
+    query = ""
+    search:SetText("")
+    search:ClearFocus()
+end
+function B.SetSearch(text) search:SetText(text or ""); SetQuery(text) end
+
+-- Gebiet, in dem du stehst: beim Öffnen von selbst gewählt, solange du im selben Gebiet bleibst nur einmal
+local function GoHere()
+    local here = ns.LevelRoute and ns.LevelRoute.Here and ns.LevelRoute.Here()
+    local map = here and here.map
+    if not map or map == lastMap then return end
+    lastMap = map
+    for _, z in ipairs(B.Zones()) do
+        if z.map == map then
+            view, openChain, scrollTo = z.file, nil, z.file
+            page.ClearSearch()
+            return
+        end
+    end
+end
+
+local explicit = false   -- eine bestimmte Ansicht wurde verlangt (B.ShowView)
+page:SetScript("OnShow", function()
+    meCache = nil
+    B.Invalidate()
+    if not explicit then ns.Try(GoHere) end
+    Refresh()
+end)
+
+-- Belohnungen, die das Spiel erst laden muss: Kacheln neu zeichnen (Pfeile für Verbesserungen)
+local items = CreateFrame("Frame")
+ns.RegisterEvents(items, "GET_ITEM_INFO_RECEIVED")
+items:SetScript("OnEvent", function()
+    if page:IsShown() then ns.Debounce("questbookItems", 1, function() if page:IsShown() then ns.Try(grid.Paint, grid) end end) end
+end)
 
 -- Quests, die sich ändern, aktualisieren die Anzeige
 local ev = CreateFrame("Frame")
@@ -550,9 +680,13 @@ end
 function B.ShowView(v)
     view = v or "todo"
     openChain = nil
+    page.ClearSearch()
+    explicit = true
     B.Open()
+    explicit = false
     Refresh()
 end
 if ns.Command then
-    ns.Command({ "questbuch", "qb", "todo" }, function() B.Open() end)
+    ns.Command({ "questbuch", "qb" }, function() B.Open() end)
+    ns.Command({ "todo" }, function() B.ShowView("todo") end)
 end

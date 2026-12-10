@@ -5,6 +5,7 @@
 -- abhaken und Quests oder ganze Ketten auf die eigene Liste setzen. Nichts davon wird gesendet.
 -- Gespeichert: GuildPrideDB.questBook[Charakter] = { done = { [id] = true }, pinQ = { [id] = true }, pinC = { [Kettenschlüssel] = true } }
 --              GuildPrideDB.questBookView = { hideDone = bool, level = bool }
+--              GuildPrideDB.questLearned[id] = { Name, Karte, x, y, Nummer [, "o"] }: Questgeber, die du selbst gefunden hast (nur lokal)
 local _, ns = ...
 local L = ns.L
 
@@ -226,7 +227,36 @@ local function Chains(zone, me)
         if a.lvl ~= b.lvl then return a.lvl < b.lvl end
         return a.ids[1] < b.ids[1]
     end)
-    return out
+    -- dieselbe Quest steht in einem Gebiet nur einmal: in der ersten Kette, in der sie vorkommt
+    local seen, unique = {}, {}
+    for _, c in ipairs(out) do
+        local ids = {}
+        for _, id in ipairs(c.ids) do
+            if not seen[id] then seen[id] = true; ids[#ids + 1] = id end
+        end
+        if #ids > 0 then c.ids = ids; unique[#unique + 1] = c end
+    end
+    return unique
+end
+
+-- Gemerkte Ketten, die es unter ihrem alten Schlüssel nicht mehr gibt (Gebiet berichtigt, Doppeltes entfernt), neu zuordnen
+function B.FixPins()
+    local mine = Mine()
+    local keys, home = {}, {}
+    for _, z in ipairs(Data().zones) do
+        for _, c in ipairs(z[3]) do
+            local key = z[1] .. ":" .. c[4][1]
+            keys[key] = true
+            for _, id in ipairs(c[4]) do home[id] = home[id] or key end
+        end
+    end
+    local old = {}
+    for key in pairs(mine.pinC) do if not keys[key] then old[#old + 1] = key end end
+    for _, key in ipairs(old) do
+        local new = home[tonumber(tostring(key):match(":(%d+)$") or "") or 0]
+        mine.pinC[key] = nil
+        if new then mine.pinC[new] = true end
+    end
 end
 
 -- Alle Gebiete mit mindestens einer Kette für mich, nach dem Namen
@@ -424,6 +454,79 @@ function B.State(id, me)
     return B.Available(id, me) and "open" or "wait"
 end
 
+-- Kleinschreibung auch für Umlaute, Akzente und Kyrillisch (string.lower kennt nur A–Z)
+local function Add32(lead) return function(c) return lead .. string.char(c:byte() + 32) end end
+function B.Lower(s)
+    s = tostring(s or ""):lower()
+    s = s:gsub("\195([\128-\150\152-\158])", Add32("\195"))
+    s = s:gsub("\208([\144-\159])", Add32("\208"))
+    s = s:gsub("\208([\160-\175])", function(c) return "\209" .. string.char(c:byte() - 32) end)
+    return (s:gsub("\208\129", "\209\145"))
+end
+
+-- Suche über alle Gebiete: Questname, Questgeber oder Dungeon; jedes Wort muss vorkommen.
+-- Fragt das Spiel nicht nach Namen (das wären tausende Anfragen).
+B.MAX_HITS = 80
+function B.Search(text, me)
+    local words = {}
+    for w in B.Lower(text):gmatch("%S+") do words[#words + 1] = w end
+    local first, rest, seen = {}, {}, {}
+    if #words == 0 then return first end
+    local function all(hay)
+        for _, w in ipairs(words) do if not hay:find(w, 1, true) then return false end end
+        return true
+    end
+    local names = type(ns.QuestNames) == "table" and ns.QuestNames.q
+    for _, z in ipairs(B.Zones(me)) do
+        for _, c in ipairs(z.chains) do
+            for _, id in ipairs(c.ids) do
+                local q = not seen[id] and Data().q[id]
+                if q then
+                    local title = B.Lower((type(names) == "table" and names[id] or "") .. " " .. q[1])
+                    local inName = all(title)
+                    local start = not inName and B.Start(id)
+                    if inName or all(title .. " " .. B.Lower((start and start.name or "") .. " " .. table.concat(B.Dungeons(id), " "))) then
+                        seen[id] = true
+                        local list = inName and first or rest
+                        list[#list + 1] = { t = "quest", id = id, c = c, zone = z.name, hit = true, done = B.Done(id), game = B.GameDone(id), pinned = B.Pinned("quest", id) }
+                    end
+                end
+            end
+        end
+    end
+    for _, it in ipairs(rest) do first[#first + 1] = it end
+    local total = #first
+    for i = total, B.MAX_HITS + 1, -1 do first[i] = nil end
+    return first, total
+end
+
+-- Belohnungen einer Kachel: höchstens max { id, up }, Verbesserungen zuerst; bei Ketten aus den offenen Quests.
+-- upgrade(Gegenstand) -> Treffer oder nil (Dungeons/GuildPrideUpgrades.lua)
+function B.TileItems(it, upgrade, max)
+    local list, seen = {}, {}
+    local function add(id, open)
+        local fixed, choice = B.Items(id)
+        for _, group in ipairs({ choice, fixed }) do
+            for _, item in ipairs(group) do
+                if not seen[item] then
+                    seen[item] = true
+                    list[#list + 1] = { id = item, n = #list, up = open and upgrade and upgrade(item) or nil }
+                end
+            end
+        end
+    end
+    if it.t == "quest" then add(it.id, not it.done)
+    elseif it.t == "chain" then
+        for _, id in ipairs(it.c.ids) do if not B.Done(id) then add(id, true) end end
+    end
+    table.sort(list, function(a, b)
+        if (a.up ~= nil) ~= (b.up ~= nil) then return a.up ~= nil end
+        return a.n < b.n
+    end)
+    for i = #list, (max or 4) + 1, -1 do list[i] = nil end
+    return list
+end
+
 -- Merken einer Kachel umschalten (einzelne Quest: war ihre Kette gemerkt, gilt das als gemerkt)
 function B.TogglePinTile(it)
     if it.t == "chain" then B.TogglePin("chain", it.c.key)
@@ -508,10 +611,55 @@ function B.FactionName(id)
     return L["Ruf"] .. " " .. tostring(id)
 end
 
+-- Questgeber, die du selbst gesehen hast (nur Quests, deren Ort die Daten nicht kennen)
+local function Learned()
+    if type(GuildPrideDB) ~= "table" then return {} end
+    if type(GuildPrideDB.questLearned) ~= "table" then GuildPrideDB.questLearned = {} end
+    return GuildPrideDB.questLearned
+end
+local indexFor   -- Daten, zu denen der Karten-Index gehört (nil = neu bauen)
+
+-- guid: wer die Quest anbietet; here: { map, x, y (0…1) }. true, wenn etwas Neues gemerkt wurde
+function B.LearnStart(id, name, guid, here)
+    local q = Data().q[id]
+    if not q or q.si or (q.s and q.s[2] and q.s[2] > 0) then return false end
+    if type(name) ~= "string" or name == "" or type(guid) ~= "string" then return false end
+    if type(here) ~= "table" or not (here.map and here.x and here.y) then return false end
+    local kind = guid:match("^(%a+)%-")
+    if kind ~= "Creature" and kind ~= "GameObject" and kind ~= "Vehicle" then return false end
+    local npc = tonumber((select(6, strsplit("-", guid)))) or 0
+    Learned()[id] = { name, here.map, math.floor(here.x * 1000 + 0.5) / 10, math.floor(here.y * 1000 + 0.5) / 10, npc, kind == "GameObject" and "o" or nil }
+    indexFor = nil
+    return true
+end
+
+-- Beim Anzeigen einer Quest merken, wer sie wo vergibt
+do
+    local f = CreateFrame("Frame")
+    ns.RegisterEvents(f, "QUEST_DETAIL", "PLAYER_LOGIN")
+    f:SetScript("OnEvent", function(_, event)
+        if event == "PLAYER_LOGIN" then ns.Try(B.FixPins); return end
+        ns.Try(function()
+            local id = GetQuestID and GetQuestID()
+            local q = type(id) == "number" and Data().q[id]
+            if not q or (q.s and q.s[2] and q.s[2] > 0) then return end
+            local unit = UnitExists and UnitExists("questnpc") and "questnpc" or "npc"
+            local name, guid = UnitName(unit), UnitGUID(unit)
+            if ns.IsSecret(name) or ns.IsSecret(guid) then return end
+            local R = ns.LevelRoute
+            B.LearnStart(id, name, guid, R and R.Here and R.Here())
+        end)
+    end)
+end
+
 -- Start der Quest: { name, map, x, y, object } oder nil
 function B.Start(id)
     local q = Data().q[id]
     local s = q and q.s
+    if q and not (s and s[2] and s[2] > 0) then
+        local own = Learned()[id]
+        if type(own) == "table" then s = own end
+    end
     if type(s) ~= "table" then return nil end
     -- Name in der Sprache des Clients, wenn bekannt; sonst der englische aus den Daten
     local names, name = ns.QuestNames, s[1]
@@ -523,9 +671,23 @@ function B.Start(id)
     return { name = name, map = s[2] and s[2] > 0 and s[2] or nil, x = s[3], y = s[4], id = s[5], object = s[6] == "o" }
 end
 
+function B.MapName(map)
+    local info = map and C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map)
+    return type(info) == "table" and type(info.name) == "string" and info.name ~= "" and info.name or nil
+end
+
+-- Gegenstand, mit dem die Quest beginnt (wenn sie keinen Questgeber hat)
+function B.StartItem(id)
+    local q = Data().q[id]
+    return q and q.si or nil
+end
+
 function B.StartText(id)
     local s = B.Start(id)
-    if not s then return nil end
+    if not s then
+        local item = B.StartItem(id)
+        return item and (L["Gegenstand %s"]):format((B.ItemText(item))) or nil
+    end
     if not s.map then return s.name end
     local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(s.map)
     local zone = type(info) == "table" and type(info.name) == "string" and info.name or "?"
@@ -599,7 +761,7 @@ end
 -- Questgeber auf der Karte
 ---------------------------------------------------------------------
 -- Index: Karte -> Geber ("npc:123" / "obj:45") -> { name, x, y, quests }; dazu Vorgänger je Quest (aus den Ketten)
-local giverIndex, prevOf, indexFor
+local giverIndex, prevOf
 local function BuildIndex()
     giverIndex, prevOf = {}, {}
     local D = Data()
@@ -614,8 +776,10 @@ local function BuildIndex()
             end
         end
     end
+    local own = Learned()
     for id, q in pairs(D.q) do
         local s = q.s
+        if not (s and s[2] and s[2] > 0) then s = own[id] or s end
         if type(s) == "table" and s[2] and s[2] > 0 and s[3] and s[4] then
             local m = giverIndex[s[2]]
             if not m then m = {}; giverIndex[s[2]] = m end

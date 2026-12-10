@@ -1,5 +1,23 @@
 # GuildPride Changelog
 
+## 2.60.2
+
+**Deutsch**
+- Verbessert: **Quests stehen im passenden Gebiet**: Knapp 4.000 Quests mit Questgeber und Gebiet abgeglichen, 14 Ketten berichtigt (zum Beispiel Stadtquests aus Sturmwind und Unterstadt). Vergibt ein Questgeber in einem anderen Gebiet die Quest, steht es auf der Kachel
+- Neu: **Suche im Questbuch** nach Questname, Questgeber oder Dungeon, über alle Gebiete
+- Neu: **Belohnungen auf der Kachel**: Symbole der Gegenstände, ein Pfeil zeigt Verbesserungen für dich
+- Neu: Das Questbuch öffnet sich im **Gebiet, in dem du stehst** (`/gp todo` zeigt weiter deine Liste)
+- Verbessert: Über 100 fehlende **Questgeber** ergänzt; Quests, die mit einem Gegenstand beginnen, nennen ihn. Unbekannte Questgeber merkt sich das Addon auf deinem PC, sobald du ihre Quest ansiehst
+- Behoben: Doppelte Quests in einem Gebiet, Texte auf den Kacheln, Startquest der Zwergen- und Menschen-Krieger
+
+**English**
+- Improved: **quests are in the right zone**: almost 4,000 quests checked against quest giver and zone, 14 chains corrected (for example city quests from Stormwind and Undercity). If the quest giver stands in another zone, the tile says so
+- New: **quest book search** by quest name, quest giver or dungeon, across all zones
+- New: **rewards on the tile**: item icons, an arrow marks upgrades for you
+- New: the quest book opens in the **zone you are in** (`/gp todo` still shows your list)
+- Improved: over 100 missing **quest givers** added; quests that start from an item name it. Unknown quest givers are remembered on your PC once you look at their quest
+- Fixed: duplicate quests within a zone, texts on the tiles, starting quest of dwarf and human warriors
+
 ## 2.60.1
 
 **Deutsch**

@@ -217,6 +217,7 @@ function U.Context()
 end
 
 local cache, dirty = nil, true
+local single, tries = {}, {}   -- Gegenstand -> Treffer oder false; wie oft vergeblich gefragt
 U.onChange = nil   -- function(): Dungeon-Fenster neu zeichnen (GuildPrideDungeonUI.lua)
 
 -- Ergebnis (zwischengespeichert, bis sich Ausrüstung, Stufe oder Taschen ändern); ready = false ohne Scales
@@ -234,10 +235,27 @@ end
 
 function U.Invalidate()
     dirty = true
+    single, tries = {}, {}
     if U.onChange then ns.Debounce("upgradesChanged", 1, function() ns.Try(U.onChange) end) end
 end
 
 function U.Hit(id) return U.Wanted() and U.Result().byItem[id] or nil end
+-- Ein beliebiger Gegenstand (z. B. Questbelohnung): Treffer oder nil. Lädt ihn das Spiel noch, später noch einmal fragen.
+function U.Item(id)
+    if not U.Wanted() then return nil end
+    if single[id] ~= nil then return single[id] or nil end
+    local ctx = U.Context()
+    if not ctx then return nil end
+    local out = { pending = 0, requested = 0 }
+    local hit = Judge(id, ctx, ctx.level, math.max(U.MIN_PCT, tonumber(ctx.minPct) or 0), out)
+    if out.pending > 0 then
+        tries[id] = (tries[id] or 0) + 1
+        if tries[id] >= 4 then single[id] = false end
+        return nil
+    end
+    single[id] = hit or false
+    return hit or nil
+end
 function U.BossCount(key, n)
     if not U.Wanted() then return 0 end
     return U.Result().byBoss[tostring(key) .. ":" .. tostring(n)] or 0

@@ -460,6 +460,15 @@ guard("Questbuch: Kacheln zeigen, Tooltip, Kette öffnen, Haken, Zettel", functi
     Run(tiles[1].hit, "OnClick")
     if not was and not B.Done(chain.ids[1]) then error("Haken wirkt nicht", 0) end
     Run(tiles[1].hit, "OnClick")
+    B.SetSearch("die")
+    tiles = Tiles()
+    if #tiles == 0 or not tiles[1].item.hit then error("Suche zeigt nichts", 0) end
+    for _, t in ipairs(tiles) do
+        Run(t, "OnEnter")
+        for _, b in ipairs(t.icons) do Run(b, "OnEnter"); Run(b, "OnLeave") end
+    end
+    B.SetSearch("gibtesnicht")
+    if #Tiles() ~= 0 then error("Treffer ohne Grund", 0) end
     B.ShowView("overview"); B.ShowView("todo")
 end)
 call("Travel.Toggle", true, "storm"); call("Travel.Toggle"); call("Travel.OpenToMap", 1436, 0.5, 0.5, "Test"); call("Travel.Toggle", false)

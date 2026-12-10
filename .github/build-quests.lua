@@ -141,6 +141,12 @@ for _, zf in ipairs(zones) do
             local ch = chains[k]
             local list = {}
             collect(ch, list, {}, 0)
+            -- Fehler in der Quelle: die Zwergen-Krieger bekommen in Dun Morogh „Simple Rune“, nicht den Brief der Menschen
+            if zf == "DunMorogh" then for i, id in ipairs(list) do if id == 3100 then
+                list[i], qtags[3106], qtags[3100] = 3106, qtags[3100], nil
+                quests[3106] = quests[3106] or { level = 1, requiredLevel = 1 }
+                quests[3106].name = quests[3106].name or "Simple Rune"
+            end end end
             if #list > 0 then
                 local lvl = ch.prerequisites and ch.prerequisites.type == "level" and ch.prerequisites.level or 1
                 local nameId = ch.name and ch.name.type == "quest" and ch.name.id or list[1]
@@ -164,6 +170,7 @@ local function exists(id)
     return available[id] ~= nil
 end
 local dropped = 0
+local polGiver, polFields = function() end, function() end   -- (Quest, Karte) -> Geber; Quest -> Felder aus Polestar
 local classic = dofile(".github/quest-classic.lua")   -- alte Quests der Gebiete ohne BtWQuests-Datei
 -- Bitmaske -> "A/B" (nil = keine oder alle)
 local function maskTag(mask, names)
@@ -195,6 +202,33 @@ if arg[3] then
     local po = lines(arg[3] .. "/Objects.lua")
     local byMap = {}
     for _, z in ipairs(zoneList) do if z.map then byMap[z.map] = z end end
+    local fieldCache = {}
+    polFields = function(id)
+        if fieldCache[id] == nil then fieldCache[id] = pq[id] and split(pq[id]) or false end
+        return fieldCache[id] or nil
+    end
+    -- Geber: Nummer eines NPCs, negativ = Objekt (Aushang), „{1,2“ = mehrere; der erste mit Ort auf der gewünschten Karte zählt
+    polGiver = function(id, map)
+        local f, best = polFields(id), nil
+        for num in (f and f[7] or ""):gmatch("-?%d+") do
+            local npc = tonumber(num)
+            local rec = npc < 0 and po[-npc] or pn[npc]
+            if rec and not (best and best.map == map) then
+                local nf = split(rec)
+                local i, e = 2, { id = math.abs(npc), name = unesc(nf[1]), map = 0, x = 0, y = 0, obj = npc < 0 }
+                while nf[i] do
+                    local m, cnt = tonumber(nf[i]), tonumber(nf[i + 2]) or 0
+                    if m and m > 0 and cnt > 0 and (m == map or e.map == 0) then
+                        e.map, e.x, e.y = m, tonumber(nf[i + 3]) or 0, tonumber(nf[i + 4]) or 0
+                        if m == map then break end
+                    end
+                    i = i + 3 + cnt * 3
+                end
+                if not best or (best.map == 0 and e.map > 0) or e.map == map then best = e end
+            end
+        end
+        return best
+    end
     local ids = {}
     for id in pairs(pq) do if (id >= 86500 or classic[id]) and not qUsed[id] and exists(id) then ids[#ids + 1] = id end end
     table.sort(ids)
@@ -353,6 +387,123 @@ for i = #zoneList, 1, -1 do
     end
     if #z.chains == 0 then table.remove(zoneList, i) end
 end
+local function pickLocation(src, wantMap)
+    local locs = src.locations
+    if not locs then
+        local rec = (src.type == "npc" and npcs or objects)[src.id]
+        locs = rec and rec.locations
+    end
+    if not locs then return nil end
+    local best
+    local maps = {}
+    for m in pairs(locs) do maps[#maps + 1] = m end
+    table.sort(maps)
+    for _, m in ipairs(maps) do
+        if m == wantMap or (not best and not locs[wantMap]) then
+            local l = locs[m][1]
+            if l and l.x and l.y then best = { m, l.x, l.y } end
+            if m == wantMap then break end
+        end
+    end
+    return best
+end
+
+
+-- Fraktion aus Polestar, wo BtWQuests keine kennt
+local sided = 0
+local function side(id)
+    local f = polFields(id)
+    local fac, rm = f and tonumber(f[6]), f and tonumber(f[4])
+    if fac == 1 or (not fac and rm == 77) then return "A" elseif fac == 2 or (not fac and rm == 178) then return "H" end
+end
+for id in pairs(qUsed) do
+    local x = extra[id]
+    local tag = x and x.tag or qtags[id]
+    local want = not x and side(id)
+    if want and not ("+" .. (tag or "") .. "+"):find("+[AH]%+") then
+        qtags[id] = want .. (tag and ("+" .. tag) or "")
+        sided = sided + 1
+    end
+end
+
+-- Start je Quest: BtWQuests, sonst Polestar -> { name, map, x, y, id, obj }
+local function startOf(id)
+    local x = extra[id]
+    if x then return x.npc end
+    local out
+    local src = quests[id] and quests[id].source
+    if type(src) == "table" and (src.type == "npc" or src.type == "object") and src.id then
+        local rec = (src.type == "npc" and npcs or objects)[src.id]
+        local loc = pickLocation(src, qMap[id])
+        out = { name = rec and rec.name or "?", map = loc and loc[1] or 0, x = loc and loc[2] * 100 or 0, y = loc and loc[3] * 100 or 0,
+            id = src.id, obj = src.type == "object" }
+    end
+    if not out or out.map == 0 then out = polGiver(id, qMap[id]) or out end
+    return out
+end
+
+-- Steht jede Kette im richtigen Gebiet? Zwei Angaben je Quest: Karte des Questgebers und Gebiet laut Polestar.
+-- Passt eine davon zum Gebiet der Kette, zählt die Quest dafür; umgezogen wird nur, wenn mehr als die Hälfte der Quests
+-- einer Kette klar in dasselbe andere Gebiet gehört. Einzelne Schritte einer Kette bleiben bei ihrer Kette.
+do
+    local byMap, moves = {}, {}
+    for _, z in ipairs(zoneList) do if z.map then byMap[z.map] = z end end
+    for _, z in ipairs(zoneList) do
+        for k = #z.chains, 1, -1 do
+            local ch, votes = z.chains[k], {}
+            for _, id in ipairs(ch.q) do
+                local s, f = startOf(id), polFields(id)
+                local a, b = s and byMap[s.map], f and byMap[tonumber(f[13]) or 0]
+                local home = (a == z or b == z) and z or a or b
+                if home then votes[home] = (votes[home] or 0) + 1 end
+            end
+            for home, n in pairs(votes) do
+                if home ~= z and n * 2 > #ch.q then moves[#moves + 1] = { ch, z, home }; table.remove(z.chains, k) end
+            end
+        end
+    end
+    for _, m in ipairs(moves) do
+        table.insert(m[3].chains, m[1])
+        io.stderr:write(("Gebiet berichtigt: Kette %d (%s) %s -> %s\n"):format(m[1].name, quests[m[1].name] and quests[m[1].name].name or "", m[2].file, m[3].file))
+    end
+end
+
+-- Doppelte Ketten: steht jede Quest einer Kette auch in einer anderen, fällt die kleinere weg. Hängen die Quests der großen
+-- laut Polestar gar nicht voneinander ab (keine Vorquest), fällt stattdessen die große weg, wenn alle auch einzeln da sind.
+do
+    local all = {}
+    for _, z in ipairs(zoneList) do for _, ch in ipairs(z.chains) do all[#all + 1] = { z = z, ch = ch } end end
+    local function has(ch, id) for _, x in ipairs(ch.q) do if x == id then return true end end return false end
+    local function inside(a, b)
+        if b.fac and a.fac ~= b.fac then return false end
+        for _, id in ipairs(a.q) do if not has(b, id) then return false end end
+        return true
+    end
+    local function loose(ch)   -- nur unabhängige Quests, jede auch als eigene Kachel
+        if #ch.q < 2 then return false end
+        for _, id in ipairs(ch.q) do
+            local f, single = polFields(id), false
+            if not f or (f[10] or "") ~= "" or (f[17] or "") ~= "" then return false end
+            for _, o in ipairs(all) do if #o.ch.q == 1 and o.ch.q[1] == id then single = true end end
+            if not single then return false end
+        end
+        return true
+    end
+    for _, o in ipairs(all) do o.gone = loose(o.ch) end
+    for i, a in ipairs(all) do
+        for j, b in ipairs(all) do
+            if i ~= j and not a.gone and not b.gone and inside(a.ch, b.ch) and (#a.ch.q < #b.ch.q or i > j or not inside(b.ch, a.ch)) then a.gone = true end
+        end
+    end
+    for _, o in ipairs(all) do
+        if o.gone then
+            for k = #o.z.chains, 1, -1 do if o.z.chains[k] == o.ch then table.remove(o.z.chains, k) end end
+            io.stderr:write(("Doppelt, entfernt: Kette %d in %s\n"):format(o.ch.name, o.z.file))
+        end
+    end
+    for i = #zoneList, 1, -1 do if #zoneList[i].chains == 0 then table.remove(zoneList, i) end end
+end
+io.stderr:write("Fraktion ergänzt: " .. sided .. "\n")
 io.stderr:write("Nicht in Forever belegt, ausgelassen: " .. dropped .. "\n")
 
 local function esc(s) return (tostring(s):gsub("\\", "\\\\"):gsub('"', '\\"')) end
@@ -392,33 +543,30 @@ local function pool(kind, minLevel, amounts)
     return idx
 end
 
-local function pickLocation(src, wantMap)
-    local locs = src.locations
-    if not locs then
-        local rec = (src.type == "npc" and npcs or objects)[src.id]
-        locs = rec and rec.locations
-    end
-    if not locs then return nil end
-    local best
-    local maps = {}
-    for m in pairs(locs) do maps[#maps + 1] = m end
-    table.sort(maps)
-    for _, m in ipairs(maps) do
-        if m == wantMap or (not best and not locs[wantMap]) then
-            local l = locs[m][1]
-            if l and l.x and l.y then best = { m, l.x, l.y } end
-            if m == wantMap then break end
-        end
-    end
-    return best
-end
-
 -- Wowhead (Forever): .github/quest-wowhead.lua = { [Quest] = { lv, req, xp, g, rep = { Fraktion, Wert, … }, it = { Gegenstände }, ch = { zur Wahl }, name } }
 -- Stufe, nötige Stufe und Gegenstände kommen von dort, wenn vorhanden; Positionen und Stufen-Reihen von BtWQuests.
 local wh = {}
 do
     local f = io.open(".github/quest-wowhead.lua", "rb")
     if f then f:close(); wh = dofile(".github/quest-wowhead.lua") end
+end
+-- Ausrüstung als Belohnung aus Polestar_ItemDB (nur Nummern), wo Wowhead nichts hat
+if arg[4] then
+    local f = io.open(arg[4] .. "/Polestar_ItemDB/Forever.lua", "rb")
+    if f then
+        for line in f:lines() do
+            local id, ch, it = line:match('^%[(%d+)%]="[%d %-]+|([%d,]*)|([%d,]*)|')
+            id = tonumber(id)
+            local w = id and wh[id]
+            if id and not (w and (w.it or w.ch)) then
+                w = w or {}
+                wh[id] = w
+                local function nums(t) local o = {} for n in t:gmatch("%d+") do o[#o + 1] = tonumber(n) end return #o > 0 and o or nil end
+                w.it, w.ch = nums(it), nums(ch)
+            end
+        end
+        f:close()
+    end
 end
 local diff = { level = 0, req = 0, items = 0 }
 local qLines = {}
@@ -448,18 +596,14 @@ for _, id in ipairs(ids) do
     if id >= 80000 then parts[#parts + 1] = "fv = 1" end   -- neu in WoW Forever
     if x and x.pre then parts[#parts + 1] = "p = { " .. table.concat(x.pre, ",") .. " }" end
     if x and x.preAll then parts[#parts + 1] = "pa = { " .. table.concat(x.preAll, ",") .. " }" end
-    if x and x.npc then
-        parts[#parts + 1] = string.format('s = { "%s", %d, %.1f, %.1f, %d%s }', esc(x.npc.name), x.npc.map, x.npc.x, x.npc.y, x.npc.id, x.npc.obj and ', "o"' or "")
-        usedNpc[x.npc.obj and "object" or "npc"][x.npc.id] = true
-    end
-    local src = q.source
-    if type(src) == "table" and (src.type == "npc" or src.type == "object") and src.id then
-        local rec = (src.type == "npc" and npcs or objects)[src.id]
-        local loc = pickLocation(src, qMap[id])
-        local nm = rec and rec.name and esc(rec.name) or "?"
-        parts[#parts + 1] = string.format('s = { "%s", %d, %.1f, %.1f, %d%s }', nm, loc and loc[1] or 0,
-            loc and loc[2] * 100 or 0, loc and loc[3] * 100 or 0, src.id, src.type == "object" and ', "o"' or "")
-        usedNpc[src.type][src.id] = true
+    local st = startOf(id)
+    if st then
+        parts[#parts + 1] = string.format('s = { "%s", %d, %.1f, %.1f, %d%s }', esc(st.name), st.map, st.x, st.y, st.id, st.obj and ', "o"' or "")
+        usedNpc[st.obj and "object" or "npc"][st.id] = true
+    else   -- kein Questgeber: Gegenstand, der die Quest startet
+        local f = polFields(id)
+        local item = f and tonumber(f[9])
+        if item and item > 0 then parts[#parts + 1] = "si = " .. item end
     end
     for _, r in ipairs(q.rewards or {}) do
         if r.type == "experience" and r.amounts and r.minLevel then
@@ -479,7 +623,7 @@ for _, id in ipairs(ids) do
 end
 
 out[#out + 1] = "-- q[Questnummer] = { englischer Name, Level, nötiges Level, [Einschränkung A/H/rVolk/cKLASSE], s = { Start-NPC, Karte, x, y [, \"o\" = Objekt] },"
-out[#out + 1] = "--   p = Vorquests (eine davon), pa = Vorquests (alle),"
+out[#out + 1] = "--   si = Gegenstand, der die Quest startet (ohne Questgeber), p = Vorquests (eine davon), pa = Vorquests (alle),"
 out[#out + 1] = "--   xp = Nr. in xpPool, g = Nr. in goldPool (beide: \"ab Stufe,Wert für diese Stufe,Wert für die nächste …\"), rep = { Fraktion, Wert, … } }"
 io.stderr:write(string.format("Wowhead: %d Stufen, %d nötige Stufen abweichend; %d Quests mit Gegenständen\n", diff.level, diff.req, diff.items))
 out[#out + 1] = "q = {"
