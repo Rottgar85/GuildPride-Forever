@@ -211,6 +211,12 @@ local filterClass, filterSlot, only
 local upgrades = false
 local UPGRADE_ROW = { upgrades = true }
 local function Upg() local U = ns.Upgrades; return U and U.Wanted() and U or nil end
+-- Knopf „Reisezeit dorthin“: Rechner an, Stufe passt, Eingang belegt
+local function TravelOK(d)
+    local T = ns.Travel
+    if not (d and T and T.Wanted and T.HasEntrance and T.OpenToDungeon) then return false end
+    return T.Wanted() and T.HasEntrance(d.key) and (not ns.TierAllows or ns.TierAllows("solo"))
+end
 local hitList
 local lastHere
 local dungeonList, bossList, lootList, mapView
@@ -334,6 +340,7 @@ local function Show()
     if not selected then return end
     FilterLabels()
     local hits = Filtering()
+    page.travel:SetShown(not hits and not upgrades and TravelOK(selected))
     hitList:SetShown(hits)
     page.lootTab:SetShown(not hits)
     page.mapTab:SetShown(not hits)
@@ -439,6 +446,21 @@ page.lootTab = Button(page, L["Beute"], 70, function() view = "loot"; Show() end
 page.lootTab:SetPoint("RIGHT", page.mapTab, "LEFT", -4, 0)
 page.questTab = Button(page, L["Quests"], 70, function() view = "quests"; Show() end)
 page.questTab:SetPoint("RIGHT", page.lootTab, "LEFT", -4, 0)
+
+-- Reisezeit zum Eingang (Travel/GuildPrideTravelTime.lua; Eingänge mit Quellen in Travel/GuildPrideDungeonEntrances.lua)
+page.travel = Button(page, L["Reisezeit dorthin"], 130, function()
+    if selected and ns.Travel and ns.Travel.OpenToDungeon then ns.Travel.OpenToDungeon(selected.key) end
+end)
+page.travel:SetHeight(17)
+page.travel:SetPoint("TOPRIGHT", -2, -27)
+page.travel:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:SetText(L["Reisezeit dorthin"], 1, 1, 1)
+    GameTooltip:AddLine(L["Schnellster Weg zum Eingang: Flug, Schiff, Ruhestein oder zu Fuß (geschätzt)."], 0.8, 0.8, 0.8, true)
+    GameTooltip:Show()
+end)
+page.travel:SetScript("OnLeave", function() GameTooltip:Hide() end)
+page.travel:Hide()
 
 bossList = List(page, 170, 18, 22, function(r, e)
     r.text:SetText(e.label)

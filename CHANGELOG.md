@@ -1,5 +1,33 @@
 # GuildPride Changelog
 
+## 2.60.0-beta2
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Selbsttest** (`/gp selbsttest`): prüft im Spiel, ob der Client liefert, was GuildPride braucht (Gegenstandsklassen, Taschen und Bank, Wochenreset, Ruhestein, Karte, Flugkarte, Gruppe und Talente, Addon-Kanäle, Dungeon-Eingänge, Datengröße). Ergebnis zum Kopieren mit OK, FEHLT oder UNSICHER je Punkt. Es wird nichts gesendet und nichts verändert. **Bitte nach dem Update einmal ausführen und das Ergebnis schicken**
+- Neu: **Leistungs-Monitor** (`/gp leistung`): zeigt die teuersten Rechnungen (zuletzt, am längsten, Anzahl) und die geschätzte Größe der gespeicherten Daten. Einmaliger Hinweis im Chat, wenn eine Rechnung über 50 ms braucht (abschaltbar unter Einstellungen › Allgemein)
+- Neu: **Handwerksanfrage an den ganzen Server** (ab Werk **aus**, unter Handwerk einschaltbar): „Wer kann das?“ fragt zuerst die Gilde und nach 20 Sekunden ohne Antwort alle GuildPride-Spieler des Servers. Antworten stehen als „vom Server“ im Handwerk-Fenster, ein Klick flüstert an. Fremde sehen nur Charaktername, Rezept und einen kurzen Wunsch (`/gp wunschtext`), nie Gilde oder Twinks. Gold und Material bewegt GuildPride nie
+- Neu: **Einrichtung nach Spielstil** (`/gp profil`, Einstellungen „Spielstil …“, Tour): Leveler, Handwerker, Raider, Gildenleitung. Eine Vorschau zeigt genau, was ein- und ausgeschaltet wird; alles lässt sich rückgängig machen
+- Neu: **Gilden-Dashboard** auf der Übersicht: Mitglieder online, nächstes Event mit offenen Antworten und Wochenziel-Fortschritt; jede Kachel öffnet per Klick die passende Seite
+- Neu: **Dungeon-Eingänge** im Reisezeit-Rechner (`/gp reise onyxia`) und Knopf „Reisezeit dorthin“ im Dungeon-Reiter. Koordinaten aus belegten Quellen; bei der Schwarzfelsspitze wird der schnellere Eingang gewählt
+- Neu: **Ruf-Planer** (`/gp ruf`): jede Fraktion mit Stufe, Fortschritt und Rest bis zur nächsten Stufe, dazu offene Quests mit Ruf für die Fraktion. Bis zu 8 Fraktionen lassen sich verfolgen und erscheinen im Tagesplaner
+- Neu: **Raid-Anwesenheit** (`/gp anwesenheit`, nur Offiziere): Rangliste je Mitglied mit Quote, Pünktlichkeit, Absagen und Abmeldungen, Filter „Nur Raids“ und Monat, Export als Text. Bleibt auf deinem PC, abschaltbar unter Einstellungen › Gilde
+- Verbessert: Der Dungeon-Check erkennt **Essen und Trinken** jetzt auch ohne passende Gegenstands-Unterklasse, über den Nutzungstext im Tooltip oder den Namen
+- Die neuen Texte der Versionen 2.60 sind auch auf **Französisch, Spanisch und Russisch** übersetzt; bitte von Muttersprachlern gegenlesen lassen
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **self test** (`/gp selbsttest`): checks in the game whether the client provides what GuildPride needs (item classes, bags and bank, weekly reset, hearthstone, map, flight map, group and talents, addon channels, dungeon entrances, data size). Copyable result with OK, MISSING or UNSURE per check. Nothing is sent or changed. **Please run it once after updating and send the result**
+- New: **performance monitor** (`/gp leistung`): shows the most expensive calculations (last, longest, count) and the estimated size of the saved data. One-time chat notice when a calculation takes over 50 ms (can be turned off under Settings › General)
+- New: **crafting request to the whole server** (**off** by default, can be turned on under Crafting): "Who can make this?" asks the guild first and, after 20 seconds without an answer, all GuildPride players on the server. Answers show up as "from the server" in the crafting window, a click whispers. Strangers only see character name, recipe and a short wish (`/gp wunschtext`), never guild or alts. GuildPride never moves gold or materials
+- New: **setup by play style** (`/gp profil`, settings "Play style …", tour): leveler, crafter, raider, guild leadership. A preview shows exactly what gets turned on and off; everything can be undone
+- New: **guild dashboard** on the overview: members online, next event with open replies and weekly goal progress; each tile opens the matching page on click
+- New: **dungeon entrances** in the travel time calculator (`/gp reise onyxia`) and a "Travel time there" button on the Dungeons tab. Coordinates from verified sources; for Blackrock Mountain the faster entrance is picked
+- New: **reputation planner** (`/gp ruf`): every faction with standing, progress and amount left to the next level, plus open quests that give reputation with the faction. Up to 8 factions can be tracked and appear in the day planner
+- New: **raid attendance** (`/gp anwesenheit`, officers only): ranking per member with attendance rate, punctuality, declines and absences, filters "Raids only" and month, export as text. Stays on your PC, can be turned off under Settings › Guild
+- Improved: the dungeon check now recognises **food and drink** even without the matching item subclass, via the tooltip use text or the name
+- The new texts of version 2.60 are also translated into **French, Spanish and Russian**; please have native speakers proofread them
+
 ## 2.60.0-beta1
 
 **Deutsch**

@@ -86,6 +86,7 @@ local options = {
     { key = "usageShare",    label = L["Dem Entwickler mitteilen, welche Funktionen ich benutze (nur Zähler, keine Inhalte)"],
       changed = function() if ns.Usage then ns.Usage.Changed() end end },
     { key = "errorShare",    label = L["GuildPride-Fehler automatisch an den Entwickler senden (Fehlertext, Versionen, Sprache, Umstände)"] },
+    { key = "perfWarn",      label = L["Leistung: einmal im Chat warnen, wenn GuildPride über 50 ms am Stück rechnet oder sehr viel speichert (/gp leistung)"] },
     { key = "testFeatures",  label = L["Tester: neue Funktionen vor allen anderen sehen (meldet dem Entwickler, dass du mittestest)"],
       show = function() return type(GuildPrideDB) == "table" and GuildPrideDB.testerId ~= nil end,
       changed = function() if ns.Tester then ns.Tester.SwitchChanged() end end },
@@ -101,6 +102,8 @@ local options = {
     { key = "bossNotes",     label = L["Boss-Notizen beim Betreten einer Instanz zeigen"] },
     { key = "dayPlanner",    label = L["Tagesplaner: Knopf „Was mache ich heute?“ auf der Übersicht (/gp heute)"],
       changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
+    { key = "guildDashboard", label = L["Gilden-Dashboard: Kacheln oben auf der Übersicht zeigen Wochenziel, Mitglieder online und Events, Klick öffnet die Seite"],
+      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
     { header = L["Gilde"] },
     { key = "shareMilestones", label = L["Eigene Erfolge, Bosse, M+ und Reittiere mit der Gilde teilen"] },
     { key = "weeklyGoals",   label = L["Gilden-Wochenziele: eigene Dungeonläufe und besiegte Bosse der Woche zählen und mit der Gilde teilen"],
@@ -111,6 +114,8 @@ local options = {
       show = function() return not GuildPrideDB or GuildPrideDB.roleCheck ~= false end },
     { key = "yearReview",    label = L["Jahresrückblick der Gilde: Statistik des Jahres (/gp rueckblick, Knopf im Reiter Ziele)"],
       changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
+    { key = "attendanceStats", label = L["Raid-Anwesenheit: Teilnahme, Pünktlichkeit und Absagen je Mitglied und Monat erfassen und auswerten (nur Offiziere, /gp auswertung)"],
+      changed = function() if ns.EventStats and ns.EventStats.Refresh then ns.EventStats.Refresh() end end },
     { key = "raidReady",     label = L["Raid-Bereitschaft: Leitern und Assistenten deiner Gruppe Haltbarkeit, Buff-Food und Tränke melden"] },
     { key = "readyWindow",   label = L["Raid-Bereitschaft öffnen, wenn ich einen Bereitschaftscheck starte"] },
     { key = "cooldownShare", label = L["Abklingzeiten: eigene wichtige Zauber mit der Gilde teilen (nur in einer Gruppe)"] },
@@ -149,6 +154,8 @@ local options = {
     { key = "gatherBar",     label = L["Sammelleiste: eigene Leiste für Kräuterkunde, Bergbau, Kürschnerei und Angeln"],
       changed = function() if ns.ProfBar then ns.ProfBar.Refresh(true) end end },
     { key = "repTrack",      label = L["Ruf: Rufleiste springt zur Fraktion, bei der du gerade Ruf bekommst"] },
+    { key = "repPlanner",    label = L["Ruf-Planer: Stand und Rest bis zur nächsten Stufe, Quests mit Ruf; verfolgte Fraktionen im Tagesplaner (/gp ruf)"],
+      changed = function() if ns.Rep and not ns.Rep.Wanted() and ns.Rep.Window() then ns.Rep.Window():Hide() end end },
     { key = "supplyWarn",    label = L["Vorrat: Hinweis, wenn Reagenzien oder Munition deiner Klasse knapp werden"] },
     { key = "bagWarn",       label = L["Taschen: Hinweis, wenn nur noch wenige Plätze frei sind, mit Vorschlägen"] },
     { key = "dungeonCheck",  label = L["Dungeon-Check: beim Betreten warnen, wenn Reparatur, Taschenplatz, Tränke, Essen oder Reagenzien fehlen (/gp vorrat)"] },
@@ -215,6 +222,10 @@ local options = {
     { key = "craftFish",     label = L["Angel-Leiste, wenn du eine Angel trägst"],
       changed = function() if ns.CraftFish then ns.CraftFish.Update() end end },
     { key = "craftSell",     label = L["Verkaufs-Berater im Tooltip: Händler, Auktionshaus oder behalten"] },
+    { key = "craftAskServer", label = L["Serverweite Handwerksanfrage: auch Fremde mit GuildPride fragen und ihnen antworten (sie sehen nur Charaktername, Rezept und deinen Wunsch – nie Gilde oder Twinks)"],
+      forever = true },
+    { key = "craftAskServerAlways", label = L["… immer gleich auch serverweit fragen (sonst erst, wenn aus der Gilde 20 s niemand antwortet)"],
+      forever = true, show = function() return type(GuildPrideDB) == "table" and GuildPrideDB.craftAskServer == true end },
     { header = L["Auktionshaus"], tier = "max" },
     { key = "ahTab",         label = L["GuildPride-Auktionshaus nutzen (aus = nur Blizzards Auktionshaus)"],
       changed = function() if ns.AH and ns.AH.SetModernUI then ns.AH.SetModernUI(GuildPrideDB.ahTab) end end },
@@ -471,6 +482,12 @@ if ns.SkinButton then ns.SkinButton(view.tierBtn) end
 view.tierBtn:SetSize(140, 22); view.tierBtn:SetPoint("TOPLEFT", 240, -2)
 view.tierBtn:SetText("Max")
 view.tierBtn:SetScript("OnClick", function() if ns.ShowTierChoice then ns.ShowTierChoice() end end)
+-- Profile nach Spielstil (UI/GuildPrideProfiles.lua): Vorschau, dann übernehmen oder zurücknehmen
+view.profileBtn = CreateFrame("Button", nil, settingsPage, "UIPanelButtonTemplate")
+if ns.SkinButton then ns.SkinButton(view.profileBtn) end
+view.profileBtn:SetSize(140, 22); view.profileBtn:SetPoint("LEFT", view.tierBtn, "RIGHT", 6, 0)
+view.profileBtn:SetText(L["Spielstil …"])
+view.profileBtn:SetScript("OnClick", function() if ns.Profiles then ns.Profiles.Confirm() end end)
 end
 
 local blizzBtn = CreateFrame("Button", nil, foot, "UIPanelButtonTemplate")

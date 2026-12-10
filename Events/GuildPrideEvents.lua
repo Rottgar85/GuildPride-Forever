@@ -548,7 +548,10 @@ bEdit:SetPoint("RIGHT", bRoster, "LEFT", -6, 0)
 
 ---------------------------------------------------------------------
 -- Anwesenheit: wer zugesagt hat und wer wirklich in der Gruppe war.
--- Nur lokal gespeichert, je Gilde: ["id:t"] = { title, t, yes, present }
+-- Nur lokal gespeichert, je Gilde: ["id:t"] = { title, t, yes, present, at }
+-- Mit Schalter attendanceStats (Raid-Anwesenheit, Events/GuildPrideEventStats.lua) dazu:
+--   no = Absagen, away = an dem Tag abgemeldet (Abwesenheiten), kind/inst = Dungeon oder Raid,
+--   late = { [Name] = Minuten nach Beginn } für alle, die erst nach der ersten Erfassung da waren
 ---------------------------------------------------------------------
 local function Attendance() return ns.GuildTable("attendance") end
 
@@ -578,7 +581,10 @@ local function RecordAttendance(e, quiet)
         if s.s == "yes" then rec.yes[#rec.yes + 1] = name end
     end
     for name in pairs(GroupNames()) do rec.present[#rec.present + 1] = name end
+    local S = ns.EventStats
+    if S and S.Detail and S.Detail() and S.Enrich then ns.Try(S.Enrich, rec, e) end
     Attendance()[e.id .. ":" .. e.t] = rec
+    if S and S.Prune then ns.Try(S.Prune, Attendance()) end
     if not quiet then ns.Print((L["Anwesenheit für |cffffd100%s|r erfasst (%d da)."]):format(e.title, #rec.present)) end
 end
 
@@ -799,7 +805,13 @@ C_Timer.NewTicker(30, function()
         if rec and now < e.t + 2 * 3600 and IsInGroup() and (e.creator == Me() or CanManage()) and now - (rec.at or 0) >= 600 then
             local known = {}
             for _, n in ipairs(rec.present) do known[n] = true end
-            for n in pairs(GroupNames()) do if not known[n] then rec.present[#rec.present + 1] = n end end
+            for n in pairs(GroupNames()) do
+                if not known[n] then
+                    rec.present[#rec.present + 1] = n
+                    -- Pünktlichkeit (nur Einträge mit late-Liste, d. h. mit Raid-Anwesenheit erfasst)
+                    if type(rec.late) == "table" then rec.late[n] = math.max(0, math.floor((now - e.t) / 60)) end
+                end
+            end
             rec.at = now
         end
         -- Ersteller ohne Gruppe: einmal sagen, dass nichts erfasst wird

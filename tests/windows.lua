@@ -446,15 +446,52 @@ call("Dungeons.Filter", "MAGE", "head"); call("Dungeons.Filter", nil, "trinket")
 call("Dungeons.OpenUpgrades"); call("Upgrades.PrintList"); call("Upgrades.Invalidate"); call("Dungeons.Open", "dm")
 call("RoleCheck.Open"); call("RoleCheck.Refresh"); call("RoleCheck.Toggle"); call("RoleCheck.Open", { name = "Die Todesminen", min = 16, max = 21 })
 call("Review.Open"); call("Review.Open", "all"); call("Review.Open", 2025); call("Review.Refresh"); call("Goals.Presets")
+call("Rep.Open"); call("Rep.Open", 72); call("Rep.Refresh"); call("Rep.Command", "sturm"); call("Rep.Open", nil, false)
+call("Travel.OpenToDungeon", "brd"); call("Travel.OpenToDungeon", "ony"); call("Travel.Toggle", false)
+call("EventStats.Open", "members"); call("EventStats.Refresh"); call("EventStats.Export"); call("EventStats.Open", "overview")
 call("CraftGaps.Open"); call("CraftGaps.Refresh"); ns.IsDev = function() return true end
 call("Tester.Open"); call("Tester.Refresh"); call("DevTest.Open"); call("DevTest.Refresh"); call("ErrorShare.Toggle")
 call("DiagReport")
+-- Profile, Dashboard, serverweite Handwerksanfrage
+call("Profiles.Confirm"); call("Profiles.Confirm", "raider"); call("Profiles.Preview", "leader")
+call("Profiles.Apply", "crafter"); call("Profiles.Undo"); call("Profiles.Confirm", "handwerker")
+guard("Dashboard: Kacheln der Übersicht klickbar, aus wie früher", function()
+    local page = ns.OverviewPage
+    assert(page and page.tiles and page.tiles[3], "Übersicht ohne Kacheln")
+    ns.OpenTab(page); page:Refresh()
+    assert(ns.Dashboard.Info(page.tiles[1]), "Dashboard an: Kachel 1 klickbar")
+    local old = GuildPrideDB.guildDashboard
+    GuildPrideDB.guildDashboard = false
+    page:Refresh()
+    assert(ns.Dashboard.Info(page.tiles[1]) == nil, "aus: nicht klickbar")
+    GuildPrideDB.guildDashboard = old
+    page:Refresh()
+    page.tiles[2].scripts.OnEnter(page.tiles[2]); page.tiles[2].scripts.OnLeave(page.tiles[2])
+    page.tiles[3].scripts.OnMouseUp(page.tiles[3], "LeftButton")
+    page.tiles[1].scripts.OnMouseUp(page.tiles[1], "LeftButton")
+end)
+call("CraftAsk.SelfCheck"); call("CraftAsk.ServerAnswers"); call("CraftAsk.FindServer", "")
+guard("Einführung: Profil-Knöpfe auf der Stufen-Seite", function()
+    ns.ShowIntro(true)
+end)
+guard("Selbsttest und Leistung: nach dem Einloggen sind alle teuren Rechnungen gemessen, Berichte laufen", function()
+    local M = ns.Monitor
+    assert(#M.WatchAll() == 0, "Messung fehlt: " .. table.concat(M.WatchAll(), ", "))
+    for _, w in ipairs(M.WATCH) do assert(M.IsWatched(ns[w[1]][w[2]]), w[1] .. "." .. w[2]) end
+    local text = ns.SelfTest.Report()
+    for _, c in ipairs(ns.SelfTest.checks) do assert(text:find("] " .. c[1] .. " – ", 1, true), "Prüfpunkt fehlt: " .. c[1]) end
+    assert(M.Text():find("GuildPrideDB", 1, true), "Leistungsbericht")
+end)
+call("SelfTest.Open")
 
 for _, cmd in ipairs({ "", "dkp", "bank", "spieler", "hilfe", "zettel", "zettel schreiben", "handwerk", "handwerk mini", "tracker", "fische",
     "buff", "rast", "rares", "wunsch", "wishlist", "board", "abwesenheit", "block", "nachrichten", "willkommen", "diag", "melden",
     "fehler", "version", "sicherung", "bewerbungen", "intro", "neu", "ah", "export", "import", "heute", "aufraeumen", "vorrat",
     "route", "route weiter", "reise", "reise orgrimmar", "upgrades", "upgrades liste",
-    "rollen", "rolle heiler", "rolle auto", "rueckblick", "rueckblick gesamt", "rueckblick 2025" }) do
+    "rollen", "rolle heiler", "rolle auto", "rueckblick", "rueckblick gesamt", "rueckblick 2025",
+    "ruf", "ruf sturm", "anwesenheit", "auswertung",
+    "selbsttest", "selftest", "leistung", "leistung start", "leistung", "leistung stopp",
+    "profil", "profil raider", "profil quatsch", "profil zurueck", "wunschtext", "wunschtext Trinkgeld 1g", "wunschtext aus" }) do
     guard("/gp " .. cmd, function() SlashCmdList.GUILDPRIDE(cmd) end)
 end
 

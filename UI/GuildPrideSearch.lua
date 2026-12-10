@@ -11,17 +11,19 @@ local MAX = 40
 local COMMANDS = {
     { "handwerk", L["Handwerk & Guides"] }, { "tracker", L["Tracker"] }, { "luecken", L["Rezept-Lücken der Gilde"] }, { "fische", L["Wo beißt was?"] }, { "dkp", "DKP" }, { "bank", L["Gildenbank-Verlauf"] },
     { "bereit", L["Raid-Bereitschaft"] }, { "quests", L["Quests der Gilde"] }, { "questbuch", L["Questbuch: Questketten zum Abhaken"] }, { "questkarte", L["Questgeber auf der Karte ein/aus"] }, { "boss", L["Boss-Notizen"] }, { "dungeons", L["Dungeons: Bosse, Beute, Karten"] }, { "dkarte", L["Dungeonkarte"] },
-    { "material", L["Materialliste der Gilde"] }, { "auswertung", L["Event-Auswertung"] }, { "loot", L["Loot-Verlauf"] },
+    { "material", L["Materialliste der Gilde"] }, { "auswertung", L["Event-Auswertung"] }, { "anwesenheit", L["Raid-Anwesenheit je Mitglied und Monat (Offiziere)"] }, { "loot", L["Loot-Verlauf"] },
     { "abklingzeiten", L["Abklingzeiten der Gruppe"] }, { "paten", L["Paten für Neue"] }, { "quiz", L["Gildenquiz"] },
     { "jagd", L["Schnitzeljagd"] }, { "album", L["Gildenalbum"] }, { "nachrichten", L["Messenger"] }, { "rares", L["Rares"] },
     { "zettel", L["Notizzettel"] }, { "brett", L["Schwarzes Brett"] }, { "buff", L["Buff-Food"] }, { "ah", L["Auktionshaus"] },
     { "melden", L["Fehler melden"] }, { "sicherung", L["Datensicherung"] }, { "export", L["Einstellungen sichern"] },
-    { "intro", L["Einführung"] }, { "stufe", L["Stufe wählen: Light, Medium oder Max"] }, { "version", L["Versionen in der Gilde"] },
+    { "intro", L["Einführung"] }, { "stufe", L["Stufe wählen: Light, Medium oder Max"] }, { "profil", L["Profil nach Spielstil: Leveler, Handwerker, Raider, Gildenleitung"] },
+    { "wunschtext", L["Wunsch bei Antworten auf serverweite Handwerksanfragen"] }, { "version", L["Versionen in der Gilde"] },
     { "qol", L["Komfort-Schalter"] }, { "leveln", L["Leveln"] }, { "berufsleiste", L["Berufsleiste"] }, { "sammelleiste", L["Sammelleiste"] }, { "links", L["Links aus dem Chat"] },
     { "heute", L["Tagesplaner: Was mache ich heute?"] }, { "vorrat", L["Dungeon-Check: Vorrat und Reparatur"] }, { "aufraeumen", L["Taschen aufräumen"] },
     { "route", L["Levelroute: wo geht es weiter?"] }, { "reise", L["Reisezeit-Rechner"] },
-    { "upgrades", L["Upgrade-Finder: beste Dungeon-Beute für dich"] },
+    { "upgrades", L["Upgrade-Finder: beste Dungeon-Beute für dich"] }, { "ruf", L["Ruf-Planer: Stand, Rest bis zur nächsten Stufe, Quests mit Ruf"] },
     { "rollen", L["Rollenabgleich: wer fehlt der Gruppe?"] }, { "rueckblick", L["Jahresrückblick der Gilde"] },
+    { "selbsttest", L["Selbsttest: liefert das Spiel, was GuildPride braucht?"] }, { "leistung", L["Leistung: die teuersten Rechnungen und gespeicherten Daten"] },
 }
 S.COMMANDS = COMMANDS   -- auch für die Nutzungs-Statistik
 local KIND = { member = L["Mitglied"], event = L["Event"], setting = L["Einstellung"], command = L["Befehl"], note = L["Boss-Notizen"], recipe = L["Rezept"] }

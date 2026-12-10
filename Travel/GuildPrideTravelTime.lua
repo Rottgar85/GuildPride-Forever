@@ -1,6 +1,8 @@
 -- GuildPride: Reisezeit-Rechner (/gp reise [Ziel]; Schalter travelTime)
 -- Ziel wählen (nächster Questgeber der Levelroute, eigener Kartenwegpunkt, Flugpunkte, Anleger,
--- Gebiete aus dem Questbuch) – GuildPride vergleicht die Wege und zeigt den schnellsten zuerst:
+-- Dungeon- und Raid-Eingänge aus GuildPrideDungeonEntrances.lua, Gebiete aus dem Questbuch) –
+-- GuildPride vergleicht die Wege und zeigt den schnellsten zuerst. Der Knopf „Reisezeit dorthin“ im
+-- Dungeon-Reiter rechnet direkt zum Eingang (bei mehreren Eingängen zum schnelleren):
 --   Flug:     Direktflüge aus GuildPrideFlightData.lua, Dauer aus ns.Flight (gemessen oder geschätzt)
 --   Schiff, Zeppelin, Luftschiff, Tiefenbahn: Fahrpläne aus GuildPrideTransitData.lua; Wartezeit aus dem
 --             gemessenen Fahrplan (ns.Transit.Board) für die Uhrzeit, zu der du am Anleger bist, sonst die
@@ -606,6 +608,57 @@ function TT.Options()
 end
 
 ---------------------------------------------------------------------
+-- Dungeon- und Raid-Eingänge (Daten: Travel/GuildPrideDungeonEntrances.lua, mit Quellen)
+---------------------------------------------------------------------
+local function EntranceList()
+    local d = ns.DungeonEntrances
+    return type(d) == "table" and d or {}
+end
+
+local function EntranceKind(key)
+    for _, e in ipairs(EntranceList()) do if e[1] == key then return e[2] end end
+    return nil
+end
+
+-- Name der Instanz: Dungeon-Daten (mit Flügel), sonst Instanzliste, sonst der Schlüssel
+function TT.InstanceName(key, kind)
+    local D = ns.Dungeons
+    local d = D and D.Get and D.Get(key)
+    if d and D.Name then return D.Name(d) end
+    local x = ns.Instances and ns.Instances.Find(kind or EntranceKind(key) or "dungeon", key)
+    return x and x.name or tostring(key)
+end
+
+local function ZoneName(map)
+    local ok, info = pcall(function() return C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(map) end)
+    if ok and type(info) == "table" and type(info.name) == "string" and info.name ~= "" and not Secret(info.name) then return info.name end
+    return nil
+end
+
+function TT.HasEntrance(key) return EntranceKind(key) ~= nil end
+
+-- Ziele an den Eingängen: key = nil (alle) oder nur die einer Instanz. Eingänge in einer Hauptstadt
+-- der anderen Fraktion bleiben in der Liste, sind aber markiert (hostile).
+function TT.Entrances(key, faction)
+    local out, count = {}, {}
+    for _, e in ipairs(EntranceList()) do count[e[1]] = (count[e[1]] or 0) + 1 end
+    for i, e in ipairs(EntranceList()) do
+        if not key or e[1] == key then
+            local c, x, y = TT.ToWorld(e[3], e[4], e[5])
+            if c then
+                local name = TT.InstanceName(e[1], e[2])
+                if count[e[1]] > 1 then name = ("%s (%s)"):format(name, ZoneName(e[3]) or ("#" .. tostring(e[3]))) end
+                out[#out + 1] = { key = "e:" .. i, kind = e[2] == "raid" and "raid" or "entrance", name = name, inst = e[1],
+                    c = c, x = x, y = y, map = e[3], mx = e[4], my = e[5],
+                    hostile = (faction ~= nil and e.faction ~= nil and e.faction ~= faction) or nil }
+            end
+        end
+    end
+    table.sort(out, function(a, b) return a.name < b.name end)
+    return out
+end
+
+---------------------------------------------------------------------
 -- Ziele
 ---------------------------------------------------------------------
 -- { key, kind, name, c, x, y [, map, mx, my, rough] }
@@ -662,7 +715,8 @@ function TT.Targets(opts)
         end
     end
     table.sort(zones, function(a, b) return a.name < b.name end)
-    for _, list in ipairs({ flights, docks, zones }) do
+    local entrances = TT.Entrances(nil, opts.faction)
+    for _, list in ipairs({ flights, docks, entrances, zones }) do
         for _, t in ipairs(list) do out[#out + 1] = t end
     end
     return out
@@ -681,7 +735,8 @@ end
 ---------------------------------------------------------------------
 -- Fenster
 ---------------------------------------------------------------------
-local TARGET_KIND = { quest = L["Levelroute"], waypoint = L["Kartenwegpunkt"], flight = L["Flugpunkt"], dock = L["Anleger"], zone = L["Gebiet (Mitte)"] }
+local TARGET_KIND = { quest = L["Levelroute"], waypoint = L["Kartenwegpunkt"], flight = L["Flugpunkt"], dock = L["Anleger"], zone = L["Gebiet (Mitte)"],
+    entrance = L["Dungeon-Eingang"], raid = L["Raid-Eingang"] }
 local win, mode, target, results, targets = nil, "pick", nil, {}, {}
 
 -- Zeilen für die Ergebnisse: { text, res } (res = Klick setzt Wegpunkt)
@@ -708,7 +763,8 @@ local function Paint()
         win.title:SetText(L["Reisezeit-Rechner"])
         win.sub:SetText(L["Ziel wählen – GuildPride vergleicht Flug, Schiff, Ruhestein und zu Fuß."])
         for i, t in ipairs(targets) do
-            lines[i] = ("%s  |cff888888%s%s|r"):format(tostring(t.name), TARGET_KIND[t.kind] or "", t.rough and (" · " .. L["grob"]) or "")
+            lines[i] = ("%s  |cff888888%s%s%s|r"):format(tostring(t.name), TARGET_KIND[t.kind] or "", t.rough and (" · " .. L["grob"]) or "",
+                t.hostile and (" · " .. L["Stadt der anderen Fraktion"]) or "")
         end
         win.empty:SetText(L["Kein Ziel gefunden."])
         win.back:Hide()
@@ -799,6 +855,51 @@ function TT.OpenToMap(map, x, y, name)
     end
     TT.Toggle(true)
     Choose({ key = "map", kind = "quest", name = name, c = c, x = wx, y = wy, map = map, mx = x, my = y })
+end
+
+-- Zum Eingang eines Dungeons oder Raids rechnen (Knopf „Reisezeit dorthin“ im Dungeon-Reiter).
+-- Mehrere Eingänge (Schwarzfelsspitze): der mit dem schnellsten Weg. true, wenn gerechnet wird.
+function TT.OpenToDungeon(key)
+    if not TT.Wanted() then TT.Toggle(true); return false end
+    local name = TT.InstanceName(key)
+    if not TT.HasEntrance(key) then
+        ns.Print((L["%s: Für diesen Eingang hat GuildPride keine belegten Koordinaten."]):format(name))
+        return false
+    end
+    local opts = TT.Options()
+    local list = TT.Entrances(key, opts.faction)
+    if #list == 0 then
+        ns.Print((L["%s: GuildPride kann den Ort nicht auf der Karte zeigen."]):format(name))
+        return false
+    end
+    local pick, best = list[1], nil
+    local start = #list > 1 and TT.Start()
+    if start then
+        for _, t in ipairs(list) do
+            local r = TT.Compare(start, t, opts)[1]
+            if r and (not best or r.total < best) then best, pick = r.total, t end
+        end
+    end
+    TT.Toggle(true)
+    Choose(pick)
+    return true
+end
+
+-- Selbsttest: lassen sich die Eingänge (Kartenpunkte) in Weltkoordinaten umrechnen?
+function TT.EntranceCheck()
+    local ST = ns.SelfTest
+    local missing = ST.MissingFns({ "C_Map.GetWorldPosFromMapPos" })
+    if #missing > 0 or not CreateVector2D then return ST.MISSING, (L["fehlt: %s"]):format(table.concat(missing, ", ")) end
+    local bad, n = {}, 0
+    for _, e in ipairs(EntranceList()) do
+        n = n + 1
+        if not TT.ToWorld(e[3], e[4], e[5]) then bad[#bad + 1] = ("%s (%d)"):format(tostring(e[1]), e[3]) end
+    end
+    if #bad == 0 then return ST.OK, (L["%d Eingänge umgerechnet"]):format(n) end
+    return ST.MISSING, { (L["%d von %d Eingängen ohne Weltkoordinaten"]):format(#bad, n), table.concat(bad, ", ") }
+end
+if ns.SelfTest and ns.SelfTest.Add then
+    ns.SelfTest.Add("entrances", L["Reisezeit: Dungeon-Eingänge lassen sich auf die Weltkarte umrechnen"], TT.EntranceCheck)
 end
 
 ---------------------------------------------------------------------

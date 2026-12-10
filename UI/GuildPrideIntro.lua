@@ -92,6 +92,7 @@ local function Show(i)
     win.discord:SetShown(p.discord == true)
     win.setup:SetShown(p.setup == true)
     win.preset:SetShown(p.preset == true)
+    if win.profiles then win.profiles:SetShown(p.preset == true) end
     win.consent:SetShown(p.consent == true)
     if p.consent then
         sawConsent = true
@@ -220,6 +221,19 @@ local function Build()
         for _, p in ipairs(presetBtns) do p.b:SetEnabled(p.key ~= cur) end
         local name = (ns.TIER_NAMES and ns.TIER_NAMES[cur]) or cur
         win.presetMsg:SetText(cur and ("|cff6cc04a" .. (L["%s ist aktiv – %s"]):format(name, PRESET_DONE[cur] or "") .. "|r") or "")
+    end
+
+    -- Zusätzlich: Profile nach Spielstil (UI/GuildPrideProfiles.lua) – öffnen erst die Vorschau
+    win.profiles = CreateFrame("Frame", nil, win)
+    win.profiles:SetPoint("BOTTOMLEFT", 20, 82); win.profiles:SetSize(400, 42)
+    local profLabel = win.profiles:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    profLabel:SetPoint("TOPLEFT", 0, 0); profLabel:SetWidth(400); profLabel:SetJustifyH("LEFT")
+    profLabel:SetText(L["Oder nach Spielstil einrichten (mit Vorschau, rückgängig machbar):"])
+    for i, key in ipairs({ "leveler", "crafter", "raider", "leader" }) do
+        local b = CreateFrame("Button", nil, win.profiles, "UIPanelButtonTemplate")
+        b:SetSize(96, 22); b:SetPoint("TOPLEFT", (i - 1) * 101, -16)
+        b:SetText(ns.Profiles and ns.Profiles.NAMES[key] or key)
+        b:SetScript("OnClick", function() if ns.Profiles then ns.Profiles.Confirm(key) end end)
     end
 
     win.step = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

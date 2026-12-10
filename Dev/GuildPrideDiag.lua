@@ -171,6 +171,10 @@ function ns.DiagReport()
         lines[#lines + 1] = "Messung (/gp leistung):"
         for _, l in ipairs(ns.Perf.Lines(8)) do lines[#lines + 1] = "  " .. l end
     end
+    if ns.Monitor and next(ns.Monitor.calc) then
+        lines[#lines + 1] = "Rechnungen (Leistungs-Monitor):"
+        for _, l in ipairs(ns.Monitor.CalcLines(8)) do lines[#lines + 1] = "  " .. l end
+    end
 
     -- Wo kamen seit dem Laden geschützte Werte an? Hilft beim nächsten Forever-Patch
     Head("Geschützte Werte")
@@ -197,10 +201,15 @@ SlashCmdList.GUILDPRIDE = function(arg)
         elseif sub == "stopp" or sub == "stop" then
             P.Stop(); ns.Print(L["Messung beendet. /gp leistung zeigt das Ergebnis."])
         else
-            if not next(P.data) then ns.Print(L["Noch keine Messung. Starten mit /gp leistung start."]); return end
-            local head = ("GuildPride-Leistung · %d Sek. gemessen%s\n"):format(
-                math.floor(GetTime() - (P.since or GetTime())), P.on and " (läuft noch)" or "")
-            local text = head .. "\n" .. table.concat(P.Lines(30), "\n")
+            -- Rechnungen und gespeicherte Daten misst der Leistungs-Monitor (GuildPrideMonitor.lua) immer
+            local text
+            if ns.Monitor and ns.Monitor.Text then
+                text = ns.Monitor.Text()
+            else
+                if not next(P.data) then ns.Print(L["Noch keine Messung. Starten mit /gp leistung start."]); return end
+                text = ("GuildPride-Leistung · %d Sek. gemessen%s\n"):format(
+                    math.floor(GetTime() - (P.since or GetTime())), P.on and " (läuft noch)" or "") .. "\n" .. table.concat(P.Lines(30), "\n")
+            end
             if ns.ShowCopy then ns.ShowCopy(L["Leistung – alles markieren, kopieren und uns schicken"], text) else print(text) end
         end
         return

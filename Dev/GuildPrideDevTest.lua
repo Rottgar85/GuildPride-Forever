@@ -95,6 +95,11 @@ T.ITEMS = {
     { "chatlinks", "Komfort", "Link im Gildenchat (z. B. discord.gg/…): /gp links zeigt ihn zum Kopieren; Chat sieht aus wie immer", "2.46.0" },
     { "qolmenu", "Komfort", "/gp qol: Fenster mit allen Komfort-Schaltern; Haken ändern wirkt sofort und steht genauso in den Einstellungen; Esc schließt", "2.46.0" },
     { "diaggeheim", "Entwickler", "Nach einem Kampf oder in einer Instanz /gp diag: Abschnitt „Geschützte Werte“ mit Stellen", "2.46.0" },
+    { "selbsttest", "Entwickler", "/gp selbsttest draußen, mit Ruhestein, in einer Gilde: Kopierfenster mit 10 Punkten (OK/FEHLT/UNSICHER), oben Interface, Build und Sprache; an der offenen Flugkarte wiederholt ist „taxi“ nicht mehr UNSICHER; nichts wird gesendet", "2.60.0" },
+    { "leistungmon", "Entwickler", "Nach /gp reise, /gp upgrades, /gp heute, /gp rueckblick: /gp leistung (ohne start) listet diese Rechnungen mit zuletzt, längste und Anzahl, darunter die gespeicherten Daten je Teil; Schalter „Leistung: … warnen“ unter Allgemein", "2.60.0" },
+    { "eingang", "Reisen", "/gp reise onyx: Onyxias Hort als Raid-Eingang; /gp dungeons › Todesminen › „Reisezeit dorthin“: Ziel liegt am Eingang in Mondbruch, Klick setzt den Wegpunkt; Schwarzfelstiefen nimmt den näheren Eingang (Sengende Schlucht oder Brennende Steppe); /gp selbsttest: „entrances“ OK", "2.60.0" },
+    { "rufplan", "Komfort", "/gp ruf: Fraktionen mit Stufe und Rest; Klick zeigt offene Quests mit Ruf (Klick: Wegpunkt), „Verfolgen“ – dann steht die Fraktion im Tagesplaner (/gp heute); nach Ruf-Gewinn ändert sich die Zahl", "2.60.0" },
+    { "anwesenheit", "Raid", "Als Offizier ein Raid-Event mit Absage und Nachzügler (>10 Min.): /gp anwesenheit zeigt Rangliste mit Quote, pünktlich, Absagen; „Nur Raids“, Monat < >, „Export“ öffnet das Kopierfenster", "2.60.0" },
 }
 
 local function DB()

@@ -631,6 +631,9 @@ end
 Tile(1, L["MITGLIEDER ONLINE"])
 Tile(2, L["NÄCHSTES EVENT"])
 Tile(3, L["MEILENSTEINE DIESE WOCHE"])
+-- Gilden-Dashboard (UI/GuildPrideDashboard.lua) macht aus den Kacheln klickbare Wochenzahlen
+overview.tiles = tiles
+ns.OverviewPage = overview
 
 -- Heute (GuildPrideToday.lua): Felder statt Locals wegen der 200er-Grenze
 overview.todayLabel = Section(overview, L["Heute"], nil, -92)

@@ -34,6 +34,43 @@ return function(test, eq, W, ns)
         eq(S.DungeonDue(36, last, 100 + S.REWARN), true)
     end)
 
+    test("Dungeon-Check: Essen/Trinken ohne Unterklasse 5 über Nutzungstext oder Namen, keine Fehltreffer", function()
+        local K = S.FoodKind
+        eq(K(0, 5, "Irgendwas"), true, "Unterklasse 5 reicht"); eq(select(2, K(0, 5, "x")), "sub")
+        eq(K(7, 0, "Erfrischendes Quellwasser"), false, "andere Klasse nie")
+        eq(K(nil, nil, "Quellwasser"), false, "ohne Klasse nicht raten")
+        eq(K("0", 0, "Quellwasser"), false)
+        eq(K(0, 1, "Wasser"), false, "Trank-Unterklasse"); eq(K(0, 2, "Brot"), false, "Elixier-Unterklasse"); eq(K(0, 7, "Wasser"), false, "Verband")
+        -- Era: alles „Verbrauchbar“ (0/0)
+        local ok, how = K(0, 0, "Zähes Dörrfleisch"); eq(ok, true); eq(how, "name")
+        eq(K(0, 0, "Refreshing Spring Water"), true); eq(K(0, 0, "Freshly Baked Bread"), true)
+        eq(K(0, 0, "Mondbeerensaft"), true, "Wortteil")
+        for _, n in ipairs({ "Elixier der Wasseratmung", "Elixir of Water Breathing", "Schwacher Heiltrank", "Rezept: Gewürzbrot",
+            "Recipe: Spiced Wolf Meat", "Stratholme Holy Water", "Weihwasser von Stratholme", "Leinenverband", "Instant Poison", "Schriftrolle der Ausdauer",
+            "Troll's Blood", "Zauberöl", "Wasserflasche des Fläschchens" }) do
+            eq(K(0, 0, n), false, n)
+        end
+        eq(K(0, 0, "Glücksbringer"), false, "unbekannter Name")
+        eq(K(0, 0, ""), false); eq(K(0, 0, nil), false)
+        -- der Nutzungstext entscheidet vor dem Namen (geht in jeder Sprache)
+        ok, how = K(0, 0, "Pan de centeno", "Use: Restores 61 health over 18 sec. Must remain seated while eating."); eq(ok, true); eq(how, "tip")
+        eq(K(0, 0, "Pain", "Utiliser : … Vous devez rester assis pendant que vous mangez."), true, "Französisch")
+        eq(K(0, 0, "Brot des Kriegers", "Benutzen: Stellt 500 Gesundheit wieder her."), false, "Tooltip ohne Sitzen: kein Essen")
+        -- Speicher: nur entschiedene Werte, begrenzt
+        S.ForgetFood()
+        local oldItem, oldTip = C_Item, S.TipText
+        C_Item = W.Item({ GetItemInfoInstant = function(id) return id, "", "", "", 0, 0, 0 end, GetItemNameByID = function(id) return id == 5 and "Wasser" or nil end })
+        S.TipText = function() return nil end
+        local okRun, err = pcall(function()
+            eq(S.IsFood(5), true, "Name"); eq(S.IsFood(6), false, "kein Essen-Name")
+            S.TipText = function() return "Benutzen: … Ihr müsst beim Essen sitzen bleiben." end
+            eq(S.IsFood(7), true, "Nutzungstext"); eq(S.IsFood(5), true, "gemerkt")
+        end)
+        C_Item, S.TipText = oldItem, oldTip
+        S.ForgetFood()
+        if not okRun then error(err, 0) end
+    end)
+
     test("Raid-Bereitschaft: Haltbarkeit mit schlechtestem Teil", function()
         local old = GetInventoryItemDurability
         local dur = { [1] = { 50, 100 }, [5] = { 10, 100 }, [7] = { 0, 60 } }

@@ -18,6 +18,8 @@ World of Warcraft addon for WoW Forever only · Version 2.60.0 · Author: Rottga
 - **Upgrade finder** (`/gp upgrades`) – which dungeon boss drops real upgrades for you, rated with Scales.
 - **Price history** in the auction house – 14 days with a median mark, hints for unusually cheap offers.
 - **Weekly goals, role check, year review** – guild goals per week with progress bars (Goals tab), `/gp rollen` shows missing roles and fitting guild members online, `/gp rueckblick` gives guild statistics for a year.
+- **Self test and performance monitor** – `/gp selbsttest` checks in-game what the client provides, `/gp leistung` shows the most expensive calculations.
+- **Crafting request to the server** (off by default), **play style profiles** (`/gp profil`), **guild dashboard**, **dungeon entrances** in the travel time calculator, **reputation planner** (`/gp ruf`) and **raid attendance** (`/gp anwesenheit`, officers).
 
 ### NEW in 2.53
 
@@ -163,6 +165,8 @@ World of Warcraft addon for WoW Forever only · Version 2.60.0 · Author: Rottga
 | `/gp heute` · `/gp vorrat` · `/gp aufraeumen` | what to do today · dungeon check · bag tidy-up |
 | `/gp route` · `/gp reise` · `/gp upgrades` | level route · travel time · upgrade finder |
 | `/gp rollen` · `/gp rueckblick` | role check · guild year review |
+| `/gp selbsttest` · `/gp leistung` | in-game self test · performance monitor |
+| `/gp profil` · `/gp ruf` · `/gp anwesenheit` | play style profiles · reputation planner · raid attendance (officers) |
 | `/gp loot` · `/gp stats` | loot history · event statistics (officers) |
 | `/gp mentor` · `/gp quiz` · `/gp hunt` · `/gp album` | mentors · guild quiz · treasure hunt · guild album |
 | `/gp board` | show the notice board |
@@ -211,6 +215,8 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 - **Upgrade-Finder** (`/gp upgrades`) – welcher Dungeon-Boss echte Verbesserungen für dich droppt, bewertet mit Scales.
 - **Preisverlauf** im Auktionshaus – 14 Tage mit Median-Strich, Hinweise bei ungewöhnlich billigen Angeboten.
 - **Wochenziele, Rollenabgleich, Jahresrückblick** – Gildenziele pro Woche mit Fortschrittsbalken (Reiter Ziele), `/gp rollen` zeigt fehlende Rollen und passende Gildenmitglieder online, `/gp rueckblick` die Gildenstatistik eines Jahres.
+- **Selbsttest und Leistungs-Monitor** – `/gp selbsttest` prüft im Spiel, was der Client liefert, `/gp leistung` zeigt die teuersten Rechnungen.
+- **Handwerksanfrage an den Server** (ab Werk aus), **Profile nach Spielstil** (`/gp profil`), **Gilden-Dashboard**, **Dungeon-Eingänge** im Reisezeit-Rechner, **Ruf-Planer** (`/gp ruf`) und **Raid-Anwesenheit** (`/gp anwesenheit`, Offiziere).
 
 ### NEU in 2.53
 
@@ -354,6 +360,8 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 | `/gp heute` · `/gp vorrat` · `/gp aufraeumen` | Was mache ich heute? · Dungeon-Check · Taschen-Aufräumer |
 | `/gp route` · `/gp reise` · `/gp upgrades` | Levelroute · Reisezeit · Upgrade-Finder |
 | `/gp rollen` · `/gp rueckblick` | Rollenabgleich · Jahresrückblick der Gilde |
+| `/gp selbsttest` · `/gp leistung` | Selbsttest im Spiel · Leistungs-Monitor |
+| `/gp profil` · `/gp ruf` · `/gp anwesenheit` | Profile nach Spielstil · Ruf-Planer · Raid-Anwesenheit (Offiziere) |
 | `/gp loot` · `/gp auswertung` | Loot-Verlauf · Event-Auswertung (Offiziere) |
 | `/gp paten` · `/gp quiz` · `/gp jagd` · `/gp album` | Paten · Gildenquiz · Schnitzeljagd · Gildenalbum |
 | `/gp brett` | Schwarzes Brett zeigen |

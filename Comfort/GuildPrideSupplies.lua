@@ -267,8 +267,112 @@ local function CheckBags()
     lastFree = free
 end
 
--- Dungeon-Check: Essen und Trinken (Verbrauchsgut, Unterart „Essen & Trinken“) in den Taschen
+-- Dungeon-Check: Essen und Trinken in den Taschen. Zuerst die Unterart (Verbrauchsgut 0, „Essen &
+-- Trinken“ 5). Ausweg, falls ein Client die Unterarten anders vergibt: nur bei Verbrauchsgütern, die
+-- weder Trank noch Elixier/Fläschchen noch Schriftrolle, Verbesserung oder Verband sind, der
+-- Nutzungstext im Tooltip („… beim Essen/Trinken sitzen bleiben“); ohne lesbaren Tooltip der Name
+-- (Deutsch/Englisch, mit Ausschlusswörtern gegen Falschmeldungen wie „Elixier der Wasseratmung“).
 local FOOD_CLASS, FOOD_SUB = 0, 5
+local NOT_FOOD_SUB = { [1] = true, [2] = true, [3] = true, [4] = true, [6] = true, [7] = true }
+S.FOOD_WORDS = { "wasser", "water", "brot", "bread", "käse", "cheese", "dörrfleisch", "jerky", "milch", "milk",
+    "saft", "juice", "apfel", "apple", "muffin", "kuchen", "cake", "keks", "cookie", "brötchen",
+    "wurst", "sausage", "steak", "eintopf", "stew", "suppe", "soup" }
+S.FOOD_NOT = { "elixier", "elixir", "trank", "potion", "fläschchen", "flask", "rezept", "recipe", "weihwasser",
+    "holy water", "öl", "oil", "schriftrolle", "scroll", "verband", "bandage", "gift", "poison", "atmung", "breathing" }
+S.FOOD_TIP = { "sitzen bleiben", "remain seated", "rester assis", "permanecer sentado", "оставаться сидеть" }
+
+local function HasAny(text, list)
+    for _, w in ipairs(list) do if text:find(w, 1, true) then return true end end
+    return false
+end
+
+-- Reine Entscheidung (prüfbar): tipText = Tooltip-Text (nil = nicht lesbar), name = Gegenstandsname.
+-- Rückgabe: true (Essen/Trinken), false, Weg ("sub", "tip", "name" oder nil)
+function S.FoodKind(classID, subID, name, tipText)
+    -- ohne bekannte Klasse nie raten
+    if type(classID) ~= "number" or Secret(classID) or Secret(subID) then return false end
+    if classID ~= FOOD_CLASS then return false end
+    if subID == FOOD_SUB then return true, "sub" end
+    if NOT_FOOD_SUB[subID] then return false end
+    if type(tipText) == "string" and not Secret(tipText) and tipText ~= "" then
+        return HasAny(tipText:lower(), S.FOOD_TIP), "tip"
+    end
+    if type(name) ~= "string" or Secret(name) or name == "" then return false end
+    local low = name:lower()
+    if HasAny(low, S.FOOD_NOT) then return false end
+    if HasAny(low, S.FOOD_WORDS) then return true, "name" end
+    return false
+end
+
+-- Tooltip-Text eines Gegenstands (nur lesen): C_TooltipInfo, sonst ein eigener, unsichtbarer Tooltip.
+-- nil, solange der Gegenstand noch nicht geladen ist (dann wird nichts gemerkt).
+local scanTip
+local function TipText(id)
+    local T = C_TooltipInfo
+    local get = type(T) == "table" and T.GetItemByID
+    if type(get) == "function" then
+        local ok, data = pcall(get, id)
+        if ok and type(data) == "table" and type(data.lines) == "table" and #data.lines > 1 then
+            local parts = {}
+            for _, line in ipairs(data.lines) do
+                local t = type(line) == "table" and line.leftText
+                if type(t) == "string" and not Secret(t) then parts[#parts + 1] = t end
+            end
+            if #parts > 1 then return table.concat(parts, "\n") end
+        end
+        return nil
+    end
+    if not scanTip then
+        local ok, tip = pcall(CreateFrame, "GameTooltip", "GuildPrideFoodScanTip", nil, "GameTooltipTemplate")
+        if not ok or type(tip) ~= "table" or type(tip.SetItemByID) ~= "function" or type(tip.NumLines) ~= "function" then
+            scanTip = false
+            return nil
+        end
+        scanTip = tip
+    end
+    if not scanTip then return nil end
+    local tip = scanTip
+    if not pcall(tip.SetOwner, tip, WorldFrame, "ANCHOR_NONE") then return nil end
+    pcall(tip.ClearLines, tip)
+    if not pcall(tip.SetItemByID, tip, id) then return nil end
+    local okN, n = pcall(tip.NumLines, tip)
+    n = okN and tonumber(n) or 0
+    local parts = {}
+    for i = 1, math.min(n, 30) do
+        local fs = _G["GuildPrideFoodScanTipTextLeft" .. i]
+        local okT, t = pcall(function() return fs and fs:GetText() end)
+        if okT and type(t) == "string" and not Secret(t) then parts[#parts + 1] = t end
+    end
+    pcall(tip.Hide, tip)
+    return #parts > 1 and table.concat(parts, "\n") or nil
+end
+S.TipText = TipText
+
+-- Gemerkt je Gegenstand (höchstens 300, dann von vorn), nur sichere Ergebnisse
+local foodCache, foodCached = {}, 0
+function S.IsFood(id)
+    if foodCache[id] ~= nil then return foodCache[id] end
+    local f = C_Item and C_Item.GetItemInfoInstant
+    local ok, _, _, _, _, _, classID, subID = pcall(f, id)
+    if not ok then classID, subID = nil, nil end
+    if type(classID) ~= "number" or Secret(classID) or Secret(subID) then return false end
+    local tip, name
+    -- Tooltip und Name nur, wenn die Unterart nicht schon entscheidet
+    local decided = classID ~= FOOD_CLASS or subID == FOOD_SUB or NOT_FOOD_SUB[subID]
+    if not decided then
+        tip = S.TipText(id)
+        if not tip then name = ItemName(id); if name == "item:" .. id then name = nil end end
+    end
+    local yes, how = S.FoodKind(classID, subID, name, tip)
+    -- gemerkt wird nur, was nicht mehr vom Nachladen abhängt
+    if decided or tip or name then
+        if foodCached >= 300 then wipe(foodCache); foodCached = 0 end
+        foodCache[id], foodCached = yes and true or false, foodCached + 1
+    end
+    return yes, how
+end
+function S.ForgetFood() wipe(foodCache); foodCached = 0 end
+
 local function FoodCount()
     local C, n = C_Container, 0
     local f = C_Item and C_Item.GetItemInfoInstant
@@ -276,9 +380,8 @@ local function FoodCount()
     for bag = 0, (NUM_BAG_SLOTS or 4) do
         for slot = 1, tonumber(C.GetContainerNumSlots(bag)) or 0 do
             local info = C.GetContainerItemInfo(bag, slot)
-            if type(info) == "table" and info.itemID then
-                local ok, _, _, _, _, _, classID, subID = pcall(f, info.itemID)
-                if ok and classID == FOOD_CLASS and subID == FOOD_SUB then n = n + (tonumber(info.stackCount) or 1) end
+            if type(info) == "table" and info.itemID and S.IsFood(info.itemID) then
+                n = n + (tonumber(info.stackCount) or 1)
             end
         end
     end

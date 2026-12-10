@@ -267,6 +267,12 @@ function W.GuildLines(text)
     local out = {}
     if not (C and C.Search) then return out end
     local A = ns.CraftAsk
+    -- Antworten vom Server (Fremde, nicht Gilde): blau markiert, Klick flüstert nur an
+    for _, a in ipairs(A and A.FindServer and A.FindServer(text) or {}) do
+        out[#out + 1] = { row = { name = a.who, id = a.id, server = true, wish = a.wish },
+            text = ("|cff8fb3ff%s|r  |cffffffff%s|r  " .. L["kann"] .. "  |cffffd100%s|r%s"):format(L["Vom Server"],
+                Ambiguate(a.who, "none"), Craft.RecipeName(a.id), a.wish and ("  |cffaaaaaa" .. (L["Wunsch: %s"]):format(a.wish) .. "|r") or "") }
+    end
     for _, a in ipairs(A and A.Find(text) or {}) do
         out[#out + 1] = { row = { name = a.who, id = a.id }, text = ("|cff40ff40%s|r  |cffffffff%s|r%s  " .. L["kann"] .. "  |cffffd100%s|r"):format(
             L["Antwort"], a.who, (a.char and a.char ~= a.who) and (" (" .. a.char .. ")") or "", Craft.RecipeName(a.id)) }
@@ -578,7 +584,8 @@ local function Build()
         if ns.CraftAsk then ns.CraftAsk.Ask(SearchText()) end
     end)
     win.ask:SetPoint("LEFT", win.search, "RIGHT", 10, 0)
-    Tip(win.ask, L["Gilde fragen"], L["Fragt alle Mitglieder mit GuildPride, wer das Rezept kann – auch mit Twinks. Antworten erscheinen hier und bleiben gemerkt."])
+    Tip(win.ask, L["Gilde fragen"], L["Fragt alle Mitglieder mit GuildPride, wer das Rezept kann – auch mit Twinks. Antworten erscheinen hier und bleiben gemerkt."]
+        .. "\n\n" .. L["Mit „Serverweite Handwerksanfrage“ (Einstellungen › Handwerk) geht die Frage danach an alle GuildPride-Spieler des Servers, wenn aus der Gilde niemand antwortet."])
     win.searchHint:SetPoint("LEFT", win.ask, "RIGHT", 10, 0)
     win.searchHint:SetText(L["Rezept, Beruf oder Name"])
     win.missing = Button(win, L["Nur fehlende"], 120, function()
@@ -624,8 +631,15 @@ local function Build()
             if l and l.row then
                 GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
                 GameTooltip:AddLine(l.row.name, 1, 0.82, 0)
-                GameTooltip:AddLine(L["Klick: anflüstern"], 1, 1, 1)
-                if l.row.id then GameTooltip:AddLine(L["Umschalt+Klick: Gildenauftrag für dieses Item"], 1, 1, 1) end
+                if l.row.server then
+                    GameTooltip:AddLine(L["Vom Server – nicht aus deiner Gilde. Antwortet über GuildPride, ungeprüft."], 0.56, 0.7, 1, true)
+                    if l.row.wish then GameTooltip:AddLine((L["Wunsch: %s"]):format(l.row.wish), 0.8, 0.8, 0.8, true) end
+                    GameTooltip:AddLine(L["Klick: anflüstern"], 1, 1, 1)
+                    GameTooltip:AddLine(L["Gold und Material gibst du nur selbst im Handelsfenster – GuildPride bewegt nie etwas."], 0.6, 0.6, 0.6, true)
+                else
+                    GameTooltip:AddLine(L["Klick: anflüstern"], 1, 1, 1)
+                    if l.row.id then GameTooltip:AddLine(L["Umschalt+Klick: Gildenauftrag für dieses Item"], 1, 1, 1) end
+                end
                 GameTooltip:Show()
             end
         end)
@@ -690,7 +704,7 @@ function W.RowClick(l)
         end
     elseif l.row then
         local r = l.row
-        if IsShiftKeyDown() and r.id then
+        if IsShiftKeyDown() and r.id and not r.server then
             local _, c = Craft.Reagents(r.id)
             local out = c and c.out
             if out and ns.AH and ns.AH.AddOrder and ns.AH.AddOrder(out, 1) then

@@ -3,7 +3,7 @@
 ## Notes: Guild window, events, raid tools, crafting, auction house, departures and rares for your guild
 ## Notes-deDE: Gildenfenster, Events, Raid-Werkzeuge, Handwerk, Auktionshaus, Abfahrten und Rares für deine Gilde
 ## Author: Rottgar85
-## Version: 2.60.0-beta1
+## Version: 2.60.0-beta2
 ## SavedVariables: GuildPrideDB, GuildPrideBackupDB, GuildPrideRaresDB, ScalesDB, GuildPrideAHDB
 ## SavedVariablesPerCharacter: ScalesCharDB
 ## OptionalDeps: EllesmereUIBags, BagBrother, Bagnon, Bagnonium, Combuctor, ElvUI, Baganator, AdiBags, BetterBags
@@ -77,6 +77,8 @@ Dev\GuildPrideErrorShare.lua
 Dev\GuildPrideUsage.lua
 Dev\GuildPrideCount.lua
 Dev\GuildPrideDevTest.lua
+Dev\GuildPrideMonitor.lua
+Dev\GuildPrideSelfTest.lua
 Core\GuildPrideSettingsIO.lua
 Guild\GuildPrideMilestone.lua
 UI\GuildPrideMinimap.lua
@@ -124,6 +126,8 @@ Quests\GuildPrideLevelRoute.lua
 Quests\GuildPrideQuestBookUI.lua
 Quests\GuildPrideQuestMap.lua
 UI\GuildPrideSearch.lua
+UI\GuildPrideDashboard.lua
+UI\GuildPrideProfiles.lua
 UI\GuildPrideLayout.lua
 UI\GuildPrideAdvent.lua
 UI\GuildPrideSilvester.lua
@@ -178,6 +182,7 @@ Travel\GuildPrideTransitUI.lua
 Travel\GuildPrideFlightData.lua
 Travel\GuildPrideFlight.lua
 Travel\GuildPrideFlightUI.lua
+Travel\GuildPrideDungeonEntrances.lua
 Travel\GuildPrideTravelTime.lua
 Comfort\GuildPrideBuffs.lua
 Comfort\GuildPrideLeveling.lua
@@ -185,6 +190,7 @@ Comfort\GuildPrideProfBar.lua
 Comfort\GuildPrideSupplies.lua
 Comfort\GuildPrideQoL.lua
 Comfort\GuildPridePlanner.lua
+Comfort\GuildPrideReputation.lua
 Comfort\GuildPrideBagClean.lua
 Scales\GuildPrideScalesLocaleEN.lua
 Scales\GuildPrideScalesLocaleDE.lua

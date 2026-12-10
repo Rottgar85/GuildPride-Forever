@@ -259,8 +259,9 @@ local defaults = { sound = true, popup = true, useCustomLogo = false,
                    buffFood = false, buffFoodGroupOnly = false, buffFoodReady = true, restReminder = false,
                    dungeonMapAuto = true, dungeonLivePos = true, levelInfo = true, levelBar = true, profBar = false, gatherBar = false, repTrack = true, supplyWarn = true, bagWarn = true,
                    dayPlanner = true, dungeonCheck = true, bagClean = true, levelRoute = true, travelTime = true,
-                   weeklyGoals = true, roleCheck = true, roleCheckAuto = true, yearReview = true,
-                   upgradeFinder = true, ahPriceHints = true,
+                   weeklyGoals = true, roleCheck = true, roleCheckAuto = true, yearReview = true, guildDashboard = true,
+                   craftAskServer = false, craftAskServerAlways = false,
+                   upgradeFinder = true, ahPriceHints = true, perfWarn = true, repPlanner = true, attendanceStats = true,
                    autoRepair = false, autoRepairGuild = false,
                    sellJunk = false, autoQuest = false, acceptInvites = false, declineDuels = false, duelAllowKnown = true,
                    hearthInfo = true, chatLinks = true, mapNotes = true, mapNotesPublic = true, mapNotesMinimap = true, craftCard = true, craftHints = true, craftTooltip = true, craftBank = true, craftNPCMap = true, craftTips = true, craftTrade = true, craftNodes = true, craftFish = true, craftSell = true,
@@ -1271,7 +1272,8 @@ f:SetScript("OnEvent", function(_, event, ...)
         -- Nur die Gruppensuche bekommt diese Nachrichten (prüft Art und Kennung
         -- selbst), nie Dispatch – Weiterleitungen und Gildendaten sind so tabu.
         if channel == "CHANNEL" and ns.IsPublicChannel then
-            local _, _, _, _, _, _, localID, chanName = ...            if not IsSecret(localID) and not IsSecret(chanName) and ns.IsPublicChannel(localID, chanName) then
+            local _, _, _, _, _, _, localID, chanName = ...
+            if not IsSecret(localID) and not IsSecret(chanName) and ns.IsPublicChannel(localID, chanName) then
                 -- GuildPride-Spieler (GuildPridePlayers.lua): LYS/LYP
                 if message:sub(1, 2) == "LY" then
                     if ns.OnPlayersMessage then ns.OnPlayersMessage(message, sender) end
@@ -1281,6 +1283,9 @@ f:SetScript("OnEvent", function(_, event, ...)
                 -- Notizzettel für alle (GuildPrideZettel.lua): ZTP/ZTD
                 elseif message:sub(1, 2) == "ZT" then
                     if ns.OnZettelPublic then ns.OnZettelPublic(message, sender) end
+                -- Serverweite Handwerksanfrage (Crafting/GuildPrideCraftAsk.lua): nur CXQ, prüft selbst
+                elseif message:sub(1, 2) == "CX" then
+                    if ns.OnCraftAskPublic then ns.OnCraftAskPublic(message, sender, "CHANNEL") end
                 elseif ns.OnPublicMessage then ns.OnPublicMessage(message, sender) end
                 return
             end
@@ -1294,6 +1299,12 @@ f:SetScript("OnEvent", function(_, event, ...)
         -- Schiffs-Zähler: Antwort auf eine serverweite Anfrage, per Flüstern, auch von Fremden
         if channel == "WHISPER" and message:sub(1, 4) == "TPS:" then
             if ns.OnTransitPublic then ns.OnTransitPublic(message, sender, true) end
+            return
+        end
+        -- Serverweite Handwerksanfrage: Antwort (CXA) per Flüstern, auch von Fremden – nur an
+        -- GuildPrideCraftAsk.lua, nie Dispatch (dort zählt sie nur zu einer eigenen offenen Anfrage)
+        if channel == "WHISPER" and message:sub(1, 2) == "CX" then
+            if ns.OnCraftAskPublic then ns.OnCraftAskPublic(message, sender, "WHISPER") end
             return
         end
         -- Kanal: nur unser abgesicherter Gildenkanal zählt, keine anderen Kanäle

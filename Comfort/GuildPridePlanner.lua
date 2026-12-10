@@ -5,6 +5,7 @@
 --   Questbuch: nächster Schritt gemerkter Ketten, dann die Levelroute (ohne sie: Ketten im aktuellen Gebiet)
 --   Dungeons zur Stufe mit Dungeon-Quests · Berufe: nächster Guide-Schritt, fehlendes Rezept, Rang-Limit
 --   Gildenziele · Rares im Gebiet (frische Sichtungen, bekannte Fundorte zur Stufe)
+--   Ruf: verfolgte Fraktionen aus dem Ruf-Planer (/gp ruf) mit dem Rest bis zur nächsten Stufe
 -- Klick auf eine Zeile setzt einen Wegpunkt oder öffnet die passende Seite.
 -- Ab Light: Events, Ziele, „Heute“; ab Medium dazu Quests, Dungeons, Berufe und Rares.
 -- Schalter: dayPlanner (Knopf auf der Übersicht).
@@ -23,6 +24,7 @@ local ICON = {
     event = Icon("INV_Misc_PocketWatch_01"), today = Icon("INV_Letter_15"), quest = Icon("INV_Misc_Note_01"),
     dungeon = Icon("INV_Misc_Key_03"), craft = Icon("INV_Misc_Gear_01"), goal = Icon("INV_Misc_Tournaments_banner_Human"),
     rare = Icon("INV_Misc_Head_Dragon_01"), upgrade = "|TInterface\\AddOns\\GuildPrideForever\\Media\\Scales\\ArrowUp:14:14:0:0|t ",
+    rep = Icon("INV_Misc_Book_09"),
 }
 
 local function OpenTabKey(key)
@@ -266,6 +268,8 @@ P.SOURCES = {
     { "craft", Craft, "solo" }, { "goals", Goals }, { "rares", Rares, "solo" },
     -- Upgrade-Finder (Dungeons/GuildPrideUpgrades.lua): die zwei stärksten Boss-Drops für deine Ausrüstung
     { "upgrades", function(add, ctx) if ns.Upgrades and ns.Upgrades.PlannerRows then ns.Upgrades.PlannerRows(add, ctx) end end, "solo" },
+    -- Ruf-Planer (Comfort/GuildPrideReputation.lua): nur verfolgte Fraktionen, Rest bis zur nächsten Stufe
+    { "rep", function(add, ctx) if ns.Rep and ns.Rep.PlannerRows then ns.Rep.PlannerRows(add, ctx) end end, "solo" },
 }
 
 -- Alles einsammeln und sortieren; eine kaputte Quelle stört die anderen nicht
