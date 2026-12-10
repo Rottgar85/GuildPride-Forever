@@ -203,6 +203,30 @@ return function(test, eq, W, ns)
         fresh()
     end)
 
+    test("Questbuch: Kacheln je Kette, einzelne Quests direkt, Reihen mit Überschriften", function()
+        fresh()
+        local magier = { faction = "A", race = "Orc", class = "ROGUE", level = 20 }   -- von Kette 6 bleibt nur Quest 6
+        local tiles = B.Tiles("Testtal", {}, magier)
+        eq(#tiles, 2)
+        eq(tiles[1].t, "chain"); eq(tiles[1].total, 3)
+        eq(tiles[2].t, "quest"); eq(tiles[2].id, 6); eq(tiles[2].single, true)
+        -- Kette öffnen
+        local quests, c = B.ChainTiles(tiles[1].c.key, me)
+        eq(#quests, 3); eq(quests[2].id, 2); eq(quests[2].nr, 2); eq(c.key, tiles[1].c.key)
+        eq(B.ChainTiles("gibt:es:nicht", me), nil)
+        eq(B.ChainNext(c), 1); B.SetDone(1, true); eq(B.ChainNext(c), 2)
+        local lo, hi = B.ChainLevels(c); eq(lo, 1); eq(hi, 3)
+        eq(B.State(1, me), "done"); eq(B.State(2, me), "open"); eq(B.State(3, me), "wait", "Vorgänger fehlt")
+        -- Reihen
+        local lines = B.TileLines({ { t = "quest" }, { t = "quest" }, { t = "quest" }, { t = "head" }, { t = "quest" } }, 2)
+        eq(#lines, 4); eq(#lines[1], 2); eq(#lines[2], 1); eq(lines[3].head ~= nil, true); eq(#lines[4], 1)
+        -- merken: eine einzelne Quest als Kette gemerkt lässt sich wieder abwählen
+        B.TogglePin("chain", tiles[2].c.key)
+        B.TogglePinTile(tiles[2]); eq(B.Pinned("chain", tiles[2].c.key), false); eq(B.Pinned("quest", 6), false)
+        B.TogglePinTile(tiles[2]); eq(B.Pinned("quest", 6), true)
+        fresh()
+    end)
+
     test("Questbuch: eigene Liste mit ganzen Ketten und einzelnen Quests", function()
         fresh()
         eq(#B.Rows("todo", {}, me, {}), 0)

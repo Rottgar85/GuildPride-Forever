@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.60.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.60.1 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -23,7 +23,7 @@ World of Warcraft addon for WoW Forever only · Version 2.60.0 · Author: Rottga
 
 ### NEW in 2.53
 
-- **Quest book** – quest chains of 50 zones with a tick box per quest (done quests tick themselves, a finished zone gets a check), your own to-do list, an overview per character, and a click on a quest sets a waypoint to its start NPC; the tooltip shows experience, gold and reputation; dungeon quests are marked [D] with the dungeon name (`/gp questbuch`).
+- **Quest book** – quest chains of 50 zones as tiles (a click opens the chain) with a tick box per quest (done quests tick themselves, a finished zone gets a check), your own to-do list, an overview per character, and a click on a quest sets a waypoint to its start NPC; the tooltip shows experience, gold and reputation; dungeon quests are marked [D] with the dungeon name (`/gp questbuch`).
 - **Dungeons** – all 30 dungeons with bosses, loot and quests, a class and slot filter, and a map that opens when you enter (`/gp dungeons`).
 - **Christmas decoration** – advent tree and garland in the window until 26 December.
 
@@ -205,7 +205,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.60.0*
+*Version 2.60.1*
 
 ### NEU in 2.60
 

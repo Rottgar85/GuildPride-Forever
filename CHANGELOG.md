@@ -1,5 +1,15 @@
 # GuildPride Changelog
 
+## 2.60.1
+
+**Deutsch**
+- Verbessert: Das **Questbuch** (`/gp questbuch`) zeigt Quests jetzt als **Kacheln** statt als Liste. Jede Questkette hat eine Kachel mit Stufe, Fortschritt und nächster Quest; ein Klick öffnet ihre Quests, „‹ Zurück“ führt zum Gebiet
+- Neu: Die Farbe am linken Rand einer Kachel zeigt den Stand: Grün erledigt, Blau im Questlog, Gold jetzt annehmbar, Grau gerade nicht annehmbar
+
+**English**
+- Improved: the **quest book** (`/gp questbuch`) now shows quests as **tiles** instead of a list. Each quest chain has a tile with level, progress and next quest; a click opens its quests, “‹ Back” returns to the zone
+- New: the color on the left edge of a tile shows its state: green done, blue in your quest log, gold available now, grey not available right now
+
 ## 2.60.0
 
 **Deutsch**

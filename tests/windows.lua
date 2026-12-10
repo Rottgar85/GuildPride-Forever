@@ -430,6 +430,38 @@ call("ShowCopy", "Titel", "Text")
 call("QoL.ToggleMenu"); call("QoL.ToggleMenu")   -- /gp qol: auf und wieder zu
 call("Planner.Toggle"); call("Planner.Toggle"); call("BagClean.Toggle"); call("BagClean.Toggle"); call("Supplies.DungeonCheck", true)
 call("QuestBook.ShowView", "route"); call("LevelRoute.ShowNext"); call("QuestBook.ShowView", "todo")
+guard("Questbuch: Kacheln zeigen, Tooltip, Kette öffnen, Haken, Zettel", function()
+    local B = ns.QuestBook
+    local function Tiles()
+        local out = {}
+        for _, w in ipairs(widgets) do if rawget(w, "pinIcon") and rawget(w, "item") then out[#out + 1] = w end end
+        return out
+    end
+    local zone, chain
+    for _, z in ipairs(B.Zones(B.Me())) do
+        for _, c in ipairs(z.chains) do if not zone and #c.ids > 1 then zone, chain = z.file, c end end
+    end
+    if not zone then error("keine Kette in den Daten", 0) end
+    B.ShowView(zone)
+    local tiles = Tiles()
+    if #tiles == 0 then error("keine Kacheln", 0) end
+    local open
+    for _, t in ipairs(tiles) do
+        Run(t, "OnEnter"); Run(t, "OnLeave")
+        Run(t.pin, "OnEnter"); Run(t.pin, "OnClick"); Run(t.pin, "OnClick")
+        if t.item.t == "chain" and t.item.c.key == chain.key then open = t end
+    end
+    if not open then error("Kachel der ersten Kette fehlt", 0) end
+    Run(open, "OnClick")
+    tiles = Tiles()
+    if #tiles == 0 or tiles[1].item.t ~= "quest" or tiles[1].item.id ~= chain.ids[1] then error("Kette öffnet nicht", 0) end
+    local was = B.Done(chain.ids[1])
+    Run(tiles[1], "OnEnter")
+    Run(tiles[1].hit, "OnClick")
+    if not was and not B.Done(chain.ids[1]) then error("Haken wirkt nicht", 0) end
+    Run(tiles[1].hit, "OnClick")
+    B.ShowView("overview"); B.ShowView("todo")
+end)
 call("Travel.Toggle", true, "storm"); call("Travel.Toggle"); call("Travel.OpenToMap", 1436, 0.5, 0.5, "Test"); call("Travel.Toggle", false)
 call("ToggleBackupWindow"); call("BugReport"); call("ErrorReport")
 call("ErrorShare.Toggle"); call("ErrorShare.Refresh")

@@ -354,6 +354,83 @@ function B.Rows(view, opts, me, folded)
     return rows
 end
 
+---------------------------------------------------------------------
+-- Kacheln (Anzeige rechts im Reiter): jede Kette eine Kachel, einzelne Quests direkt als Quest-Kachel
+---------------------------------------------------------------------
+local ALL_FOLDED = setmetatable({}, { __index = function() return true end })
+
+function B.Tiles(view, opts, me)
+    local out = {}
+    for _, r in ipairs(B.Rows(view, opts, me, ALL_FOLDED)) do
+        if r.t == "chain" and #r.c.ids == 1 then
+            local id = r.c.ids[1]
+            out[#out + 1] = { t = "quest", id = id, c = r.c, single = true, done = B.Done(id), game = B.GameDone(id),
+                pinned = r.pinned or B.Pinned("quest", id) }
+        else
+            out[#out + 1] = r
+        end
+    end
+    return out
+end
+
+-- Alle Quests einer Kette (Schlüssel) als Kacheln; nil, wenn es die Kette für mich nicht (mehr) gibt
+function B.ChainTiles(key, me)
+    for _, z in ipairs(B.Zones(me)) do
+        for _, c in ipairs(z.chains) do
+            if c.key == key then
+                local out = {}
+                for i, id in ipairs(c.ids) do
+                    out[i] = { t = "quest", id = id, c = c, nr = i, done = B.Done(id), game = B.GameDone(id), pinned = B.Pinned("quest", id) }
+                end
+                return out, c
+            end
+        end
+    end
+end
+
+-- Kacheln auf Reihen verteilen: Überschriften bekommen eine eigene Reihe
+function B.TileLines(items, cols)
+    local lines, cur = {}, nil
+    for _, it in ipairs(items) do
+        if it.t == "head" then
+            lines[#lines + 1] = { head = it }
+            cur = nil
+        else
+            if not cur or #cur >= cols then cur = {}; lines[#lines + 1] = cur end
+            cur[#cur + 1] = it
+        end
+    end
+    return lines
+end
+
+-- Nächste offene Quest einer Kette; kleinste und größte Queststufe
+function B.ChainNext(c)
+    for _, id in ipairs(c.ids) do if not B.Done(id) then return id end end
+end
+function B.ChainLevels(c)
+    local lo, hi
+    for _, id in ipairs(c.ids) do
+        local q = Data().q[id]
+        local l = q and q[2] or 0
+        if l > 0 then lo, hi = math.min(lo or l, l), math.max(hi or l, l) end
+    end
+    return lo or c.lvl, hi or c.lvl
+end
+
+-- Zustand einer Quest für die Farbe der Kachel: "done", "log", "open" (annehmbar) oder "wait"
+function B.State(id, me)
+    if B.Done(id) then return "done" end
+    if B.InLog(id) then return "log" end
+    return B.Available(id, me) and "open" or "wait"
+end
+
+-- Merken einer Kachel umschalten (einzelne Quest: war ihre Kette gemerkt, gilt das als gemerkt)
+function B.TogglePinTile(it)
+    if it.t == "chain" then B.TogglePin("chain", it.c.key)
+    elseif it.single and B.Pinned("chain", it.c.key) then B.TogglePin("chain", it.c.key)
+    else B.TogglePin("quest", it.id) end
+end
+
 -- Zahlen für die linke Spalte: Gebiet → erledigt, gesamt; dazu die Zahl der gemerkten Einträge
 function B.Summary(me)
     me = me or B.Me()
