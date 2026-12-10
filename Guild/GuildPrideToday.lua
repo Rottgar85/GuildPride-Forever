@@ -70,19 +70,29 @@ end
 local ANSWER = { yes = "|cff40ff40" .. L["du bist dabei"] .. "|r", maybe = "|cffffd100" .. L["du hast „vielleicht“ gesagt"] .. "|r",
                  no = "|cff999999" .. L["du hast abgesagt"] .. "|r" }
 
-local function Events(add, now)
+-- Kommende Events (auch für den Tagesplaner): nach Zeit, span Sekunden ab jetzt
+function T.Upcoming(now, span)
     if ns.RollEvents then ns.RollEvents() end
     local list = {}
     for _, e in pairs(ns.GuildTable("events")) do
-        if type(e) == "table" and e.title and not e.deleted and e.t and e.t > now and e.t <= now + DAY then list[#list + 1] = e end
+        if type(e) == "table" and e.title and not e.deleted and e.t and e.t > now and e.t <= now + (span or DAY) then list[#list + 1] = e end
     end
     table.sort(list, function(a, b) return a.t < b.t end)
-    for i, e in ipairs(list) do
+    return list
+end
+
+-- Eigene Antwort als farbiger Text; zweiter Wert: schon geantwortet?
+function T.AnswerText(e)
+    local s = type(e) == "table" and type(e.signups) == "table" and e.signups[ns.Me()]
+    if s and ANSWER[s.s] then return ANSWER[s.s], true end
+    return "|cffff9040" .. L["noch keine Antwort von dir"] .. "|r", false
+end
+
+local function Events(add, now)
+    for i, e in ipairs(T.Upcoming(now, DAY)) do
         if i > 3 then break end
-        local s = type(e.signups) == "table" and e.signups[ns.Me()]
         local day = date("%d.%m.", e.t) == date("%d.%m.", now) and L["heute"] or L["morgen"]
-        add(("|cfff0c88c%s|r %s %s – %s"):format(ns.Clean(e.title, 60), day, date("%H:%M", e.t),
-            s and ANSWER[s.s] or ("|cffff9040" .. L["noch keine Antwort von dir"] .. "|r")))
+        add(("|cfff0c88c%s|r %s %s – %s"):format(ns.Clean(e.title, 60), day, date("%H:%M", e.t), (T.AnswerText(e))))
     end
 end
 
@@ -129,10 +139,15 @@ local function Probe(add)
     if ns.Feature and ns.Feature("probe") then add("|cff66ccff" .. L["Test: Du siehst neue Funktionen vor allen anderen (/gp tester)."] .. "|r") end
 end
 
-function T.Lines()
+-- skip = { events = true, … }: diese Quellen weglassen (der Tagesplaner zeigt Events selbst)
+local SOURCES = { { "events", Events }, { "auctions", Auctions }, { "mail", Mail }, { "cooldowns", Cooldowns },
+                  { "orders", Orders }, { "officers", Officers }, { "probe", Probe } }
+function T.Lines(skip)
     local out, now = {}, GetServerTime()
     local function add(text) out[#out + 1] = text end
-    for _, fn in ipairs({ Events, Auctions, Mail, Cooldowns, Orders, Officers, Probe }) do ns.Try(fn, add, now) end
+    for _, s in ipairs(SOURCES) do
+        if not (type(skip) == "table" and skip[s[1]]) then ns.Try(s[2], add, now) end
+    end
     for _, fn in ipairs(T.EXTRA) do ns.Try(fn, add, now) end
     return out
 end

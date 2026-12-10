@@ -130,8 +130,11 @@ function AH.TooltipBlock(ctx)
             if line then out[#out + 1] = { line, more = not main or nil } end
         end
         Line(AH.TooltipSell, true)
+        -- Preisverlauf (GuildPrideAHHistory.lua): ungewöhnlich billig gleich sichtbar, Farbband mit Umschalt
+        if AH.TooltipPriceHint then Line(AH.TooltipPriceHint, true) end
         Line(AH.TooltipExtra)
         Line(AH.TooltipHistory)
+        if AH.TooltipChart then Line(AH.TooltipChart) end
         if not ctx.advice then Line(AH.TooltipVendor, true) end
         Line(AH.TooltipCraft)
     end

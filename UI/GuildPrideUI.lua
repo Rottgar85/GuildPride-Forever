@@ -644,6 +644,11 @@ local bAway = CreateFrame("Button", nil, overview, "UIPanelButtonTemplate")
 bAway:SetSize(170, 22); bAway:SetPoint("TOPRIGHT", -4, -88); bAway:SetText(L["Abwesenheit melden …"])
 bAway:SetFrameLevel(overview:GetFrameLevel() + 5)
 bAway:SetScript("OnClick", function() if ns.Absence then ns.Absence.ToggleMine() end end)
+-- Tagesplaner (Comfort/GuildPridePlanner.lua) links daneben; Feld statt Local wegen der 200er-Grenze
+overview.bPlan = CreateFrame("Button", nil, overview, "UIPanelButtonTemplate")
+overview.bPlan:SetSize(170, 22); overview.bPlan:SetPoint("RIGHT", bAway, "LEFT", -6, 0); overview.bPlan:SetText(L["Was mache ich heute?"])
+overview.bPlan:SetFrameLevel(overview:GetFrameLevel() + 5)
+overview.bPlan:SetScript("OnClick", function() if ns.Planner then ns.Planner.Toggle() end end)
 local motd = overview:CreateFontString(nil, "OVERLAY", "GPFont_Text")
 motd:SetPoint("TOPLEFT", motdLabel, "BOTTOMLEFT", 0, -10)
 motd:SetWidth(620); motd:SetJustifyH("LEFT")
@@ -713,6 +718,7 @@ function overview:Refresh()
     local todayText, todayLines = "", 0
     if ns.Today then todayText, todayLines = ns.Today.Text() end
     overview.today:SetText(todayText)
+    overview.bPlan:SetShown(ns.Planner ~= nil and ns.Planner.Wanted())
 
     local text = ns.GuildMOTD()
     text = text ~= "" and text or L["|cff888888Keine Nachricht gesetzt.|r"]

@@ -2,8 +2,12 @@
 -- Gespeichert in GuildPrideAHDB[Realm][Seite][Schlüssel]:
 --   own  = { p, q, t }                    jüngster eigener Scan (Stückpreis in Kupfer)
 --   srv  = { p, q, t, from = { [Name] = p }, seen = { [Name] = t } }   jüngster Wert vom Server
---   hist = { { d, p }, … }                Tagesminimum je Tag, höchstens 30 (eigene Scans; Tage ohne
---                                         eigenen Scan auch von anderen GuildPride-Spielern, AH.MergeHistory)
+--   hist = { { d, p, m }, … }             Tagesminimum p je Tag, höchstens 30 (eigene Scans; Tage ohne
+--                                         eigenen Scan auch von anderen GuildPride-Spielern, AH.MergeHistory),
+--                                         m = Median der Angebote des letzten Scans am Tag (nur, wenn er über
+--                                         dem Minimum liegt; nur die letzten 14 Tage, ältere werden verdichtet)
+-- Obergrenzen: 30 Tage je Gegenstand, Verlauf für höchstens AH.HIST_KEYS_MAX Gegenstände insgesamt
+-- (beim Aufräumen verliert zuerst den Verlauf, was am längsten nicht mehr gesehen wurde).
 -- Seit 2.42 liegt ein Eintrag gepackt als Text da (spart Speicher und Ladezeit), zum Beispiel
 --   "2|o 2s 7 1njchs|s 32 4 1njchs|f Anna=32@1njchs|h g12:3c 2:2s"   (Zahlen zur Basis 36, Zeiten ab T0,
 --   Tage als Abstand zum vorigen; ein einziger Tag, der dem eigenen Preis gleicht, steht nicht extra da)
@@ -21,6 +25,9 @@ local OWN_MAX_AGE = 30 * DAY
 local SUFFIX_MAX_AGE = 14 * DAY   -- zufällig verzauberte Gegenstände ("ID.Suffix"): selten zweimal gleich
 local MAX_FROM = 5
 local MAX_HIST = 30   -- bis 2.37: 7
+local MEDIAN_DAYS = 14          -- Tagesmedian nur so lange behalten (Verdichtung)
+local OUTLIER = 5               -- fremde Tagespreise, die mehr als 5-fach vom eigenen Verlauf abweichen, zählen nicht
+AH.HIST_KEYS_MAX = 6000         -- Verlauf für höchstens so viele Gegenstände (alle Realms und Seiten)
 local SPREAD = 1.25             -- Serverpreise höchstens 25 % auseinander
 
 local side
@@ -102,6 +109,12 @@ local function Pack(e)
             for i, d in ipairs(hist) do h[i] = Num(d.d - last) .. ":" .. Num(d.p); last = d.d end
             out[#out + 1] = "h " .. table.concat(h, " ")
         end
+        -- Tagesmedian: eigener Abschnitt, ältere Versionen überspringen ihn
+        local m, last = {}, 0
+        for _, d in ipairs(hist) do
+            if d.m and d.m > d.p then m[#m + 1] = Num(d.d - last) .. ":" .. Num(d.m); last = d.d end
+        end
+        if #m > 0 then out[#out + 1] = "m " .. table.concat(m, " ") end
     elseif o then
         out[#out + 1] = "n x"      -- eigener Preis ohne Tagesverlauf
     end
@@ -113,6 +126,7 @@ local function Unpack(text)
     local n, t = tonumber, tonumber
     if v == "2|" then n, t = Read, ReadTime end
     local bare = v == "1|"
+    local medians   -- [Tag] = Median (Abschnitt "m")
     for kind, body in text:gmatch("|(%a) ([^|]*)") do
         if kind == "o" or kind == "s" then
             local p, q, at = body:match("^(%S+) (%S+) (%S+)$")
@@ -133,11 +147,24 @@ local function Unpack(text)
                 end
             end
             if #h > 0 then e.hist = h end
+        elseif kind == "m" and v == "2|" then
+            local last = 0
+            medians = medians or {}
+            for d, p in body:gmatch("([%w~]+):(%S+)") do
+                d, p = n(d), n(p)
+                if d and p then d = d + last; last = d; medians[d] = p end
+            end
         elseif kind == "n" then
             bare = true
         end
     end
     if not bare and not e.hist and e.own then e.hist = { { d = OwnDay(e.own), p = e.own.p } } end
+    if medians and e.hist then
+        for _, h in ipairs(e.hist) do
+            local m = medians[h.d]
+            if m and m > h.p then h.m = m end
+        end
+    end
     return e
 end
 local function UnpackSides(realm)
@@ -175,7 +202,36 @@ local function Entry(key, create)
 end
 AH.Entry = Entry
 
-function AH.RecordOwn(key, p, q, t)
+-- Median einer Zahlenliste (nil bei leerer Liste)
+function AH.MedianOf(list)
+    local v = {}
+    for _, x in ipairs(list or {}) do if type(x) == "number" then v[#v + 1] = x end end
+    if #v == 0 then return nil end
+    table.sort(v)
+    local m = math.floor((#v + 1) / 2)
+    if #v % 2 == 1 then return v[m] end
+    return math.floor((v[m] + v[m + 1]) / 2 + 0.5)
+end
+
+-- Median der Angebote, gewichtet nach Stückzahl (units[i] Stückpreis, weights[i] Menge).
+-- Ein einzelnes Lockangebot oder ein Wucherpreis verschiebt ihn kaum.
+function AH.WeightedMedian(units, weights)
+    local n = type(units) == "table" and #units or 0
+    if n == 0 then return nil end
+    local idx, total = {}, 0
+    local function W(i) return math.max(1, tonumber(weights and weights[i]) or 1) end
+    for i = 1, n do idx[i] = i; total = total + W(i) end
+    table.sort(idx, function(a, b) return units[a] < units[b] end)
+    local acc = 0
+    for _, i in ipairs(idx) do
+        acc = acc + W(i)
+        if acc * 2 >= total then return units[i] end
+    end
+    return units[idx[n]]
+end
+
+-- m (optional): Median der Angebote dieses Scans
+function AH.RecordOwn(key, p, q, t, m)
     if not key or not p or p < 1 then return end
     local e = Entry(key, true)
     if e.own and e.own.t and e.own.t > t then return end
@@ -185,31 +241,39 @@ function AH.RecordOwn(key, p, q, t)
     else
         e.own = { p = p, q = q or 0, t = t }
     end
+    m = tonumber(m)
+    if m then m = math.floor(m) end
     local d = math.floor(t / DAY)
     e.hist = e.hist or {}
     local last = e.hist[#e.hist]
     if last and last.d == d then
         if p < last.p then last.p = p end
+        if m then last.m = m > last.p and m or nil end
     elseif not last or last.d < d then
-        e.hist[#e.hist + 1] = { d = d, p = p }
+        e.hist[#e.hist + 1] = { d = d, p = p, m = m and m > p and m or nil }
         while #e.hist > MAX_HIST do table.remove(e.hist, 1) end
     end
 end
 
 -- Tagespreise anderer GuildPride-Spieler übernehmen: nur Tage, an denen du selbst nichts
--- gesehen hast (deine eigenen Werte überschreibt niemand). list = { { d, p }, … }.
+-- gesehen hast (deine eigenen Werte überschreibt niemand). list = { { d, p, m }, … }.
+-- Ausreißerschutz: mit mindestens 3 eigenen Tagen zählt kein Preis, der mehr als 5-fach davon abweicht.
 -- Gibt die Zahl neuer Tage zurück.
 function AH.MergeHistory(key, list)
     if not key or type(list) ~= "table" then return 0 end
     local today = math.floor(GetServerTime() / DAY)
     local e = Entry(key, true)
     e.hist = e.hist or {}
-    local have, added = {}, 0
-    for _, h in ipairs(e.hist) do have[h.d] = true end
+    local have, added, prices = {}, 0, {}
+    for _, h in ipairs(e.hist) do have[h.d] = true; prices[#prices + 1] = h.p end
+    local ref = #prices >= 3 and AH.MedianOf(prices) or nil
     for _, h in ipairs(list) do
-        local d, p = tonumber(h.d), tonumber(h.p)
-        if d and p and p >= 1 and d <= today and d > today - MAX_HIST and not have[d] then
-            e.hist[#e.hist + 1] = { d = d, p = math.floor(p) }
+        local d, p, m = tonumber(h.d), tonumber(h.p), tonumber(h.m)
+        local sane = p and (not ref or (p <= ref * OUTLIER and p * OUTLIER >= ref))
+        if d and p and p >= 1 and sane and d <= today and d > today - MAX_HIST and not have[d] then
+            p = math.floor(p)
+            m = m and math.floor(m)
+            e.hist[#e.hist + 1] = { d = d, p = p, m = m and m > p and m <= p * OUTLIER and m or nil }
             have[d], added = true, added + 1
         end
     end
@@ -292,11 +356,11 @@ function AH.PriceFor(key)
     return nil
 end
 
--- Preisverlauf: Tagestiefstwerte eigener Suchen (höchstens 7 Tage), älteste zuerst
+-- Preisverlauf: Tagestiefstwerte (und, wo bekannt, Tagesmedian m), älteste zuerst
 function AH.History(key)
     local e = key and Entry(key)
     local out = {}
-    for _, h in ipairs(e and e.hist or {}) do out[#out + 1] = { d = h.d, p = h.p } end
+    for _, h in ipairs(e and e.hist or {}) do out[#out + 1] = { d = h.d, p = h.p, m = h.m } end
     table.sort(out, function(a, b) return a.d < b.d end)
     return out
 end
@@ -324,7 +388,8 @@ function AH.Suggest(key, freshForeignMin, now)
     return nil
 end
 
--- Einen Eintrag aufräumen; gepackte bleiben gepackt, mit pack = true werden auch Tabellen gepackt
+-- Einen Eintrag aufräumen; gepackte bleiben gepackt, mit pack = true werden auch Tabellen gepackt.
+-- Gibt den letzten Tag des Verlaufs zurück (nil ohne Verlauf) – für die Obergrenze in CapHistory.
 local function PruneEntry(items, key, now, pack)
     local e = items[key]
     local packed = type(e) == "string"
@@ -334,14 +399,44 @@ local function PruneEntry(items, key, now, pack)
     local maxAge = tostring(key):find(".", 1, true) and SUFFIX_MAX_AGE or OWN_MAX_AGE
     if e.own and now - (e.own.t or 0) > maxAge then e.own = nil end
     if e.hist then
+        local oldMedian = math.floor(now / DAY) - MEDIAN_DAYS
         for i = #e.hist, 1, -1 do
-            if now - e.hist[i].d * DAY > maxAge then table.remove(e.hist, i) end
+            local h = e.hist[i]
+            if now - h.d * DAY > maxAge then table.remove(e.hist, i)
+            elseif h.m and h.d <= oldMedian then h.m = nil end   -- Verdichtung: alte Tage nur mit Minimum
         end
         if #e.hist == 0 then e.hist = nil end
     end
-    if not e.own and not e.srv and not e.hist then items[key] = nil
-    elseif packed or pack then items[key] = Pack(e) end
+    if not e.own and not e.srv and not e.hist then items[key] = nil; return end
+    if packed or pack then items[key] = Pack(e) end
+    return e.hist and e.hist[#e.hist].d or nil
 end
+
+-- Obergrenze für den Verlauf insgesamt: found = { { items, key, letzterTag }, … }.
+-- Wer am längsten nicht gesehen wurde, verliert zuerst den Verlauf (eigener Preis bleibt).
+-- Gibt die Zahl der gekürzten Einträge zurück.
+local function CapHistory(found, max)
+    max = tonumber(max) or AH.HIST_KEYS_MAX
+    if #found <= max then return 0 end
+    table.sort(found, function(a, b)
+        if a[3] ~= b[3] then return a[3] < b[3] end
+        return tostring(a[2]) < tostring(b[2])
+    end)
+    local cut = #found - max
+    for i = 1, cut do
+        local items, key = found[i][1], found[i][2]
+        local e = items[key]
+        local packed = type(e) == "string"
+        if packed then e = Unpack(e) end
+        if type(e) == "table" then
+            e.hist = nil
+            if not e.own and not e.srv then items[key] = nil
+            else items[key] = packed and Pack(e) or e end
+        end
+    end
+    return cut
+end
+AH.CapHistory = CapHistory
 
 -- Alle Einträge aller Realms und Seiten: { items, key }, …
 local function AllKeys()
@@ -360,7 +455,12 @@ end
 
 function AH.Prune(now)
     now = now or GetServerTime()
-    for _, a in ipairs(AllKeys()) do PruneEntry(a[1], a[2], now) end
+    local found = {}
+    for _, a in ipairs(AllKeys()) do
+        local last = PruneEntry(a[1], a[2], now)
+        if last then found[#found + 1] = { a[1], a[2], last } end
+    end
+    return CapHistory(found)
 end
 
 function AH.PackAll()
@@ -373,13 +473,16 @@ end
 -- Nach dem Einloggen: aufräumen und packen, je 0,1 s nur ein Häppchen (kein Ruckler)
 local BATCH = 300
 function AH.PackSoon()
-    local list, i, now = AllKeys(), 0, GetServerTime()
+    local list, i, now, found = AllKeys(), 0, GetServerTime(), {}
     local function Step()
         for _ = 1, BATCH do
             i = i + 1
             local a = list[i]
-            if not a then return end
-            if a[1][a[2]] ~= nil then PruneEntry(a[1], a[2], now, true) end
+            if not a then CapHistory(found); return end
+            if a[1][a[2]] ~= nil then
+                local last = PruneEntry(a[1], a[2], now, true)
+                if last then found[#found + 1] = { a[1], a[2], last } end
+            end
         end
         C_Timer.After(0.1, Step)
     end

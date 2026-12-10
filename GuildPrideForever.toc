@@ -3,7 +3,7 @@
 ## Notes: Guild window, events, raid tools, crafting, auction house, departures and rares for your guild
 ## Notes-deDE: Gildenfenster, Events, Raid-Werkzeuge, Handwerk, Auktionshaus, Abfahrten und Rares für deine Gilde
 ## Author: Rottgar85
-## Version: 2.59.0
+## Version: 2.60.0-beta1
 ## SavedVariables: GuildPrideDB, GuildPrideBackupDB, GuildPrideRaresDB, ScalesDB, GuildPrideAHDB
 ## SavedVariablesPerCharacter: ScalesCharDB
 ## OptionalDeps: EllesmereUIBags, BagBrother, Bagnon, Bagnonium, Combuctor, ElvUI, Baganator, AdiBags, BetterBags
@@ -55,6 +55,7 @@ GroupFinder\GuildPrideHelpData.lua
 GroupFinder\GuildPrideHelp.lua
 GroupFinder\GuildPrideHelpBrowser.lua
 GroupFinder\GuildPrideNeeds.lua
+GroupFinder\GuildPrideRoleCheck.lua
 GroupFinder\GuildPrideGuildQuests.lua
 Messenger\GuildPrideMessenger.lua
 Messenger\GuildPrideWhisper.lua
@@ -83,6 +84,7 @@ Crafting\GuildPrideCraftSkillData.lua
 Crafting\GuildPrideCraftSkill.lua
 Crafting\GuildPrideCrafts.lua
 Crafting\GuildPrideCraftLink.lua
+Guild\GuildPrideWeekly.lua
 Guild\GuildPrideGoals.lua
 Guild\GuildPrideBoard.lua
 Guild\GuildPrideAbsence.lua
@@ -96,6 +98,7 @@ Raid\GuildPrideBossNotes.lua
 Guild\GuildPrideJubilee.lua
 Guild\GuildPrideToday.lua
 Events\GuildPrideEventStats.lua
+Guild\GuildPrideReview.lua
 Raid\GuildPrideStock.lua
 Raid\GuildPrideLoot.lua
 Raid\GuildPrideAlbum.lua
@@ -105,6 +108,7 @@ Community\GuildPrideQuiz.lua
 Guild\GuildPrideTools.lua
 Dungeons\GuildPrideDungeonData.lua
 Dungeons\GuildPrideDungeons.lua
+Dungeons\GuildPrideUpgrades.lua
 Dungeons\GuildPrideDungeonQuestData.lua
 Dungeons\GuildPrideDungeonQuests.lua
 Dungeons\GuildPrideDungeonPos.lua
@@ -116,6 +120,7 @@ Quests\GuildPrideQuestNames_esES.lua
 Quests\GuildPrideQuestNames_esMX.lua
 Quests\GuildPrideQuestNames_ruRU.lua
 Quests\GuildPrideQuestBook.lua
+Quests\GuildPrideLevelRoute.lua
 Quests\GuildPrideQuestBookUI.lua
 Quests\GuildPrideQuestMap.lua
 UI\GuildPrideSearch.lua
@@ -135,6 +140,7 @@ Rares\GuildPrideRaresAlert.lua
 Rares\GuildPrideRaresMap.lua
 Rares\GuildPrideRaresUI.lua
 AuctionHouse\GuildPrideAHData.lua
+AuctionHouse\GuildPrideAHHistory.lua
 AuctionHouse\GuildPrideAHComm.lua
 AuctionHouse\GuildPrideAHScan.lua
 AuctionHouse\GuildPrideAHModern.lua
@@ -172,11 +178,14 @@ Travel\GuildPrideTransitUI.lua
 Travel\GuildPrideFlightData.lua
 Travel\GuildPrideFlight.lua
 Travel\GuildPrideFlightUI.lua
+Travel\GuildPrideTravelTime.lua
 Comfort\GuildPrideBuffs.lua
 Comfort\GuildPrideLeveling.lua
 Comfort\GuildPrideProfBar.lua
 Comfort\GuildPrideSupplies.lua
 Comfort\GuildPrideQoL.lua
+Comfort\GuildPridePlanner.lua
+Comfort\GuildPrideBagClean.lua
 Scales\GuildPrideScalesLocaleEN.lua
 Scales\GuildPrideScalesLocaleDE.lua
 Scales\GuildPrideScalesCompat.lua

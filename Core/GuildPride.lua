@@ -258,6 +258,9 @@ local defaults = { sound = true, popup = true, useCustomLogo = false,
                    albumShot = false, easyRead = false, colorSafe = false,
                    buffFood = false, buffFoodGroupOnly = false, buffFoodReady = true, restReminder = false,
                    dungeonMapAuto = true, dungeonLivePos = true, levelInfo = true, levelBar = true, profBar = false, gatherBar = false, repTrack = true, supplyWarn = true, bagWarn = true,
+                   dayPlanner = true, dungeonCheck = true, bagClean = true, levelRoute = true, travelTime = true,
+                   weeklyGoals = true, roleCheck = true, roleCheckAuto = true, yearReview = true,
+                   upgradeFinder = true, ahPriceHints = true,
                    autoRepair = false, autoRepairGuild = false,
                    sellJunk = false, autoQuest = false, acceptInvites = false, declineDuels = false, duelAllowKnown = true,
                    hearthInfo = true, chatLinks = true, mapNotes = true, mapNotesPublic = true, mapNotesMinimap = true, craftCard = true, craftHints = true, craftTooltip = true, craftBank = true, craftNPCMap = true, craftTips = true, craftTrade = true, craftNodes = true, craftFish = true, craftSell = true,
@@ -792,6 +795,10 @@ function ns.LogText(e)
     if e.kind == "JOIN" then return L["ist der Gilde beigetreten"] end
     if e.kind == "LEAVE" then return L["hat die Gilde verlassen"] end
     if e.kind == "KICK" then return L["wurde aus der Gilde entfernt."] end
+    -- Wochenziel erreicht (Guild/GuildPrideGoals.lua): who = Titel, value = „Ehrentitel: Name“; nur lokal
+    if e.kind == "WGOAL" then
+        return type(e.value) == "string" and (L["Wochenziel geschafft – %s"]):format(e.value) or L["Wochenziel geschafft!"]
+    end
     return e.text or ""
 end
 
@@ -808,7 +815,7 @@ ns.GuildLog = Log
 -- text = Teil des Spielernamens (leer = alle)
 local MS_CATS = {
     level = { LEVEL = true }, ach = { ACH = true, MOUNT = true }, boss = { BOSS = true, MPLUS = true },
-    guild = { JOIN = true, LEAVE = true, KICK = true },
+    guild = { JOIN = true, LEAVE = true, KICK = true, WGOAL = true },
 }
 function ns.MilestoneMatch(e, cat, text)
     local kinds = MS_CATS[cat or "all"]
@@ -915,7 +922,8 @@ local answered = {}
 local function SendHistory(requester, since, whisper, kind)
     local list = {}
     for _, e in ipairs(Log()) do
-        if e.kind and e.t and e.t > since then list[#list + 1] = e end
+        -- Wochenziele (WGOAL) rechnet jeder selbst aus, sie werden nicht abgeglichen
+        if e.kind and e.kind ~= "WGOAL" and e.t and e.t > since then list[#list + 1] = e end
         if #list >= 25 then break end
     end
     local target = whisper and requester or (kind == "MHL" and "@CHANNEL" or nil)
@@ -976,7 +984,7 @@ end)
 local function SendOlder(requester, before, whisper)
     local list = {}
     for _, e in ipairs(Log()) do
-        if e.kind and e.t and e.t < before then list[#list + 1] = e end
+        if e.kind and e.kind ~= "WGOAL" and e.t and e.t < before then list[#list + 1] = e end
         if #list >= 25 then break end
     end
     local target = whisper and requester or "@CHANNEL"
@@ -1036,7 +1044,8 @@ local NO_RELAY = { DKP = true, DRW = true, ALT = true, AUS = true, AUSX = true, 
                    AUC = true, AUH = true, AUE = true, CKY = true, DEL = true, JHL = true, LAY = true, RCP = true, APK = true,
                    CRF = true, CRR = true, GOL = true, BRD = true, LFJ = true, LFJA = true, WSH = true, GPS = true,
                    ORD = true, ORA = true, TRS = true, RDQ = true, RDY = true, GQL = true, MGC = true,
-                   CDN = true, PAT = true, QZQ = true, QZA = true, QZR = true, HNT = true, HNX = true, HNF = true, LTL = true, QPL = true, RLN = true }
+                   CDN = true, PAT = true, QZQ = true, QZA = true, QZR = true, HNT = true, HNX = true, HNF = true, LTL = true, QPL = true, RLN = true,
+                   GWC = true, GRL = true }
 local recent, recentSweep = {}, 0   -- zuletzt empfangene Nachrichten (gegen Doppelte)
 local forwarded = {}   -- ["Name:id"] = Zeit, gegen doppelte Weiterleitungen
 local MP_MAX = 100
@@ -1044,7 +1053,8 @@ local MP_MAX = 100
 -- Anfragen, auf die alle antworten: pro Absender höchstens eine alle 10 s,
 -- sonst könnte einer mit Dauer-Anfragen die Addon-Nachrichten der Gilde lahmlegen
 local ASKS = { REQ = true, EVQ = true, PLQ = true, LFGQ = true, KEYQ = true, MSQ = true, MHQ = true, MHO = true, BLQ = true, CKQ = true, AUSQ = true, JHQ = true, RCPQ = true,
-               CRQ = true, CRRQ = true, GOQ = true, BRQ = true, WSQ = true, LYGQ = true, ORQ = true, TRQ = true, DNQ = true, RDQ = true, GQQ = true, BOQ = true, MGQ = true, PAQ = true, LTQ = true, QPQ = true, NMQ = true, GLQ = true, FQQ = true, RLQ = true }
+               CRQ = true, CRRQ = true, GOQ = true, BRQ = true, WSQ = true, LYGQ = true, ORQ = true, TRQ = true, DNQ = true, RDQ = true, GQQ = true, BOQ = true, MGQ = true, PAQ = true, LTQ = true, QPQ = true, NMQ = true, GLQ = true, FQQ = true, RLQ = true,
+               GWQ = true, GRQ = true }
 local askedAt, askSweep = {}, 0
 local function TooManyAsks(kind, sender)
     local now, key = GetTime(), kind .. ":" .. sender

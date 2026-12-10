@@ -83,17 +83,21 @@ local function Bags()
     return pots, elix
 end
 
+-- Haltbarkeit in % (Durchschnitt), kaputte Teile, schlechtestes Teil in %
 local function Durability()
-    local cur, max, broken = 0, 0, 0
+    local cur, max, broken, low = 0, 0, 0, 100
     for slot = 1, 18 do
         local c, m = GetInventoryItemDurability(slot)
-        if type(c) == "number" and type(m) == "number" and m > 0 and not Secret(c) then
+        if type(c) == "number" and type(m) == "number" and m > 0 and not Secret(c) and not Secret(m) then
             cur, max = cur + c, max + m
             if c == 0 then broken = broken + 1 end
+            low = math.min(low, math.floor(c / m * 100 + 0.5))
         end
     end
-    return max > 0 and math.floor(cur / max * 100 + 0.5) or 100, broken
+    return max > 0 and math.floor(cur / max * 100 + 0.5) or 100, broken, low
 end
+R.Durability = Durability   -- auch für den Dungeon-Check (GuildPrideSupplies.lua)
+R.BagPots = function() return Bags() end
 
 function R.Status()
     local dur, broken = Durability()

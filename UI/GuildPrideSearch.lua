@@ -18,6 +18,10 @@ local COMMANDS = {
     { "melden", L["Fehler melden"] }, { "sicherung", L["Datensicherung"] }, { "export", L["Einstellungen sichern"] },
     { "intro", L["Einführung"] }, { "stufe", L["Stufe wählen: Light, Medium oder Max"] }, { "version", L["Versionen in der Gilde"] },
     { "qol", L["Komfort-Schalter"] }, { "leveln", L["Leveln"] }, { "berufsleiste", L["Berufsleiste"] }, { "sammelleiste", L["Sammelleiste"] }, { "links", L["Links aus dem Chat"] },
+    { "heute", L["Tagesplaner: Was mache ich heute?"] }, { "vorrat", L["Dungeon-Check: Vorrat und Reparatur"] }, { "aufraeumen", L["Taschen aufräumen"] },
+    { "route", L["Levelroute: wo geht es weiter?"] }, { "reise", L["Reisezeit-Rechner"] },
+    { "upgrades", L["Upgrade-Finder: beste Dungeon-Beute für dich"] },
+    { "rollen", L["Rollenabgleich: wer fehlt der Gruppe?"] }, { "rueckblick", L["Jahresrückblick der Gilde"] },
 }
 S.COMMANDS = COMMANDS   -- auch für die Nutzungs-Statistik
 local KIND = { member = L["Mitglied"], event = L["Event"], setting = L["Einstellung"], command = L["Befehl"], note = L["Boss-Notizen"], recipe = L["Rezept"] }

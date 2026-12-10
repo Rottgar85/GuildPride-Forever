@@ -1,5 +1,37 @@
 # GuildPride Changelog
 
+## 2.60.0-beta1
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Was mache ich heute?** (`/gp heute`, Knopf auf der Übersicht): eine Liste für deinen Charakter, das Dringendste zuerst: Events, Post und Auktionen, nächster Questbuch-Schritt, passende Dungeons, Berufs-Guide, Gildenziele und Rares im Gebiet. Ein Klick setzt einen Wegpunkt oder öffnet die passende Seite
+- Neu: **Dungeon-Check**: Beim Betreten eines Dungeons oder Raids kommt einmal eine kurze Warnung bei kaputter Ausrüstung, fast vollen Taschen, fehlenden Tränken, Essen und Trinken, Reagenzien oder Munition (`/gp vorrat` prüft von Hand)
+- Neu: **Taschen-Aufräumer** (`/gp aufraeumen`, Knopf am Händler): zeigt, was du verkaufen, entzaubern oder in die Gilden- bzw. eigene Bank legen kannst. Verkauft wird nur per Klick, nie automatisch. Grünes und Besseres, Gebundenes, Quest-Gegenstände und Ausrüstungssets werden nie zum Verkauf vorgeschlagen; eigene Schutzliste
+- Neu: **Levelroute** im Questbuch (`/gp route`): schlägt zur Stufe die passendsten Gebiete vor und führt von Questgeber zu Questgeber; „Nächster Questgeber“ setzt den Wegpunkt. Der Tagesplaner zeigt die nächsten Schritte
+- Neu: **Reisezeit-Rechner** (`/gp reise`): vergleicht Flug, Schiff, Zeppelin und Tiefenbahn mit Wartezeit aus dem Fahrplan, Ruhestein mit Abklingzeit und zu Fuß. Der schnellste Weg steht oben, alle Zeiten sind Schätzungen. GuildPride lernt dafür deine bekannten Flugpunkte und den Ort deines Ruhesteins
+- Neu: **Upgrade-Finder** (`/gp upgrades`): zeigt, welcher Dungeon-Boss echte Verbesserungen für deine Ausrüstung droppt (Bewertung mit Scales, passend zu Stufe, Klasse, Rüstung und Waffe). Im Dungeon-Fenster als Liste „Upgrades für dich“ mit Pfeilen an Bossen und Beute. Höchstens drei Vorschläge je Platz, keine Schmuckstücke
+- Neu: **Preisverlauf im Auktionshaus**: 14 Tage Tiefstpreis mit Median-Strich und dem üblichen Preis, im Tooltip als kleines Farbband. Hinweise bei ungewöhnlich billigen Angeboten und bei ungewöhnlich hohem oder niedrigem eigenem Verkaufspreis (abschaltbar). Die gespeicherten Daten bleiben begrenzt
+- Neu: **Gilden-Wochenziele** im Reiter Ziele: Dungeonläufe, besiegte Bosse oder Gold in die Gildenbank mit Fortschrittsbalken und Neustart nach dem Wochenreset. Belohnung: Ehrentitel, Verlaufseintrag und Meilenstein-Meldung. Ohne Ziel der Gildenleitung gilt eine Vorgabe (10 Dungeonläufe). Gezählt werden nur Mitglieder mit GuildPride
+- Neu: **Rollenabgleich** (`/gp rollen`, Knopf „Rollen prüfen“ in der Gruppensuche): zeigt, welche Rollen der Gruppe fehlen und welche Gildenmitglieder online dazu passen. Die Rolle kommt aus eigener Angabe, Talenten, Event-Anmeldung oder Klasse; Unsicheres ist mit „?“ markiert. Flüstern und Einladen nur per Klick
+- Neu: **Jahresrückblick** (`/gp rueckblick`, auch `jahr` oder `gesamt`): Statistik der Gilde für ein Jahr oder die ganze Zeit mit neuen und gegangenen Mitgliedern, Events, Meilensteinen, Bossen, Wochenzielen, aktivsten Mitgliedern und meistgenutzten Instanzen. Fehlende Daten werden angezeigt
+- Alle neuen Funktionen lassen sich unter Einstellungen einzeln abschalten
+- Noch nicht im Spiel erprobt: Reisezeiten und die Schwellen der Preis-Hinweise sind Schätzwerte. Fehler bitte mit `/gp diag` und `/gp fehler` melden
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **What should I do today?** (`/gp heute`, button on the overview): a list for your character, most urgent first: events, mail and auctions, next quest book step, fitting dungeons, profession guide, guild goals and rares in your zone. A click sets a waypoint or opens the right page
+- New: **dungeon check**: on entering a dungeon or raid you get one short warning about broken gear, almost full bags, missing potions, food and drink, reagents or ammo (`/gp vorrat` checks by hand)
+- New: **bag tidy-up** (`/gp aufraeumen`, button at vendors): shows what you can sell, disenchant or put into the guild bank or your own bank. Selling only happens on click, never automatically. Green and better, bound items, quest items and equipment sets are never suggested for sale; your own protection list
+- New: **level route** in the quest book (`/gp route`): suggests the best zones for your level and goes from quest giver to quest giver; "Next quest giver" sets the waypoint. The day planner shows the next steps
+- New: **travel time calculator** (`/gp reise`): compares flights, ships, zeppelins and the tram with the wait from the timetable, hearthstone with its cooldown, and walking. The fastest route comes first, all times are estimates. For this GuildPride learns your known flight points and where your hearthstone takes you
+- New: **upgrade finder** (`/gp upgrades`): shows which dungeon boss drops real upgrades for your gear (rated with Scales, matched to level, class, armor and weapon). In the dungeon window as a list "Upgrades for you" with arrows on bosses and loot. At most three picks per slot, no trinkets
+- New: **price history in the auction house**: 14 days of lowest price with a median mark and the usual price, shown in the tooltip as a small colour strip. Hints for unusually cheap offers and for an unusually high or low price of your own (can be turned off). The saved data stays limited
+- New: **guild weekly goals** on the Goals tab: dungeon runs, defeated bosses or gold into the guild bank with progress bars and a fresh start after the weekly reset. Reward: honorary title, history entry and milestone message. Without a goal from the guild leadership a default applies (10 dungeon runs). Only members with GuildPride are counted
+- New: **role check** (`/gp rollen`, "Check roles" button in the group finder): shows which roles your group is missing and which online guild members fit. The role comes from your own choice, talents, event sign-up or class; uncertain ones are marked with "?". Whisper and invite only on click
+- New: **year review** (`/gp rueckblick`, also `jahr` or `gesamt`): guild statistics for a year or all time with new and departed members, events, milestones, bosses, weekly goals, most active members and most used instances. Missing data is shown
+- All new features can be turned off one by one under Settings
+- Not yet tried in the game: travel times and the thresholds of the price hints are estimates. Please report bugs with `/gp diag` and `/gp fehler`
+
 ## 2.59.0
 
 **Deutsch**

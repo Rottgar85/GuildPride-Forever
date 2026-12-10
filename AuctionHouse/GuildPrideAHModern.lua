@@ -27,18 +27,27 @@ local function Reading()
     return true
 end
 
+-- r.u / r.w: Stückpreise und Mengen der einzelnen Angebote (für den Tagesmedian im Preisverlauf)
 local function Add(res, key, unit, qty)
     if not key or not unit or unit < 1 then return end
     local r = res[key]
-    if not r then res[key] = { min = unit, qty = qty or 0 }; return end
+    if not r then r = { min = unit, qty = 0, u = {}, w = {} }; res[key] = r end
     if unit < r.min then r.min = unit end
     r.qty = r.qty + (qty or 0)
+    r.u[#r.u + 1], r.w[#r.w + 1] = unit, qty or 1
 end
+
+-- Median erst ab zwei Angeboten (ein einzelnes ist das Minimum)
+local function Median(r)
+    if not (r.u and #r.u >= 2 and AH.WeightedMedian) then return nil end
+    return AH.WeightedMedian(r.u, r.w)
+end
+AH._OfferMedian = Median   -- für Tests
 
 local function RecordAll(res, share)
     local now, keys = GetServerTime(), {}
     for key, r in pairs(res) do
-        AH.RecordOwn(key, r.min, r.qty, now)
+        AH.RecordOwn(key, r.min, r.qty, now, Median(r))
         AH.lastSeen[key] = r.min
         keys[#keys + 1] = key
     end
@@ -144,7 +153,7 @@ local function RecordChunked(res, onDone)
         local last = math.min(#keys, i + CHUNK - 1)
         for j = i, last do
             local key, r = keys[j], res[keys[j]]
-            AH.RecordOwn(key, r.min, r.qty, now)
+            AH.RecordOwn(key, r.min, r.qty, now, Median(r))
             AH.lastSeen[key] = r.min
         end
         i = last + 1

@@ -6,6 +6,9 @@
 --   Vorschlägen, was du am ehesten verkaufen kannst (Graues zuerst, dann das Billigste).
 -- * Reparatur (autoRepair, ab Werk aus): beim Händler automatisch reparieren, auf Wunsch
 --   aus der Gildenbank (autoRepairGuild), wenn dein Rang das darf.
+-- * Dungeon-Check (dungeonCheck): beim Betreten eines Dungeons/Raids einmal eine kurze Warnung bei
+--   kaputter Ausrüstung, vollen Taschen, fehlenden Tränken, Essen/Trinken, Reagenzien oder Munition
+--   (/gp vorrat prüft von Hand). Haltbarkeit und Tränke zählt GuildPrideReady.lua.
 -- Kein eigenes Händler-Fenster und kein Knopf: alles über den Chat.
 local ADDON, ns = ...
 local L = ns.L
@@ -110,6 +113,43 @@ function S.RepairChoice(cost, money, guildOK, wantGuild)
 end
 
 ---------------------------------------------------------------------
+-- Dungeon-Check (dungeonCheck): beim Betreten eines Dungeons oder Raids einmal eine kurze
+-- Warnung, wenn etwas fehlt. „Satt“ und Buff-Food meldet das Buff-Fenster (GuildPrideBuffs.lua),
+-- Reagenzien und Munition kommen aus den Regeln oben (dann nicht noch einmal unterwegs).
+---------------------------------------------------------------------
+S.DUR_LOW = 25          -- schlechtestes Teil unter 25 %: reparieren
+S.FOOD_MIN = 5          -- weniger Essen/Trinken: Hinweis
+S.POT_LEVEL = 15        -- Tränke erst ab dieser Stufe anmahnen
+S.REWARN = 30 * 60      -- dieselbe Instanz frühestens nach 30 Min. wieder
+
+-- st = { broken, low (schlechtestes Teil in %), free, pots, food, level, needs = { "Text", … } } → { "Text", … }
+-- Fehlende Werte (nil) werden nicht gemeldet.
+function S.DungeonProblems(st)
+    local out = {}
+    if type(st) ~= "table" then return out end
+    if (st.broken or 0) > 0 then
+        out[#out + 1] = (L["%d Teile kaputt – reparieren!"]):format(st.broken)
+    elseif st.low and st.low < S.DUR_LOW then
+        out[#out + 1] = (L["Ausrüstung stark beschädigt (%d %%) – reparieren!"]):format(st.low)
+    end
+    if st.free and st.free <= S.BAG_LOW then out[#out + 1] = (L["Taschen fast voll (%d frei)"]):format(st.free) end
+    if st.pots == 0 and (st.level or 0) >= S.POT_LEVEL then out[#out + 1] = L["keine Tränke dabei"] end
+    if st.food then
+        if st.food == 0 then out[#out + 1] = L["kein Essen/Trinken dabei"]
+        elseif st.food < S.FOOD_MIN then out[#out + 1] = (L["nur %d Essen/Trinken dabei"]):format(st.food) end
+    end
+    for _, t in ipairs(st.needs or {}) do out[#out + 1] = t end
+    return out
+end
+
+-- Einmal je Betreten: key = Instanz, last = { [key] = Zeit }
+function S.DungeonDue(key, last, now)
+    if not key then return false end
+    local t = last[key]
+    return not t or now - t >= S.REWARN
+end
+
+---------------------------------------------------------------------
 -- Spiel
 ---------------------------------------------------------------------
 local Secret = ns.IsSecret
@@ -208,7 +248,7 @@ local function FreeSlots()
     if not (C and C.GetContainerNumFreeSlots) then return nil end
     for bag = 0, (NUM_BAG_SLOTS or 4) do
         local n, family = C.GetContainerNumFreeSlots(bag)
-        if (family or 0) == 0 then free = free + (n or 0) end   -- nur normale Taschen (keine Köcher, Seelentaschen …)
+        if (tonumber(family) or 0) == 0 then free = free + (tonumber(n) or 0) end   -- nur normale Taschen (keine Köcher, Seelentaschen …)
     end
     return free
 end
@@ -221,10 +261,78 @@ local function CheckBags()
         for _, it in ipairs(S.Suggest(BagItems())) do names[#names + 1] = it.name end
         local text = (L["Nur noch %d Taschenplätze frei."]):format(free)
         if #names > 0 then text = text .. " " .. (L["Am ehesten verzichtbar: %s"]):format(table.concat(names, ", ")) end
+        if Opt("bagClean") and ns.BagClean then text = text .. " " .. L["Mehr Vorschläge: /gp aufraeumen"] end
         ns.Print(text)
     end
     lastFree = free
 end
+
+-- Dungeon-Check: Essen und Trinken (Verbrauchsgut, Unterart „Essen & Trinken“) in den Taschen
+local FOOD_CLASS, FOOD_SUB = 0, 5
+local function FoodCount()
+    local C, n = C_Container, 0
+    local f = C_Item and C_Item.GetItemInfoInstant
+    if not (C and C.GetContainerNumSlots and C.GetContainerItemInfo and f) then return nil end
+    for bag = 0, (NUM_BAG_SLOTS or 4) do
+        for slot = 1, tonumber(C.GetContainerNumSlots(bag)) or 0 do
+            local info = C.GetContainerItemInfo(bag, slot)
+            if type(info) == "table" and info.itemID then
+                local ok, _, _, _, _, _, classID, subID = pcall(f, info.itemID)
+                if ok and classID == FOOD_CLASS and subID == FOOD_SUB then n = n + (tonumber(info.stackCount) or 1) end
+            end
+        end
+    end
+    return n
+end
+
+function S.DungeonState()
+    local st = { level = tonumber(UnitLevel("player")) or 0, free = FreeSlots(), food = FoodCount(), needs = {} }
+    local R = ns.Ready
+    if R and R.Durability then
+        local ok, _, broken, low = pcall(R.Durability)
+        if ok then st.broken, st.low = broken, low end
+    end
+    if R and R.BagPots then
+        local ok, pots = pcall(R.BagPots)
+        if ok then st.pots = pots end
+    end
+    local now = GetTime()
+    for _, n in ipairs(MyNeeds()) do
+        st.needs[#st.needs + 1] = NeedText(n)
+        warnedAt[n.ammo and "ammo" or n.item] = now   -- unterwegs nicht gleich noch einmal
+    end
+    return st
+end
+
+local dungeonSeen = {}
+local function InstanceKey()
+    if not IsInInstance then return nil end
+    local inside, kind = IsInInstance()
+    if not inside or (kind ~= "party" and kind ~= "raid") then return nil end
+    local id = GetInstanceInfo and select(8, GetInstanceInfo())
+    if Secret(id) then return nil end
+    return id or kind
+end
+
+-- force: von Hand (/gp vorrat) – auch draußen und mit „alles dabei“
+function S.DungeonCheck(force)
+    if not force then
+        if not Opt("dungeonCheck") then return end
+        local key = InstanceKey()
+        if not S.DungeonDue(key, dungeonSeen, GetTime()) then return end
+        dungeonSeen[key] = GetTime()
+    end
+    local list = S.DungeonProblems(S.DungeonState())
+    if #list == 0 then
+        if force then ns.Print(L["Dungeon-Check: alles dabei."]) end
+        return
+    end
+    ns.Print("|cffff9040" .. L["Dungeon-Check: "] .. "|r" .. table.concat(list, " · "))
+    if not force and UIErrorsFrame and UIErrorsFrame.AddMessage then
+        pcall(UIErrorsFrame.AddMessage, UIErrorsFrame, L["GuildPride: Vorrat oder Ausrüstung prüfen – siehe Chat."], 1, 0.6, 0.2)
+    end
+end
+ns.Command({ "vorrat", "supplies", "dungeoncheck" }, function() S.DungeonCheck(true) end)
 
 -- Reparatur
 local function Repair()
@@ -242,9 +350,13 @@ local function Repair()
 end
 
 local ev = CreateFrame("Frame")
-ns.RegisterEvents(ev, "MERCHANT_SHOW", "BAG_UPDATE_DELAYED", "PLAYER_LOGIN", "UNIT_INVENTORY_CHANGED")
+ns.RegisterEvents(ev, "MERCHANT_SHOW", "BAG_UPDATE_DELAYED", "PLAYER_LOGIN", "UNIT_INVENTORY_CHANGED",
+    "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA")
 ev:SetScript("OnEvent", function(_, event, unit)
-    if event == "MERCHANT_SHOW" then
+    if event == "PLAYER_ENTERING_WORLD" or event == "ZONE_CHANGED_NEW_AREA" then
+        -- die Instanz steht erst kurz nach dem Ladebildschirm fest
+        if Opt("dungeonCheck") then ns.Debounce("dungeonCheck", 3, function() ns.Try(S.DungeonCheck) end) end
+    elseif event == "MERCHANT_SHOW" then
         ns.Try(Repair)
         if Opt("supplyWarn") then ns.Try(AtMerchant) end
     elseif event == "UNIT_INVENTORY_CHANGED" then

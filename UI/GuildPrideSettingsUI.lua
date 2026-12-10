@@ -99,8 +99,18 @@ local options = {
     { key = "wishTooltip",   label = L["Im Item-Tooltip zeigen, wer in der Gilde das Item sucht"] },
     { key = "wishDropHint",  label = L["Bei einem Drop zeigen, wer in der Gruppe ihn sich wünscht"] },
     { key = "bossNotes",     label = L["Boss-Notizen beim Betreten einer Instanz zeigen"] },
+    { key = "dayPlanner",    label = L["Tagesplaner: Knopf „Was mache ich heute?“ auf der Übersicht (/gp heute)"],
+      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
     { header = L["Gilde"] },
     { key = "shareMilestones", label = L["Eigene Erfolge, Bosse, M+ und Reittiere mit der Gilde teilen"] },
+    { key = "weeklyGoals",   label = L["Gilden-Wochenziele: eigene Dungeonläufe und besiegte Bosse der Woche zählen und mit der Gilde teilen"],
+      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
+    { key = "roleCheck",     label = L["Rollenabgleich: fehlende Rollen der Gruppe und passende Gildenmitglieder zeigen, eigene Rolle mit der Gilde teilen (/gp rollen)"],
+      changed = function() if ns.RoleCheck and ns.RoleCheck.Button then ns.RoleCheck.Button:SetShown(GuildPrideDB.roleCheck) end end },
+    { key = "roleCheckAuto", label = L["… beim Anmelden in der Gruppensuche mit Dungeon öffnen, wenn Rollen fehlen"],
+      show = function() return not GuildPrideDB or GuildPrideDB.roleCheck ~= false end },
+    { key = "yearReview",    label = L["Jahresrückblick der Gilde: Statistik des Jahres (/gp rueckblick, Knopf im Reiter Ziele)"],
+      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
     { key = "raidReady",     label = L["Raid-Bereitschaft: Leitern und Assistenten deiner Gruppe Haltbarkeit, Buff-Food und Tränke melden"] },
     { key = "readyWindow",   label = L["Raid-Bereitschaft öffnen, wenn ich einen Bereitschaftscheck starte"] },
     { key = "cooldownShare", label = L["Abklingzeiten: eigene wichtige Zauber mit der Gilde teilen (nur in einer Gruppe)"] },
@@ -141,6 +151,8 @@ local options = {
     { key = "repTrack",      label = L["Ruf: Rufleiste springt zur Fraktion, bei der du gerade Ruf bekommst"] },
     { key = "supplyWarn",    label = L["Vorrat: Hinweis, wenn Reagenzien oder Munition deiner Klasse knapp werden"] },
     { key = "bagWarn",       label = L["Taschen: Hinweis, wenn nur noch wenige Plätze frei sind, mit Vorschlägen"] },
+    { key = "dungeonCheck",  label = L["Dungeon-Check: beim Betreten warnen, wenn Reparatur, Taschenplatz, Tränke, Essen oder Reagenzien fehlen (/gp vorrat)"] },
+    { key = "bagClean",      label = L["Taschen aufräumen: Knopf am Händler mit Vorschlägen zum Verkaufen, Entzaubern und Einlagern (/gp aufraeumen)"] },
     { key = "autoRepair",    label = L["Beim Händler automatisch reparieren"] },
     { key = "autoRepairGuild", label = L["… aus der Gildenbank, wenn dein Rang das darf"] },
     { key = "sellJunk",      label = L["Beim Händler Graues automatisch verkaufen"] },
@@ -162,6 +174,11 @@ local options = {
     { key = "flightTimes",   label = L["Flugzeit am Flugmeister im Tooltip zeigen (lernt echte Zeiten beim Fliegen)"] },
     { key = "flightUI",      label = L["Flug-Zähler im Flug zeigen (Restzeit bis zur Landung)"],
       changed = function() if ns.Flight and ns.Flight.SetWindow then ns.Flight.SetWindow(GuildPrideDB.flightUI) end end },
+    { key = "travelTime",    label = L["Reisezeit-Rechner: schnellster Weg mit Flug, Schiff, Ruhestein oder zu Fuß (/gp reise)"] },
+    { key = "levelRoute",    label = L["Levelroute im Questbuch: passende Gebiete und nächste Questgeber zur Stufe (/gp route)"],
+      changed = function() if ns.QuestBook and ns.QuestBook.Refresh then ns.Try(ns.QuestBook.Refresh) end end },
+    { key = "upgradeFinder", label = L["Upgrade-Finder: welcher Dungeon-Boss Verbesserungen für deine Ausrüstung droppt (Dungeon-Fenster, Tagesplaner, /gp upgrades)"],
+      changed = function() if ns.Upgrades then ns.Upgrades.Invalidate() end if ns.RefreshUI then ns.RefreshUI() end end },
     { key = "mapNotes",      label = L["Notizzettel auf der Karte (Gilde blau, alle anderen weiß; gehen auf ~5 m auf)"],
       changed = function() if ns.Zettel then ns.Zettel.Changed() end end },
     { key = "mapNotesPublic", label = L["… auch Zettel für alle (weiß) zeigen, nicht nur die der Gilde"],
@@ -206,6 +223,7 @@ local options = {
     { key = "ahTipSenders",  label = L["Tooltip: wie viele Spieler den Preis gemeldet haben"] },
     { key = "ahTipTrend",    label = L["Tooltip: Preistrend der Woche"] },
     { key = "ahTipHistory",  label = L["Tooltip: Preisverlauf (bis 30 Tage)"] },
+    { key = "ahPriceHints",  label = L["Hinweis, wenn ein Angebot ungewöhnlich billig oder dein eigener Preis ungewöhnlich hoch ist (nach dem Preisverlauf)"] },
     { key = "ahTipVendor",   label = L["Tooltip: Händlerpreis"] },
     { key = "ahTipCraft",    label = L["Tooltip: Herstellkosten und Gewinn"] },
     { key = "bagMarks",      label = L["Farbmarke in den Taschen: grün Auktionshaus, gelb Händler, orange behalten, blau nachsehen"],
@@ -236,7 +254,7 @@ end
 local TOP = {}
 for key in ([[replaceGuildFrame easyRead minimap popup helpAlerts shareMilestones raidReady cooldownShare guildQuests
     usageShare errorShare testFeatures mapShow mapShare publicLFG ahTooltip bagMarks craftCard craftSell transitUI mapNotes buffFood restReminder levelInfo autoRepair scalesTooltip
-    plateColors whisperEnabled discordBridge ausweisAuto]]):gmatch("%a+") do TOP[key] = true end
+    plateColors whisperEnabled discordBridge ausweisAuto weeklyGoals roleCheck]]):gmatch("%a+") do TOP[key] = true end
 -- → sichtbare Zeilen in Reihenfolge, verborgene je Überschrift, verborgene insgesamt
 function ns.SettingsRows(list, all, open)
     local rows, more, hidden, head = {}, {}, 0, nil

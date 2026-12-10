@@ -151,6 +151,8 @@ local function ReadAll()
     for tab = 1, (GetNumGuildBankTabs and GetNumGuildBankTabs() or 0) do ns.Try(Bank.ReadTab, tab, now) end
     ns.Try(Bank.ReadMoney, now)
     if Bank.Refresh then Bank.Refresh() end
+    -- Gold-Wochenziele (GuildPrideGoals.lua): Offiziere übernehmen die Einzahlungen der Woche
+    if ns.Goals and ns.Goals.BankRead then ns.Try(ns.Goals.BankRead) end
 end
 local function Query()
     if not Bank.Available() then return end

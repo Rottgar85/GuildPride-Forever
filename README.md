@@ -2,13 +2,22 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.59.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.60.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
 ## English
 
 **Your guild, front and center.** GuildPride replaces the default guild window with a fully styled guild hub – and adds what WoW Forever is missing: ship, zeppelin and Deeprun Tram timers, a rare scanner, a full auction house, a crafting window, raid tools, Discord sync and DKP. Works for any guild and is made **only for WoW Forever**. For Retail and Classic, use the regular GuildPride addon.
+
+### NEW in 2.60
+
+- **What should I do today?** (`/gp heute`) – a list for your character, most urgent first: events, mail, next quest book step, dungeons, profession guide, guild goals and rares. A click sets a waypoint.
+- **Dungeon check, bag tidy-up** – a warning on entering a dungeon about broken gear, full bags and missing potions, food or reagents; `/gp aufraeumen` shows what to sell, disenchant or bank. Selling only on click.
+- **Level route and travel time** – the quest book suggests the best zones for your level (`/gp route`); `/gp reise` compares flight, ship, zeppelin, tram, hearthstone and walking.
+- **Upgrade finder** (`/gp upgrades`) – which dungeon boss drops real upgrades for you, rated with Scales.
+- **Price history** in the auction house – 14 days with a median mark, hints for unusually cheap offers.
+- **Weekly goals, role check, year review** – guild goals per week with progress bars (Goals tab), `/gp rollen` shows missing roles and fitting guild members online, `/gp rueckblick` gives guild statistics for a year.
 
 ### NEW in 2.53
 
@@ -151,6 +160,9 @@ World of Warcraft addon for WoW Forever only · Version 2.59.0 · Author: Rottga
 | `/gp ready` · `/gp cooldowns` | raid readiness · group cooldowns |
 | `/gp quests` · `/gp boss` · `/gp mats` | guild quests · boss notes · material list |
 | `/gp dungeons` · `/gp dkarte` | dungeons with bosses and loot · dungeon map |
+| `/gp heute` · `/gp vorrat` · `/gp aufraeumen` | what to do today · dungeon check · bag tidy-up |
+| `/gp route` · `/gp reise` · `/gp upgrades` | level route · travel time · upgrade finder |
+| `/gp rollen` · `/gp rueckblick` | role check · guild year review |
 | `/gp loot` · `/gp stats` | loot history · event statistics (officers) |
 | `/gp mentor` · `/gp quiz` · `/gp hunt` · `/gp album` | mentors · guild quiz · treasure hunt · guild album |
 | `/gp board` | show the notice board |
@@ -189,7 +201,16 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.59.0*
+*Version 2.60.0*
+
+### NEU in 2.60
+
+- **Was mache ich heute?** (`/gp heute`) – eine Liste für deinen Charakter, das Dringendste zuerst: Events, Post, nächster Questbuch-Schritt, Dungeons, Berufs-Guide, Gildenziele und Rares. Ein Klick setzt einen Wegpunkt.
+- **Dungeon-Check, Taschen-Aufräumer** – Warnung beim Betreten eines Dungeons bei kaputter Ausrüstung, vollen Taschen und fehlenden Tränken, Essen oder Reagenzien; `/gp aufraeumen` zeigt, was du verkaufen, entzaubern oder einlagern kannst. Verkauft wird nur per Klick.
+- **Levelroute und Reisezeit** – das Questbuch schlägt zur Stufe die passendsten Gebiete vor (`/gp route`); `/gp reise` vergleicht Flug, Schiff, Zeppelin, Tiefenbahn, Ruhestein und zu Fuß.
+- **Upgrade-Finder** (`/gp upgrades`) – welcher Dungeon-Boss echte Verbesserungen für dich droppt, bewertet mit Scales.
+- **Preisverlauf** im Auktionshaus – 14 Tage mit Median-Strich, Hinweise bei ungewöhnlich billigen Angeboten.
+- **Wochenziele, Rollenabgleich, Jahresrückblick** – Gildenziele pro Woche mit Fortschrittsbalken (Reiter Ziele), `/gp rollen` zeigt fehlende Rollen und passende Gildenmitglieder online, `/gp rueckblick` die Gildenstatistik eines Jahres.
 
 ### NEU in 2.53
 
@@ -330,6 +351,9 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 | `/gp bereit` · `/gp abklingzeiten` | Raid-Bereitschaft · Abklingzeiten der Gruppe |
 | `/gp quests` · `/gp boss` · `/gp material` | Quests der Gilde · Boss-Notizen · Materialliste |
 | `/gp dungeons` · `/gp dkarte` | Dungeons mit Bossen und Beute · Dungeonkarte |
+| `/gp heute` · `/gp vorrat` · `/gp aufraeumen` | Was mache ich heute? · Dungeon-Check · Taschen-Aufräumer |
+| `/gp route` · `/gp reise` · `/gp upgrades` | Levelroute · Reisezeit · Upgrade-Finder |
+| `/gp rollen` · `/gp rueckblick` | Rollenabgleich · Jahresrückblick der Gilde |
 | `/gp loot` · `/gp auswertung` | Loot-Verlauf · Event-Auswertung (Offiziere) |
 | `/gp paten` · `/gp quiz` · `/gp jagd` · `/gp album` | Paten · Gildenquiz · Schnitzeljagd · Gildenalbum |
 | `/gp brett` | Schwarzes Brett zeigen |

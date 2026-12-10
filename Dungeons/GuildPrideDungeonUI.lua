@@ -207,6 +207,10 @@ local page = ns.AddTab(L["Dungeons"], 56)
 local selected, entry, view = nil, nil, "loot"
 -- Filter: Klasse (Kürzel wie "MAGE") und Platz; only = nur Treffer aus diesem Dungeon
 local filterClass, filterSlot, only
+-- upgrades = Ansicht „Upgrades für dich“ (Dungeons/GuildPrideUpgrades.lua), erste Zeile der Dungeonliste
+local upgrades = false
+local UPGRADE_ROW = { upgrades = true }
+local function Upg() local U = ns.Upgrades; return U and U.Wanted() and U or nil end
 local hitList
 local lastHere
 local dungeonList, bossList, lootList, mapView
@@ -241,6 +245,7 @@ local function ItemTooltip(r, hint)
         if not self.item then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetHyperlink("item:" .. self.item.id)
+        if self.upgradeHint then GameTooltip:AddLine(self.upgradeHint, 0.4, 1, 0.4, true) end
         if hint then GameTooltip:AddLine(hint, 0.6, 0.8, 1) end
         GameTooltip:Show()
     end)
@@ -264,9 +269,13 @@ end
 
 local function Entries(d)
     local out = D.Entries(d)
-    for _, e in ipairs(out) do
+    local U = Upg()
+    for i, e in ipairs(out) do
         local color = e.trash and "|cffaaaaaa" or e.rare and "|cff80c0ff"
         e.label = color and (color .. D.EntryName(e) .. "|r") or D.EntryName(e)
+        -- Bosse stehen in D.Entries zuerst: Index = Nummer des Bosses
+        local n = U and not (e.trash or e.rare) and U.BossCount(d.key, i) or 0
+        if n > 0 then e.label = e.label .. " " .. U.ARROW end
     end
     return out
 end
@@ -302,7 +311,10 @@ end
 -- Linke Spalte: ohne Filter alle Dungeons, mit Filter nur die mit Treffern (samt Anzahl)
 local function PaintDungeons()
     if not Filtering() then
-        dungeonList:Set(ns.DungeonData, true)
+        local rows = {}
+        if Upg() then rows[1] = UPGRADE_ROW else upgrades = false end
+        for _, d in ipairs(ns.DungeonData) do rows[#rows + 1] = d end
+        dungeonList:Set(rows, true)
         return
     end
     local count, rows = {}, {}
@@ -326,6 +338,22 @@ local function Show()
     page.lootTab:SetShown(not hits)
     page.mapTab:SetShown(not hits)
     page.questTab:SetShown(not hits)
+    if upgrades and not hits then
+        -- „Upgrades für dich“: dieselbe Trefferliste, je Ausrüstungsplatz die besten Boss-Drops
+        local U = Upg()
+        local res = U and U.Result()
+        local found = U and U.Rows(res) or {}
+        hitList:Show()
+        page.lootTab:Hide(); page.mapTab:Hide(); page.questTab:Hide()
+        title:SetText(L["Upgrades für dich"])
+        sub:SetText(U and U.Summary(res) or "")
+        bossList:Hide(); lootList:Hide(); mapView:Hide(); page.noLoot:Hide()
+        page.questList:Hide(); page.noQuests:Hide()
+        hitList:Set(found)
+        page.noHits:SetText(U and U.EmptyText(res) or L["Nichts Passendes gefunden."])
+        page.noHits:SetShown(#found == 0)
+        return
+    end
     if hits then
         local found = D.Search(filterClass, filterSlot, only)
         title:SetText(only and D.Name(D.Get(only)) or L["Alle Dungeons"])
@@ -333,6 +361,7 @@ local function Show()
         bossList:Hide(); lootList:Hide(); mapView:Hide(); page.noLoot:Hide()
         page.questList:Hide(); page.noQuests:Hide()
         hitList:Set(found)
+        page.noHits:SetText(L["Nichts Passendes gefunden."])
         page.noHits:SetShown(#found == 0)
         return
     end
@@ -365,7 +394,10 @@ end
 local function Select(d)
     if Filtering() then
         only = not d.all and d.key or nil
+    elseif d.upgrades then
+        upgrades = true
     else
+        upgrades = false
         selected = d
     end
     dungeonList:Paint()
@@ -374,6 +406,7 @@ end
 
 local function SetFilter(class, slot)
     filterClass, filterSlot, only = class, slot, nil
+    upgrades = false
     dungeonList.offset = 0
     PaintDungeons()
     Show()
@@ -385,10 +418,18 @@ dungeonList = List(page, 200, 19, 22, function(r, d)
         r.mark:SetShown(only == nil)
         return
     end
+    if d.upgrades then
+        local U = Upg()
+        local res = U and U.Result()
+        local n = res and res.ready ~= false and res.count or nil
+        r.text:SetText(((U and U.ARROW or "") .. " " .. L["Upgrades für dich"]) .. (n and (" |cff888888(" .. n .. ")|r") or ""))
+        r.mark:SetShown(upgrades)
+        return
+    end
     local mark = D.Here() == d and "|cff40ff40» |r" or ""
     local count = Filtering() and page.count[d.key]
     r.text:SetText(("%s|cff888888%d|r  %s%s"):format(mark, d.min, D.Name(d), count and (" |cff888888(" .. count .. ")|r") or ""))
-    if Filtering() then r.mark:SetShown(d.key == only) else r.mark:SetShown(d == selected) end
+    if Filtering() then r.mark:SetShown(d.key == only) else r.mark:SetShown(not upgrades and d == selected) end
 end, Select)
 dungeonList:SetPoint("TOPLEFT", 0, -28)
 
@@ -448,28 +489,39 @@ hitList = List(page, 444, 13, 30, function(r, hit)
     local item = Info(hit.id)
     hit.link = item.link
     r.icon:SetTexture(item.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
-    r.text:SetText(Colored(item))
-    r.where:SetText(("%s (%d–%d) · %s"):format(D.Name(hit.dungeon), hit.dungeon.min, hit.dungeon.max, D.EntryName(hit.source)))
+    r.text:SetText((hit.upgrade and (ns.Upgrades.ARROW .. " ") or "") .. Colored(item))
+    local where = ("%s (%d–%d) · %s"):format(D.Name(hit.dungeon), hit.dungeon.min, hit.dungeon.max, D.EntryName(hit.source))
+    r.where:SetText(hit.note and ("|cff40ff40" .. hit.note .. "|r · " .. where) or where)
+    r.upgradeHint = hit.upgrade and ns.Upgrades.TooltipText(hit.upgrade) or nil
 end, function(hit)
     if hit.link and IsModifiedClick and IsModifiedClick() == true then
         HandleModifiedItemClick(hit.link)
         return
     end
-    filterClass, filterSlot, only = nil, nil, nil
-    selected, view = hit.dungeon, "loot"
-    for i, d in ipairs(ns.DungeonData) do if d == selected then dungeonList.offset = i - 3 end end
-    PaintDungeons()
-    Show()
-    local entries = bossList.items
-    bossList.offset = hit.entry - 3
-    SelectEntry(entries[hit.entry])
+    D.GoToHit(hit)
 end)
 hitList:SetPoint("TOPLEFT", 208, -44)
 hitList:Hide()
 page.noHits = Text(page, "GPFont_Muted")
 page.noHits:SetPoint("TOPLEFT", hitList, "TOPLEFT", 8, -8)
+page.noHits:SetWidth(428)
+page.noHits:SetWordWrap(true)
 page.noHits:SetText(L["Nichts Passendes gefunden."])
 page.noHits:Hide()
+
+-- Zu einem Treffer springen: Dungeon wählen, Boss markieren, Beute zeigen
+function D.GoToHit(hit)
+    if type(hit) ~= "table" or not hit.dungeon then return end
+    filterClass, filterSlot, only = nil, nil, nil
+    upgrades = false
+    selected, view = hit.dungeon, "loot"
+    for i, d in ipairs(ns.DungeonData) do if d == selected then dungeonList.offset = i - 2 end end
+    PaintDungeons()
+    Show()
+    local entries = bossList.items
+    bossList.offset = hit.entry - 3
+    if entries[hit.entry] then SelectEntry(entries[hit.entry]) end
+end
 
 lootList = List(page, 270, 18, 22, function(r, item)
     if not r.icon then
@@ -480,7 +532,10 @@ lootList = List(page, 270, 18, 22, function(r, item)
         ItemTooltip(r)
     end
     r.icon:SetTexture(item.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
-    r.text:SetText(Colored(item))
+    local U = Upg()
+    local up = U and U.Hit(item.id)
+    r.text:SetText((up and (U.ARROW .. " ") or "") .. Colored(item))
+    r.upgradeHint = up and U.TooltipText(up) or nil
 end, function(item)
     if item.link and HandleModifiedItemClick then HandleModifiedItemClick(item.link) end
 end)
@@ -631,7 +686,7 @@ function page:Refresh()
     local here = D.Here()
     -- neu betreten: diesen Dungeon vorwählen und in die Liste holen
     if here and here ~= lastHere then
-        selected = here
+        selected, upgrades = here, false
         for i, d in ipairs(ns.DungeonData) do
             if d == here then dungeonList.offset = i - 3 end
         end
@@ -645,9 +700,9 @@ end
 -- Namen und Symbole kommen vom Spiel oft erst nach der Anfrage
 local loader = CreateFrame("Frame")
 loader:SetScript("OnEvent", function()
-    if not (page:IsVisible() and (Filtering() or view == "loot")) then return end
+    if not (page:IsVisible() and (Filtering() or upgrades or view == "loot")) then return end
     local function Again()
-        if Filtering() then hitList:Paint() else PaintLoot(true) end
+        if Filtering() or upgrades then hitList:Paint() else PaintLoot(true) end
     end
     if ns.Debounce then ns.Debounce("dungeonLoot", 0.3, Again) else Again() end
 end)
@@ -658,12 +713,46 @@ function D.Open(key)
     if d then
         selected, view, lastHere = d, "loot", D.Here()
         filterClass, filterSlot, only = nil, nil, nil
+        upgrades = false
     end
     ns.OpenTab(page)
     page:Refresh()
 end
 
 function D.Filter(class, slot) SetFilter(class, slot) end
+
+-- /gp upgrades: Ansicht „Upgrades für dich“
+function D.OpenUpgrades()
+    filterClass, filterSlot, only = nil, nil, nil
+    upgrades = Upg() ~= nil
+    lastHere = D.Here()
+    ns.OpenTab(page)
+    page:Refresh()
+end
+
+-- Aus dem Tagesplaner: Dungeon öffnen und den Boss mit dem Upgrade zeigen
+function D.ShowHit(hit)
+    if type(hit) ~= "table" or not hit.dungeon then return end
+    D.Open(hit.dungeon.key)
+    D.GoToHit(hit)
+end
+
+-- Ergebnis neu berechnet (Ausrüstung, Stufe, Item-Daten): offene Seite neu zeichnen
+if ns.Upgrades then
+    ns.Upgrades.onChange = function()
+        if not page:IsVisible() or Filtering() then return end
+        dungeonList:Paint()
+        if upgrades then Show(); return end
+        if view ~= "loot" or not selected then return end
+        -- Bossliste mit neuen Markierungen, gewählter Boss bleibt gewählt
+        local at
+        for i, e in ipairs(bossList.items or {}) do if e == entry then at = i end end
+        local list = Entries(selected)
+        entry = list[at or 1]
+        bossList:Set(list, true)
+        PaintLoot(true)
+    end
+end
 
 -- /gp dkarte: Karte des Dungeons, in dem man steht, sonst des gewählten
 function D.ToggleMap()

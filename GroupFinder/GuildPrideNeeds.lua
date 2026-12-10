@@ -148,10 +148,18 @@ end
 -- Gruppen-Vorschläge: Online-Mitglieder ohne Gruppe, passend zur Stufe des Dungeons und zu den
 -- fehlenden Rollen. Wer den Dungeon noch braucht, steht vorn.
 -- dungeon = { name, min, max } (aus der Gruppensuche), roles = "TH" (fehlende Rollen) oder ""
+-- Mit dem Rollenabgleich (GuildPrideRoleCheck.lua) zählt die geteilte Rolle (selbst angegeben, Talente),
+-- sonst die Klasse; sure/src sagen, wie sicher die Rolle ist. Ohne ihn nur die Klasse.
 local ROLE_CLASSES = {
     T = { WARRIOR = true, PALADIN = true, DRUID = true },
     H = { PRIEST = true, PALADIN = true, DRUID = true, SHAMAN = true },
 }
+local function RoleFits(name, class, r)
+    local RC = ns.RoleCheck
+    if RC and RC.Can then return RC.Can(name, class, r) end
+    if r == "D" then return false end
+    return ROLE_CLASSES[r][class or ""] == true, nil
+end
 function Needs.Suggest(dungeon, roles, max)
     local out, me = {}, Me()
     local inst = dungeon and Inst.ByZone(dungeon.name)
@@ -167,16 +175,23 @@ function Needs.Suggest(dungeon, roles, max)
         local lvl = tonumber(o.level) or 0
         local fits = lo == 0 or (lvl >= lo - 2 and (hi == 0 or lvl <= hi + 5))
         if name ~= me and not inGroup and fits then
-            local role
-            for r in roles:gmatch("[TH]") do if ROLE_CLASSES[r][o.class or ""] then role = r; break end end
-            if roles == "" or role or roles:find("D", 1, true) then
-                out[#out + 1] = { name = name, level = lvl, class = o.class, needs = needers[name] or false, role = role }
+            local role, info
+            for r in roles:gmatch("[THD]") do
+                local ok, i = RoleFits(name, o.class, r)
+                if ok then role, info = r, i; break end
+            end
+            if roles == "" or role or (not ns.RoleCheck and roles:find("D", 1, true)) then
+                out[#out + 1] = { name = name, level = lvl, class = o.class, needs = needers[name] or false, role = role,
+                                  sure = info and info.sure, src = info and info.src }
             end
         end
     end
     table.sort(out, function(a, b)
         if a.needs ~= b.needs then return a.needs end
-        if (a.role ~= nil) ~= (b.role ~= nil) then return a.role ~= nil end
+        -- gesuchte Tanks und Heiler vor Schaden, sichere Rollen vor abgeleiteten
+        local ta, tb = a.role == "T" or a.role == "H", b.role == "T" or b.role == "H"
+        if ta ~= tb then return ta end
+        if (a.sure ~= false) ~= (b.sure ~= false) then return a.sure ~= false end
         return a.name < b.name
     end)
     for i = #out, (max or 8) + 1, -1 do out[i] = nil end
@@ -188,6 +203,7 @@ function Needs.SuggestText(list)
     for _, s in ipairs(list) do
         parts[#parts + 1] = Ambiguate(s.name, "guild") .. " (" .. s.level
             .. (s.role == "T" and (", Tank") or s.role == "H" and (", " .. L["Heiler"]) or "")
+            .. ((s.role == "T" or s.role == "H") and s.sure == false and "?" or "")
             .. (s.needs and (", " .. L["braucht ihn"]) or "") .. ")"
     end
     return table.concat(parts, ", ")

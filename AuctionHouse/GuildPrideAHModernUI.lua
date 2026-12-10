@@ -283,6 +283,14 @@ local function DetailQty()
     return tonumber(panel.search.qty:GetText()) or 0
 end
 
+-- Spalte neben dem Preis eines Angebots: eigenes, ungewöhnlich billig oder leer
+-- (vor RefreshDetail, sonst wäre der Name dort ein leerer globaler Wert)
+local function OfferTag(key, o)
+    if o.mine then return L["eigenes"] end
+    local kind, pct = AH.OfferHint and AH.OfferHint(key, o.unit)
+    return kind and AH.HintText(kind, pct) or ""
+end
+
 local function RefreshDetail()
     local p = panel and panel.search
     if not p or not p.detail:IsShown() or not buy.info then return end
@@ -297,7 +305,7 @@ local function RefreshDetail()
             row:Show()
             row.price:SetText(Money(o.unit))
             row.qty:SetText((L["%d Stück"]):format(o.qty))
-            row.mine:SetText(o.mine and L["eigenes"] or "")
+            row.mine:SetText(OfferTag(info.key, o))
             row.sel:SetShown(not info.commodity and buy.selected == o)
         end
     end
@@ -322,21 +330,34 @@ local function RequestOffers()
     end
 end
 
--- Preisverlauf (Tagestiefstwerte, bis 7 Tage) als Balken und wer in der Gilde es herstellen kann
+-- Preisverlauf der letzten 14 Kalendertage (GuildPrideAHHistory.lua): Balken = Tagestiefstpreis,
+-- Strich = Tagesmedian der Angebote; Tage ohne Preis bleiben leer. Dazu, wer in der Gilde es herstellen kann.
 local function DrawHistory(p, key)
-    local h = AH.History(key)
-    local lo, hi
-    for _, x in ipairs(h) do lo = math.min(lo or x.p, x.p); hi = math.max(hi or x.p, x.p) end
-    local n = #p.histBars
+    local c = AH.HistoryChart and AH.HistoryChart(key, nil, #p.histBars)
+    local days = c and c.days or {}
     for i, bar in ipairs(p.histBars) do
-        local x = h[#h - n + i]          -- neueste rechts
-        if x then
-            local f = (hi > lo) and (x.p - lo) / (hi - lo) or 1
+        local x = days[i]
+        local f = x and x.p and AH.ChartLevel(x.p, c.lo, c.hi)
+        if f then
             bar:SetHeight(6 + f * 70); bar:Show()
-        else bar:Hide() end
+            local fm = x.m and AH.ChartLevel(x.m, c.lo, c.hi)
+            if fm then
+                bar.median:ClearAllPoints()
+                bar.median:SetPoint("BOTTOM", bar, "BOTTOM", 0, fm * 70 + 4)
+                bar.median:Show()
+            else bar.median:Hide() end
+        else
+            bar:Hide(); bar.median:Hide()
+        end
     end
-    p.histInfo:SetText(#h == 0 and L["Noch kein Verlauf – er entsteht mit jeder Suche."]
-        or (L["tiefster %s · höchster %s"]):format(Money(lo), Money(hi)))
+    if not c or c.n == 0 then
+        p.histInfo:SetText(L["Noch kein Verlauf – er entsteht mit jeder Suche."])
+        return
+    end
+    local text = (L["tiefster %s · höchster %s"]):format(Money(c.lo), Money(c.hi))
+    local s = AH.HistoryStats and AH.HistoryStats(key)
+    if s then text = text .. "\n" .. (L["üblich: %s (Tiefstpreis %s)"]):format(Money(s.median), Money(s.min)) end
+    p.histInfo:SetText(text)
 end
 
 local function DrawCrafters(p, name)
@@ -502,17 +523,29 @@ local function MakeDetail(p)
     p.more = Label(d, "", "GameFontDisableSmall"); p.more:SetPoint("TOPLEFT", 12, -92 - DETAIL_ROWS * DETAIL_H)
 
     -- rechts neben den Angeboten: Preisverlauf und Gilden-Hersteller
-    local ht = Label(d, L["Preisverlauf (bis 7 Tage)"], "GameFontNormalSmall"); ht:SetPoint("TOPLEFT", 470, -72)
+    local ht = Label(d, L["Preisverlauf (14 Tage)"], "GameFontNormalSmall"); ht:SetPoint("TOPLEFT", 470, -72)
     local chart = CreateFrame("Frame", nil, d)
-    chart:SetPoint("TOPLEFT", 470, -90); chart:SetSize(7 * 34, 80)
+    chart:SetPoint("TOPLEFT", 470, -90); chart:SetSize(14 * 17, 80)
+    chart:EnableMouse(true)
+    chart:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(chart, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L["Preisverlauf (14 Tage)"])
+        GameTooltip:AddLine(L["Balken: Tagestiefstpreis · weißer Strich: Median der Angebote · leer: kein Preis an dem Tag"], 1, 1, 1, true)
+        GameTooltip:AddLine(L["Aus deinen Suchen und den Preisen, die andere GuildPride-Spieler teilen."], 0.7, 0.7, 0.7, true)
+        GameTooltip:Show()
+    end)
+    chart:SetScript("OnLeave", function() GameTooltip:Hide() end)
     local base = chart:CreateTexture(nil, "BORDER"); base:SetColorTexture(1, 0.82, 0, 0.3)
     base:SetPoint("BOTTOMLEFT"); base:SetPoint("BOTTOMRIGHT"); base:SetHeight(1)
     p.histBars = {}
-    for i = 1, 7 do
+    for i = 1, 14 do
         local bar = chart:CreateTexture(nil, "ARTWORK")
         bar:SetColorTexture(1, 0.82, 0, 0.6)
-        bar:SetWidth(26); bar:SetPoint("BOTTOMLEFT", (i - 1) * 34 + 4, 1)
+        bar:SetWidth(13); bar:SetPoint("BOTTOMLEFT", (i - 1) * 17 + 2, 1)
         bar:Hide()
+        bar.median = chart:CreateTexture(nil, "OVERLAY")
+        bar.median:SetColorTexture(1, 1, 1, 0.9); bar.median:SetSize(13, 2)
+        bar.median:Hide()
         p.histBars[i] = bar
     end
     p.histInfo = Label(d, "", "GameFontHighlightSmall"); p.histInfo:SetPoint("TOPLEFT", chart, "BOTTOMLEFT", 0, -6)
@@ -1041,6 +1074,16 @@ end
 
 local RefreshOffers
 
+-- Eigener Preis gegen den Verlauf (GuildPrideAHHistory.lua): ungewöhnlich hoch oder niedrig?
+local function UpdatePriceHint()
+    local s = panel and panel.sell
+    if not (s and s.priceHint) then return end
+    local kind, pct
+    if sell.info and AH.SellHint then kind, pct = AH.SellHint(sell.info.key, GetPrice()) end
+    s.priceHint:SetText(kind and AH.HintText(kind, pct) or "")
+end
+U.UpdatePriceHint = UpdatePriceHint
+
 local function ApplySuggestion()
     if not sell.info then return end
     local key = sell.info.key
@@ -1050,6 +1093,7 @@ local function ApplySuggestion()
     if low then p, tag = low, "fresh" else p, tag = AH.Suggest(key, nil, GetServerTime()) end
     if not sell.manual then SetPrice(p) end
     panel.sell.tag:SetText(TagText(p and tag, key))
+    UpdatePriceHint()
 end
 
 local function ClearSell()
@@ -1062,6 +1106,7 @@ local function ClearSell()
     s.itemSub:SetText("")
     s.tag:SetText(""); s.deposit:SetText(""); s.single:SetText(""); s.qtyRow:Hide()
     SetPrice(0)
+    UpdatePriceHint()
     if RefreshOffers then RefreshOffers() end
 end
 
@@ -1160,7 +1205,7 @@ RefreshOffers = function()
             row:Show()
             row.price:SetText(Money(o.unit))
             row.qty:SetText((L["%d Stück"]):format(o.qty))
-            row.mine:SetText(o.mine and L["eigenes"] or "")
+            row.mine:SetText(OfferTag(sell.info.key, o))
         end
     end
     p.offerMore:SetText(#list > OFFER_ROWS and (L["+%d weitere"]):format(#list - OFFER_ROWS) or "")
@@ -1187,6 +1232,7 @@ local function MakeOfferList(p, y)
             SetPrice(o.mine and o.unit or math.max(1, o.unit - 1))
             sell.manual = true
             UpdateDeposit()
+            UpdatePriceHint()
         end)
         row:Hide()
         p.offerRows[i] = row
@@ -1326,12 +1372,18 @@ local function MakeSellPane()
         if prev then e:SetPoint("LEFT", prev.icon, "RIGHT", 8, 0) else e:SetPoint("LEFT", priceLabel, "LEFT", 120, 0) end
         e.icon = p:CreateTexture(nil, "ARTWORK"); e.icon:SetSize(14, 14)
         e.icon:SetTexture("Interface\\MoneyFrame\\UI-" .. icon .. "Icon"); e.icon:SetPoint("LEFT", e, "RIGHT", 2, 0)
-        e:SetScript("OnTextChanged", function() if not sell.setting then sell.manual = true end end)
+        e:SetScript("OnTextChanged", function()
+            if not sell.setting then sell.manual = true; UpdatePriceHint() end
+        end)
         return e
     end
     p.gold = Coin(nil, "Gold")
     p.silver = Coin(p.gold, "Silver")
     p.copper = Coin(p.silver, "Copper")
+    -- Hinweis aus dem Preisverlauf: ungewöhnlich hoch oder niedrig
+    p.priceHint = Label(p, "", "GameFontNormalSmall")
+    p.priceHint:SetPoint("LEFT", p.copper.icon, "RIGHT", 10, 0)
+    p.priceHint:SetWidth(145); p.priceHint:SetWordWrap(true)
 
     p.qtyRow = CreateFrame("Frame", nil, p)
     p.qtyRow:SetSize(380, 24); p.qtyRow:SetPoint("TOPLEFT", 20, y + 6)

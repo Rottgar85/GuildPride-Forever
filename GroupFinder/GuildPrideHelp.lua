@@ -724,6 +724,9 @@ for _, r in ipairs(ROLES) do
     needBtns[r.key] = b
     prev = b
 end
+-- Rollenabgleich (GuildPrideRoleCheck.lua) setzt seinen Knopf dahinter und nimmt den gewählten Dungeon
+ns.GroupPageRoleAnchor = prev
+ns.GroupPagePickedDungeon = function() return pickedDungeon end
 
 local function Set(kind)
     if kind == "key" and not (ns.MyKey and ns.MyKey()) then
@@ -740,6 +743,8 @@ local function Set(kind)
             local ok, list = pcall(ns.Needs.Suggest, pickedDungeon, NeedsCode(), 6)
             if ok and #list > 0 then ns.Print(L["Passend online: "] .. ns.Needs.SuggestText(list)) end
         end
+        -- mit Dungeon: Rollenabgleich öffnen, wenn Rollen fehlen und jemand aus der Gilde passt
+        if kind == "group" and pickedDungeon and ns.RoleCheck and ns.RoleCheck.AutoOpen then ns.Try(ns.RoleCheck.AutoOpen, pickedDungeon) end
     else
         mine = nil
         ns.Print(L["Du bist ausgetragen."])

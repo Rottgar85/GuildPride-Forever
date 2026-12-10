@@ -204,6 +204,7 @@ local function HearthLeft()
     if Secret(start) or Secret(dur) or type(start) ~= "number" or type(dur) ~= "number" or dur <= 1.5 then return 0 end
     return math.max(0, start + dur - GetTime())
 end
+Q.HearthLeft = HearthLeft   -- auch für den Reisezeit-Rechner (Travel/GuildPrideTravelTime.lua)
 function Q.HearthLine()
     if not Opt("hearthInfo") then return nil end
     local f = C_Item and C_Item.GetItemCount

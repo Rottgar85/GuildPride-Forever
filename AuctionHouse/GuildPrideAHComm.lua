@@ -138,13 +138,25 @@ end
 
 -- Tagespreise (Verlauf) zu einem Item: „H:Seite:Schlüssel:Tag,Preis;Tag,Preis…“ (neueste zuerst,
 -- so viele, wie in eine Nachricht passen). Ältere Versionen verwerfen „H:“ einfach.
+-- Dazu der Tagesmedian als eigener Teil „Tag:Median“ (für die neuesten 7 Tage) –
+-- ältere Versionen überspringen Teile, die sie nicht kennen, und lesen die Tagespreise weiter.
+local MEDIAN_SHARE_DAYS = 7
 function AH.EncodeH(side, key, hist)
     local msg = "H:" .. side .. ":" .. key .. ":"
-    local parts = {}
+    local parts, len, medians = {}, #msg, 0
     for i = #hist, 1, -1 do
-        local part = ("%d,%d"):format(hist[i].d, hist[i].p)
-        if #msg + #table.concat(parts, ";") + #part + 1 > MAX_LEN then break end
+        local h = hist[i]
+        local part = ("%d,%d"):format(h.d, h.p)
+        if len + #part + 1 > MAX_LEN then break end
         parts[#parts + 1] = part
+        len = len + #part + 1
+        if h.m and h.m > h.p and medians < MEDIAN_SHARE_DAYS then
+            local mp = ("%d:%d"):format(h.d, h.m)
+            if len + #mp + 1 <= MAX_LEN then
+                parts[#parts + 1] = mp
+                len, medians = len + #mp + 1, medians + 1
+            end
+        end
     end
     if #parts == 0 then return nil end
     return msg .. table.concat(parts, ";")
@@ -154,11 +166,18 @@ function AH.DecodeH(msg)
     if type(msg) ~= "string" then return nil end
     local side, key, body = msg:match("^H:([AHN]):([%d%.]+):(.+)$")
     if not side or not ValidKey(key) then return nil end
-    local today, list = math.floor(GetServerTime() / 86400), {}
+    local today, list, medians = math.floor(GetServerTime() / 86400), {}, {}
     for part in body:gmatch("[^;]+") do
         local d, p = part:match("^(%d+),(%d+)$")
         d, p = Int(d, today - 31, today), Int(p, 1, MAX_PRICE)
         if d and p and #list < 31 then list[#list + 1] = { d = d, p = p } end
+        local md, m = part:match("^(%d+):(%d+)$")
+        md, m = Int(md, today - 31, today), Int(m, 1, MAX_PRICE)
+        if md and m then medians[md] = m end
+    end
+    for _, h in ipairs(list) do
+        local m = medians[h.d]
+        if m and m > h.p then h.m = m end
     end
     return side, key, list
 end

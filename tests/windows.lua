@@ -428,6 +428,9 @@ end
 call("ShowIntro"); call("ShowIntro", true); call("ShowSetup"); call("ShowNews")
 call("ShowCopy", "Titel", "Text")
 call("QoL.ToggleMenu"); call("QoL.ToggleMenu")   -- /gp qol: auf und wieder zu
+call("Planner.Toggle"); call("Planner.Toggle"); call("BagClean.Toggle"); call("BagClean.Toggle"); call("Supplies.DungeonCheck", true)
+call("QuestBook.ShowView", "route"); call("LevelRoute.ShowNext"); call("QuestBook.ShowView", "todo")
+call("Travel.Toggle", true, "storm"); call("Travel.Toggle"); call("Travel.OpenToMap", 1436, 0.5, 0.5, "Test"); call("Travel.Toggle", false)
 call("ToggleBackupWindow"); call("BugReport"); call("ErrorReport")
 call("ErrorShare.Toggle"); call("ErrorShare.Refresh")
 call("ToggleApps"); call("ShowCreateDialog"); call("ShowPollDialog")
@@ -440,13 +443,18 @@ call("ApplyReadable")
 call("Search.Help"); call("Usage.Open"); call("Usage.Choose", true); call("Usage.HookWindows"); call("Hunt.Open"); call("ShowCreateDialog")
 call("Dungeons.Open"); call("Dungeons.Open", "dm"); call("Dungeons.ToggleMap"); call("Dungeons.ToggleMap")
 call("Dungeons.Filter", "MAGE", "head"); call("Dungeons.Filter", nil, "trinket"); call("Dungeons.Filter")
+call("Dungeons.OpenUpgrades"); call("Upgrades.PrintList"); call("Upgrades.Invalidate"); call("Dungeons.Open", "dm")
+call("RoleCheck.Open"); call("RoleCheck.Refresh"); call("RoleCheck.Toggle"); call("RoleCheck.Open", { name = "Die Todesminen", min = 16, max = 21 })
+call("Review.Open"); call("Review.Open", "all"); call("Review.Open", 2025); call("Review.Refresh"); call("Goals.Presets")
 call("CraftGaps.Open"); call("CraftGaps.Refresh"); ns.IsDev = function() return true end
 call("Tester.Open"); call("Tester.Refresh"); call("DevTest.Open"); call("DevTest.Refresh"); call("ErrorShare.Toggle")
 call("DiagReport")
 
 for _, cmd in ipairs({ "", "dkp", "bank", "spieler", "hilfe", "zettel", "zettel schreiben", "handwerk", "handwerk mini", "tracker", "fische",
     "buff", "rast", "rares", "wunsch", "wishlist", "board", "abwesenheit", "block", "nachrichten", "willkommen", "diag", "melden",
-    "fehler", "version", "sicherung", "bewerbungen", "intro", "neu", "ah", "export", "import" }) do
+    "fehler", "version", "sicherung", "bewerbungen", "intro", "neu", "ah", "export", "import", "heute", "aufraeumen", "vorrat",
+    "route", "route weiter", "reise", "reise orgrimmar", "upgrades", "upgrades liste",
+    "rollen", "rolle heiler", "rolle auto", "rueckblick", "rueckblick gesamt", "rueckblick 2025" }) do
     guard("/gp " .. cmd, function() SlashCmdList.GUILDPRIDE(cmd) end)
 end
 

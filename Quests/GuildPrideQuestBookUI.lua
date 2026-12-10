@@ -106,6 +106,9 @@ empty:SetWidth(RIGHT_W - 30)
 empty:SetJustifyH("LEFT")
 empty:SetWordWrap(true)
 
+-- Levelroute (GuildPrideLevelRoute.lua): eigener Eintrag links, wenn der Schalter an ist
+local function RouteOn() return ns.LevelRoute ~= nil and ns.LevelRoute.Wanted() end
+
 local function Refresh()
     if refreshing or not page:IsShown() then return end
     refreshing = true
@@ -113,12 +116,21 @@ local function Refresh()
     local list, pinned = B.Summary(me)
     summary = list
     ns.Try(B.Save, me)
+    if view == "route" and not RouteOn() then view = "todo" end
     local items = { { overview = true }, { todo = true, n = pinned } }
+    if RouteOn() then items[#items + 1] = { route = true } end
     for _, z in ipairs(list) do items[#items + 1] = z end
     zoneList:Set(items, true)
 
     local rows
-    if view == "overview" then
+    if view == "route" then
+        local R = ns.LevelRoute
+        rows = R.Rows(me, R.Here())
+        rowList:Set(rows, true)
+        title:SetText(L["Levelroute"])
+        sub:SetText((L["Vorschlag für Stufe %d: passende Gebiete zuerst, darin von Questgeber zu Questgeber"]):format(me.level or 1))
+        empty:SetText(L["Gerade passt keine Quest aus dem Questbuch zu deiner Stufe. Dungeons (/gp dungeons) helfen weiter."])
+    elseif view == "overview" then
         local key = ovChar or ns.Me()
         local done, total
         rows, done, total = B.OverviewRows(key)
@@ -132,9 +144,11 @@ local function Refresh()
         rowList:Set(rows, true)
     end
     page.bChar:SetShown(view == "overview")
-    page.bHide:SetShown(view ~= "overview")
-    page.bLevel:SetShown(view ~= "overview")
-    if view == "overview" then
+    page.bHide:SetShown(view ~= "overview" and view ~= "route")
+    page.bLevel:SetShown(view ~= "overview" and view ~= "route")
+    page.bNext:SetShown(view == "route")
+    page.bTravel:SetShown(view == "route" and ns.Travel ~= nil and ns.Travel.Wanted())
+    if view == "overview" or view == "route" then
         -- Titel und Untertitel stehen schon
     elseif view == "todo" then
         title:SetText(L["Meine To-Do-Liste"])
@@ -169,6 +183,9 @@ zoneList = List(page, LEFT_W, ROWS + 3, function(r, z)
     elseif z.todo then
         r.text:SetText(("|cffffd100%s|r  |cff888888(%d)|r"):format(L["Meine To-Do-Liste"], z.n))
         r.mark:SetShown(view == "todo")
+    elseif z.route then
+        r.text:SetText("|cffffd100" .. L["Levelroute"] .. "|r")
+        r.mark:SetShown(view == "route")
     else
         local finished = z.total > 0 and z.done >= z.total
         local color = finished and "|cff40ff40" or "|cffe6e0da"
@@ -176,7 +193,7 @@ zoneList = List(page, LEFT_W, ROWS + 3, function(r, z)
         r.mark:SetShown(view == z.file)
     end
 end, function(z)
-    view = z.overview and "overview" or (z.todo and "todo" or z.file)
+    view = z.overview and "overview" or (z.todo and "todo" or (z.route and "route" or z.file))
     Refresh()
 end)
 zoneList:SetPoint("TOPLEFT", 0, -4)
@@ -356,6 +373,23 @@ page.bLevel = Button(page, "", 130, function()
 end)
 page.bLevel:SetPoint("LEFT", page.bHide, "RIGHT", 4, 0)
 
+-- Levelroute: Wegpunkt zum nächsten Questgeber, Reisezeit dorthin (Travel/GuildPrideTravelTime.lua)
+page.bNext = Button(page, L["Nächster Questgeber"], 160, function()
+    if ns.LevelRoute then ns.LevelRoute.ShowNext() end
+end)
+page.bNext:SetPoint("TOPLEFT", LEFT_W + 8, -48 - ROWS * ROW_H - 6)
+page.bNext:Hide()
+page.bTravel = Button(page, L["Reisezeit dorthin"], 160, function()
+    local s = ns.LevelRoute and ns.LevelRoute.Next(nil, nil, 1)[1]
+    if s and ns.Travel and ns.Travel.OpenToMap then
+        ns.Travel.OpenToMap(s.map, s.x, s.y, (s.giver or "?") .. ": " .. B.Name(s.id))
+    elseif ns.LevelRoute then
+        ns.LevelRoute.ShowNext()
+    end
+end)
+page.bTravel:SetPoint("LEFT", page.bNext, "RIGHT", 4, 0)
+page.bTravel:Hide()
+
 page.bChar = Button(page, "", 200, function(self)
     if not (MenuUtil and MenuUtil.CreateContextMenu) then return end
     MenuUtil.CreateContextMenu(self, function(_, root)
@@ -394,6 +428,12 @@ end)
 ---------------------------------------------------------------------
 function B.Open()
     ns.OpenTab(page)
+end
+-- Ansicht wählen und öffnen ("route", "todo", "overview" oder eine Gebietsdatei)
+function B.ShowView(v)
+    view = v or "todo"
+    B.Open()
+    Refresh()
 end
 if ns.Command then
     ns.Command({ "questbuch", "qb", "todo" }, function() B.Open() end)

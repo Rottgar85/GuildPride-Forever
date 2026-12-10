@@ -18,10 +18,23 @@ function AH.AuctionatorLoaded()
     return IsAddOnLoaded and IsAddOnLoaded("Auctionator") and true or false
 end
 
+-- Median der fremden Sofortkauf-Angebote (Stückpreis, nach Menge gewichtet), ab zwei Angeboten
+local function OfferMedian(r)
+    if not AH.WeightedMedian or (r.n or 0) < 2 then return nil end
+    local me, u, w = UnitName("player"), {}, {}
+    for _, o in ipairs(r.offers or {}) do
+        if (o.buyout or 0) > 0 and o.owner ~= me then
+            local c = (o.count or 0) > 0 and o.count or 1
+            u[#u + 1], w[#w + 1] = math.floor(o.buyout / c), c
+        end
+    end
+    return #u >= 2 and AH.WeightedMedian(u, w) or nil
+end
+
 function AH.RecordList(res)
     local now = GetServerTime()
     for key, r in pairs(res) do
-        if r.min then AH.RecordOwn(key, r.min, r.qty, now) end
+        if r.min then AH.RecordOwn(key, r.min, r.qty, now, OfferMedian(r)) end
     end
 end
 
