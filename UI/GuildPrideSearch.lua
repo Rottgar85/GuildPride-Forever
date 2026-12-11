@@ -20,7 +20,7 @@ local COMMANDS = {
     { "wunschtext", L["Wunsch bei Antworten auf serverweite Handwerksanfragen"] }, { "version", L["Versionen in der Gilde"] },
     { "qol", L["Komfort-Schalter"] }, { "leveln", L["Leveln"] }, { "berufsleiste", L["Berufsleiste"] }, { "sammelleiste", L["Sammelleiste"] }, { "links", L["Links aus dem Chat"] },
     { "heute", L["Tagesplaner: Was mache ich heute?"] }, { "vorrat", L["Dungeon-Check: Vorrat und Reparatur"] }, { "aufraeumen", L["Taschen aufräumen"] },
-    { "questlog", L["Questlog aufräumen"] }, { "abgabe", L["Abgabe-Runde"] }, { "aufstieg", L["Was bringt die nächste Stufe?"] }, { "twinks", L["Meine Charaktere"] },
+    { "questlog", L["Questlog aufräumen"] }, { "abgabe", L["Abgabe-Runde"] }, { "aufstieg", L["Was bringt die nächste Stufe?"] }, { "twinks", L["Meine Charaktere"] }, { "allianz", L["Gildenallianz"] },
     { "route", L["Levelroute: wo geht es weiter?"] }, { "reise", L["Reisezeit-Rechner"] },
     { "upgrades", L["Upgrade-Finder: beste Dungeon-Beute für dich"] }, { "ruf", L["Ruf-Planer: Stand, Rest bis zur nächsten Stufe, Quests mit Ruf"] },
     { "rollen", L["Rollenabgleich: wer fehlt der Gruppe?"] }, { "rueckblick", L["Jahresrückblick der Gilde"] },

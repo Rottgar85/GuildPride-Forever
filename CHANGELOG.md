@@ -1,24 +1,24 @@
 # GuildPride Changelog
 
-## 2.62.0-beta1
+## 2.62.0
 
 **Deutsch**
-- **Beta, im Spiel noch kaum getestet.** Nach dem Update das Spiel einmal neu starten, `/reload` reicht nicht
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
 - Neu: **Überarbeitetes Gildenfenster**: dunkler Stahl und Gold, größer, mit aufklappbaren Gruppen links. Rechtsklick auf einen Menüpunkt macht ihn zum Favoriten
 - Neu: **Übersicht mit Karten**: Heute, nächste Events, Hinweise, Gruppensuche und Meilensteine auf einen Blick, dazu Sammelseiten für Mitteilungen, Raids und Statistiken
 - Neu: **Gildenaufträge ohne Auktionshaus** öffnen, über den Menüpunkt „Aufträge“
 - Neu: **Kompakte Ansicht** (Einstellungen › Darstellung); Fenster merken sich ihren Platz und lassen sich zurücksetzen
 - Geändert: Es gibt nur noch **ein Aussehen**; Klassisch, Icon-Leiste und Gildenbuch entfallen. Alles, was Daten teilt, steht jetzt unter Einstellungen › Datenschutz
-- In Erprobung, nur für freigeschaltete Tester: **Gildenallianz** (`/gp allianz`). Gilden verbinden sich und teilen auf Wunsch Events, Anmeldungen und Chat. Geteilt wird nur, was Offiziere einschalten
+- Neu: **Gildenallianz** (`/gp allianz`, Menüpunkt „Gildenallianz“): Gilden verbinden sich über ihre Offiziere und teilen auf Wunsch Events, Anmeldungen und Chat. Geteilt wird nur, was Offiziere einschalten; Gildeninternes wie DKP und Ränge bleibt in der Gilde. Beide Gilden brauchen diese Version
 
 **English**
-- **Beta, barely tested in game so far.** Restart the game once after updating, `/reload` is not enough
+- **Restart the game once after updating**, `/reload` is not enough
 - New: **reworked guild window**: dark steel and gold, larger, with collapsible groups on the left. Right-click a menu entry to make it a favorite
 - New: **overview with cards**: today, next events, notices, group search and milestones at a glance, plus pages that bring together announcements, raids and statistics
 - New: open **guild orders without the auction house**, using the "Orders" menu entry
 - New: **compact view** (Settings › Appearance); windows remember their position and can be reset
 - Changed: there is only **one look** now; Classic, icon bar and guild book are gone. Everything that shares data is now under Settings › Privacy
-- Being tried out, for approved testers only: **guild alliance** (`/gp alliance`). Guilds connect and can share events, sign-ups and chat. Only what officers switch on is shared
+- New: **guild alliance** (`/gp alliance`, menu entry "Guild alliance"): guilds connect through their officers and can share events, sign-ups and chat. Only what officers switch on is shared; guild-internal data such as DKP and ranks stays in the guild. Both guilds need this version
 
 ## 2.61.0
 

@@ -22,7 +22,7 @@ T.LIST = {
     { key = "probe", name = L["Probe: eine Zeile unter „Heute“ auf der Übersicht"], state = "test" },
     { key = "chatBudget", name = L["Chat-Budget: Zeilen des Addons warten, wenn zu viele auf einmal kämen"], state = "test" },
     { key = "absenceDiscord", name = L["Abwesenheit an Discord melden: passende Events zeigen dort „Abwesend“"], state = "test" },
-    { key = "alliance", name = L["Gildenallianz: Events und Nachrichten mit anderen Gilden teilen"], state = "test" },
+    { key = "alliance", name = L["Gildenallianz: Events und Nachrichten mit anderen Gilden teilen"], state = "all" },
 }
 
 local function DB() return type(GuildPrideDB) == "table" and GuildPrideDB or {} end
