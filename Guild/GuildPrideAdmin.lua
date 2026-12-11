@@ -11,9 +11,19 @@ ns.AdminPage = page
 local scroll = ns.NewScroll(page)
 scroll:SetPoint("TOPLEFT", 0, 0)
 scroll:SetPoint("BOTTOMRIGHT", -26, 0)
-local c = CreateFrame("Frame", nil, scroll)
+local root = CreateFrame("Frame", nil, scroll)
+root:SetSize(660, 1)
+scroll:SetScrollChild(root)
+local c = CreateFrame("Frame", nil, root)
 c:SetSize(640, 1)
-scroll:SetScrollChild(c)
+c:SetPoint("TOPLEFT", 10, -8)
+
+-- Jeder Abschnitt liegt auf einer eigenen Karte (gezeichnet am Ende, wenn alle Höhen feststehen)
+local blocks = {}
+local function Block(title, top)
+    blocks[#blocks + 1] = top
+    return ns.Section(c, title, nil, top)
+end
 
 local function Btn(label, w, anchor, x, y, fn)
     local b = CreateFrame("Button", nil, c, "UIPanelButtonTemplate")
@@ -36,7 +46,7 @@ end
 -- Bewerbungen
 ---------------------------------------------------------------------
 local y = -4
-ns.Section(c, L["Bewerbungen"], nil, y)
+Block(L["Bewerbungen"], y)
 local appState = Hint(y - 28, "")
 local bApps = Btn(L["Bewerbungen und Steckbrief …"], 220, nil, 4, y - 48, function() if ns.ToggleApps then ns.ToggleApps() end end)
 
@@ -45,7 +55,7 @@ local bApps = Btn(L["Bewerbungen und Steckbrief …"], 220, nil, 4, y - 48, func
 -- Abschicken (und Kanal wählen, z. B. "/2 ") macht der Spieler selbst.
 ---------------------------------------------------------------------
 y = y - 92
-ns.Section(c, L["Werbung"], nil, y)
+Block(L["Werbung"], y)
 Hint(y - 28, L["Werbetext (z. B. „/2 Gilde XY sucht …“)"])
 local recruitBox = CreateFrame("EditBox", nil, c, "InputBoxTemplate")
 recruitBox:SetSize(440, 22); recruitBox:SetPoint("TOPLEFT", 10, y - 46)
@@ -95,7 +105,7 @@ end
 -- DKP und Raids
 ---------------------------------------------------------------------
 y = y - 120
-ns.Section(c, L["DKP und Raids"], nil, y)
+Block(L["DKP und Raids"], y)
 local bDkp = Btn(L["DKP-Fenster"], 150, nil, 4, y - 30, function() if ns.DKP then ns.DKP.Toggle() end end)
 Btn(L["Protokoll …"], 150, bDkp, 8, 0, function() if ns.DKP and ns.DKP.ToggleLog then ns.DKP.ToggleLog() end end)
 Hint(y - 60, L["Raid-Aufstellung: im Reiter Events bei einem Event „Aufstellung …“."])
@@ -104,7 +114,7 @@ Hint(y - 60, L["Raid-Aufstellung: im Reiter Events bei einem Event „Aufstellun
 -- Notiz-Vorlagen: eine pro Zeile, nutzbar im Mitglieder-Rechtsklick
 ---------------------------------------------------------------------
 y = y - 96
-ns.Section(c, L["Mitglieder"], nil, y)
+Block(L["Mitglieder"], y)
 Hint(y - 28, L["Notiz-Vorlagen für Communities (eine pro Zeile, {datum} = heute)"])
 local tplScroll = ns.NewScroll(c)
 tplScroll:SetPoint("TOPLEFT", 10, y - 48)
@@ -137,13 +147,13 @@ function ns.NoteTemplates()
     end
     return out
 end
-Hint(y - 122, L["Inaktive entfernen und fällige Beförderungen: im Reiter Gilde & Chat, Mitgliederliste, Knopf „Inaktive“."])
+Hint(y - 122, L["Inaktive entfernen und fällige Beförderungen: links unter „Mitglieder“, Knopf „Inaktive“."])
 
 ---------------------------------------------------------------------
 -- Gildenkanal
 ---------------------------------------------------------------------
 y = y - 160
-ns.Section(c, L["Abgesicherter Gildenkanal"], nil, y)
+Block(L["Abgesicherter Gildenkanal"], y)
 Hint(y - 28, L["Erzeugt einen neuen geheimen Schlüssel für den Hintergrund-Kanal (passiert auch automatisch, wenn jemand die Gilde verlässt)."])
 Btn(L["Neuen Schlüssel erzeugen"], 200, nil, 4, y - 64, function()
     if SlashCmdList.GUILDPRIDE then SlashCmdList.GUILDPRIDE("kanal neu") end
@@ -152,8 +162,8 @@ end)
 ---------------------------------------------------------------------
 -- Schwarzes Brett: Mitteilung, die jeder einmal als Fenster sieht
 ---------------------------------------------------------------------
-y = y - 100
-ns.Section(c, L["Schwarzes Brett"], nil, y)
+y = y - 112
+Block(L["Schwarzes Brett"], y)
 Hint(y - 28, L["Jedes Mitglied mit GuildPride sieht die Mitteilung einmal als Fenster, danach steht sie in der Übersicht (30 Tage)."])
 local boardScroll = ns.NewScroll(c)
 boardScroll:SetPoint("TOPLEFT", 10, y - 48)
@@ -223,7 +233,7 @@ local boardNow = Hint(y - 198, "")
 -- Abwesenheiten: wer sich von wann bis wann abgemeldet hat
 ---------------------------------------------------------------------
 y = y - 236
-ns.Section(c, L["Abwesenheiten"], nil, y)
+Block(L["Abwesenheiten"], y)
 local absNow = Hint(y - 28, "")
 local bAbs = Btn(L["Abwesenheitsliste …"], 200, nil, 4, y - 50, function() if ns.Absence then ns.Absence.ToggleList() end end)
 Btn(L["Mich abmelden …"], 160, bAbs, 8, 0, function() if ns.Absence then ns.Absence.ToggleMine() end end)
@@ -232,7 +242,7 @@ Btn(L["Mich abmelden …"], 160, bAbs, 8, 0, function() if ns.Absence then ns.Ab
 -- Blockliste: Spieler, die nicht in die Gilde eingeladen werden (GuildPrideBlock.lua)
 ---------------------------------------------------------------------
 y = y - 96
-ns.Section(c, L["Blockliste"], nil, y)
+Block(L["Blockliste"], y)
 local blockNow = Hint(y - 28, "")
 Btn(L["Blockliste …"], 200, nil, 4, y - 50, function() if ns.Block then ns.Block.Toggle() end end)
 
@@ -241,7 +251,7 @@ Btn(L["Blockliste …"], 200, nil, 4, y - 50, function() if ns.Block then ns.Blo
 -- Für Willkommensfenster und Begrüßungstext ({discord}, {community}); alle Mitglieder bekommen sie.
 ---------------------------------------------------------------------
 y = y - 96
-ns.Section(c, L["Links der Gilde"], nil, y)
+Block(L["Links der Gilde"], y)
 Hint(y - 28, L["Discord- und Community-Link eurer Gilde. Stehen im Willkommensfenster neuer Mitglieder und im Begrüßungstext als {discord} und {community}. Leer lassen = kein Link."])
 local function LinkBox(label, yy)
     local fs = c:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
@@ -268,13 +278,13 @@ end
 discordBox:SetScript("OnEnterPressed", SaveLinks)
 communityBox:SetScript("OnEnterPressed", SaveLinks)
 Btn(L["Speichern"], 120, communityBox, 10, 0, SaveLinks)
-y = y - 40
+y = y - 50
 
 ---------------------------------------------------------------------
 -- Fragen neuer Mitglieder (GuildPrideQuestions.lua): wer was gefragt hat, beantwortet oder offen
 ---------------------------------------------------------------------
 y = y - 96
-ns.Section(c, L["Fragen neuer Mitglieder"], nil, y)
+Block(L["Fragen neuer Mitglieder"], y)
 local qNow = Hint(y - 28, "")
 local Q_ROWS = 5
 local qRows = {}
@@ -299,11 +309,20 @@ y = y - Q_ROWS * 24 + 8
 ---------------------------------------------------------------------
 if ns.Bank and ns.Bank.Available() then
     y = y - 96
-    ns.Section(c, L["Gildenbank"], nil, y)
+    Block(L["Gildenbank"], y)
     Hint(y - 28, L["Wer was eingezahlt oder genommen hat, mit Namensfilter und Wochensumme."])
     Btn(L["Gildenbank-Verlauf …"], 200, nil, 4, y - 50, function() ns.Bank.Toggle() end)
 end
 c:SetHeight(-(y - 90))
+root:SetHeight(-(y - 90) + 16)
+for i, top in ipairs(blocks) do
+    local bottom = blocks[i + 1] and blocks[i + 1] + 18 or y - 90
+    local card = ns.Kit.Card(root)
+    card:SetFrameLevel(root:GetFrameLevel())   -- hinter den Bedienelementen
+    card:SetPoint("TOPLEFT", 0, top + 2)
+    card:SetSize(660, top + 2 - (bottom - 8))
+end
+c:SetFrameLevel(root:GetFrameLevel() + 2)
 
 ---------------------------------------------------------------------
 -- Aktualisieren
@@ -361,6 +380,7 @@ function page:Refresh()
     appState:SetText((open and L["Bewerbungen: |cff40ff40offen|r"] or L["Bewerbungen: |cffff6060geschlossen|r"])
         .. "  ·  " .. (L["%d neu"]):format(n))
     ns.SetTabBadge(page, n > 0 and ("(" .. n .. ")") or nil)
+    ns.SetNavBadge("apps", n > 0 and ("(" .. n .. ")") or nil)
 end
 
 -- Rang geändert (befördert/degradiert): Reiter ein- oder ausblenden

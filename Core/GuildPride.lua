@@ -156,20 +156,26 @@ do
         f:SetJustifyH("LEFT")
         return f
     end
+    -- Farben aus der Palette (UI/GuildPrideTheme.lua); ohne sie (Testgerüst) die Werte dahinter
+    local function C(name, r, g, b)
+        local c = ns.Palette and ns.Palette[name]
+        if c then return c[1], c[2], c[3] end
+        return r, g, b
+    end
+    local GOLD, MUTED = { C("goldLight", 0.89, 0.79, 0.55) }, { C("muted", 0.57, 0.59, 0.62) }
     --        Name                 Datei           Größe  Farbe
-    Make("GPFont_Huge",        "Heading.ttf",   20, 0.94, 0.78, 0.55)
-    Make("GPFont_Large",       "Heading.ttf",   15, 0.94, 0.78, 0.55)
-    Make("GPFont_Normal",      "Heading.ttf",   12, 0.94, 0.78, 0.55)
-    Make("GPFont_Button",      "Heading.ttf",   12, 1.00, 0.82, 0.55)
-    Make("GPFont_ButtonOff",   "Heading.ttf",   12, 0.50, 0.45, 0.42)
-    Make("GPFont_ButtonActive", "Heading.ttf",  12, 0.94, 0.78, 0.55)   -- aktiver Umschalter
-    Make("GPFont_Ribbon",      "Heading.ttf",   11, 0.97, 0.92, 0.82)   -- Register-Reiter im Gildenbuch
+    Make("GPFont_Huge",        "Heading.ttf",   20, unpack(GOLD))
+    Make("GPFont_Large",       "Heading.ttf",   15, unpack(GOLD))
+    Make("GPFont_Normal",      "Heading.ttf",   12, unpack(GOLD))
+    Make("GPFont_Button",      "Heading.ttf",   12, unpack(GOLD))
+    Make("GPFont_ButtonOff",   "Heading.ttf",   12, 0.45, 0.46, 0.48)
+    Make("GPFont_ButtonActive", "Heading.ttf",  12, unpack(GOLD))   -- aktiver Umschalter
     Make("GPFont_Text",        "Text.ttf",      12, 0.92, 0.90, 0.88)
-    Make("GPFont_TextBold",    "TextBold.ttf",  12, 0.94, 0.78, 0.55)
+    Make("GPFont_TextBold",    "TextBold.ttf",  12, unpack(GOLD))
     Make("GPFont_TextSmall",   "Text.ttf",      11, 0.92, 0.90, 0.88)
-    Make("GPFont_Muted",       "Text.ttf",      12, 0.51, 0.47, 0.45)
-    Make("GPFont_MutedSmall",  "Text.ttf",       9, 0.51, 0.47, 0.45)
-    Make("GPFont_Red",         "Text.ttf",      11, 1.00, 0.30, 0.25)
+    Make("GPFont_Muted",       "Text.ttf",      12, unpack(MUTED))
+    Make("GPFont_MutedSmall",  "Text.ttf",      10, unpack(MUTED))
+    Make("GPFont_Red",         "Text.ttf",      11, C("badText", 0.89, 0.64, 0.62))
     Make("GPFont_Chat",        "Text.ttf",      12, 0.92, 0.90, 0.88)   -- Größe einstellbar
     ns.FONT_TEXT = F .. "Text.ttf"
 end

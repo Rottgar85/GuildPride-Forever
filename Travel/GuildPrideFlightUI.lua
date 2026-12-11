@@ -9,12 +9,12 @@ local F = GP.Flight
 local L = GP.L or setmetatable({}, { __index = function(_, k) return k end })
 if not F then return end
 
-local WIDTH, ROW_H = 330, 46
+local WIDTH, ROW_H = 330, 54
 local TOP = 40
 local MEDIA = GP.MEDIA or "Interface\\AddOns\\GuildPrideForever\\Media\\"
 local ICON = MEDIA .. "transit_flight"
 local SKY = { 0.55, 0.85, 1 }
-local GOLD, GREY = { 1, 0.82, 0.2 }, { 0.75, 0.75, 0.75 }
+local GOLD, GREY = GP.Palette.goldLight, GP.Palette.mutedCard
 local frame, dismissed
 
 local function Enabled() return not (type(GuildPrideDB) == "table" and GuildPrideDB.flightUI == false) end
@@ -63,12 +63,13 @@ local function Build()
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", function() frame:StopMovingOrSizing(); SavePos() end)
     -- Kopf: Symbol und Titel
+    GP.Kit.Band(frame, TOP - 7)
     frame.logo = frame:CreateTexture(nil, "ARTWORK")
     frame.logo:SetSize(24, 24); frame.logo:SetPoint("TOPLEFT", 12, -10)
-    frame.logo:SetTexture(ICON); frame.logo:SetVertexColor(1, 0.82, 0.45)
-    frame.title = Text(frame, "GameFontNormal")
+    frame.logo:SetTexture(ICON); frame.logo:SetVertexColor(unpack(GP.Palette.gold))
+    frame.title = Text(frame, "GPFont_Normal")
     frame.title:SetPoint("TOPLEFT", 42, -10); frame.title:SetText(L["GuildPride – Flug"])
-    frame.sub = Text(frame, "GameFontDisableSmall")
+    frame.sub = Text(frame, "GPFont_MutedSmall")
     frame.sub:SetPoint("TOPLEFT", 42, -24); frame.sub:SetPoint("RIGHT", -30, 0)
     frame.sub:SetText(L["Restzeit bis zur Landung"])
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
@@ -81,26 +82,27 @@ local function Build()
     r:SetSize(WIDTH - 20, ROW_H)
     r:SetPoint("TOPLEFT", 10, -TOP)
     r.bg = r:CreateTexture(nil, "BACKGROUND")
-    r.bg:SetAllPoints(); r.bg:SetColorTexture(1, 1, 1, 0.05)
+    r.bg:SetAllPoints(); GP.Paint(r.bg, "card")
+    GP.Edge(r, "edge", 0.6)
     r.edge = r:CreateTexture(nil, "BORDER")
     r.edge:SetPoint("TOPLEFT"); r.edge:SetPoint("BOTTOMLEFT"); r.edge:SetWidth(3)
     r.edge:SetColorTexture(SKY[1], SKY[2], SKY[3], 0.9)
     r.iconBg = r:CreateTexture(nil, "ARTWORK", nil, 1)
-    r.iconBg:SetSize(34, 34); r.iconBg:SetPoint("LEFT", 9, 0); r.iconBg:SetColorTexture(0, 0, 0, 0.35)
+    r.iconBg:SetSize(34, 34); r.iconBg:SetPoint("LEFT", 9, 0); GP.Paint(r.iconBg, "field")
     r.icon = r:CreateTexture(nil, "ARTWORK", nil, 2)
     r.icon:SetSize(30, 30); r.icon:SetPoint("CENTER", r.iconBg, "CENTER")
     r.icon:SetTexture(ICON); r.icon:SetVertexColor(SKY[1], SKY[2], SKY[3])
-    r.to = Text(r, "GameFontNormal", 1, 1, 1)
+    r.to = Text(r, "GPFont_Text", 1, 1, 1)
     r.to:SetPoint("TOPLEFT", 50, -8); r.to:SetPoint("RIGHT", -92, 0)
-    r.status = Text(r, "GameFontHighlightSmall")
+    r.status = Text(r, "GPFont_MutedSmall")
     r.status:SetPoint("TOPLEFT", 50, -25); r.status:SetPoint("RIGHT", -84, 0)
-    r.clock = Text(r, "GameFontNormalLarge"); r.clock:SetJustifyH("RIGHT")
+    r.clock = Text(r, "GPFont_Large"); r.clock:SetJustifyH("RIGHT")
     r.clock:SetPoint("TOPRIGHT", -10, -7)
-    r.clockLabel = Text(r, "GameFontDisableSmall"); r.clockLabel:SetJustifyH("RIGHT")
+    r.clockLabel = Text(r, "GPFont_MutedSmall"); r.clockLabel:SetJustifyH("RIGHT")
     r.clockLabel:SetPoint("TOPRIGHT", -10, -27)
     r.barBg = r:CreateTexture(nil, "ARTWORK")
     r.barBg:SetPoint("BOTTOMLEFT", 3, 0); r.barBg:SetPoint("BOTTOMRIGHT", 0, 0); r.barBg:SetHeight(2)
-    r.barBg:SetColorTexture(1, 1, 1, 0.08)
+    GP.Paint(r.barBg, "field")
     r.bar = r:CreateTexture(nil, "ARTWORK", nil, 1)
     r.bar:SetPoint("BOTTOMLEFT", 3, 0); r.bar:SetHeight(2)
     frame.row = r

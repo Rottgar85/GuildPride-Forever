@@ -12,7 +12,7 @@ local function HideRegions(obj, ...)
     end
 end
 
--- Knopf (UIPanelButtonTemplate) -> Kupfer-/Glutknopf
+-- Knopf (UIPanelButtonTemplate) -> dunkler Stahlknopf mit feinem Goldrand
 local function SkinButton(btn)
     if skinned[btn] then return end
     skinned[btn] = true
@@ -25,7 +25,8 @@ local function SkinButton(btn)
     bg:SetAllPoints()
     bg:SetTexture(MEDIA .. "nav")
     btn.gpBg = bg
-    bg.gpOff = not btn:IsEnabled()
+    bg.gpEdge = ns.Edge(btn, "edgeButton")
+    PaintEnabled(bg, btn:IsEnabled())
     Paint(bg, "tex")
 
     local hl = btn:GetHighlightTexture()
@@ -69,6 +70,7 @@ local function SkinEditBox(eb)
     bg:SetPoint("BOTTOMRIGHT", 2, -2)
     bg:SetTexture(MEDIA .. "input")
     Paint(bg, "tex")
+    ns.Edge(eb, "edge", 1, 0, bg)
     eb:SetFontObject(GPFont_Text)
     eb:SetTextInsets(2, 2, 0, 0)
 end
@@ -89,7 +91,8 @@ ns.SkinDialog = SkinDialog
 ---------------------------------------------------------------------
 -- Rekursiv alle Elemente eines Fensters umstylen
 ---------------------------------------------------------------------
-local function Walk(obj)
+-- skipPages: die Seiten des Hauptfensters auslassen (jede kommt dran, wenn sie gewählt wird)
+local function Walk(obj, skipPages)
     if not obj or not obj.GetObjectType then return end
     local t = obj:GetObjectType()
     if t == "Button" and obj.Left and obj.Middle and obj.Right then
@@ -107,18 +110,21 @@ local function Walk(obj)
         end
     end
     if obj.GetChildren then
-        for _, child in ipairs({ obj:GetChildren() }) do Walk(child) end
+        for _, child in ipairs({ obj:GetChildren() }) do
+            if not (skipPages and rawget(child, "tabId")) then Walk(child, skipPages) end
+        end
     end
 end
 
-local function SkinAll()
-    Walk(GuildPrideFrame)
+local function SkinAll(skipPages)
+    Walk(GuildPrideFrame, skipPages)
     for _, name in ipairs({ "GuildPrideCreateEvent", "GuildPrideMemberToast", "GuildPridePollDialog", "GuildPrideCopyFrame" }) do
         local f = _G[name]
         if f then SkinDialog(f); Walk(f) end
     end
 end
-ns.SkinAll = SkinAll
+-- Eine Seite des Hauptfensters (ruft SelectTab)
+function ns.SkinPage(page) Walk(page) end
 
 -- Eigene Zusatzfenster (Sicherung, DKP-Protokoll, Aufstellung, Bewerbungen):
 -- Knöpfe und Eingabefelder im GuildPride-Design
@@ -170,6 +176,7 @@ do
         bg:SetAllPoints()
         bg:SetTexture(MEDIA .. "nav")
         Paint(bg, "tex")
+        ns.Edge(button, "edgeButton")
     end
 
     -- Blizzards Dialogfenster (Einladen) tragen den Look nur, solange sie dafür offen
@@ -256,8 +263,8 @@ local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_LOGIN")
 ev:SetScript("OnEvent", function()
     SkinAll()
-    -- Nachträglich erzeugte Elemente (z. B. Listenzeilen) beim Öffnen mitnehmen
-    GuildPrideFrame:HookScript("OnShow", function() C_Timer.After(0, SkinAll) end)
+    -- Nachträglich erzeugte Elemente (z. B. Listenzeilen) beim Öffnen mitnehmen, Seiten erst beim Wählen
+    GuildPrideFrame:HookScript("OnShow", function() C_Timer.After(0, function() SkinAll(true) end) end)
     if GuildPrideCreateEvent then GuildPrideCreateEvent:HookScript("OnShow", function() Walk(GuildPrideCreateEvent) end) end
     if GuildPridePollDialog then GuildPridePollDialog:HookScript("OnShow", function() Walk(GuildPridePollDialog) end) end
 end)

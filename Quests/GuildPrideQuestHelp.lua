@@ -148,7 +148,7 @@ end
 function H.OpenLog()
     if not logWin then
         logWin = ns.ListWindow({ name = "GuildPrideQuestLog", title = L["Questlog aufräumen"], rows = 16, width = 620, empty = L["Dein Questlog ist leer."] })
-        RowButton(logWin, L["Quest abbrechen"], function(e) StaticPopup_Show("GUILDPRIDE_ABANDON_QUEST", tostring(e.name), nil, e.id) end)
+        RowButton(logWin, L["Quest abbrechen"], function(e) ns.Popup("GUILDPRIDE_ABANDON_QUEST", tostring(e.name), nil, e.id) end)
         logWin.canPress = function(e) return e.kind ~= "done" end
     end
     logWin:SetShown(not logWin:IsShown())

@@ -36,7 +36,7 @@ D.Short = Short
 function D.Members()
     local total, online = GetNumGuildMembers()
     return { value = ("%d / %d"):format(tonumber(online) or 0, tonumber(total) or 0), label = L["MITGLIEDER ONLINE"], key = "members",
-        tip = { L["Mitglieder online"], L["Klick: Gilde & Chat mit Mitgliederliste"] } }
+        tip = { L["Mitglieder online"], L["Klick: Mitgliederliste"] } }
 end
 
 function D.Events(now)
@@ -94,7 +94,7 @@ end
 ---------------------------------------------------------------------
 function D.Open(key)
     if key == "members" then
-        if ns.MembersPage and ns.OpenTab then ns.OpenTab(ns.MembersPage); return true end
+        if ns.MembersPage and ns.OpenTab then GuildPrideDB.listView = true; ns.OpenTab(ns.MembersPage); return true end
         return false
     end
     local tabs = ns.UIParts and ns.UIParts.tabs

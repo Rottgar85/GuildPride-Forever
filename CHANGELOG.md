@@ -1,5 +1,25 @@
 # GuildPride Changelog
 
+## 2.62.0-beta1
+
+**Deutsch**
+- **Beta, im Spiel noch kaum getestet.** Nach dem Update das Spiel einmal neu starten, `/reload` reicht nicht
+- Neu: **Überarbeitetes Gildenfenster**: dunkler Stahl und Gold, größer, mit aufklappbaren Gruppen links. Rechtsklick auf einen Menüpunkt macht ihn zum Favoriten
+- Neu: **Übersicht mit Karten**: Heute, nächste Events, Hinweise, Gruppensuche und Meilensteine auf einen Blick, dazu Sammelseiten für Mitteilungen, Raids und Statistiken
+- Neu: **Gildenaufträge ohne Auktionshaus** öffnen, über den Menüpunkt „Aufträge“
+- Neu: **Kompakte Ansicht** (Einstellungen › Darstellung); Fenster merken sich ihren Platz und lassen sich zurücksetzen
+- Geändert: Es gibt nur noch **ein Aussehen**; Klassisch, Icon-Leiste und Gildenbuch entfallen. Alles, was Daten teilt, steht jetzt unter Einstellungen › Datenschutz
+- In Erprobung, nur für freigeschaltete Tester: **Gildenallianz** (`/gp allianz`). Gilden verbinden sich und teilen auf Wunsch Events, Anmeldungen und Chat. Geteilt wird nur, was Offiziere einschalten
+
+**English**
+- **Beta, barely tested in game so far.** Restart the game once after updating, `/reload` is not enough
+- New: **reworked guild window**: dark steel and gold, larger, with collapsible groups on the left. Right-click a menu entry to make it a favorite
+- New: **overview with cards**: today, next events, notices, group search and milestones at a glance, plus pages that bring together announcements, raids and statistics
+- New: open **guild orders without the auction house**, using the "Orders" menu entry
+- New: **compact view** (Settings › Appearance); windows remember their position and can be reset
+- Changed: there is only **one look** now; Classic, icon bar and guild book are gone. Everything that shares data is now under Settings › Privacy
+- Being tried out, for approved testers only: **guild alliance** (`/gp alliance`). Guilds connect and can share events, sign-ups and chat. Only what officers switch on is shared
+
 ## 2.61.0
 
 **Deutsch**

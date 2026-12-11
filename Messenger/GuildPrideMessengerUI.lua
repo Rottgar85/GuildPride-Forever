@@ -73,7 +73,7 @@ local function Build()
     win:SetMovable(true); win:EnableMouse(true); win:SetClampedToScreen(true)
     win:RegisterForDrag("LeftButton")
     win:SetScript("OnDragStart", win.StartMoving)
-    win:SetScript("OnDragStop", win.StopMovingOrSizing)
+    ns.Kit.KeepPosition(win, "GuildPrideMessenger")
     if ns.SkinDialog then ns.SkinDialog(win) end
     tinsert(UISpecialFrames, "GuildPrideMessenger")
     local close = CreateFrame("Button", nil, win, "UIPanelCloseButton")
@@ -134,6 +134,17 @@ local function Build()
     win.none = win:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
     win.none:SetPoint("TOPLEFT", 18, -92); win.none:SetWidth(180); win.none:SetJustifyH("LEFT")
     win.none:SetText(L["Noch keine Unterhaltung. Name eintragen und „Neu“ klicken."])
+
+    -- Flächen hinter Liste und Verlauf
+    local function Panel(x1, y1, p2, x2, y2, role)
+        local f = CreateFrame("Frame", nil, win)
+        f:SetPoint("TOPLEFT", x1, y1); f:SetPoint("BOTTOMRIGHT", win, p2, x2, y2)
+        f:SetFrameLevel(win:GetFrameLevel())   -- hinter den Bedienelementen
+        Paint(f:CreateTexture(nil, "BACKGROUND", nil, 1), role, 0.6):SetAllPoints()
+        if ns.Edge then ns.Edge(f, "edge", 0.6) end
+    end
+    Panel(10, -84, "BOTTOMLEFT", 206, 14, "steel")
+    Panel(218, -90, "BOTTOMRIGHT", -12, 48, "field")
 
     -- Trennlinie
     local line = win:CreateTexture(nil, "ARTWORK")
@@ -392,6 +403,7 @@ function M.UpdateBadges()
     local n = M.AllUnread()
     local text = n > 9 and "9+" or tostring(n)
     if headBtn then headBtn.badge.text:SetText(text); headBtn.badge:SetShown(n > 0) end
+    if ns.SetNavBadge then ns.SetNavBadge("messenger", n > 0 and ("(" .. text .. ")") or nil) end
     local mini = _G.GuildPrideMinimapButton
     if mini and not miniBadge then miniBadge = Badge(mini, 14) end
     if miniBadge then miniBadge.text:SetText(text); miniBadge:SetShown(n > 0) end

@@ -4,7 +4,7 @@
 -- diese Blizzard-Funktion bleibt das Fraktionslogo.
 --
 -- Das Wappen liegt genau über dem Fraktionslogo (factionLogo aus GuildPrideUI.lua) und
--- übernimmt dessen Größe, Position und Sichtbarkeit; das Layout (GuildPrideLayout.lua)
+-- übernimmt dessen Größe, Position und Sichtbarkeit; der Aufbau (GuildPrideLayout.lua)
 -- steuert also beide. Das Fraktionslogo wird dafür nur durchsichtig gemacht.
 local _, ns = ...
 

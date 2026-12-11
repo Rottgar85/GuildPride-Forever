@@ -73,8 +73,8 @@ local Refresh
 local function NameButton(parent, w)
     local b = CreateFrame("Button", nil, parent)
     b:SetSize(w, 18)
-    b.bg = b:CreateTexture(nil, "BACKGROUND"); b.bg:SetAllPoints(); b.bg:SetColorTexture(1, 1, 1, 0.04)
-    b.text = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    b.bg = b:CreateTexture(nil, "BACKGROUND"); b.bg:SetAllPoints(); ns.Paint(b.bg, "card")
+    b.text = b:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
     b.text:SetPoint("LEFT", 4, 0); b.text:SetPoint("RIGHT", -2, 0); b.text:SetJustifyH("LEFT"); b.text:SetWordWrap(false)
     b:RegisterForDrag("LeftButton")
     b:SetHighlightTexture("Interface\\Buttons\\WHITE8x8"); b:GetHighlightTexture():SetVertexColor(1, 1, 1, 0.08)
@@ -115,13 +115,13 @@ local function Build()
     win:SetMovable(true); win:EnableMouse(true)
     win:RegisterForDrag("LeftButton")
     win:SetScript("OnDragStart", win.StartMoving)
-    win:SetScript("OnDragStop", win.StopMovingOrSizing)
+    ns.Kit.KeepPosition(win, "GuildPrideRosterFrame")
     tinsert(UISpecialFrames, "GuildPrideRosterFrame")
-    win.title = win:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    win.title = win:CreateFontString(nil, "OVERLAY", "GPFont_Text")
     win.title:SetPoint("TOP", 0, -5)
 
     -- Liste der Zusagen
-    local lt = win:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local lt = win:CreateFontString(nil, "OVERLAY", "GPFont_TextBold")
     lt:SetPoint("TOPLEFT", 14, -30); lt:SetText(L["Zusagen (nicht eingeteilt)"])
     win.list = CreateFrame("Frame", nil, win)
     win.list:SetPoint("TOPLEFT", 12, -48); win.list:SetSize(150, 330)
@@ -132,12 +132,12 @@ local function Build()
     for g = 1, GROUPS do
         local col, row = (g - 1) % 4, math.floor((g - 1) / 4)
         local x, y = 176 + col * 148, -30 - row * 160
-        local h = win:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        local h = win:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
         h:SetPoint("TOPLEFT", x, y); h:SetText((L["Gruppe %d"]):format(g))
         for s = 1, SLOTS do
             local slot = NameButton(win, 140)
             slot:SetPoint("TOPLEFT", x, y - 16 - (s - 1) * 22)
-            slot.bg:SetColorTexture(1, 1, 1, 0.06)
+            ns.Edge(slot, "edge", 0.6)
             local pos = g * 10 + s
             slot.pos = pos
             slot:SetScript("OnClick", function(self, button)
@@ -158,7 +158,7 @@ local function Build()
     -- Gezogener Name folgt der Maus
     win.drag = CreateFrame("Frame", nil, UIParent)
     win.drag:SetSize(140, 18); win.drag:SetFrameStrata("TOOLTIP")
-    win.drag.text = win.drag:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    win.drag.text = win.drag:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
     win.drag.text:SetPoint("LEFT")
     win.drag:Hide()
     win.drag:SetScript("OnUpdate", function(self)
@@ -180,7 +180,7 @@ local function Build()
     win.bInvite = Btn(L["Eingeteilte einladen"], 150, 378, function() ns.RosterInvite() end)
     win.bSort = Btn(L["Gruppen ordnen"], 120, 534, function() ns.RosterSort() end)
     win.bShare = Btn(L["An Gilde senden"], 110, 660, function() ns.RosterShare() end)
-    win.hint = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    win.hint = win:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
     win.hint:SetPoint("BOTTOMLEFT", 14, 40); win.hint:SetWidth(150); win.hint:SetJustifyH("LEFT")
     win.hint:SetText(L["Ziehen oder anklicken. Rechtsklick auf einen Platz: entfernen."])
     if ns.SkinWindow then ns.Try(ns.SkinWindow, win) end
@@ -211,7 +211,7 @@ Refresh = function()
             end
             b.name = p.name
             b.text:SetText((ROLE_TEXT[p.role] or "") .. " " .. Colored(p.name))
-            b.bg:SetColorTexture(1, 0.82, 0, picked == p.name and 0.3 or 0.04)
+            ns.Paint(b.bg, picked == p.name and "gold" or "card", picked == p.name and 0.35 or 1)
             b:SetShown(n <= 16)
         end
     end
@@ -220,7 +220,8 @@ Refresh = function()
         local who = WhoAt(pos)
         local role = who and attending[who] and attending[who].role
         slot.text:SetText(who and ((ROLE_TEXT[role] or "") .. " " .. Colored(who)) or "|cff555555–|r")
-        slot.bg:SetColorTexture(1, 0.82, 0, who and picked == who and 0.3 or 0.06)
+        local on = who and picked == who
+        ns.Paint(slot.bg, on and "gold" or "card", on and 0.35 or 1)
     end
 end
 

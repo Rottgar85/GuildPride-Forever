@@ -55,7 +55,7 @@ end
 
 -- Girlande am oberen Rand, rechts neben dem Baum und links vom Schließen-Knopf. Das Bild ist
 -- 256×32 mit zwei Bögen und wird dreimal nebeneinander gekachelt.
-local WIDTH, SWAGS = 762, 6
+local WIDTH, SWAGS = 842, 6
 local garland = CreateFrame("Frame", nil, frame)
 garland:SetSize(WIDTH, 32)
 garland:SetPoint("TOPLEFT", 58, 10)

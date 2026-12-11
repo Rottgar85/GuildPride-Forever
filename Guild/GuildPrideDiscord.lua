@@ -199,7 +199,7 @@ local function SendNow(text)
     -- "Immer Gildenchat" bei getrenntem Discord-Chat: kommt nie in Discord an
     if ViaGuild() and Separated() and not separatedWarned then
         separatedWarned = true
-        ns.Print(L["Achtung: Der Discord-Chat ist vom Gildenchat getrennt, aber „Discord-Zeilen immer in den Gildenchat“ ist an. So kommt nichts in Discord an. Abschalten: Einstellungen › Gilde oder /gp discord auto"])
+        ns.Print(L["Achtung: Der Discord-Chat ist vom Gildenchat getrennt, aber „Discord-Zeilen immer in den Gildenchat“ ist an. So kommt nichts in Discord an. Abschalten: Einstellungen › Kommunikation oder /gp discord auto"])
     end
     lastRoute = "guild"
     if ns.SendChat(text, "GUILD") then

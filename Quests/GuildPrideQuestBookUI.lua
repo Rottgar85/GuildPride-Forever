@@ -38,6 +38,7 @@ local function List(parent, width, count, paint, click)
     local box = CreateFrame("Frame", nil, parent)
     box:SetSize(width, count * ROW_H)
     Back(box)
+    ns.Edge(box, "edge", 0.6)
     box.rows, box.items, box.offset = {}, {}, 0
     for i = 1, count do
         local r = CreateFrame("Button", nil, box)
@@ -246,7 +247,8 @@ local TICK = "Interface\\Buttons\\UI-CheckBox-Check"
 local BOX = "Interface\\Buttons\\UI-CheckBox-Up"
 local NOTE = "Interface\\Icons\\INV_Misc_Note_01"
 -- Farbe der linken Kante: erledigt, im Questlog, jetzt annehmbar, noch nicht dran
-local EDGE = { done = { 0.25, 0.9, 0.3 }, log = { 0.35, 0.75, 1 }, open = { 1, 0.82, 0 }, wait = { 0.35, 0.35, 0.35 } }
+local P = ns.Palette
+local EDGE = { done = P.goodText, log = { 0.35, 0.75, 1 }, open = P.gold, wait = P.edge }
 
 local meCache
 
@@ -334,7 +336,9 @@ end
 local function MakeTile(parent)
     local r = CreateFrame("Button", nil, parent)
     r:SetSize(TILE_W, TILE_H)
-    Back(r, 0.6)
+    local face = r:CreateTexture(nil, "BACKGROUND")
+    face:SetAllPoints(); ns.Paint(face, "card")
+    ns.Edge(r, "edge", 0.6)
     r.edge = r:CreateTexture(nil, "ARTWORK")
     r.edge:SetPoint("TOPLEFT"); r.edge:SetPoint("BOTTOMLEFT"); r.edge:SetWidth(3)
     local hl = r:CreateTexture(nil, "HIGHLIGHT")
@@ -403,7 +407,7 @@ local function MakeTile(parent)
     r.bar:SetPoint("BOTTOMLEFT", 10, 4); r.bar:SetPoint("BOTTOMRIGHT", -8, 4); r.bar:SetHeight(4)
     r.bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8")
     local bg = r.bar:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints(); bg:SetColorTexture(1, 1, 1, 0.10)
+    bg:SetAllPoints(); ns.Paint(bg, "field")
     r:SetScript("OnClick", function(self) if self.item then TileClick(self.item) end end)
     r:SetScript("OnEnter", function(self)
         local it = self.item
@@ -494,7 +498,7 @@ local function PaintTile(r, it)
     local color = finished and "|cff40ff40" or "|cffffffff"
     r:SetAlpha(finished and 0.75 or 1)
     r.bar:SetMinMaxValues(0, math.max(1, total)); r.bar:SetValue(done)
-    r.bar:SetStatusBarColor(finished and 0.25 or 1, finished and 0.9 or 0.82, finished and 0.3 or 0)
+    r.bar:SetStatusBarColor(unpack(finished and P.goodText or P.gold))
     if zone then
         Edge(r, finished and "done" or "open")
         r.name:SetText(color .. it.name .. "|r")

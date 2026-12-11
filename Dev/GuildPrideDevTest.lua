@@ -100,6 +100,11 @@ T.ITEMS = {
     { "eingang", "Reisen", "/gp reise onyx: Onyxias Hort als Raid-Eingang; /gp dungeons › Todesminen › „Reisezeit dorthin“: Ziel liegt am Eingang in Mondbruch, Klick setzt den Wegpunkt; Schwarzfelstiefen nimmt den näheren Eingang (Sengende Schlucht oder Brennende Steppe); /gp selbsttest: „entrances“ OK", "2.60.0" },
     { "rufplan", "Komfort", "/gp ruf: Fraktionen mit Stufe und Rest; Klick zeigt offene Quests mit Ruf (Klick: Wegpunkt), „Verfolgen“ – dann steht die Fraktion im Tagesplaner (/gp heute); nach Ruf-Gewinn ändert sich die Zahl", "2.60.0" },
     { "anwesenheit", "Raid", "Als Offizier ein Raid-Event mit Absage und Nachzügler (>10 Min.): /gp anwesenheit zeigt Rangliste mit Quote, pünktlich, Absagen; „Nur Raids“, Monat < >, „Export“ öffnet das Kopierfenster", "2.60.0" },
+    { "allianzseite", "Allianz", "Nach einem Neustart des Spiels: Eintrag „Gildenallianz“ in der Gruppe Gilde; Seite öffnet ohne Fehler, „Allianz gründen“ fragt nach dem Namen; „Verlassen“ räumt alles weg", "2.62.0" },
+    { "allianzverbinden", "Allianz", "Zwei Gilden mit je einem Offizier (beide Tester): einladen, annehmen, bestätigen; beide sehen die andere Gilde als „verbunden“. Kommt „hat nicht geantwortet“, geht Flüstern zwischen Gilden nicht", "2.62.0" },
+    { "allianzmitglied", "Allianz", "Ein einfaches Mitglied (Tester) sieht die Allianz, obwohl ein Offizier sie gegründet hat, der nicht Gildenleiter ist", "2.62.0" },
+    { "allianzchat", "Allianz", "Chat einschalten (Seite › Wir teilen), /gp a Hallo und Eingabefeld auf der Seite: kommt in beiden Gilden genau einmal an; andere Gilde kurz offline = kommt später nach", "2.62.0" },
+    { "allianzevent", "Allianz", "Neues Event auf der Seite anlegen, andere Gilde meldet sich mit Rolle an, ändern und löschen kommt drüben an", "2.62.0" },
 }
 
 local function DB()

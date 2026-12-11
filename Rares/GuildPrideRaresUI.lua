@@ -14,11 +14,17 @@ win:SetMovable(true); win:EnableMouse(true); win:RegisterForDrag("LeftButton")
 win:SetClampedToScreen(true)
 win:SetScript("OnDragStart", win.StartMoving)
 win:SetScript("OnDragStop", win.StopMovingOrSizing)
+do   -- gespeicherte Position gibt es erst nach dem Laden
+    local ev = CreateFrame("Frame")
+    ev:RegisterEvent("PLAYER_LOGIN")
+    ev:SetScript("OnEvent", function() GP.Kit.KeepPosition(win, "GPRaresWindow") end)
+end
 win:Hide()
 tinsert(UISpecialFrames, "GPRaresWindow")   -- Esc schließt
 local title = win:CreateFontString(nil, "OVERLAY", "GPFont_Large")
 title:SetPoint("TOPLEFT", 14, -12); title:SetText("Rares & Weltbosse")
 ns.Paint(title, "heading")
+GP.Kit.Band(win, 32)
 ns.CloseButton(win)
 
 -- Reiter: Rares / Weltbosse
@@ -29,14 +35,28 @@ local function Tab(text, x, m)
     b:SetScript("OnClick", function() mode = m; win.offset = 0; ns.RefreshUI() end)
     return b
 end
-Tab("Rares", 12, "rares")
-Tab("Weltbosse", 128, "bosses")
+local tabs = { rares = Tab("Rares", 12, "rares"), bosses = Tab("Weltbosse", 128, "bosses") }
 local status = win:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
 status:SetPoint("TOPRIGHT", -14, -48)
 
-local head = win:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
-head:SetPoint("TOPLEFT", 16, -72)
-ns.Paint(head, "title")
+-- Spaltenköpfe, genau über den Spalten der Zeilen
+local head = {}
+for i, x in ipairs({ 36, 210, 344, 442 }) do
+    head[i] = win:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
+    head[i]:SetPoint("TOPLEFT", x, -72)
+    ns.Paint(head[i], "title")
+end
+local HEADS = {
+    rares = { "Name", "Gebiet", "Zuletzt gesehen", "Zuletzt getötet" },
+    bosses = { "Weltboss", "Gebiet", "Zuletzt gesehen", "Nächstes Fenster" },
+}
+-- dunkle Fläche hinter den Zeilen
+do
+    local list = CreateFrame("Frame", nil, win)
+    list:SetPoint("TOPLEFT", 12, -85); list:SetSize(534, ROWS * ROW_H + 2)
+    local bg = list:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(); ns.Paint(bg, "steel", 0.7)
+    GP.Edge(list, "edge", 0.6)
+end
 
 local rows = {}
 for i = 1, ROWS do
@@ -87,7 +107,7 @@ end)
 local function Check(label, key, x)
     local c = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
     c:SetSize(22, 22); c:SetPoint("BOTTOMLEFT", x, 10)
-    c.text = c.text or c.Text or c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    c.text = c.text or c.Text or c:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
     c.text:ClearAllPoints(); c.text:SetPoint("LEFT", c, "RIGHT", 2, 0)
     c.text:SetFontObject("GPFont_TextSmall"); c.text:SetText(label)
     c:SetScript("OnShow", function(self) self:SetChecked(ns.Opt(key) and true or false) end)
@@ -114,8 +134,9 @@ end
 function ns.RefreshUI()
     if not win:IsShown() then return end
     local db, list = ns.DB(), {}
+    for i, fs in ipairs(head) do fs:SetText(HEADS[mode][i]) end
+    for key, b in pairs(tabs) do GP.Kit.SetActive(b, key == mode) end
     if mode == "rares" then
-        head:SetText("     Name                                   Gebiet                         Zuletzt gesehen       Zuletzt getötet")
         for npc, e in pairs(db.seen) do if not e.boss then list[#list + 1] = { npc = npc, e = e } end end
         table.sort(list, function(a, b)
             local fa, fb = db.fav[a.npc] and 1 or 0, db.fav[b.npc] and 1 or 0
@@ -123,7 +144,6 @@ function ns.RefreshUI()
             return (a.e.t or 0) > (b.e.t or 0)
         end)
     else
-        head:SetText("     Weltboss                               Gebiet                         Zuletzt gesehen       Nächstes Fenster")
         for npc, b in pairs(ns.WORLD_BOSSES) do list[#list + 1] = { npc = npc, e = db.seen[npc], boss = b } end
         table.sort(list, function(a, b) return a.boss.name < b.boss.name end)
     end

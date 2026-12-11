@@ -208,14 +208,15 @@ local function BuildBar(def)
     end)
     if bar.SetBackdrop then
         bar:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-        bar:SetBackdropColor(0, 0, 0, 0.55); bar:SetBackdropBorderColor(0.8, 0.65, 0.2, 0.9)
+        local P = ns.Palette
+        bar:SetBackdropColor(P.obsidian[1], P.obsidian[2], P.obsidian[3], 0.8); bar:SetBackdropBorderColor(P.gold[1], P.gold[2], P.gold[3], 0.9)
     end
     bar.fill = CreateFrame("StatusBar", nil, bar)
     bar.fill:SetPoint("TOPLEFT", 1, -1); bar.fill:SetPoint("BOTTOMRIGHT", -1, 1)
     bar.fill:SetStatusBarTexture(BAR_TEX)
     bar.fill:SetStatusBarColor(def.color[1], def.color[2], def.color[3], 1)
     bar.fill:SetMinMaxValues(0, 1)
-    bar.text = bar.fill:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    bar.text = bar.fill:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
     bar.text:SetPoint("CENTER", bar, "CENTER", 0, 0)
     bar:SetScript("OnEnter", ShowTooltip)
     bar:SetScript("OnLeave", GameTooltip_Hide)

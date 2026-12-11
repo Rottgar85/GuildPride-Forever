@@ -13,9 +13,30 @@ local L = ns.L
 -- title:   Seitentitel oben rechts
 -- Seit 2.14 gibt es nur noch einen Style: "Gildenhalle" – dunkler Schiefer mit Gold.
 -- Die Texturen in Media/ sind schon in diesen Farben gemalt (kein Einfärben: tint = nil).
+-- Farben des Designs, nur hier festgelegt. Grün und Rot sind als Schrift auf Karten zu dunkel:
+-- für Texte goodText/badText nehmen, good/bad nur für Flächen, Balken und Ränder.
+local HEX = {
+    obsidian = "17191D", steel = "24272D", card = "30343B",
+    gold = "C6A15B", goldLight = "E2C98D", parchment = "D7C8A5",
+    good = "527B61", bad = "A84D4D", muted = "92969D",
+    goodText = "8FC2A1", badText = "E2A39D", mutedCard = "A9ADB4",
+    edge = "555048", edgeDim = "4A4130", edgeButton = "8A7347", field = "101215",
+}
+local function RGB(hex)
+    return { tonumber(hex:sub(1, 2), 16) / 255, tonumber(hex:sub(3, 4), 16) / 255, tonumber(hex:sub(5, 6), 16) / 255 }
+end
+ns.Palette, ns.Hex = {}, {}   -- Palette.gold = { r, g, b } · Hex.gold = "|cffc6a15b"
+for name, hex in pairs(HEX) do
+    ns.Palette[name] = RGB(hex)
+    ns.Hex[name] = "|cff" .. hex:lower()
+end
+-- Abstände (Pixel): Rand eines Fensters, Innenrand einer Karte, Lücke zwischen Karten, Zeilenhöhe
+ns.Space = { window = 14, pad = 12, gap = 12, row = 24 }
+
+local P = ns.Palette
 local HALLE = { key = "halle", name = L["Gildenhalle"], tint = nil,
-    accent = { 0.79, 0.64, 0.36 }, ember = { 0.79, 0.64, 0.36 }, glow = { 0.91, 0.76, 0.48 },
-    heading = { 0.95, 0.90, 0.81 }, button = { 0.95, 0.86, 0.62 }, title = { 0.91, 0.76, 0.48 } }
+    accent = P.gold, ember = P.gold, glow = P.goldLight, heading = P.goldLight, button = P.goldLight, title = P.goldLight }
+for name, c in pairs(P) do HALLE[name] = c end   -- jede Palettenfarbe ist auch eine Rolle für ns.Paint
 local THEMES = { HALLE }
 ns.THEMES = THEMES
 
@@ -65,11 +86,29 @@ end
 function ns.PaintEnabled(tex, on)
     tex.gpOff = not on
     PaintNow(tex, "tex")
+    for _, t in ipairs(tex.gpEdge or {}) do t:SetAlpha(on and 1 or 0.4) end
+end
+
+-- Feiner Rahmen (1 px) um ein Element; inset > 0 rückt ihn nach innen. anchor: woran er sich ausrichtet
+-- (sonst f selbst). Gibt die vier Linien zurück.
+function ns.Edge(f, role, alpha, inset, anchor)
+    inset, anchor = inset or 0, anchor or f
+    local lines = {}
+    for i, e in ipairs({ { "TOPLEFT", "TOPRIGHT" }, { "BOTTOMLEFT", "BOTTOMRIGHT" }, { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+        local t = f:CreateTexture(nil, "BORDER")
+        ns.Paint(t, role, alpha)
+        for _, p in ipairs(e) do
+            t:SetPoint(p, anchor, p, p:find("LEFT") and inset or -inset, p:find("TOP") and -inset or inset)
+        end
+        if i > 2 then t:SetWidth(1) else t:SetHeight(1) end
+        lines[i] = t
+    end
+    return lines
 end
 
 ---------------------------------------------------------------------
 -- Goldrahmen für alle eigenen Fenster und Popups (Vorbild: das Gildenfenster)
--- Gildenhallen-Hintergrund, 2 px Goldlinie rundum, goldene Eck-Ornamente.
+-- Dunkler Hintergrund, feine Goldlinie rundum, innen eine zweite matte Linie, goldene Eck-Ornamente.
 -- Nur für Fenster, die GuildPride selbst erzeugt (nie für Blizzard-Fenster).
 -- Liegt hier (früh geladen), damit auch Fenster aus früh geladenen Dateien
 -- ihn gleich beim Erzeugen nutzen können.
@@ -129,18 +168,8 @@ do
         bg:SetTexture(MEDIA .. "bg")
         ns.Paint(bg, "tex")
 
-        local lines = {}
-        local function Line(p1, p2, vertical)
-            local t = f:CreateTexture(nil, "BORDER")
-            ns.Paint(t, "accent")
-            t:SetPoint(p1); t:SetPoint(p2)
-            if vertical then t:SetWidth(2) else t:SetHeight(2) end
-            lines[#lines + 1] = t
-        end
-        Line("TOPLEFT", "TOPRIGHT")
-        Line("BOTTOMLEFT", "BOTTOMRIGHT")
-        Line("TOPLEFT", "BOTTOMLEFT", true)
-        Line("TOPRIGHT", "BOTTOMRIGHT", true)
+        local lines = ns.Edge(f, "accent")
+        for _, t in ipairs(ns.Edge(f, "edgeDim", 1, 4)) do lines[#lines + 1] = t end
 
         -- Ecken wie im Gildenfenster (40 px), bei kleinen Fenstern kleiner
         local w, h = tonumber(f:GetWidth()) or 0, tonumber(f:GetHeight()) or 0

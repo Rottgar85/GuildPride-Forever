@@ -103,7 +103,7 @@ local function Move(_, dt)
 end
 
 local function Confetti()
-    local width = tonumber(frame:GetWidth()) or 860
+    local width = tonumber(frame:GetWidth()) or 940
     for _, t in ipairs(pieces) do
         t.x = math.random() * width
         t.delay = math.random() * 1.2
@@ -162,7 +162,7 @@ local function HideRocket(r)
     for _, t in ipairs(r.sparks) do t:Hide() end
 end
 
-local flight, width, height = 0, 860, 580
+local flight, width, height = 0, 940, 640
 
 local function Fly(_, dt)
     flight = flight + (tonumber(dt) or 0)
@@ -201,7 +201,7 @@ local function Fly(_, dt)
 end
 
 local function Fireworks()
-    width = tonumber(frame:GetWidth()) or 860
+    width = tonumber(frame:GetWidth()) or 940
     height = tonumber(frame:GetHeight()) or 580
     for _, r in ipairs(rockets) do HideRocket(r) end
     flight = 0

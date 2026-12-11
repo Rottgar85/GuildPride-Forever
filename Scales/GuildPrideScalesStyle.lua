@@ -50,11 +50,11 @@ end
 -- Kopfzeile mit Logo, Titel in GuildPride-Schrift und GuildPride-Schließen-Kreuz
 function St.Header(f, text)
   local h = f:CreateTexture(nil, "BACKGROUND", nil, 1)
-  h:SetPoint("TOPLEFT", 2, -6); h:SetPoint("TOPRIGHT", -2, -6)
-  h:SetHeight(26)
-  h:SetColorTexture(0, 0, 0, 0)
+  h:SetPoint("TOPLEFT", 5, -5); h:SetPoint("TOPRIGHT", -5, -5)
+  h:SetHeight(27)
+  h:SetTexture(MEDIA .. "header")
   local line = f:CreateTexture(nil, "BACKGROUND", nil, 2)
-  line:SetPoint("TOPLEFT", h, "BOTTOMLEFT", 8, 0); line:SetPoint("TOPRIGHT", h, "BOTTOMRIGHT", -8, 0)
+  line:SetPoint("TOPLEFT", h, "BOTTOMLEFT"); line:SetPoint("TOPRIGHT", h, "BOTTOMRIGHT")
   line:SetHeight(1)
   if GP.Paint then GP.Paint(line, "accent", 0.6) else line:SetColorTexture(St.GOLD[1], St.GOLD[2], St.GOLD[3], 0.6) end
 

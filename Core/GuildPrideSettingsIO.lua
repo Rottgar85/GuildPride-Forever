@@ -87,7 +87,7 @@ SlashCmdList.GUILDPRIDE = function(arg)
     if cmd == "export" then
         if ns.ShowCopy then ns.ShowCopy(L["GuildPride-Einstellungen – Text kopieren (Strg+C)"], IO.Export()) end
     elseif cmd == "import" then
-        StaticPopup_Show("GUILDPRIDE_SETTINGS_IMPORT")
+        ns.Popup("GUILDPRIDE_SETTINGS_IMPORT")
     elseif origSlash then
         origSlash(arg)
     end

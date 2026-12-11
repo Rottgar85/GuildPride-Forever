@@ -1,6 +1,6 @@
 -- GuildPride: Offene Dungeons – wer in der Gilde braucht noch welchen Dungeon oder Raid
 -- (Quest, Ruf, Ausrüstung). Jeder hakt für seinen Charakter an, was er noch braucht; die Seite
--- „Offene Dungeons“ (unter „Mehr“) zeigt je Instanz, wer sie braucht und wer davon online ist.
+-- „Offene Dungeons“ zeigt je Instanz, wer sie braucht und wer davon online ist.
 -- Die Gruppensuche schlägt diese Mitspieler beim eigenen Eintrag zuerst vor.
 --   DND  ver · Liste   (Liste = "dm,sfk,r:ony"; Raids mit "r:")
 --   DNQ  1             (Anfrage nach dem Einloggen; jeder antwortet mit seiner Liste)
@@ -234,7 +234,7 @@ ev:SetScript("OnEvent", function()
 end)
 
 ---------------------------------------------------------------------
--- Seite „Offene Dungeons“ (unter „Mehr“)
+-- Seite „Offene Dungeons“
 ---------------------------------------------------------------------
 if not ns.AddTab then return end
 local page = ns.AddTab(L["Offene Dungeons"], 57)

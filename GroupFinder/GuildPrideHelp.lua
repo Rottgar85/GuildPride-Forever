@@ -493,14 +493,13 @@ local PICK_H, PICK_W = 20, 290
 local function MakePicker(anchor, top)
     local p = CreateFrame("Frame", nil, page)
     p:SetFrameStrata("DIALOG")
-    p.gpNoInk = true
     p:SetPoint("TOPLEFT", anchor, "BOTTOMLEFT", 0, -2)
     p:SetWidth(PICK_W + 30)
     p:EnableMouse(true)
     p:Hide()
     local bg = p:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints()
-    bg:SetColorTexture(0.05, 0.04, 0.04, 0.97)
+    ns.Paint(bg, "obsidian", 0.98); ns.Edge(p, "edge")
     local edge = p:CreateTexture(nil, "BORDER")
     edge:SetPoint("TOPLEFT"); edge:SetPoint("TOPRIGHT"); edge:SetHeight(2)
     ns.Paint(edge, "accent")
@@ -871,7 +870,7 @@ local function UpdateScopeButtons(show)
 end
 
 -- Liste: Titel groß oben, darunter zwei Zeilen; scrollbar bei vielen Einträgen
-local ROW_H, ROW_W, rows = 60, 624, {}
+local ROW_H, ROW_W, rows = 66, 660, {}
 local listScroll = ns.NewScroll(page)
 listScroll:SetPoint("TOPLEFT", 0, LIST_TOP)
 listScroll:SetPoint("BOTTOMRIGHT", -26, 0)
@@ -882,19 +881,19 @@ listScroll:SetScrollChild(listChild)
 local function GetRow(i)
     if rows[i] then return rows[i] end
     local r = CreateFrame("Frame", nil, listChild)
-    r:SetSize(ROW_W, ROW_H - 2)
+    r:SetSize(ROW_W, ROW_H - 6)
     r:SetPoint("TOPLEFT", 0, -(i - 1) * ROW_H)
     r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints()
-    ns.Paint(r.bg, "glow", i % 2 == 0 and 0.05 or 0.02)
+    ns.Paint(r.bg, "card"); ns.Edge(r, "edge", 0.6)
     r.edge = r:CreateTexture(nil, "BORDER"); r.edge:SetPoint("TOPLEFT"); r.edge:SetPoint("BOTTOMLEFT"); r.edge:SetWidth(3)
     r.icon = r:CreateTexture(nil, "ARTWORK"); r.icon:SetSize(30, 30); r.icon:SetPoint("LEFT", 10, 0)
     -- Titel: der oben eingegebene Text, sonst die Art des Eintrags
     r.title = r:CreateFontString(nil, "OVERLAY", "GPFont_Large"); r.title:SetPoint("TOPLEFT", 50, -6)
-    r.title:SetWidth(420); r.title:SetJustifyH("LEFT"); r.title:SetWordWrap(false)
+    r.title:SetWidth(450); r.title:SetJustifyH("LEFT"); r.title:SetWordWrap(false)
     r.name = r:CreateFontString(nil, "OVERLAY", "GPFont_TextBold"); r.name:SetPoint("TOPLEFT", 50, -25)
     r.info = r:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall"); r.info:SetPoint("LEFT", r.name, "RIGHT", 10, 0)
     r.line2 = r:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall"); r.line2:SetPoint("BOTTOMLEFT", 50, 7)
-    r.line2:SetWidth(420); r.line2:SetJustifyH("LEFT"); r.line2:SetWordWrap(false)
+    r.line2:SetWidth(450); r.line2:SetJustifyH("LEFT"); r.line2:SetWordWrap(false)
     -- Quest-Link: Maus drüber zeigt die Quest, Klick öffnet sie, Shift-Klick postet sie im Chat
     if r.SetHyperlinksEnabled then
         r:SetHyperlinksEnabled(true)
@@ -1175,6 +1174,20 @@ local function AddBrowserEntries(list, now)
             added = added + 1
         end
     end
+end
+
+-- Wer aus der Gilde gerade sucht (Karte auf der Übersicht), neueste zuerst: { name, class, text }
+function ns.GroupSearch()
+    local out, now = {}, GetServerTime()
+    for name, e in pairs(entries) do
+        if TYPES[e.kind] and now - e.t <= EXPIRE and now - (e.seen or e.t) <= STALE then
+            local quest = (e.questName or "") ~= "" and e.questName or nil
+            out[#out + 1] = { name = name, class = e.class, t = e.t,
+                text = e.dungeon and DungeonText(e.dungeon) or quest or KindLabel(e.kind, e.size) }
+        end
+    end
+    table.sort(out, function(a, b) return a.t > b.t end)
+    return out
 end
 
 function page:Refresh()

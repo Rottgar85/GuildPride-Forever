@@ -74,22 +74,30 @@ local options = {
       changed = function() if ns.UpdateMinimap then ns.UpdateMinimap() end end },
     { key = "guildTab",      label = L["Knopf am Blizzard-Gildenfenster anzeigen"],
       changed = function() if ns.UpdateGuildTab then ns.UpdateGuildTab() end end },
+    { key = "tipDetails",    label = L["Item-Tooltip: alle Einzelheiten zeigen (sonst mit Umschalt)"] },
+    { key = "showItemID",    label = L["Item-ID im Item-Tooltip zeigen"] },
+    { key = "perfWarn",      label = L["Leistung: einmal im Chat warnen, wenn GuildPride über 50 ms am Stück rechnet oder sehr viel speichert (/gp leistung)"] },
+    { key = "testFeatures",  label = L["Tester: neue Funktionen vor allen anderen sehen (meldet dem Entwickler, dass du mittestest)"],
+      show = function() return type(GuildPrideDB) == "table" and GuildPrideDB.testerId ~= nil end,
+      changed = function() if ns.Tester then ns.Tester.SwitchChanged() end end },
+    { header = L["Darstellung"] },
     { key = "crestGuild",    label = L["Oben das Gildenwappen statt des Fraktionslogos zeigen"],
       changed = function() if ns.UpdateCrestChoice then ns.UpdateCrestChoice() end end },
     { key = "easyRead",      label = L["Besser lesbar: größere Schrift und hellere graue Texte"],
       changed = function() if ns.ApplyReadable then ns.ApplyReadable() end end },
     { key = "colorSafe",     label = L["Farben für Farbenblinde in Listen (Blau und Orange statt Grün und Rot)"] },
-    { key = "tipDetails",    label = L["Item-Tooltip: alle Einzelheiten zeigen (sonst mit Umschalt)"] },
-    { key = "showItemID",    label = L["Item-ID im Item-Tooltip zeigen"] },
+    { key = "uiDensity",     label = L["Kompakte Ansicht: Menü, Einstellungen und Listenfenster enger (Listenfenster erst nach /reload)"],
+      get = function() return type(GuildPrideDB) == "table" and GuildPrideDB.uiDensity == "compact" end,
+      set = function(v) GuildPrideDB.uiDensity = v and "compact" or nil end,
+      changed = function() ns.MenuChanged(); ns.SettingsPage:Refresh() end },
     { key = "plateColors",   label = L["Eigene Farben auf den Namensplaketten (nur für dich)"],
       changed = function() if ns.Plates then ns.Plates.RefreshAll() end end },
-    { key = "usageShare",    label = L["Dem Entwickler mitteilen, welche Funktionen ich benutze (nur Zähler, keine Inhalte)"],
-      changed = function() if ns.Usage then ns.Usage.Changed() end end },
-    { key = "errorShare",    label = L["GuildPride-Fehler automatisch an den Entwickler senden (Fehlertext, Versionen, Sprache, Umstände)"] },
-    { key = "perfWarn",      label = L["Leistung: einmal im Chat warnen, wenn GuildPride über 50 ms am Stück rechnet oder sehr viel speichert (/gp leistung)"] },
-    { key = "testFeatures",  label = L["Tester: neue Funktionen vor allen anderen sehen (meldet dem Entwickler, dass du mittestest)"],
-      show = function() return type(GuildPrideDB) == "table" and GuildPrideDB.testerId ~= nil end,
-      changed = function() if ns.Tester then ns.Tester.SwitchChanged() end end },
+    { key = "dayPlanner",    label = L["Tagesplaner: Knopf „Was mache ich heute?“ auf der Übersicht (/gp heute)"],
+      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
+    { key = "guildDashboard", label = L["Gilden-Dashboard: Kacheln oben auf der Übersicht zeigen Wochenziel, Mitglieder online und Events, Klick öffnet die Seite"],
+      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
+    { key = "groupAlts",     label = L["Twinks in der Mitgliederliste unter dem Main zusammenfassen"],
+      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
     { header = L["Hinweise"] },
     { key = "popup",         label = L["Meilenstein-Popups anzeigen"] },
     { key = "sound",         label = L["Sounds abspielen"] },
@@ -100,12 +108,7 @@ local options = {
     { key = "wishTooltip",   label = L["Im Item-Tooltip zeigen, wer in der Gilde das Item sucht"] },
     { key = "wishDropHint",  label = L["Bei einem Drop zeigen, wer in der Gruppe ihn sich wünscht"] },
     { key = "bossNotes",     label = L["Boss-Notizen beim Betreten einer Instanz zeigen"] },
-    { key = "dayPlanner",    label = L["Tagesplaner: Knopf „Was mache ich heute?“ auf der Übersicht (/gp heute)"],
-      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
-    { key = "guildDashboard", label = L["Gilden-Dashboard: Kacheln oben auf der Übersicht zeigen Wochenziel, Mitglieder online und Events, Klick öffnet die Seite"],
-      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
     { header = L["Gilde"] },
-    { key = "shareMilestones", label = L["Eigene Erfolge, Bosse, M+ und Reittiere mit der Gilde teilen"] },
     { key = "weeklyGoals",   label = L["Gilden-Wochenziele: eigene Dungeonläufe und besiegte Bosse der Woche zählen und mit der Gilde teilen"],
       changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
     { key = "roleCheck",     label = L["Rollenabgleich: fehlende Rollen der Gruppe und passende Gildenmitglieder zeigen, eigene Rolle mit der Gilde teilen (/gp rollen)"],
@@ -118,16 +121,9 @@ local options = {
       changed = function() if ns.EventStats and ns.EventStats.Refresh then ns.EventStats.Refresh() end end },
     { key = "raidReady",     label = L["Raid-Bereitschaft: Leitern und Assistenten deiner Gruppe Haltbarkeit, Buff-Food und Tränke melden"] },
     { key = "readyWindow",   label = L["Raid-Bereitschaft öffnen, wenn ich einen Bereitschaftscheck starte"] },
-    { key = "cooldownShare", label = L["Abklingzeiten: eigene wichtige Zauber mit der Gilde teilen (nur in einer Gruppe)"] },
-    { key = "guildQuests",   label = L["Quests der Gilde: eigene Quests (nur die Nummern) mit der Gilde teilen"],
-      changed = function() if ns.GuildQuests then ns.GuildQuests.Changed() end end },
     { key = "mapShow",       label = L["Gildenmitglieder mit GuildPride auf der Weltkarte zeigen"],
       changed = function() if ns.MapShowChanged then ns.MapShowChanged() end end },
-    { key = "mapShare",      label = L["Eigene Position auf der Weltkarte mit der Gilde teilen"],
-      changed = function() if ns.MapShareChanged then ns.MapShareChanged() end end },
-    { key = "questShare",    label = L["Questbelohnungen mit allen GuildPride-Spielern teilen (nur Questnummer, Erfahrung, Gold und Gegenstände)"] },
-    { key = "publicLFG",     label = L["Serverweite Gruppensuche (Schiffe, Rares und Auktionshaus teilen immer)"], public = true,
-      changed = function() if ns.PublicLFGChanged then ns.PublicLFGChanged() end end },
+    { header = L["Kommunikation"] },
     { key = "welcome",       label = L["Neue Mitglieder automatisch im Gildenchat begrüßen"] },
     { key = "welcomePack",   label = L["Willkommensfenster, wenn du einer Gilde beitrittst"] },
     { key = "whisperEnabled", label = L["Flüster-Fenster von GuildPride benutzen (aus: Flüstern nur in Blizzards Chat)"],
@@ -140,9 +136,20 @@ local options = {
     { key = "discordLinked", label = L["Mein Discord ist mit WoW verknüpft (Optionen > Soziales)"] },
     { key = "discordViaGuild", label = L["Discord-Zeilen immer in den Gildenchat (sonst eigener Discord-Kanal der Gilde)"] },
     { key = "discordShowRaw", label = L["Discord-Zeilen im Chat anzeigen"] },
+    { header = L["Datenschutz"] },
+    { key = "shareMilestones", label = L["Eigene Erfolge, Bosse, M+ und Reittiere mit der Gilde teilen"] },
+    { key = "questShare",    label = L["Questbelohnungen mit allen GuildPride-Spielern teilen (nur Questnummer, Erfahrung, Gold und Gegenstände)"] },
+    { key = "cooldownShare", label = L["Abklingzeiten: eigene wichtige Zauber mit der Gilde teilen (nur in einer Gruppe)"] },
+    { key = "guildQuests",   label = L["Quests der Gilde: eigene Quests (nur die Nummern) mit der Gilde teilen"],
+      changed = function() if ns.GuildQuests then ns.GuildQuests.Changed() end end },
+    { key = "mapShare",      label = L["Eigene Position auf der Weltkarte mit der Gilde teilen"],
+      changed = function() if ns.MapShareChanged then ns.MapShareChanged() end end },
+    { key = "publicLFG",     label = L["Serverweite Gruppensuche (Schiffe, Rares und Auktionshaus teilen immer)"], public = true,
+      changed = function() if ns.PublicLFGChanged then ns.PublicLFGChanged() end end },
     { key = "ausweisAuto",   label = L["Meine Charaktere automatisch verknüpfen (BattleTag bleibt privat)"] },
-    { key = "groupAlts",     label = L["Twinks in der Mitgliederliste unter dem Main zusammenfassen"],
-      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
+    { key = "usageShare",    label = L["Dem Entwickler mitteilen, welche Funktionen ich benutze (nur Zähler, keine Inhalte)"],
+      changed = function() if ns.Usage then ns.Usage.Changed() end end },
+    { key = "errorShare",    label = L["GuildPride-Fehler automatisch an den Entwickler senden (Fehlertext, Versionen, Sprache, Umstände)"] },
     { header = L["Komfort"], tier = "solo" },
     { key = "dungeonMapAuto", label = L["Dungeonkarte beim Betreten eines Dungeons öffnen (/gp dkarte)"] },
     { key = "dungeonLivePos", label = L["Dungeonkarte: deine Live-Position (verfolgt dafür kurz Flugmeister, solange die Karte offen ist)"],
@@ -309,6 +316,10 @@ for _, opt in ipairs(options) do
     local h = settings:CreateFontString(nil, "OVERLAY", "GPFont_TextBold")
     h:SetText(opt.header)
     opt.fs = h
+    -- Fläche und Rand als Texturen der Seite selbst: ein eigenes Fenster läge über den Texten
+    local bg = settings:CreateTexture(nil, "BACKGROUND")
+    bg:SetWidth(636); ns.Paint(bg, "steel", 0.75)
+    opt.card = { bg = bg, edge = ns.Edge(settings, "edge", 0.6, 0, bg) }
     local b = CreateFrame("Button", nil, settings, "UIPanelButtonTemplate")
     b:SetSize(110, 20)
     b:SetPoint("LEFT", h, "RIGHT", 12, 0)
@@ -319,6 +330,8 @@ for _, opt in ipairs(options) do
     local label = settings:CreateFontString(nil, "OVERLAY", "GPFont_Text")
     label:SetPoint("LEFT", cb, "RIGHT", 4, 0)
     label:SetText(opt.label)
+    -- lange Texte in zwei Zeilen statt über den Rand (nicht, wo rechts noch ein Knopf folgt)
+    if opt.key ~= "plateColors" and opt.key ~= "discordBridge" then label:SetWidth(584) end
     cb:SetScript("OnClick", function(self) SetOption(opt, self:GetChecked()) end)
     checks[opt.key] = cb
     opt.fs, opt.cb = label, cb
@@ -355,18 +368,36 @@ function view.Layout()
     local all = type(GuildPrideDB) == "table" and GuildPrideDB.settingsAll == true
     local rows, more, hidden = ns.SettingsRows(options, all or (view.query or "") ~= "", view.open)
     local shown = {}
-    for i, opt in ipairs(rows) do
-        local y = OPT_Y - (i - 1) * 30
+    local rowH = ns.Compact() and 25 or 30
+    local y, head = OPT_Y, nil
+    -- jeder Abschnitt liegt auf einer eigenen Karte
+    local function CloseCard()
+        if head then head.card.bg:SetHeight(head.y - y + 6) end
+    end
+    for _, opt in ipairs(rows) do
+        if opt.header then
+            CloseCard()
+            if head then y = y - 18 end
+            head = opt
+            opt.card.bg:ClearAllPoints()
+            opt.card.bg:SetPoint("TOPLEFT", 0, y)
+        end
         shown[opt], opt.y = true, y
         local w = opt.cb or opt.fs
         w:ClearAllPoints()
-        w:SetPoint("TOPLEFT", opt.cb and 0 or 4, opt.cb and y or y - 8)
+        w:SetPoint("TOPLEFT", opt.cb and 8 or 12, opt.cb and y or y - 8)
+        y = y - rowH
     end
+    CloseCard()
     for _, opt in ipairs(options) do
         local on = shown[opt] or false
         opt.fs:SetShown(on)
         if opt.cb then opt.cb:SetShown(on) end
         if opt.extra then opt.extra:SetShown(on) end
+        if opt.card then
+            opt.card.bg:SetShown(on)
+            for _, t in ipairs(opt.card.edge) do t:SetShown(on) end
+        end
         if opt.moreBtn then
             local n = more[opt]
             local open = not all and view.open[opt]
@@ -374,7 +405,7 @@ function view.Layout()
             opt.moreBtn:SetText(n and (L["%d weitere …"]):format(n) or L["weniger"])
         end
     end
-    view.footY = OPT_Y - #rows * 30
+    view.footY = y - 12
     foot:ClearAllPoints()
     foot:SetPoint("TOPLEFT", 0, view.footY)
     settings:SetHeight(-view.footY + (view.footH or 0))
@@ -449,18 +480,17 @@ end)
 end
 
 do
--- Sprungleiste: ein Knopf je Abschnitt (sechs), dazu „Menü & Größe“ ganz unten – passt in eine Zeile
+-- Sprungleiste: ein Knopf je Abschnitt, dazu „Menü & Größe“ ganz unten – fünf je Zeile
 local n = 0
 local jumps = {}
 local function Jump(label, y, opt)
     local b = CreateFrame("Button", nil, settingsPage, "UIPanelButtonTemplate")
     if ns.SkinButton then ns.SkinButton(b) end
-    b:SetSize(88, 20)
-    b:SetPoint("TOPLEFT", 4 + (n % 7) * 91, -30 - math.floor(n / 7) * 23)
+    b:SetSize(126, 20)
     b:SetText(label)
     jumps[#jumps + 1] = { b = b, opt = opt }
     local fs = b:GetFontString()
-    if fs then fs:SetWidth(84); fs:SetWordWrap(false) end
+    if fs then fs:SetWidth(122); fs:SetWordWrap(false) end
     b:SetScript("OnClick", function() view.ScrollTo(y()) end)
     n = n + 1
 end
@@ -475,10 +505,11 @@ function view.LayoutJumps()
         j.b:SetShown(on)
         if on then
             j.b:ClearAllPoints()
-            j.b:SetPoint("TOPLEFT", 4 + (i % 7) * 91, -30 - math.floor(i / 7) * 23)
+            j.b:SetPoint("TOPLEFT", 4 + (i % 5) * 129, -30 - math.floor(i / 5) * 23)
             i = i + 1
         end
     end
+    settingsScroll:SetPoint("TOPLEFT", 0, -34 - math.ceil(i / 5) * 23)
 end
 -- Stufe ändern: neben der Suche oben
 view.tierBtn = CreateFrame("Button", nil, settingsPage, "UIPanelButtonTemplate")
@@ -581,6 +612,13 @@ Stepper(L["Chat-Schrift"], lookY - 56, "chatFont", 1, 10, 18, function(v) return
 Stepper(L["Event-Erinnerung"], lookY - 84, "remindMin", 5, 0, 60,
     function(v) return (v or 15) == 0 and L["aus"] or (L["%d Min."]):format(v or 15) end, function() end)
 
+do
+local b = ns.Kit.Button(foot, L["Fensterpositionen zurücksetzen"], 240, function()
+    ns.Print(ns.Kit.ResetPositions() and L["Alle Fenster stehen wieder an ihrem Platz."] or L["Im Kampf nicht möglich – bitte nach dem Kampf noch einmal."])
+end)
+b:SetPoint("TOPLEFT", 380, lookY + 4)
+end
+
 -- Ecke unten rechts: ziehen vergrößert/verkleinert das ganze Fenster
 -- (alles wächst mit, auch die Schrift). Die linke obere Ecke bleibt stehen.
 do   -- eigener Block (Grenze von 200 lokalen Variablen)
@@ -611,6 +649,7 @@ grip:SetScript("OnClick", function()
     GuildPrideDB.scale = 1
     frame:SetScale(1)
     KeepTopLeft(left, top, 1)
+    ns.Kit.SavePosition(frame, "GuildPrideFrame")
     ShowSteppers()
 end)
 grip:SetScript("OnMouseDown", function(self, button)
@@ -633,13 +672,18 @@ end)
 grip:SetScript("OnMouseUp", function(self)
     self:SetScript("OnUpdate", nil)
     GuildPrideDB.scale = math.floor(frame:GetScale() * 100 + 0.5) / 100
+    ns.Kit.SavePosition(frame, "GuildPrideFrame")
     ShowSteppers()
 end)
 end
 
 local lookFrame = CreateFrame("Frame")
 lookFrame:RegisterEvent("PLAYER_LOGIN")
-lookFrame:SetScript("OnEvent", ApplyLook)
+lookFrame:SetScript("OnEvent", function()
+    ApplyLook()
+    -- im Fenster sitzen sichere Knöpfe: im Kampf nicht verschieben
+    if not InCombatLockdown() then ns.Kit.KeepPosition(frame, "GuildPrideFrame") end
+end)
 
 -- Werbetext, Bewerbungen und Notiz-Vorlagen: Reiter "Verwaltung" (GuildPrideAdmin.lua)
 local baseY = lookY - 124
@@ -647,27 +691,25 @@ local baseY = lookY - 124
 -- Menü anpassen: Reiter zeigen/ausblenden, umbenennen, verschieben, Startreiter.
 -- Die Zeilen entstehen erst beim ersten Öffnen, weil andere Dateien ihre
 -- Reiter nach dieser Datei anlegen.
-local MENU_ROWS = 10
 local menuY = baseY
 Section(foot, L["Menü anpassen"], nil, menuY)
 local menuHint = foot:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
 menuHint:SetPoint("TOPLEFT", 4, menuY - 26)
 menuHint:SetWidth(620); menuHint:SetJustifyH("LEFT")
-menuHint:SetText(L["Haken = sichtbar, Name ändern, Pfeile = Reihenfolge, Start = beim Öffnen gezeigt. „Einstellungen“ bleibt immer da."])
+menuHint:SetText(L["Haken = sichtbar, Name ändern, Pfeile = Reihenfolge in der Gruppe, Start = beim Öffnen gezeigt. Rechtsklick auf einen Menüpunkt links: Favorit."])
 menuHint:SetTextColor(0.75, 0.72, 0.68)
 local menuRows = {}
-
-local function RenumberMenu(list)
-    for i, tab in ipairs(list) do MenuEntry(tab, true).order = i * 10 end
-end
 
 local RefreshMenuRows
 local function MoveTab(index, dir)
     local list = MenuTabs()
     local other = index + dir
-    if not list[index] or not list[other] then return end
+    -- nur innerhalb der Gruppe
+    if not list[index] or not list[other] or list[index].group ~= list[other].group then return end
     list[index], list[other] = list[other], list[index]
-    RenumberMenu(list)
+    for i, tab in ipairs(list) do
+        if tab.group == list[index].group then MenuEntry(tab, true).order = i * 10 end
+    end
     ns.MenuChanged()
     RefreshMenuRows()
 end
@@ -684,10 +726,9 @@ local function ArrowButton(parent, up)
 end
 
 local function BuildMenuRow(i)
-    local y = menuY - 48 - (i - 1) * 30
     local row = {}
     row.show = CreateFrame("CheckButton", nil, foot, "UICheckButtonTemplate")
-    row.show:SetSize(26, 26); row.show:SetPoint("TOPLEFT", 4, y)
+    row.show:SetSize(26, 26)   -- Platz: RefreshMenuRows
     row.show:SetScript("OnClick", function(self)
         local tab = row.tab
         if not tab then return end
@@ -696,13 +737,13 @@ local function BuildMenuRow(i)
         RefreshMenuRows()
     end)
     row.name = CreateFrame("EditBox", nil, foot, "InputBoxTemplate")
-    row.name:SetSize(200, 22); row.name:SetPoint("TOPLEFT", 42, y - 2)
+    row.name:SetSize(200, 22); row.name:SetPoint("LEFT", row.show, "RIGHT", 12, 0)
     row.name:SetAutoFocus(false); row.name:SetMaxLetters(24)
     row.name:SetScript("OnTextChanged", function(self, user)
         local tab = row.tab
         if not user or not tab then return end
         local text = strtrim(((self:GetText() or ""):gsub("|", "")))
-        MenuEntry(tab, true).name = (text ~= "" and text ~= (tab.shownDefault or tab.defaultLabel)) and text or nil
+        MenuEntry(tab, true).name = (text ~= "" and text ~= tab.defaultLabel) and text or nil
         ns.MenuChanged()
     end)
     row.name:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
@@ -732,7 +773,10 @@ local function BuildMenuRow(i)
     row.startText = foot:CreateFontString(nil, "OVERLAY", "GPFont_Text")
     row.startText:SetPoint("LEFT", row.start, "RIGHT", 4, 0)
     row.startText:SetText(L["Start"])
-    row.widgets = { row.show, row.name, row.orig, row.up, row.down, row.start, row.startText }
+    row.group = foot:CreateFontString(nil, "OVERLAY", "GPFont_TextBold")   -- Gruppe über ihrem ersten Eintrag
+    row.group:SetPoint("BOTTOMLEFT", row.show, "TOPLEFT", 4, 4)
+    ns.Paint(row.group, "heading")
+    row.widgets = { row.show, row.name, row.orig, row.up, row.down, row.start, row.startText, row.group }
     menuRows[i] = row
     return row
 end
@@ -750,17 +794,29 @@ end)
 function RefreshMenuRows()
     local list = MenuTabs()
     local startKey = GuildPrideDB.startTab
-    for i = 1, math.min(#list, MENU_ROWS) do
+    local y = menuY - 48
+    for i = 1, #list do
         local row = menuRows[i] or BuildMenuRow(i)
         local tab = list[i]
         row.tab, row.index = tab, i
         for _, w in ipairs(row.widgets) do w:Show() end
+        local first = not list[i - 1] or list[i - 1].group ~= tab.group
+        local last = not list[i + 1] or list[i + 1].group ~= tab.group
+        row.group:SetShown(first)
+        row.group:SetText(ns.Nav.GroupLabel(tab.group))
+        if first then y = y - 26 end
+        row.show:ClearAllPoints()
+        row.show:SetPoint("TOPLEFT", 4, y)
+        y = y - 30
         row.show:SetChecked(not TabHidden(tab))
         if not row.name:HasFocus() then row.name:SetText(tab.label) end
-        local def = tab.shownDefault or tab.defaultLabel
+        local def = tab.defaultLabel
         row.orig:SetText(tab.label ~= def and ("(" .. def .. ")") or "")
-        row.up:SetEnabled(i > 1)
-        row.down:SetEnabled(i < #list)
+        row.up:SetEnabled(not first)
+        row.down:SetEnabled(not last)
+        -- Start gibt es nur für Seiten, nicht für Einträge, die ein anderes Fenster öffnen
+        row.start:SetShown(tab.id ~= nil)
+        row.startText:SetShown(tab.id ~= nil)
         row.start:SetChecked(startKey == tab.key)
     end
     for i = #list + 1, #menuRows do
@@ -768,16 +824,18 @@ function RefreshMenuRows()
         for _, w in ipairs(menuRows[i].widgets) do w:Hide() end
     end
     menuReset:ClearAllPoints()
-    menuReset:SetPoint("TOPLEFT", 10, menuY - 56 - math.min(#list, MENU_ROWS) * 30)
+    menuReset:SetPoint("TOPLEFT", 10, y - 8)
+    view.footH = -(y - 68)
+    foot:SetHeight(view.footH)
 end
 
-view.footH = -(menuY - 56 - MENU_ROWS * 30 - 60)
+view.footH = -(menuY - 800)   -- bis zum ersten Öffnen geschätzt
 foot:SetHeight(view.footH)
 view.Layout()
 
 function settingsPage:Refresh()
-    view.Layout()
     RefreshMenuRows()
+    view.Layout()
     MarkStyle()
     for key, cb in pairs(checks) do cb:SetChecked(ns.OptGet(optByKey[key])) end
     for _, s in ipairs(steppers) do s.Show() end
@@ -787,7 +845,6 @@ function settingsPage:Refresh()
     end
 end
 ns.SettingsPage = settingsPage
-ns.UIParts.settings = settings   -- für die Layouts (GuildPrideLayout.lua)
 
 -- Dieselben Schalter im WoW-Menü (Optionen -> AddOns -> GuildPride)
 -- Ältere Classic-Clients ohne neues Settings-Menü: alte Interface-Optionen

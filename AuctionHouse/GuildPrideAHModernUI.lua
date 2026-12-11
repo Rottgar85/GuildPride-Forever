@@ -58,10 +58,22 @@ local function Edit(parent, w, numeric)
 end
 
 local function Label(parent, text, font)
-    local fs = parent:CreateFontString(nil, "OVERLAY", font or "GameFontNormal")
+    local fs = parent:CreateFontString(nil, "OVERLAY", font or "GPFont_Normal")
     fs:SetText(text or "")
     fs:SetJustifyH("LEFT")
+    -- Listenzeilen (Knöpfe) bleiben einzeilig: langer Text endet mit „…“ statt in die nächste Zeile zu laufen
+    if parent:GetObjectType() == "Button" then fs:SetWordWrap(false) end
     return fs
+end
+
+-- Listenzeile: jede zweite leicht heller, Hervorhebung unter der Maus
+local function Hover(b, i)
+    if i % 2 == 0 then
+        local t = b:CreateTexture(nil, "BACKGROUND", nil, -1)
+        t:SetAllPoints(); GP.Paint(t, "glow", 0.04)
+    end
+    local hl = b:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints(); GP.Paint(hl, "glow", 0.12)
 end
 
 local function Status(text) if panel then panel.status:SetText(text or "") end end
@@ -80,7 +92,7 @@ end
 -- Zeile an Discord (GuildPrideDiscord.lua). quiet: ohne Hinweis, wenn die Anbindung aus ist
 local function ToDiscord(line, quiet)
     if not (GP.Discord and GP.Discord.Post) or not (GuildPrideDB and GuildPrideDB.discordBridge) then
-        if not quiet then Status(L["Die Discord-Anbindung ist aus (Einstellungen › Gilde)."]) end
+        if not quiet then Status(L["Die Discord-Anbindung ist aus (Einstellungen › Kommunikation)."]) end
         return false
     end
     GP.Discord.Post(line, true)
@@ -95,17 +107,17 @@ local function Pane()
     return p
 end
 
--- Optischer Abschnitt: etwas hellerer Hintergrund mit feinem goldenen Rahmen, optional eine
+-- Optischer Abschnitt: Fläche in dunklem Stahl mit feinem Rand, optional eine
 -- Kopfleiste (header = Höhe in Pixeln). Nur Texturen auf dem Bereich selbst, damit alle
 -- Knöpfe, Zeilen und Texte darüber liegen. a, b = { Punkt, Bezugspunkt, x, y }.
 local function Section(parent, a, b, header)
     local fill = parent:CreateTexture(nil, "BACKGROUND")
-    fill:SetColorTexture(1, 1, 1, 0.035)
+    GP.Paint(fill, "steel", 0.85)
     fill:SetPoint(a[1], parent, a[2], a[3], a[4])
     fill:SetPoint(b[1], parent, b[2], b[3], b[4])
     local function Line(p1, p2, w, h)
         local t = parent:CreateTexture(nil, "BORDER")
-        t:SetColorTexture(1, 0.82, 0, 0.25)
+        GP.Paint(t, "edge", 0.8)
         t:SetPoint(p1, fill, p1); t:SetPoint(p2, fill, p2)
         if w then t:SetWidth(w) else t:SetHeight(h) end
     end
@@ -113,7 +125,7 @@ local function Section(parent, a, b, header)
     Line("TOPLEFT", "BOTTOMLEFT", 1); Line("TOPRIGHT", "BOTTOMRIGHT", 1)
     if header then
         local strip = parent:CreateTexture(nil, "BORDER")
-        strip:SetColorTexture(1, 0.82, 0, 0.08)
+        GP.Paint(strip, "accent", 0.12)
         strip:SetPoint("TOPLEFT", fill, "TOPLEFT", 1, -1); strip:SetPoint("TOPRIGHT", fill, "TOPRIGHT", -1, -1)
         strip:SetHeight(header)
     end
@@ -121,7 +133,7 @@ local function Section(parent, a, b, header)
 end
 
 -- Für die Reiter in GuildPrideAHModernTabs.lua (Aufträge, Scanner, Meine Auktionen)
-local U = { Button = Button, Edit = Edit, Label = Label, Money = Money, Status = Status, ToDiscord = ToDiscord, Pane = Pane, Section = Section,
+local U = { Button = Button, Edit = Edit, Label = Label, Money = Money, Status = Status, ToDiscord = ToDiscord, Pane = Pane, Section = Section, Hover = Hover,
     Mode = function() return mode end }
 AH.modernUI = U
 
@@ -221,8 +233,8 @@ local function RefreshCategories()
             b.text:SetPoint("LEFT", 8 + r.depth * 12, 0)
             local on = r.cat == catSel
             b.sel:SetShown(on)
-            if r.depth == 0 then b.text:SetFontObject(on and "GameFontHighlight" or "GameFontNormal")
-            else b.text:SetFontObject(on and "GameFontHighlightSmall" or "GameFontNormalSmall") end
+            if r.depth == 0 then b.text:SetFontObject(on and "GPFont_Text" or "GPFont_TextBold")
+            else b.text:SetFontObject(on and "GPFont_Text" or "GPFont_TextSmall") end
         end
     end
 end
@@ -236,9 +248,9 @@ local function MakeCategoryList(p, box)
         local b = CreateFrame("Button", nil, side)
         b:SetSize(CAT_W - 8, CAT_H)
         b:SetPoint("TOPLEFT", 0, -(i - 1) * CAT_H)
-        b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-        b.sel = b:CreateTexture(nil, "BACKGROUND"); b.sel:SetAllPoints(); b.sel:SetColorTexture(1, 0.82, 0, 0.18); b.sel:Hide()
-        b.text = b:CreateFontString(nil, "OVERLAY", "GameFontNormal"); b.text:SetJustifyH("LEFT")
+        Hover(b, i)
+        b.sel = b:CreateTexture(nil, "BACKGROUND"); b.sel:SetAllPoints(); GP.Paint(b.sel, "accent", 0.22); b.sel:Hide()
+        b.text = b:CreateFontString(nil, "OVERLAY", "GPFont_Normal"); b.text:SetJustifyH("LEFT")
         b.text:SetPoint("RIGHT", -4, 0)
         b:SetScript("OnClick", function()
             local r = b.row
@@ -276,7 +288,7 @@ StaticPopupDialogs["GUILDPRIDE_AH_MODERN_BUY"] = {   -- eigener Name: das alte A
 
 local function AskBuy(text, fn)
     buy.confirm = fn
-    StaticPopup_Show("GUILDPRIDE_AH_MODERN_BUY", text)
+    GP.Popup("GUILDPRIDE_AH_MODERN_BUY", text)
 end
 
 local function DetailQty()
@@ -466,7 +478,7 @@ local function MakeDetail(p)
     p.back = Button(d, L["‹ Zurück zur Liste"], 150); p.back:SetPoint("TOPLEFT", 6, 0)
     p.back:SetScript("OnClick", function() CloseDetail() end)
     p.dIcon = d:CreateTexture(nil, "ARTWORK"); p.dIcon:SetSize(32, 32); p.dIcon:SetPoint("TOPLEFT", 8, -30)
-    p.dName = Label(d, "", "GameFontNormalLarge"); p.dName:SetPoint("LEFT", p.dIcon, "RIGHT", 10, 0)
+    p.dName = Label(d, "", "GPFont_Large"); p.dName:SetPoint("LEFT", p.dIcon, "RIGHT", 10, 0)
     p.dFav = StarButton(d, 22, function() return buy.info and buy.info.itemID end)
     p.dFav:SetPoint("LEFT", p.dName, "RIGHT", 10, 0)
     -- Preis an Discord (über die Discord-Anbindung der Gilde, nur auf Klick)
@@ -481,20 +493,20 @@ local function MakeDetail(p)
             Status(L["Preis an Discord gemeldet."])
         end
     end)
-    local hp = Label(d, L["Stückpreis"], "GameFontNormalSmall"); hp:SetPoint("TOPLEFT", 60, -72)
-    local hq = Label(d, L["Menge"], "GameFontNormalSmall"); hq:SetPoint("TOPLEFT", 186, -72)
-    p.empty = Label(d, "", "GameFontDisableSmall"); p.empty:SetPoint("TOPLEFT", 12, -92)
+    local hp = Label(d, L["Stückpreis"], "GPFont_TextBold"); hp:SetPoint("TOPLEFT", 60, -72)
+    local hq = Label(d, L["Menge"], "GPFont_TextBold"); hq:SetPoint("TOPLEFT", 186, -72)
+    p.empty = Label(d, "", "GPFont_MutedSmall"); p.empty:SetPoint("TOPLEFT", 12, -92)
     p.detailRows = {}
     for i = 1, DETAIL_ROWS do
         local row = CreateFrame("Button", nil, d)
         row:SetSize(420, DETAIL_H)
         row:SetPoint("TOPLEFT", 6, -88 - (i - 1) * DETAIL_H)
-        row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-        row.sel = row:CreateTexture(nil, "BACKGROUND"); row.sel:SetAllPoints(); row.sel:SetColorTexture(1, 0.82, 0, 0.18); row.sel:Hide()
-        row.price = Label(row, "", "GameFontHighlightSmall"); row.price:SetPoint("LEFT", 4, 0); row.price:SetWidth(150)
+        Hover(row, i)
+        row.sel = row:CreateTexture(nil, "BACKGROUND"); row.sel:SetAllPoints(); GP.Paint(row.sel, "accent", 0.22); row.sel:Hide()
+        row.price = Label(row, "", "GPFont_TextSmall"); row.price:SetPoint("LEFT", 4, 0); row.price:SetWidth(150)
         row.price:SetJustifyH("RIGHT")
-        row.qty = Label(row, "", "GameFontHighlightSmall"); row.qty:SetPoint("LEFT", 180, 0); row.qty:SetWidth(110)
-        row.mine = Label(row, "", "GameFontDisableSmall"); row.mine:SetPoint("LEFT", 300, 0)
+        row.qty = Label(row, "", "GPFont_TextSmall"); row.qty:SetPoint("LEFT", 180, 0); row.qty:SetWidth(110)
+        row.mine = Label(row, "", "GPFont_MutedSmall"); row.mine:SetPoint("LEFT", 300, 0)
         row:SetScript("OnClick", function()
             local o = row.offer
             if not o or not buy.info then return end
@@ -520,10 +532,10 @@ local function MakeDetail(p)
         row:Hide()
         p.detailRows[i] = row
     end
-    p.more = Label(d, "", "GameFontDisableSmall"); p.more:SetPoint("TOPLEFT", 12, -92 - DETAIL_ROWS * DETAIL_H)
+    p.more = Label(d, "", "GPFont_MutedSmall"); p.more:SetPoint("TOPLEFT", 12, -92 - DETAIL_ROWS * DETAIL_H)
 
     -- rechts neben den Angeboten: Preisverlauf und Gilden-Hersteller
-    local ht = Label(d, L["Preisverlauf (14 Tage)"], "GameFontNormalSmall"); ht:SetPoint("TOPLEFT", 470, -72)
+    local ht = Label(d, L["Preisverlauf (14 Tage)"], "GPFont_TextBold"); ht:SetPoint("TOPLEFT", 470, -72)
     local chart = CreateFrame("Frame", nil, d)
     chart:SetPoint("TOPLEFT", 470, -90); chart:SetSize(14 * 17, 80)
     chart:EnableMouse(true)
@@ -535,12 +547,12 @@ local function MakeDetail(p)
         GameTooltip:Show()
     end)
     chart:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    local base = chart:CreateTexture(nil, "BORDER"); base:SetColorTexture(1, 0.82, 0, 0.3)
+    local base = chart:CreateTexture(nil, "BORDER"); GP.Paint(base, "accent", 0.4)
     base:SetPoint("BOTTOMLEFT"); base:SetPoint("BOTTOMRIGHT"); base:SetHeight(1)
     p.histBars = {}
     for i = 1, 14 do
         local bar = chart:CreateTexture(nil, "ARTWORK")
-        bar:SetColorTexture(1, 0.82, 0, 0.6)
+        GP.Paint(bar, "accent", 0.75)
         bar:SetWidth(13); bar:SetPoint("BOTTOMLEFT", (i - 1) * 17 + 2, 1)
         bar:Hide()
         bar.median = chart:CreateTexture(nil, "OVERLAY")
@@ -548,8 +560,8 @@ local function MakeDetail(p)
         bar.median:Hide()
         p.histBars[i] = bar
     end
-    p.histInfo = Label(d, "", "GameFontHighlightSmall"); p.histInfo:SetPoint("TOPLEFT", chart, "BOTTOMLEFT", 0, -6)
-    p.crafters = Label(d, "", "GameFontHighlightSmall"); p.crafters:SetPoint("TOPLEFT", p.histInfo, "BOTTOMLEFT", 0, -14)
+    p.histInfo = Label(d, "", "GPFont_TextSmall"); p.histInfo:SetPoint("TOPLEFT", chart, "BOTTOMLEFT", 0, -6)
+    p.crafters = Label(d, "", "GPFont_TextSmall"); p.crafters:SetPoint("TOPLEFT", p.histInfo, "BOTTOMLEFT", 0, -14)
     p.crafters:SetWidth(280); p.crafters:SetWordWrap(true)
 
     local y = -100 - DETAIL_ROWS * DETAIL_H - 14
@@ -558,7 +570,7 @@ local function MakeDetail(p)
     local ql = Label(p.qtyRow, L["Menge"]); ql:SetPoint("LEFT")
     p.qty = Edit(p.qtyRow, 60, true); p.qty:SetPoint("LEFT", 70, 0)
     p.qty:SetScript("OnTextChanged", function() RefreshDetail() end)
-    p.total = Label(d, "", "GameFontHighlight"); p.total:SetPoint("TOPLEFT", 210, y - 5)
+    p.total = Label(d, "", "GPFont_Text"); p.total:SetPoint("TOPLEFT", 210, y - 5)
     p.buyBtn = Button(d, L["Kaufen"], 140); p.buyBtn:SetPoint("TOPLEFT", 8, y - 32)
     p.buyBtn:SetScript("OnClick", Buy)
     -- nur während „Liste kaufen“: dieses Item überspringen
@@ -579,38 +591,38 @@ local function MakeSearchPane()
     go:SetScript("OnClick", function() box:ClearFocus(); StartSearch(box:GetText()) end)
     box:SetScript("OnEnterPressed", function() box:ClearFocus(); StartSearch(box:GetText()) end)
     -- Stufenbereich wie bei Blizzard: von – bis, leer = ohne Grenze
-    local lvl = Label(p, L["Stufe"], "GameFontNormalSmall")
+    local lvl = Label(p, L["Stufe"], "GPFont_TextBold")
     lvl:SetPoint("LEFT", go, "RIGHT", 14, 0)
     levelBoxes.min = Edit(p, 34, true); levelBoxes.min:SetMaxLetters(3)
     levelBoxes.min:SetPoint("LEFT", lvl, "RIGHT", 8, 0)
-    local dash = Label(p, "–", "GameFontHighlightSmall"); dash:SetPoint("LEFT", levelBoxes.min, "RIGHT", 4, 0)
+    local dash = Label(p, "–", "GPFont_TextSmall"); dash:SetPoint("LEFT", levelBoxes.min, "RIGHT", 4, 0)
     levelBoxes.max = Edit(p, 34, true); levelBoxes.max:SetMaxLetters(3)
     levelBoxes.max:SetPoint("LEFT", dash, "RIGHT", 6, 0)
     for _, e in ipairs({ levelBoxes.min, levelBoxes.max }) do
         e:SetScript("OnEnterPressed", function() e:ClearFocus(); StartSearch(box:GetText()) end)
         e:SetScript("OnTabPressed", function() if e == levelBoxes.min then levelBoxes.max:SetFocus() else box:SetFocus() end end)
     end
-    local hint = Label(p, L["Klick auf eine Zeile zeigt die Angebote zum Kaufen. Der Stern merkt ein Item als Favorit."], "GameFontDisableSmall")
+    local hint = Label(p, L["Klick auf eine Zeile zeigt die Angebote zum Kaufen. Der Stern merkt ein Item als Favorit."], "GPFont_MutedSmall")
     hint:SetPoint("LEFT", levelBoxes.max, "RIGHT", 12, 0)
     hint:SetPoint("RIGHT", p, "RIGHT", -16, 0); hint:SetWordWrap(true)
 
     MakeCategoryList(p, box)
     p.listFrame = CreateFrame("Frame", nil, p)
     p.listFrame:SetAllPoints()
-    local head = Label(p.listFrame, L["Item"], "GameFontNormalSmall"); head:SetPoint("TOPLEFT", CAT_W + 44, -42)
-    local headP = Label(p.listFrame, L["Stückpreis"], "GameFontNormalSmall"); headP:SetPoint("TOPLEFT", CAT_W + 334, -42)
+    local head = Label(p.listFrame, L["Item"], "GPFont_TextBold"); head:SetPoint("TOPLEFT", CAT_W + 44, -42)
+    local headP = Label(p.listFrame, L["Stückpreis"], "GPFont_TextBold"); headP:SetPoint("TOPLEFT", CAT_W + 334, -42)
     p.rows = {}
     for i = 1, ROWS do
         local row = CreateFrame("Button", nil, p.listFrame)
         row:SetHeight(ROW_H)
         row:SetPoint("TOPLEFT", CAT_W + 16, -58 - (i - 1) * ROW_H)
         row:SetPoint("RIGHT", p, "RIGHT", -16, 0)
-        row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        Hover(row, i)
         row.icon = row:CreateTexture(nil, "ARTWORK"); row.icon:SetSize(ROW_H - 2, ROW_H - 2); row.icon:SetPoint("LEFT")
-        row.name = Label(row, "", "GameFontHighlightSmall"); row.name:SetPoint("LEFT", 28, 0); row.name:SetWidth(260)
-        row.price = Label(row, "", "GameFontHighlightSmall"); row.price:SetPoint("LEFT", 290, 0); row.price:SetWidth(150)
+        row.name = Label(row, "", "GPFont_TextSmall"); row.name:SetPoint("LEFT", 28, 0); row.name:SetWidth(260)
+        row.price = Label(row, "", "GPFont_TextSmall"); row.price:SetPoint("LEFT", 290, 0); row.price:SetWidth(150)
         row.price:SetJustifyH("RIGHT")
-        row.info = Label(row, "", "GameFontDisableSmall"); row.info:SetPoint("LEFT", 460, 0); row.info:SetWidth(280)
+        row.info = Label(row, "", "GPFont_MutedSmall"); row.info:SetPoint("LEFT", 460, 0); row.info:SetWidth(280)
         row.fav = StarButton(row, 16, function() return row.entry and row.entry.itemKey.itemID end)
         row.fav:SetPoint("RIGHT", -4, 0)
         row:SetScript("OnClick", OpenDetail)
@@ -657,7 +669,7 @@ local function RefreshShop()
             b:Show()
             b.text:SetText((l.temp and "|cff66ccff%s|r |cff999999(%d)|r" or "%s |cff999999(%d)|r"):format(l.name, #l.items))
             b.sel:SetShown(idx == shop.sel)
-            b.text:SetFontObject(idx == shop.sel and "GameFontHighlight" or "GameFontNormal")
+            b.text:SetFontObject(idx == shop.sel and "GPFont_Text" or "GPFont_TextBold")
         end
     end
     p.title:SetText(list.name)
@@ -862,7 +874,7 @@ local function MakeShopPane()
     Section(p, { "TOPLEFT", "TOPLEFT", 8, -6 }, { "BOTTOMRIGHT", "TOPRIGHT", -10, -36 })
     Section(p, { "TOPLEFT", "TOPLEFT", 8, -40 }, { "BOTTOMRIGHT", "BOTTOMLEFT", CAT_W + 2, 8 }, 18)
     Section(p, { "TOPLEFT", "TOPLEFT", CAT_W + 8, -40 }, { "BOTTOMRIGHT", "BOTTOMRIGHT", -10, 8 }, 18)
-    p.title = Label(p, "", "GameFontNormalLarge"); p.title:SetPoint("TOPLEFT", 20, -14); p.title:SetWidth(CAT_W - 20)
+    p.title = Label(p, "", "GPFont_Large"); p.title:SetPoint("TOPLEFT", 20, -14); p.title:SetWidth(CAT_W - 20)
     p.title:SetWordWrap(false)
     local il = Label(p, L["Item-IDs:"]); il:SetPoint("TOPLEFT", CAT_W + 20, -16)
     p.idBox = Edit(p, 230); p.idBox:SetPoint("LEFT", il, "RIGHT", 8, 0)
@@ -883,18 +895,18 @@ local function MakeShopPane()
         if GP.ShowCopy then GP.ShowCopy((L["Einkaufsliste „%s“ – Text kopieren und teilen"]):format(list.name), AH.ExportList(list)) end
     end)
     p.importBtn = Button(p, L["Importieren"], 100); p.importBtn:SetPoint("LEFT", p.exportBtn, "RIGHT", 6, 0)
-    p.importBtn:SetScript("OnClick", function() StaticPopup_Show("GUILDPRIDE_AH_LIST_IMPORT") end)
+    p.importBtn:SetScript("OnClick", function() GP.Popup("GUILDPRIDE_AH_LIST_IMPORT") end)
 
     -- links: Listen
-    local lh = Label(p, L["Listen"], "GameFontNormalSmall"); lh:SetPoint("TOPLEFT", 16, -43)
+    local lh = Label(p, L["Listen"], "GPFont_TextBold"); lh:SetPoint("TOPLEFT", 16, -43)
     p.listRows = {}
     for i = 1, shop.LIST_ROWS do
         local b = CreateFrame("Button", nil, p)
         b:SetSize(CAT_W - 8, shop.LIST_H)
         b:SetPoint("TOPLEFT", 9, -60 - (i - 1) * shop.LIST_H)
-        b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-        b.sel = b:CreateTexture(nil, "BACKGROUND"); b.sel:SetAllPoints(); b.sel:SetColorTexture(1, 0.82, 0, 0.18); b.sel:Hide()
-        b.text = b:CreateFontString(nil, "OVERLAY", "GameFontNormal"); b.text:SetJustifyH("LEFT")
+        Hover(b, i)
+        b.sel = b:CreateTexture(nil, "BACKGROUND"); b.sel:SetAllPoints(); GP.Paint(b.sel, "accent", 0.22); b.sel:Hide()
+        b.text = b:CreateFontString(nil, "OVERLAY", "GPFont_Normal"); b.text:SetJustifyH("LEFT")
         b.text:SetPoint("LEFT", 8, 0); b.text:SetPoint("RIGHT", -4, 0); b.text:SetWordWrap(false)
         b:SetScript("OnClick", function()
             shop.sel, shop.offset = b.index, 0
@@ -941,43 +953,43 @@ local function MakeShopPane()
     p.deleteBtn = Button(p, L["Liste löschen"], CAT_W - 20); p.deleteBtn:SetPoint("BOTTOMLEFT", 14, 14)
     p.newBtn:SetScript("OnClick", function()
         shop.renaming = nil
-        StaticPopup_Show("GUILDPRIDE_AH_LIST_NAME", L["Name der neuen Einkaufsliste:"])
+        GP.Popup("GUILDPRIDE_AH_LIST_NAME", L["Name der neuen Einkaufsliste:"])
     end)
     p.renameBtn:SetScript("OnClick", function()
         local l = CurrentList()
         if l.fav or l.temp then return end
         shop.renaming = l
-        StaticPopup_Show("GUILDPRIDE_AH_LIST_NAME", L["Neuer Name der Liste:"])
+        GP.Popup("GUILDPRIDE_AH_LIST_NAME", L["Neuer Name der Liste:"])
     end)
     p.deleteBtn:SetScript("OnClick", function()
         local l = CurrentList()
         if l.fav then return end
         shop.deleting = l
-        StaticPopup_Show("GUILDPRIDE_AH_LIST_DELETE", (L["Liste „%s“ löschen?"]):format(l.name))
+        GP.Popup("GUILDPRIDE_AH_LIST_DELETE", (L["Liste „%s“ löschen?"]):format(l.name))
     end)
 
     -- rechts: Items der Liste
     local cols = { { L["Item"], CAT_W + 44 }, { L["Menge"], CAT_W + 296 }, { L["Item-ID"], CAT_W + 361 },
                    { L["Preis"], CAT_W + 494 }, { L["Bestand"], CAT_W + 542 } }
-    p.total = Label(p, "", "GameFontHighlight"); p.total:SetPoint("BOTTOMLEFT", CAT_W + 20, 16)
+    p.total = Label(p, "", "GPFont_Text"); p.total:SetPoint("BOTTOMLEFT", CAT_W + 20, 16)
     for _, c in ipairs(cols) do
-        local h = Label(p, c[1], "GameFontNormalSmall"); h:SetPoint("TOPLEFT", c[2], -43)
+        local h = Label(p, c[1], "GPFont_TextBold"); h:SetPoint("TOPLEFT", c[2], -43)
     end
-    p.empty = Label(p, "", "GameFontDisableSmall"); p.empty:SetPoint("TOPLEFT", CAT_W + 20, -64)
+    p.empty = Label(p, "", "GPFont_MutedSmall"); p.empty:SetPoint("TOPLEFT", CAT_W + 20, -64)
     p.rows = {}
     for i = 1, shop.ROWS do
         local row = CreateFrame("Button", nil, p)
         row:SetHeight(shop.ROW_H)
         row:SetPoint("TOPLEFT", CAT_W + 16, -60 - (i - 1) * shop.ROW_H); row:SetPoint("RIGHT", p, "RIGHT", -16, 0)
-        row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        Hover(row, i)
         row.icon = row:CreateTexture(nil, "ARTWORK"); row.icon:SetSize(shop.ROW_H - 2, shop.ROW_H - 2); row.icon:SetPoint("LEFT")
-        row.name = Label(row, "", "GameFontHighlightSmall"); row.name:SetPoint("LEFT", 28, 0); row.name:SetWidth(240)
+        row.name = Label(row, "", "GPFont_TextSmall"); row.name:SetPoint("LEFT", 28, 0); row.name:SetWidth(240)
         row.qtyBox = Edit(row, 50, true); row.qtyBox:SetPoint("LEFT", 282, 0)
         row.qtyBox:SetScript("OnEnterPressed", function() SaveQty(row) end)
         row.qtyBox:SetScript("OnEditFocusLost", function() SaveQty(row) end)
-        row.id = Label(row, "", "GameFontDisableSmall"); row.id:SetPoint("LEFT", 345, 0); row.id:SetWidth(60)
-        row.price = Label(row, "", "GameFontHighlightSmall"); row.price:SetPoint("LEFT", 410, 0); row.price:SetWidth(110)
-        row.have = Label(row, "", "GameFontDisableSmall"); row.have:SetPoint("LEFT", 526, 0); row.have:SetWidth(90)
+        row.id = Label(row, "", "GPFont_MutedSmall"); row.id:SetPoint("LEFT", 345, 0); row.id:SetWidth(60)
+        row.price = Label(row, "", "GPFont_TextSmall"); row.price:SetPoint("LEFT", 410, 0); row.price:SetWidth(110)
+        row.have = Label(row, "", "GPFont_MutedSmall"); row.have:SetPoint("LEFT", 526, 0); row.have:SetWidth(90)
         row.price:SetJustifyH("RIGHT")
         row.remove = Button(row, "X", 26); row.remove:SetPoint("RIGHT", -2, 0)
         row.search = Button(row, L["Suchen"], 70); row.search:SetPoint("RIGHT", row.remove, "LEFT", -4, 0)
@@ -986,7 +998,7 @@ local function MakeShopPane()
         row.alarm:SetScript("OnClick", function()
             if not row.itemID then return end
             shop.alerting = row.itemID
-            StaticPopup_Show("GUILDPRIDE_AH_ALERT", AH.ItemName(row.itemID) or ("#" .. row.itemID))
+            GP.Popup("GUILDPRIDE_AH_ALERT", AH.ItemName(row.itemID) or ("#" .. row.itemID))
         end)
         row.alarm:SetScript("OnEnter", function(b)
             local a = row.itemID and AH.Alert(row.itemID)
@@ -1102,7 +1114,7 @@ local function ClearSell()
     s.item.icon:SetTexture(nil)
     s.item.IconBorder:Hide()
     s.itemName:SetText(L["Item rechts aus „Deine Taschen“ wählen oder hierher ziehen"])
-    s.itemName:SetTextColor(1, 0.82, 0)
+    s.itemName:SetTextColor(unpack(GP.Palette.goldLight))
     s.itemSub:SetText("")
     s.tag:SetText(""); s.deposit:SetText(""); s.single:SetText(""); s.qtyRow:Hide()
     SetPrice(0)
@@ -1212,20 +1224,20 @@ RefreshOffers = function()
 end
 
 local function MakeOfferList(p, y)
-    local title = Label(p, L["Gerade im Auktionshaus"], "GameFontNormal"); title:SetPoint("TOPLEFT", 20, y)
-    local hint = Label(p, L["Klick übernimmt den Preis −1 Kupfer."], "GameFontDisableSmall")
+    local title = Label(p, L["Gerade im Auktionshaus"], "GPFont_Normal"); title:SetPoint("TOPLEFT", 20, y)
+    local hint = Label(p, L["Klick übernimmt den Preis −1 Kupfer."], "GPFont_MutedSmall")
     hint:SetPoint("LEFT", title, "RIGHT", 10, 0)
-    p.offerEmpty = Label(p, "", "GameFontDisableSmall"); p.offerEmpty:SetPoint("TOPLEFT", 24, y - 22)
+    p.offerEmpty = Label(p, "", "GPFont_MutedSmall"); p.offerEmpty:SetPoint("TOPLEFT", 24, y - 22)
     p.offerRows = {}
     for i = 1, OFFER_ROWS do
         local row = CreateFrame("Button", nil, p)
         row:SetSize(400, OFFER_H)
         row:SetPoint("TOPLEFT", 20, y - 20 - (i - 1) * OFFER_H)
-        row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-        row.price = Label(row, "", "GameFontHighlightSmall"); row.price:SetPoint("LEFT", 4, 0); row.price:SetWidth(150)
+        Hover(row, i)
+        row.price = Label(row, "", "GPFont_TextSmall"); row.price:SetPoint("LEFT", 4, 0); row.price:SetWidth(150)
         row.price:SetJustifyH("RIGHT")
-        row.qty = Label(row, "", "GameFontHighlightSmall"); row.qty:SetPoint("LEFT", 180, 0); row.qty:SetWidth(110)
-        row.mine = Label(row, "", "GameFontDisableSmall"); row.mine:SetPoint("LEFT", 300, 0)
+        row.qty = Label(row, "", "GPFont_TextSmall"); row.qty:SetPoint("LEFT", 180, 0); row.qty:SetWidth(110)
+        row.mine = Label(row, "", "GPFont_MutedSmall"); row.mine:SetPoint("LEFT", 300, 0)
         row:SetScript("OnClick", function()
             local o = row.offer
             if not o or not sell.info then return end
@@ -1237,7 +1249,7 @@ local function MakeOfferList(p, y)
         row:Hide()
         p.offerRows[i] = row
     end
-    p.offerMore = Label(p, "", "GameFontDisableSmall")
+    p.offerMore = Label(p, "", "GPFont_MutedSmall")
     p.offerMore:SetPoint("TOPLEFT", 24, y - 22 - OFFER_ROWS * OFFER_H)
 end
 
@@ -1278,7 +1290,7 @@ local function NextReturned()
 end
 
 local function MakeBagList(p)
-    p.bagTitle = Label(p, "", "GameFontNormal")
+    p.bagTitle = Label(p, "", "GPFont_Normal")
     p.bagTitle:SetPoint("TOPLEFT", p, "TOP", 10, -16)
     p.returnBtn = Button(p, L["Zurückgekommene einstellen"], 190); p.returnBtn:SetPoint("TOPRIGHT", -16, -12)
     p.returnBtn:SetScript("OnClick", function() sell.returning = true; NextReturned() end)
@@ -1304,13 +1316,13 @@ local function MakeBagList(p)
         row:SetHeight(BAG_H)
         row:SetPoint("TOPLEFT", p, "TOP", 6, -38 - (i - 1) * BAG_H)
         row:SetPoint("RIGHT", p, "RIGHT", -16, 0)
-        row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+        Hover(row, i)
         row.selected = row:CreateTexture(nil, "BACKGROUND")
-        row.selected:SetAllPoints(); row.selected:SetColorTexture(1, 0.82, 0, 0.15); row.selected:Hide()
+        row.selected:SetAllPoints(); GP.Paint(row.selected, "accent", 0.22); row.selected:Hide()
         row.icon = row:CreateTexture(nil, "ARTWORK"); row.icon:SetSize(BAG_H - 2, BAG_H - 2); row.icon:SetPoint("LEFT")
-        row.name = Label(row, "", "GameFontHighlightSmall")
+        row.name = Label(row, "", "GPFont_TextSmall")
         row.name:SetPoint("LEFT", 24, 0); row.name:SetPoint("RIGHT", -112, 0)
-        row.price = Label(row, "", "GameFontHighlightSmall"); row.price:SetPoint("RIGHT"); row.price:SetWidth(108)
+        row.price = Label(row, "", "GPFont_TextSmall"); row.price:SetPoint("RIGHT"); row.price:SetWidth(108)
         row.price:SetJustifyH("RIGHT")
         row:SetScript("OnClick", function()
             if row.entry then SelectItem(row.entry.loc); RefreshBags() end
@@ -1337,10 +1349,11 @@ local function MakeSellPane()
     local card = CreateFrame("Frame", nil, p, "BackdropTemplate")
     card:SetSize(410, 70); card:SetPoint("TOPLEFT", 14, -10)
     card:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-    card:SetBackdropColor(1, 1, 1, 0.04); card:SetBackdropBorderColor(1, 0.82, 0, 0.35)
+    local face, rim = GP.Palette.card, GP.Palette.edgeButton
+    card:SetBackdropColor(face[1], face[2], face[3], 1); card:SetBackdropBorderColor(rim[1], rim[2], rim[3], 1)
     local item = CreateFrame("Button", nil, card)
     item:SetSize(52, 52); item:SetPoint("LEFT", 9, 0)
-    local bg = item:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(); bg:SetColorTexture(0, 0, 0, 0.6)
+    local bg = item:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(); GP.Paint(bg, "field")
     item.icon = item:CreateTexture(nil, "ARTWORK"); item.icon:SetAllPoints()
     item.IconBorder = item:CreateTexture(nil, "OVERLAY")
     item.IconBorder:SetTexture("Interface\\Common\\WhiteIconFrame"); item.IconBorder:SetAllPoints(); item.IconBorder:Hide()
@@ -1356,10 +1369,10 @@ local function MakeSellPane()
     card:SetScript("OnReceiveDrag", DropItem)
     card:SetScript("OnMouseUp", function() if GetCursorInfo() then DropItem() end end)
     p.item = item
-    p.itemName = Label(card, "", "GameFontNormalLarge"); p.itemName:SetPoint("TOPLEFT", item, "TOPRIGHT", 12, -2)
+    p.itemName = Label(card, "", "GPFont_Large"); p.itemName:SetPoint("TOPLEFT", item, "TOPRIGHT", 12, -2)
     p.itemName:SetWidth(330); p.itemName:SetWordWrap(false)
-    p.itemSub = Label(card, "", "GameFontHighlightSmall"); p.itemSub:SetPoint("TOPLEFT", p.itemName, "BOTTOMLEFT", 0, -4)
-    p.tag = Label(card, "", "GameFontDisableSmall"); p.tag:SetPoint("TOPLEFT", p.itemSub, "BOTTOMLEFT", 0, -3)
+    p.itemSub = Label(card, "", "GPFont_TextSmall"); p.itemSub:SetPoint("TOPLEFT", p.itemName, "BOTTOMLEFT", 0, -4)
+    p.tag = Label(card, "", "GPFont_MutedSmall"); p.tag:SetPoint("TOPLEFT", p.itemSub, "BOTTOMLEFT", 0, -3)
 
     local y = -94
     local function Row(text)
@@ -1381,7 +1394,7 @@ local function MakeSellPane()
     p.silver = Coin(p.gold, "Silver")
     p.copper = Coin(p.silver, "Copper")
     -- Hinweis aus dem Preisverlauf: ungewöhnlich hoch oder niedrig
-    p.priceHint = Label(p, "", "GameFontNormalSmall")
+    p.priceHint = Label(p, "", "GPFont_TextBold")
     p.priceHint:SetPoint("LEFT", p.copper.icon, "RIGHT", 10, 0)
     p.priceHint:SetWidth(145); p.priceHint:SetWordWrap(true)
 
@@ -1390,9 +1403,9 @@ local function MakeSellPane()
     local qtyLabel = Label(p.qtyRow, L["Menge"]); qtyLabel:SetPoint("LEFT")
     p.qty = Edit(p.qtyRow, 60, true); p.qty:SetPoint("LEFT", 126, 0)
     p.qty:SetScript("OnTextChanged", UpdateDeposit)
-    p.max = Label(p.qtyRow, "", "GameFontDisableSmall"); p.max:SetPoint("LEFT", p.qty, "RIGHT", 10, 0)
+    p.max = Label(p.qtyRow, "", "GPFont_MutedSmall"); p.max:SetPoint("LEFT", p.qty, "RIGHT", 10, 0)
     p.qtyRow:Hide()
-    p.single = Label(p, "", "GameFontDisableSmall"); p.single:SetPoint("TOPLEFT", 20, y)
+    p.single = Label(p, "", "GPFont_MutedSmall"); p.single:SetPoint("TOPLEFT", 20, y)
     y = y - 34
 
     local durLabel = Row(L["Dauer"])
@@ -1408,7 +1421,7 @@ local function MakeSellPane()
         b:SetEnabled(d[1] ~= sell.duration)
         p.dur[i] = b
     end
-    p.deposit = Label(p, "", "GameFontHighlightSmall"); p.deposit:SetPoint("TOPLEFT", 20, y)
+    p.deposit = Label(p, "", "GPFont_TextSmall"); p.deposit:SetPoint("TOPLEFT", 20, y)
     local post = Button(p, L["Einstellen"], 140)
     post:SetPoint("TOPLEFT", 20, y - 30)
     post:SetScript("OnClick", Post)
@@ -1435,6 +1448,13 @@ ShowMode = function(m)
     panel.modeSearch:SetEnabled(m ~= "search")
     panel.modeSell:SetEnabled(m ~= "sell")
     panel.modeScan:SetEnabled(m ~= "scan")
+    -- der offene Reiter ist zwar gesperrt, soll aber golden aussehen statt grau
+    for key, b in pairs({ search = panel.modeSearch, sell = panel.modeSell, own = panel.modeOwn, list = panel.modeList,
+        orders = panel.modeOrders, scan = panel.modeScan }) do
+        GP.Kit.SetActive(b, key == m)
+        if key == m and b.gpBg then GP.PaintEnabled(b.gpBg, true) end
+        b:SetDisabledFontObject(GPFont_ButtonActive)
+    end
     Status("")
     if m == "search" then RefreshCategories(); RefreshList() elseif m == "scan" then U.RefreshScan() elseif m == "sell" then RefreshBags()
     elseif m == "list" then RefreshShop()
@@ -1527,18 +1547,24 @@ local function Build()
     panel:SetSize(WIN_W, WIN_H)
     panel:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
     if GP.SkinDialog then GP.SkinDialog(panel) end   -- Goldrahmen wie das Gildenfenster
+    GP.Kit.Band(panel, 48)
     panel:SetFrameStrata("HIGH")
     panel:SetClampedToScreen(true)
     panel:SetMovable(true)
     panel:EnableMouse(true)
     panel:RegisterForDrag("LeftButton")
     panel:SetScript("OnDragStart", panel.StartMoving)
-    panel:SetScript("OnDragStop", function(f) f:StopMovingOrSizing(); f.moved = true end)
+    GP.Kit.KeepPosition(panel, "GuildPrideAHWindow")
+    panel.moved = GP.Kit.SavedPosition("GuildPrideAHWindow") ~= nil   -- sonst rückt ShowGuildPride es in die Mitte
+    panel:SetScript("OnDragStop", function(f)
+        f:StopMovingOrSizing(); f.moved = true
+        GP.Kit.SavePosition(f, "GuildPrideAHWindow")
+    end)
     panel:SetScript("OnHide", OnWindowHide)
     panel:Hide()
     tinsert(UISpecialFrames, "GuildPrideAHWindow")   -- ESC schließt
 
-    local title = Label(panel, L["GuildPride – Auktionshaus"], "GameFontNormalLarge")
+    local title = Label(panel, L["GuildPride – Auktionshaus"], "GPFont_Large")
     title:SetPoint("TOPLEFT", 20, -16)
     local close = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -4, -4)
@@ -1571,7 +1597,7 @@ local function Build()
     panel.modeSearch:SetScript("OnClick", function() ShowMode("search") end)
     panel.modeSell:SetScript("OnClick", function() ShowMode("sell") end)
     panel.modeScan:SetScript("OnClick", function() ShowMode("scan") end)
-    panel.status = Label(panel, "", "GameFontHighlightSmall")
+    panel.status = Label(panel, "", "GPFont_TextSmall")
     panel.status:SetPoint("TOPRIGHT", -20, -42); panel.status:SetJustifyH("RIGHT")   -- unter der Titelleiste, rechts
 
     -- Inhalt unter der Titelzeile
@@ -1733,7 +1759,7 @@ AH.Listen("BAG_UPDATE_DELAYED", function()
 end)
 
 AH.Listen("AUCTION_HOUSE_POST_WARNING", function()
-    if sell.pending then StaticPopup_Show("GUILDPRIDE_AH_POST_WARNING") end
+    if sell.pending then GP.Popup("GUILDPRIDE_AH_POST_WARNING") end
 end)
 AH.Listen("AUCTION_HOUSE_AUCTION_CREATED", function()
     local p = sell.pending

@@ -282,7 +282,7 @@ local function BuildAsk()
     if ns.Paint then ns.Paint(title, "heading") end
     local text = ask:CreateFontString(nil, "OVERLAY", "GPFont_Text")
     text:SetPoint("TOPLEFT", 14, -40); text:SetWidth(392); text:SetJustifyH("LEFT")
-    text:SetText(L["Darf GuildPride dem Entwickler mitteilen, welche Funktionen du benutzt? So sieht er, was sich lohnt und was weg kann.\n\nGezählt wird nur, welche Reiter, GuildPride-Fenster und /gp-Befehle du öffnest und welche Schalter du geändert hast – nie Inhalte, Chat, Gold oder Namen. Höchstens einmal am Tag, im Spiel an den Entwickler; gespeichert wird dort nur ein Zählcode statt deines Namens.\n\nDu kannst das jederzeit ändern: Einstellungen › Allgemein."])
+    text:SetText(L["Darf GuildPride dem Entwickler mitteilen, welche Funktionen du benutzt? So sieht er, was sich lohnt und was weg kann.\n\nGezählt wird nur, welche Reiter, GuildPride-Fenster und /gp-Befehle du öffnest und welche Schalter du geändert hast – nie Inhalte, Chat, Gold oder Namen. Höchstens einmal am Tag, im Spiel an den Entwickler; gespeichert wird dort nur ein Zählcode statt deines Namens.\n\nDu kannst das jederzeit ändern: Einstellungen › Datenschutz."])
     local function Button(label, yes, ...)
         local b = CreateFrame("Button", nil, ask, "UIPanelButtonTemplate")
         if ns.SkinButton then ns.SkinButton(b) end

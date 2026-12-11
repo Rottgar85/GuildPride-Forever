@@ -19,7 +19,7 @@ local ALL_PAGES = {
     { preset = true, since = 7, title = L["Wie möchtest du GuildPride nutzen?"],
       text = L["Such dir eine Stufe aus. Was nicht dazugehört, ist aus und verschwindet auch aus den Menüs.\n\n• Light: nur Gilde – Gildenfenster, Chat, Events, Raid-Werkzeuge, Messenger\n• Medium: dazu alles für unterwegs allein – Handwerk, Buffs, Leveln, Reisen, Zettel, Rares, Item-Vergleich\n• Max: alles, dazu Auktionshaus und Verkaufs-Berater\n\nNicht sicher? Nimm Medium – das passt für die meisten. Ändern jederzeit mit /gp stufe."] },
     { title = L["Das Gildenfenster"],
-      text = L["Drücke J (oder /gp), um das Gildenfenster zu öffnen.\n\n• Übersicht: wer online ist, nächstes Event, Neuigkeiten der Woche\n• Gilde & Chat: Gilden-, Offiziers- und Community-Chat mit Mitgliederliste\n• Gruppensuche, Events, Handwerk und Gildeninfo\n• Mehr: Umfragen, Wünsche, Werkzeuge, Meilensteine und Ziele\n\nMit /gp blizzard kommst du zurück zum Blizzard-Fenster."] },
+      text = L["Drücke J (oder /gp), um das Gildenfenster zu öffnen.\n\n• Übersicht: wer online ist, nächstes Event, Neuigkeiten der Woche\n• Mitglieder und Chat: Gilden-, Offiziers- und Community-Chat\n• Gruppensuche, Events, Handwerk und Gildeninfo\n• Links im Menü klappst du jede Gruppe mit einem Klick auf oder zu\n\nMit /gp blizzard kommst du zurück zum Blizzard-Fenster."] },
     { title = L["Was GuildPride für dich kann"],
       text = L["Alles an einem Ort – hol dir, was du brauchst:\n\n• Messenger: schreib Gildenmitgliedern, auch wenn sie gerade offline sind\n• Handwerk: Leveling-Guides für jeden Beruf, Zutaten-Tracker, Angeln mit einer Taste\n• Auktionshaus: Preise im Tooltip, Einkaufslisten und Aufträge der Gilde\n• Reisen & Buffs: Abfahrts- und Flugzeiten, Erinnerung an Buff-Food und Erholung\n• Notizzettel: /gp zettel hängt eine Notiz genau dort auf, wo du stehst\n\nNeu in der Gilde? Mit /gp willkommen siehst du Regeln, Discord und kannst den Offizieren eine Frage stellen.\n\nDu suchst etwas Bestimmtes? Die Lupe oben im Fenster oder /gp suche findet alles."] },
     { title = L["Events und Raids"],
@@ -39,11 +39,11 @@ local ALL_PAGES = {
     { since = 4, update = true, title = L["Neu: Reisen, Buffs und Fehler melden"],
       text = L["• Reisen: Abfahrten von Schiffen, Zeppelinen und der Tiefenbahn, Flugzeiten am Flugmeister.\n\n• Buffs: Erinnerung an Buff-Food, Schlafsack und Lagerfeuer – ein Klick benutzt es.\n\n• Fehler: Hat GuildPride einen Fehler, wirst du einmal gefragt, ob er automatisch an den Entwickler gehen darf. Ohne dein Ja wird nichts gesendet."] },
     { since = 5, update = true, title = L["Neu: Werkzeuge, Suche und Pakete"],
-      text = L["• Werkzeuge (unter „Mehr“): Raid-Bereitschaft, Quests der Gilde, Boss-Notizen, Materialliste, Loot-Verlauf, Paten, Quiz und mehr.\n\n• Suche über alles: die Lupe oben im Gildenfenster oder /gp suche.\n\n• Pakete: /gp paket gilde, raid oder alles schaltet nur an, was du brauchst.\n\n• Besser lesbar: größere Schrift und Farben für Farbenblinde unter Einstellungen > Allgemein."] },
+      text = L["• Werkzeuge (links im Menü): Raid-Bereitschaft, Quests der Gilde, Boss-Notizen, Materialliste, Loot-Verlauf, Paten, Quiz und mehr.\n\n• Suche über alles: die Lupe oben im Gildenfenster oder /gp suche.\n\n• Pakete: /gp paket gilde, raid oder alles schaltet nur an, was du brauchst.\n\n• Besser lesbar: größere Schrift und Farben für Farbenblinde unter Einstellungen > Allgemein."] },
     { since = 6, update = true, title = L["Neu: Buff-Food-Erinnerung"],
       text = L["• Vorwarnung: 2 Minuten bevor „Satt“ ausläuft, kommt das Fenster schon.\n\n• Kein Essen dabei? Es zeigt, was du kochen kannst und welche deiner Twinks Buff-Food haben.\n\n• Beim Bereitschaftscheck erinnert es, wenn „Satt“ fehlt oder bald ausläuft.\n\n• Auf Wunsch nur in Instanzen und Gruppen (Zahnrad am Buff-Fenster)."] },
     { consent = true, since = 5, title = L["Hilfst du mit, GuildPride zu verbessern?"],
-      text = L["Beides ist freiwillig und lässt sich jederzeit ändern (Einstellungen › Allgemein). Ohne Haken wird nichts gesendet.\n\n• Fehler: Fehlertext (kann selten einen Spielernamen enthalten), Stelle im Code, Versionen, Sprache, Umstände (Kampf, Instanzart, offene GuildPride-Fenster).\n\n• Nutzung: nur Zähler, welche Reiter, GuildPride-Fenster und /gp-Befehle du öffnest und welche Schalter du geändert hast. Höchstens einmal am Tag.\n\nNie Chat, Gold oder Notizen. Der Entwickler speichert statt deines Namens nur einen Zählcode."] },
+      text = L["Beides ist freiwillig und lässt sich jederzeit ändern (Einstellungen › Datenschutz). Ohne Haken wird nichts gesendet.\n\n• Fehler: Fehlertext (kann selten einen Spielernamen enthalten), Stelle im Code, Versionen, Sprache, Umstände (Kampf, Instanzart, offene GuildPride-Fenster).\n\n• Nutzung: nur Zähler, welche Reiter, GuildPride-Fenster und /gp-Befehle du öffnest und welche Schalter du geändert hast. Höchstens einmal am Tag.\n\nNie Chat, Gold oder Notizen. Der Entwickler speichert statt deines Namens nur einen Zählcode."] },
     { title = L["Startklar – viel Spaß!"],
       text = L["Fertig eingerichtet. Deine wichtigsten Wege:\n\n• Taste J oder der Knopf an der Minikarte öffnet GuildPride\n• /gp führt zu allem, die Lupe oben sucht quer durch\n• Alles lässt sich in den Einstellungen abschalten, wenn du etwas nicht brauchst\n\nSchön, dass du dabei bist – viel Spaß in deiner Gilde!"] },
 }
@@ -162,33 +162,10 @@ local function Build()
     win.ownCb = Check(win.setup, 0, L["GuildPride-Fenster öffnen (empfohlen)"], function() SetWindow(true) end)
     win.blizzCb = Check(win.setup, -26, L["Blizzards Gildenfenster behalten"], function() SetWindow(false) end)
 
-    local lookLabel = win.setup:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    lookLabel:SetPoint("TOPLEFT", 4, -58)
-    local lookBtns = {}
-    for i, l in ipairs(ns.LayoutList or {}) do
-        local b = CreateFrame("Button", nil, win.setup, "UIPanelButtonTemplate")
-        b:SetSize(118, 24); b:SetPoint("TOPLEFT", 4 + (i - 1) * 124, -76)
-        b:SetText(l.name); b.key = l.key
-        b:SetScript("OnClick", function()
-            if ns.ApplyLayout then ns.ApplyLayout(l.key) end
-            win.SetupRefresh()
-        end)
-        lookBtns[i] = b
-    end
-    lookLabel:SetShown(#lookBtns > 0)
-
     function win.SetupRefresh()
         local own = GuildPrideDB.replaceGuildFrame ~= false
         win.ownCb:SetChecked(own)
         win.blizzCb:SetChecked(not own)
-        local cur = GuildPrideDB.layout or "book"
-        local curName = cur
-        for _, l in ipairs(ns.LayoutList or {}) do if l.key == cur then curName = l.name end end
-        lookLabel:SetText((L["Aussehen: %s"]):format(curName))
-        for _, b in ipairs(lookBtns) do
-            b:SetEnabled(b.key ~= cur)
-            if b.gpBg then b.gpBg:SetTexture(ns.MEDIA .. (b.key == cur and "nav_active" or "nav")) end
-        end
     end
 
     -- Mithelfen: zwei Haken, ab Werk aus

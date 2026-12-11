@@ -253,7 +253,7 @@ local detail = CreateFrame("Frame", nil, page, "BackdropTemplate")
 detail:SetPoint("TOPLEFT", 0, -176)
 detail:SetPoint("BOTTOMRIGHT", 0, 32)
 detail:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
-ns.DarkPanel(detail, 0.20, 0.16, 0.13, 0.40)
+ns.DarkPanel(detail, ns.Palette.steel[1], ns.Palette.steel[2], ns.Palette.steel[3], 0.85)
 
 local dTitle = detail:CreateFontString(nil, "OVERLAY", "GPFont_Large")
 dTitle:SetPoint("TOPLEFT", 8, -8); dTitle:SetWidth(620); dTitle:SetJustifyH("LEFT")
@@ -294,7 +294,7 @@ local bClose = Btn(L["Beenden"], 120, bNew, 8, function()
 end)
 local bDelete = Btn(L["Löschen"], 100, bClose, 8, function()
     local p = selected and DB()[selected]
-    if p and CanManage() then StaticPopup_Show("GUILDPRIDE_DELETE_POLL", p.question, nil, p) end
+    if p and CanManage() then ns.Popup("GUILDPRIDE_DELETE_POLL", p.question, nil, p) end
 end)
 
 function page:Refresh()

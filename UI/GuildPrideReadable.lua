@@ -29,7 +29,8 @@ function ns.ApplyReadable()
 end
 
 -- Grün -> Blau, Rot -> Orange (nach Okabe/Ito unterscheidbar bei Rot-Grün-Schwäche)
-local SAFE = { ["40ff40"] = "56b4e9", ["60d060"] = "56b4e9", ["ff6060"] = "e69f00", ["ff4040"] = "e69f00", ["ff8060"] = "e69f00" }
+local SAFE = { ["40ff40"] = "56b4e9", ["60d060"] = "56b4e9", ["ff6060"] = "e69f00", ["ff4040"] = "e69f00", ["ff8060"] = "e69f00",
+    ["8fc2a1"] = "56b4e9", ["e2a39d"] = "e69f00" }   -- goodText und badText der Palette
 function ns.ColorSafe(text)
     if type(text) ~= "string" or type(GuildPrideDB) ~= "table" or GuildPrideDB.colorSafe ~= true then return text end
     return (text:gsub("|cff(%x%x%x%x%x%x)", function(c) local s = SAFE[c:lower()]; return s and ("|cff" .. s) or nil end))

@@ -363,7 +363,7 @@ local function BuildAsk()
     text:SetPoint("TOPLEFT", 14, -40)
     text:SetWidth(392)
     text:SetJustifyH("LEFT")
-    text:SetText(L["In GuildPride ist ein Fehler aufgetreten. Dürfen solche Fehler automatisch im Spiel an den Entwickler von GuildPride gehen? Dann werden sie schneller behoben.\n\nGesendet werden nur Fehlertext (kann selten einen Spielernamen enthalten), Stelle im Code, Versionen von GuildPride und WoW, die Spielsprache und die Umstände (Kampf, Instanzart, offene GuildPride-Fenster). Deinen Charakternamen speichert er nicht, nur einen daraus berechneten Zählcode.\n\nDu kannst das jederzeit ändern: Einstellungen › Allgemein."])
+    text:SetText(L["In GuildPride ist ein Fehler aufgetreten. Dürfen solche Fehler automatisch im Spiel an den Entwickler von GuildPride gehen? Dann werden sie schneller behoben.\n\nGesendet werden nur Fehlertext (kann selten einen Spielernamen enthalten), Stelle im Code, Versionen von GuildPride und WoW, die Spielsprache und die Umstände (Kampf, Instanzart, offene GuildPride-Fenster). Deinen Charakternamen speichert er nicht, nur einen daraus berechneten Zählcode.\n\nDu kannst das jederzeit ändern: Einstellungen › Datenschutz."])
     local function Button(label, yes, ...)
         local b = CreateFrame("Button", nil, ask, "UIPanelButtonTemplate")
         if ns.SkinButton then ns.SkinButton(b) end

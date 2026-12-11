@@ -72,7 +72,7 @@ function UI.Create()
 
   local sep = f:CreateTexture(nil, "ARTWORK")
   sep:SetHeight(1); sep:SetPoint("TOPLEFT", 10, -126 - SB - DT); sep:SetPoint("TOPRIGHT", -10, -126 - SB - DT)
-  sep:SetColorTexture(St.CYAN[1], St.CYAN[2], St.CYAN[3], 0.4)
+  GP.Paint(sep, "accent", 0.4)
 
   f.gearTitle = St.Text(f, 12, "GameFontNormal")
   f.gearTitle:SetPoint("TOPLEFT", 12, -133 - SB - DT)

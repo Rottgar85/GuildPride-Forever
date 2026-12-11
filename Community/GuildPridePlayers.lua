@@ -231,7 +231,7 @@ function P.Toggle()
         win:SetMovable(true); win:EnableMouse(true); win:SetClampedToScreen(true)
         win:RegisterForDrag("LeftButton")
         win:SetScript("OnDragStart", win.StartMoving)
-        win:SetScript("OnDragStop", win.StopMovingOrSizing)
+        ns.Kit.KeepPosition(win, "GuildPridePlayersList")
         if ns.SkinDialog then ns.SkinDialog(win) end
         tinsert(UISpecialFrames, "GuildPridePlayersList")   -- Escape schließt
         -- Schließen-Kreuz, Titel, Spaltenköpfe und Zeilen wie im Rare-Fenster (GuildPride-Design)
@@ -355,7 +355,7 @@ local versionText = parts and parts.versionText
 if ns.IS_FOREVER and versionText then
     local b = CreateFrame("Button", nil, parts.frame)
     b:SetSize(28, 12)
-    b:SetPoint("BOTTOMRIGHT", parts.frame, "BOTTOMLEFT", 174, 14)   -- Seitenleiste 180 px, wie die Versionszeile
+    b:SetPoint("BOTTOMRIGHT", parts.frame, "BOTTOMLEFT", 214, 14)   -- Seitenleiste 220 px, wie die Versionszeile
     b:SetFrameLevel(parts.frame:GetFrameLevel() + 20)
     b:SetNormalFontObject("GPFont_MutedSmall")
     b:SetText("1")

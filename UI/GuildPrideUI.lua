@@ -1,5 +1,5 @@
 -- GuildPride: eigenes Gildenfenster im "Schmiede"-Stil
--- Seitenleiste mit Logo + Navigation links, Glut-Banner oben, Inhalt rechts
+-- Kopf mit Wappen und Gildenname oben, Navigation links (UI/GuildPrideNav.lua), Inhalt rechts
 local ADDON, ns = ...
 local L = ns.L
 
@@ -8,7 +8,7 @@ local CLASS_COLORS = RAID_CLASS_COLORS
 local GOLD_TEXT = "|cfff0c88c"
 local Paint = ns.Paint
 
-local W, H, SIDEBAR, HEADER = 860, 580, 180, 96
+local W, H, SIDEBAR, HEADER = 940, 640, 220, 74
 
 ---------------------------------------------------------------------
 -- Hauptfenster
@@ -36,8 +36,6 @@ Paint(bg, "tex")
 local function Line(p1, p2, size)
     local t = frame:CreateTexture(nil, "BORDER")
     Paint(t, "accent")
-    frame.gpBorder = frame.gpBorder or {}
-    tinsert(frame.gpBorder, t)   -- für die Layouts (GuildPrideLayout.lua)
     t:SetPoint(p1); t:SetPoint(p2)
     if p1:find("LEFT") and p2:find("LEFT") or p1:find("RIGHT") and p2:find("RIGHT") then t:SetWidth(size) else t:SetHeight(size) end
 end
@@ -59,8 +57,6 @@ for _, c in ipairs(corners) do
     t:SetTexture(MEDIA .. "corner")
     t:SetTexCoord(c[2], c[3], c[4], c[5])
     Paint(t, "tex")
-    frame.gpCorners = frame.gpCorners or {}
-    tinsert(frame.gpCorners, t)
 end
 
 -- Seitenleiste
@@ -91,7 +87,7 @@ local FACTION_LOGO = {
 local function UpdateCrest()
     local logo = FACTION_LOGO[UnitFactionGroup("player") or ""]
     factionLogo:SetTexture(logo or (MEDIA .. "logo"))
-    local size = ns.CrestSize and ns.CrestSize(logo ~= nil) or (logo and 104 or 84)   -- Layout bestimmt die Größe
+    local size = logo and 72 or 54
     factionLogo:SetSize(size, size)
 end
 
@@ -100,7 +96,7 @@ versionText:SetPoint("BOTTOM", frame, "BOTTOMLEFT", SIDEBAR / 2 + 2, 14)
 
 -- Banner oben
 local header = frame:CreateTexture(nil, "BACKGROUND", nil, -5)
-header:SetPoint("TOPLEFT", SIDEBAR + 2, -2)
+header:SetPoint("TOPLEFT", 2, -2)
 header:SetPoint("TOPRIGHT", -2, -2)
 header:SetHeight(HEADER)
 header:SetTexture(MEDIA .. "header")
@@ -125,7 +121,7 @@ close:SetHighlightTexture(MEDIA .. "close_hover")
 close:SetPushedTexture(MEDIA .. "close_hover")
 close:SetScript("OnClick", function() ns.ToggleUI() end)
 
--- Platzhalter oben rechts (Platz je Layout in GuildPrideLayout.lua): Community-, Nachrichten-
+-- Platzhalter oben rechts (Platz: GuildPrideLayout.lua): Community-, Nachrichten-
 -- und Suchknopf reihen sich links davon auf. Unsichtbar und ohne Maus.
 local head = CreateFrame("Frame", "GuildPrideHeadAnchor", frame)
 head:SetSize(1, 26)
@@ -211,7 +207,7 @@ do
     community:SetScript("OnClick", function()
         if PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON) end
         askedAt = GetTime()
-        StaticPopup_Show("GUILDPRIDE_COMMUNITY")
+        ns.Popup("GUILDPRIDE_COMMUNITY")
     end)
     community:SetScript("OnEnter", function(b)
         GameTooltip:SetOwner(b, "ANCHOR_BOTTOMLEFT")
@@ -240,7 +236,7 @@ do
             if askedAt > 0 and GetTime() - askedAt < 900 and GuildPrideDB then
                 GuildPrideDB.communityClubId = clubId
                 askedAt = 0
-                StaticPopup_Hide("GUILDPRIDE_COMMUNITY")
+                ns.PopupHide("GUILDPRIDE_COMMUNITY")
                 print("|cffd4af37GuildPride|r " .. L["Willkommen in der GuildPride-Community!"])
             end
             community:SetShown(CommunityHere())
@@ -249,11 +245,12 @@ do
 end
 
 local function UpdateHeader()
-    local guildName = GetGuildInfo("player")
+    local guildName, rank = GetGuildInfo("player")
     title:SetText(guildName or L["Keine Gilde"])
     UpdateCrest()
     local total, online = GetNumGuildMembers()
-    subtitle:SetText((L["%s%d|r Mitglieder  ·  |cff40ff40%d|r online"]):format(GOLD_TEXT, total or 0, online or 0))
+    subtitle:SetText((L["%s%d|r Mitglieder  ·  |cff40ff40%d|r online"]):format(GOLD_TEXT, total or 0, online or 0)
+        .. ((guildName and rank and rank ~= "") and ("  ·  " .. (L["Rang: %s"]):format(rank)) or ""))
     versionText:SetText("GuildPride " .. (ns.VERSION or ""))
 end
 
@@ -262,70 +259,49 @@ end
 ---------------------------------------------------------------------
 local pages, tabs = {}, {}
 local content = CreateFrame("Frame", nil, frame)
-content:SetPoint("TOPLEFT", SIDEBAR + 14, -HEADER - 12)
-content:SetPoint("BOTTOMRIGHT", -14, 14)
+content:SetPoint("TOPLEFT", SIDEBAR + 16, -HEADER - 54)
+content:SetPoint("BOTTOMRIGHT", -16, 14)
 
--- Seitenleiste: jeder Eintrag ist genau eine Seite, keine Unterseiten. Selten Gebrauchtes
--- steht als Kachel unter „Mehr“ (Schlüssel 75). Schlüssel = feste Standard-Ordnung der Reiter
--- (45 Wünsche, 50 Umfragen, 57 Offene Dungeons, 58 Werkzeuge, 60 Meilensteine, 65 Ziele, 85 Aktivität).
-local MORE = "75"
-local MORE_KEYS = { "45", "50", "57", "58", "60", "65", "85" }
-local inMore = {}
-for _, k in ipairs(MORE_KEYS) do inMore[k] = true end
--- Reiter ohne eigenen Platz in der Seitenleiste (Kachel unter „Mehr“)
-local function IsGuest(tab) return tab ~= nil and inMore[tab.key] == true end
-local function TabByKey(key) for _, t in ipairs(tabs) do if t.key == key then return t end end end
+-- Jede Seite und jeder Aufruf (Nav.EXTRA) hat einen Eintrag in einer Gruppe der Seitenleiste.
+-- Schlüssel einer Seite = feste Standard-Ordnung (45 Wünsche, 50 Umfragen, 57 Offene Dungeons,
+-- 58 Werkzeuge, 60 Meilensteine, 65 Ziele, 85 Aktivität); 75 („Mehr“) gibt es nicht mehr.
+local Nav = ns.Nav
+local LayoutTabs, TabHidden, SelectTab
+Nav.Build(frame, SIDEBAR, HEADER + 10, function() LayoutTabs() end)
 
--- Auf einer Seite unter „Mehr“: oben links zurück zu den Kacheln
-local moreBack = CreateFrame("Button", nil, content, "UIPanelButtonTemplate")
-moreBack:SetSize(110, 24)
-moreBack:SetPoint("TOPLEFT")
-if ns.SkinButton then ns.SkinButton(moreBack) end
-moreBack:SetText("‹ " .. L["Mehr"])
-moreBack:Hide()
-local SelectTabFwd
-moreBack:SetScript("OnClick", function()
-    PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
-    local host = TabByKey(MORE)
-    if host then SelectTabFwd(host.id) end
-end)
+-- Hervorgehobener Eintrag: die offene Seite, bei der großen Mitgliederliste „Mitglieder“
+local function ActiveItem()
+    local tab = tabs[frame.selected or 0]
+    if tab and tab.key == "20" and GuildPrideDB and GuildPrideDB.listView then
+        local members = Nav.ByKey("members")
+        if members and not TabHidden(members) then return members end
+    end
+    return tab
+end
 
 local function MarkTabs()
-    local t = ns.Theme()
-    local sel = tabs[frame.selected or 0]
-    local guest = IsGuest(sel)
-    for i, tab in ipairs(tabs) do
-        local on = i == frame.selected or (guest and tab.key == MORE)
-        tab.bgTex:SetTexture(MEDIA .. (on and "nav_active" or "nav"))
-        if on then tab.text:SetTextColor(t.button[1], t.button[2], t.button[3])
-        else tab.text:SetTextColor(0.82, 0.79, 0.76) end
-        if ns.LayoutMarkTab then ns.LayoutMarkTab(tab, on) end
-    end
+    local active = ActiveItem()
+    Nav.Mark(active)
+    pageTitle:SetText(active and active.label or "")
 end
 ns.OnThemeChanged(MarkTabs)
 
-local function SelectTab(id)
-    local tab = tabs[id]
-    local bar = IsGuest(tab)
-    moreBack:SetShown(bar)
-    for i, page in ipairs(pages) do
-        if i == id then
-            page:ClearAllPoints()
-            if bar then
-                page:SetPoint("TOPLEFT", 0, -32); page:SetPoint("BOTTOMRIGHT")
-            else
-                page:SetAllPoints()
-            end
-        end
-        page:SetShown(i == id)
-    end
+function SelectTab(id)
+    local changed = frame.selected ~= id
+    for i, page in ipairs(pages) do page:SetShown(i == id) end
     frame.selected = id
     if ns.Usage and tabs[id] then ns.Usage.Count("tab:" .. tabs[id].key) end
+    -- Seite über einen anderen Weg geöffnet (Übersicht, Suche …): ihre Gruppe aufklappen
+    local active = ActiveItem()
+    if changed and active and active.group and not Nav.IsOpen(active.group) then
+        Nav.SetOpen(active.group, true)
+        LayoutTabs()
+    end
     MarkTabs()
-    pageTitle:SetText(tab and tab.label or "")
     if pages[id] and pages[id].Refresh then pages[id]:Refresh() end
+    -- neue Knöpfe der Seite einkleiden (GuildPrideSkin.lua)
+    if ns.SkinPage and pages[id] then C_Timer.After(0, function() ns.SkinPage(pages[id]) end) end
 end
-SelectTabFwd = SelectTab
 
 -- Eigene Menü-Einstellungen: GuildPrideDB.menu[Schlüssel] = { hide, name, order }
 -- Schlüssel ist die feste Standard-Ordnung des Reiters (z. B. "30" = Events)
@@ -344,110 +320,53 @@ local function IsFixed(tab) return tab.defaultOrder >= 90 end
 
 -- Reiter nur für Offiziere (wer die Gildennachricht ändern darf), z. B. Verwaltung
 local function OfficerOK(tab) return not tab.officerOnly or (CanEditMOTD and CanEditMOTD()) and true or false end
-local function TabHidden(tab)
-    if not OfficerOK(tab) then return true end
+-- Stufe (Light/Medium/Max) und Offiziersrecht
+local function Allowed(tab)
+    if not OfficerOK(tab) then return false end
+    if tab.show and not tab.show() then return false end   -- eigene Bedingung (Gildenallianz)
     local need = ns.TIER_TABS and ns.TIER_TABS[tab.key]
-    if need and ns.TierAllows and not ns.TierAllows(need) then return true end
+    if need and ns.TierAllows and not ns.TierAllows(need) then return false end
+    if tab.cmd and ns.TierCommandOK and not (ns.TierCommandOK(tab.cmd)) then return false end
+    return true
+end
+function TabHidden(tab)
+    if not Allowed(tab) then return true end
     if IsFixed(tab) then return false end
     local e = MenuEntry(tab)
-    if e and e.hide then return true end
-    -- „Mehr“ ohne eine einzige sichtbare Kachel: weg
-    if tab.key == MORE then
-        for _, key in ipairs(MORE_KEYS) do
-            local t = TabByKey(key)
-            if t and not TabHidden(t) then return false end
-        end
-        return true
-    end
-    return false
+    return e ~= nil and e.hide and true or false
 end
 
 local function ApplyTabText(tab)
     local e = MenuEntry(tab)
     local name = e and type(e.name) == "string" and e.name ~= "" and e.name or nil
-    local badge = tab.badge
-    if tab.key == MORE then
-        -- „Mehr“ zeigt den Hinweis einer beliebigen Kachel (z. B. neue Umfrage)
-        for _, key in ipairs(MORE_KEYS) do
-            local t = TabByKey(key)
-            if not badge and t and t.badge and not TabHidden(t) then badge = t.badge end
-        end
-    end
-    tab.shownDefault = tab.defaultLabel
-    tab.label = name or tab.shownDefault
-    tab.text:SetText(tab.label .. (badge and ("  |cffff8c40" .. badge .. "|r") or ""))
+    tab.label = name or tab.defaultLabel
+    tab.text:SetText(tab.label .. (tab.badge and ("  |cffff8c40" .. tab.badge .. "|r") or ""))
 end
 
--- Reiter in Anzeige-Reihenfolge (ohne Einstellungen)
+-- Einträge in Anzeige-Reihenfolge (ohne Einstellungen, auch ausgeblendete)
 local function MenuTabs()
     local list = {}
-    for _, tab in ipairs(tabs) do
-        local need = ns.TIER_TABS and ns.TIER_TABS[tab.key]
-        if not IsFixed(tab) and not IsGuest(tab) and OfficerOK(tab) and not (need and ns.TierAllows and not ns.TierAllows(need)) then
-            local e = MenuEntry(tab)
-            tab.order = e and tonumber(e.order) or tab.defaultOrder
-            list[#list + 1] = tab
-        end
+    for _, tab in ipairs(Nav.items) do
+        if not IsFixed(tab) and Allowed(tab) then list[#list + 1] = tab end
     end
-    table.sort(list, function(a, b)
-        if a.order ~= b.order then return a.order < b.order end
-        return a.defaultOrder < b.defaultOrder
+    return Nav.Arrange(list, function(tab)
+        local e = MenuEntry(tab)
+        return e and e.order
     end)
-    return list
 end
 ns.MenuTabs = MenuTabs
 
--- Reiter nach "order" sortiert untereinander; ab Ordnung 90 (Einstellungen)
--- unten in der Seitenleiste
-local LayoutTabs
-do   -- eigener Block (Grenze von 200 lokalen Variablen)
-    local fitEv = CreateFrame("Frame")
-    fitEv:RegisterEvent("PLAYER_REGEN_ENABLED")
-    fitEv:SetScript("OnEvent", function()
-        if frame.gpFitAfterCombat then frame.gpFitAfterCombat = nil; LayoutTabs() end
-    end)
-end
 function LayoutTabs()
-    local top, bottom = 0, 0
-    -- Erst alle (außer unten fixierte) ausblenden: Offiziers-Reiter ohne Rechte stehen
-    -- nicht in MenuTabs und blieben sonst an ihrer alten Stelle über einem anderen Reiter
-    for _, tab in ipairs(tabs) do if not IsFixed(tab) then tab:Hide() end end
-    for _, tab in ipairs(MenuTabs()) do
-        tab:ClearAllPoints()
+    local list = {}
+    -- Erst alle ausblenden: Offiziers-Einträge ohne Rechte stehen nicht in MenuTabs
+    for _, tab in ipairs(Nav.items) do
         ApplyTabText(tab)
-        if TabHidden(tab) then
-            tab:Hide()
-        else
-            tab:Show()
-            if not (ns.LayoutTab and ns.LayoutTab(tab, top, false)) then tab:SetPoint("TOPLEFT", 10, -168 - top * 40) end
-            top = top + 1
-        end
+        if not IsFixed(tab) then tab:Hide() end
     end
-    for _, tab in ipairs(tabs) do
-        if IsFixed(tab) then
-            tab:ClearAllPoints()
-            ApplyTabText(tab)
-            tab:Show()
-            if not (ns.LayoutTab and ns.LayoutTab(tab, bottom, true)) then tab:SetPoint("BOTTOMLEFT", 10, 34 + bottom * 40) end
-            bottom = bottom + 1
-        end
+    for _, tab in ipairs(MenuTabs()) do
+        if not TabHidden(tab) then list[#list + 1] = tab end
     end
-    -- Seitenleiste bleibt fest: Reicht die Höhe nicht für alle Reiter oben plus den
-    -- Block unten (Einstellungen), wird das Fenster höher, statt dass
-    -- sich die Knöpfe überlappen. Größer/kleiner ziehen skaliert alles gleichmäßig.
-    if not ns.CurrentLayout or ns.CurrentLayout() == "forge" then
-        local base = frame.gpBaseH or H
-        local need = 168 + top * 40 - 4 + 10 + 30 + bottom * 40
-        local h = math.max(base, need)
-        if math.abs(frame:GetHeight() - h) > 0.5 then
-            -- Fenster mit sicherem Knopf: im Kampf nicht ändern, nach dem Kampf nachholen
-            if InCombatLockdown() and frame:IsProtected() then
-                frame.gpFitAfterCombat = true
-            else
-                frame:SetHeight(h)
-            end
-        end
-    end
+    Nav.Layout(list)
 end
 
 -- Startreiter: gespeicherter Schlüssel, falls sichtbar, sonst der erste sichtbare
@@ -457,7 +376,7 @@ local function StartTabId()
         if key and tab.key == key and not TabHidden(tab) then return i end
     end
     for _, tab in ipairs(MenuTabs()) do
-        if not TabHidden(tab) then return tab.id end
+        if tab.id and not TabHidden(tab) then return tab.id end
     end
     for i, tab in ipairs(tabs) do
         if IsFixed(tab) then return i end
@@ -470,9 +389,9 @@ ns.TabHidden = TabHidden
 -- Nach Änderungen im Menü neu anordnen; ausgeblendete Seite verlassen
 function ns.MenuChanged()
     LayoutTabs()
-    local cur = tabs[frame.selected or 0]
-    if cur and TabHidden(cur) then SelectTab(StartTabId()) end
-    if cur and not TabHidden(cur) then SelectTab(cur.id) end
+    local id = frame.selected
+    if not (id and tabs[id]) then return end
+    SelectTab(TabHidden(ActiveItem()) and StartTabId() or id)
 end
 
 -- order: Platz in der Seitenleiste (kleiner = weiter oben)
@@ -483,32 +402,35 @@ local function AddTab(label, order)
     page:Hide()
     pages[id] = page
 
-    local tab = CreateFrame("Button", nil, frame)
-    tab:SetSize(SIDEBAR - 16, 36)
-    tab.bgTex = tab:CreateTexture(nil, "BACKGROUND")
-    tab.bgTex:SetAllPoints()
-    tab.bgTex:SetTexture(MEDIA .. "nav")
-    Paint(tab.bgTex, "tex")
-    local hl = tab:CreateTexture(nil, "HIGHLIGHT")
-    hl:SetPoint("TOPLEFT", 3, -3); hl:SetPoint("BOTTOMRIGHT", -3, 3)
-    Paint(hl, "glow", 0.12)
-    tab.text = tab:CreateFontString(nil, "OVERLAY", "GPFont_Normal")
-    tab.text:SetPoint("LEFT", 18, 0)
-    tab.text:SetText(label)
-    tab.label = label
-    tab.defaultLabel = label
-    tab.order = order or id * 10
-    tab.defaultOrder = tab.order
-    tab.key = tostring(tab.defaultOrder)
+    order = order or id * 10
+    local tab = Nav.Item(tostring(order), label, order, order >= 90)
     tab.id = id
     tab:SetScript("OnClick", function()
         PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
+        if tab.key == "20" then GuildPrideDB.listView = false end   -- Eintrag „Chat“: nicht die große Liste
         SelectTab(id)
     end)
     tabs[id] = tab
     page.tabId = id
     LayoutTabs()
     return page
+end
+
+-- Einträge, die ein vorhandenes Fenster öffnen (Nav.EXTRA)
+for i, e in ipairs(Nav.EXTRA) do
+    local item = Nav.Item(e.key, e.label, i)
+    item.officerOnly, item.cmd, item.ready = e.officer, e.cmd, e.ready
+    item:SetScript("OnClick", function()
+        PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB)
+        e.run()
+    end)
+end
+-- Auktionator auf oder zu: Eintrag „Auktionshaus“ hell oder blass
+do
+    local ev = CreateFrame("Frame")
+    ev:RegisterEvent("AUCTION_HOUSE_SHOW")
+    ev:RegisterEvent("AUCTION_HOUSE_CLOSED")
+    ev:SetScript("OnEvent", function() C_Timer.After(0, MarkTabs) end)
 end
 
 -- Reiter nur für Offiziere zeigen
@@ -529,15 +451,16 @@ end
 function ns.SetTabBadge(page, text)
     local tab = tabs[page.tabId]
     if not tab then return end
+    if tab.badge == text then return end
     tab.badge = text
-    ApplyTabText(tab)
-    if IsGuest(tab) then
-        local host = TabByKey(MORE)
-        if host then
-            ApplyTabText(host)
-            if frame.selected == host.id and pages[host.id].Refresh then pages[host.id]:Refresh() end
-        end
-    end
+    LayoutTabs()   -- zugeklappte Gruppen zeigen den Hinweis ihrer Einträge
+end
+-- dasselbe für einen Aufruf aus Nav.EXTRA
+function ns.SetNavBadge(key, text)
+    local item = Nav.ByKey(key)
+    if not item or item.badge == text then return end
+    item.badge = text
+    LayoutTabs()
 end
 
 -- Abschnitts-Überschrift mit Kupferlinie
@@ -607,157 +530,10 @@ end
 ---------------------------------------------------------------------
 -- 1) Übersicht
 ---------------------------------------------------------------------
-local overview = AddTab(L["Übersicht"], 10)
+ns.OverviewPage = AddTab(L["Übersicht"], 10)   -- Inhalt: UI/GuildPrideOverview.lua
 -- Der Gildenknopf in der Mikroleiste ruft ToggleGuildFrame auf und
 -- öffnet damit automatisch dieses Fenster (siehe Hook unten).
 
--- Statistik-Kacheln
-local tiles = {}
-local function Tile(i, label)
-    local f = CreateFrame("Frame", nil, overview)
-    f:SetSize(196, 64)
-    f:SetPoint("TOPLEFT", (i - 1) * 210, -4)
-    local b = f:CreateTexture(nil, "BACKGROUND"); b:SetAllPoints(); ns.DarkBg(b, 0.45)
-    local edge = f:CreateTexture(nil, "BORDER"); edge:SetPoint("TOPLEFT"); edge:SetPoint("BOTTOMLEFT"); edge:SetWidth(3)
-    Paint(edge, "ember")
-    f.value = f:CreateFontString(nil, "OVERLAY", "GPFont_Huge")
-    f.value:SetPoint("TOPLEFT", 14, -10)
-    Paint(f.value, "button")
-    f.label = f:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
-    f.label:SetPoint("BOTTOMLEFT", 14, 10)
-    f.label:SetText(label)
-    tiles[i] = f
-end
-Tile(1, L["MITGLIEDER ONLINE"])
-Tile(2, L["NÄCHSTES EVENT"])
-Tile(3, L["MEILENSTEINE DIESE WOCHE"])
--- Gilden-Dashboard (UI/GuildPrideDashboard.lua) macht aus den Kacheln klickbare Wochenzahlen
-overview.tiles = tiles
-ns.OverviewPage = overview
-
--- Heute (GuildPrideToday.lua): Felder statt Locals wegen der 200er-Grenze
-overview.todayLabel = Section(overview, L["Heute"], nil, -92)
-overview.today = overview:CreateFontString(nil, "OVERLAY", "GPFont_Text")
-overview.today:SetPoint("TOPLEFT", overview.todayLabel, "BOTTOMLEFT", 0, -10)
-overview.today:SetWidth(620); overview.today:SetJustifyH("LEFT"); overview.today:SetSpacing(4)
-
-local motdLabel = Section(overview, L["Nachricht des Tages"], overview.today, -22)
--- Abmelden (für alle Mitglieder): rechts neben der Überschrift
-local bAway = CreateFrame("Button", nil, overview, "UIPanelButtonTemplate")
-bAway:SetSize(170, 22); bAway:SetPoint("TOPRIGHT", -4, -88); bAway:SetText(L["Abwesenheit melden …"])
-bAway:SetFrameLevel(overview:GetFrameLevel() + 5)
-bAway:SetScript("OnClick", function() if ns.Absence then ns.Absence.ToggleMine() end end)
--- Tagesplaner (Comfort/GuildPridePlanner.lua) links daneben; Feld statt Local wegen der 200er-Grenze
-overview.bPlan = CreateFrame("Button", nil, overview, "UIPanelButtonTemplate")
-overview.bPlan:SetSize(170, 22); overview.bPlan:SetPoint("RIGHT", bAway, "LEFT", -6, 0); overview.bPlan:SetText(L["Was mache ich heute?"])
-overview.bPlan:SetFrameLevel(overview:GetFrameLevel() + 5)
-overview.bPlan:SetScript("OnClick", function() if ns.Planner then ns.Planner.Toggle() end end)
-local motd = overview:CreateFontString(nil, "OVERLAY", "GPFont_Text")
-motd:SetPoint("TOPLEFT", motdLabel, "BOTTOMLEFT", 0, -10)
-motd:SetWidth(620); motd:SetJustifyH("LEFT")
-
-local weekLabel = Section(overview, L["Diese Woche"], motd, -26)
-local weekText = overview:CreateFontString(nil, "OVERLAY", "GPFont_Text")
-weekText:SetPoint("TOPLEFT", weekLabel, "BOTTOMLEFT", 0, -10)
-weekText:SetWidth(620); weekText:SetJustifyH("LEFT"); weekText:SetSpacing(4)
-
--- Wochenrückblick aus dem Verlauf (seit dem letzten Wochenreset)
-local WEEK_KINDS = {
-    { kinds = { LEVEL = true }, label = L["Level-Aufstiege"] },
-    { kinds = { BOSS = true },  label = L["Raid-Siege"] },
-    { kinds = { MPLUS = true }, label = L["M+-Bestwerte"], retail = true },
-    { kinds = { ACH = true },   label = L["Erfolge"] },
-    { kinds = { MOUNT = true }, label = L["Reittiere"] },
-    { kinds = { JOIN = true },  label = L["Neue Mitglieder"] },
-    { kinds = { LEAVE = true, KICK = true }, label = L["Abgänge"] },
-}
-local function WeekSummary()
-    local since, counts, byWho = ns.WeekStart(), {}, {}
-    for _, e in ipairs(ns.GuildLog()) do
-        if (e.t or 0) >= since then
-            for i, w in ipairs(WEEK_KINDS) do
-                if w.kinds[e.kind] then counts[i] = (counts[i] or 0) + 1 end
-            end
-            if e.kind ~= "JOIN" and e.kind ~= "LEAVE" and e.kind ~= "KICK" and e.who then
-                byWho[e.who] = (byWho[e.who] or 0) + 1
-            end
-        end
-    end
-    local parts = {}
-    for i, w in ipairs(WEEK_KINDS) do
-        if not w.retail or ns.IS_RETAIL then
-            parts[#parts + 1] = ("%s |cffffd18c%d|r"):format(w.label, counts[i] or 0)
-        end
-    end
-    local text = table.concat(parts, "  ·  ")
-    local best, n = nil, 0
-    for who, c in pairs(byWho) do if c > n then best, n = who, c end end
-    if best then text = text .. "\n" .. (L["Fleißigstes Mitglied: |cfff0c88c%s|r (%d Meilensteine)"]):format(best, n) end
-    return text
-end
-
-local recentLabel = Section(overview, L["Letzte Meilensteine"], weekText, -26)
-local recent = overview:CreateFontString(nil, "OVERLAY", "GPFont_Text")
-recent:SetPoint("TOPLEFT", recentLabel, "BOTTOMLEFT", 0, -10)
-recent:SetWidth(620); recent:SetJustifyH("LEFT"); recent:SetSpacing(6)
-
-function overview:Refresh()
-    local total, online = GetNumGuildMembers()
-    tiles[1].value:SetText(("%d / %d"):format(online or 0, total or 0))
-
-    local nextEvent
-    if ns.RollEvents then ns.RollEvents() end   -- wöchentliche Events auf den nächsten Termin
-    for _, e in pairs(ns.GuildTable("events")) do
-        if e.title and not e.deleted and e.t and e.t > GetServerTime() and (not nextEvent or e.t < nextEvent.t) then
-            nextEvent = e
-        end
-    end
-    tiles[2].value:SetText(nextEvent and ns.FormatDate(nextEvent.t, "short") or "–")
-    tiles[2].label:SetText(nextEvent and (L["NÄCHSTES EVENT: "] .. nextEvent.title:upper()) or L["NÄCHSTES EVENT"])
-
-    local week, cutoff = 0, ns.WeekStart()
-    for _, e in ipairs(ns.GuildLog()) do if e.t >= cutoff then week = week + 1 end end
-    tiles[3].value:SetText(week)
-    local todayText, todayLines = "", 0
-    if ns.Today then todayText, todayLines = ns.Today.Text() end
-    overview.today:SetText(todayText)
-    overview.bPlan:SetShown(ns.Planner ~= nil and ns.Planner.Wanted())
-
-    local text = ns.GuildMOTD()
-    text = text ~= "" and text or L["|cff888888Keine Nachricht gesetzt.|r"]
-    local board = ns.BoardText and ns.BoardText()
-    if board then text = text .. "\n\n" .. board end
-    -- Offiziere sehen, wer heute abgemeldet ist
-    if ns.Absence and ns.IsOfficer() then
-        local away = ns.Absence.AwayToday()
-        if #away > 0 then
-            text = text .. "\n\n" .. (L["|cffffd100Heute abwesend:|r %s"]):format(table.concat(away, ", "))
-        end
-    end
-    motd:SetText(text)
-    -- Gilde unterwegs: wer gerade in welchem Dungeon oder Raid ist (GuildPrideInstances.lua)
-    local onTheRoad = ""
-    local okRoad, road = pcall(function() return ns.Instances and ns.Instances.GuildInInstances and ns.Instances.GuildInInstances() or {} end)
-    if okRoad and #road > 0 then
-        local parts = {}
-        for i, g in ipairs(road) do
-            if i > 4 then break end
-            parts[#parts + 1] = ("|cff66ccff%s|r (%s)"):format(g.inst.name, #g.names <= 3 and table.concat(g.names, ", ") or tostring(#g.names))
-        end
-        onTheRoad = "\n" .. L["Gilde unterwegs: "] .. table.concat(parts, "  ·  ")
-    end
-    local jubilee = ns.Jubilee and ns.Jubilee.Text()
-    weekText:SetText(WeekSummary() .. onTheRoad .. (jubilee and ("\n" .. jubilee) or ""))
-    local lines = {}
-    local log = ns.GuildLog()
-    -- steht heute viel an, dafür weniger Meilensteine: die Seite scrollt nicht
-    for i = 1, math.min(math.max(2, 6 - todayLines), 5, #log) do
-        local e = log[i]
-        local icon = (e.kind == "LEVEL" and ns.BadgeFor) and ("|T%s:18|t"):format(ns.BadgeFor(e.kind, e.value)) or "|cffff8c40•|r"
-        lines[#lines + 1] = ("%s |cfff0c88c%s|r %s  |cff777777%s|r"):format(icon, e.who, ns.LogText(e), ns.FormatDay(e.t))
-    end
-    recent:SetText(#lines > 0 and table.concat(lines, "\n") or L["|cff888888Noch keine Meilensteine.|r"])
-end
 
 ---------------------------------------------------------------------
 -- 2) Gilde & Chat – wie Blizzards Community-Fenster: Chat links, Mitglieder
@@ -765,7 +541,7 @@ end
 --    Die Kanal-Leiste oben links (GuildPrideChat.lua) bestimmt auch, wessen
 --    Mitglieder angezeigt werden (Gilde oder eine Community).
 ---------------------------------------------------------------------
-local community = AddTab(L["Gilde & Chat"], 20)
+local community = AddTab(L["Chat"], 20)
 local ROSTER_W = 210
 
 local bViewList = CreateFrame("Button", nil, community, "UIPanelButtonTemplate")
@@ -780,7 +556,6 @@ chatPane:SetPoint("BOTTOMRIGHT", -(ROSTER_W + 10), 0)
 
 -- Kompakte Mitgliederliste neben dem Chat
 local roster = CreateFrame("Frame", nil, community)
-roster.gpNoInk = true   -- dunkle Einlage auch im Gildenbuch
 roster:SetPoint("TOPRIGHT", 0, -32)
 roster:SetPoint("BOTTOMRIGHT", 0, 0)
 roster:SetWidth(ROSTER_W)
@@ -829,6 +604,7 @@ local function SecureButton(parent, w, label)
     bg:SetAllPoints(); bg:SetTexture(MEDIA .. "nav")
     ns.Paint(bg, "tex")
     b.gpBg = bg
+    bg.gpEdge = ns.Edge(b, "edgeButton")   -- nur Optik, der sichere Klick bleibt unberührt
     local hl = b:CreateTexture(nil, "HIGHLIGHT")
     hl:SetPoint("TOPLEFT", 3, -3); hl:SetPoint("BOTTOMRIGHT", -3, 3)
     ns.Paint(hl, "glow", 0.15)
@@ -1002,7 +778,7 @@ bInactive:SetSize(150, 24); bInactive:SetPoint("TOPRIGHT", 0, 0)
 local SORT_COLS = {
     { key = "name",  label = L["Name"],             x = 8 },
     { key = "level", label = L["Level"],            x = 200 },
-    { key = "rank",  label = L["Rang"],             x = 260 },
+    { key = "rank",  label = L["Rang"],             x = 244 },
     { key = "last",  label = L["Online / zuletzt"], right = true },
 }
 local sortHeads = {}
@@ -1012,8 +788,13 @@ local function MarkSort()
         local on = (s.key or "last") == h.key
         local arrow = s.desc and "Interface\\Buttons\\Arrow-Up-Up" or "Interface\\Buttons\\Arrow-Down-Up"
         h.text:SetText(h.label .. (on and (" |T" .. arrow .. ":10|t") or ""))
-        if on then h.text:SetTextColor(1, 0.82, 0.55) else h.text:SetTextColor(0.6, 0.56, 0.52) end
+        if on then h.text:SetTextColor(unpack(ns.Palette.goldLight)) else h.text:SetTextColor(unpack(ns.Palette.muted)) end
     end
+end
+do
+    local strip = members:CreateTexture(nil, "BACKGROUND")   -- Streifen hinter den Spaltenköpfen
+    strip:SetPoint("TOPLEFT", 0, -28); strip:SetPoint("TOPRIGHT", -26, -28); strip:SetHeight(20)
+    Paint(strip, "steel")
 end
 for _, c in ipairs(SORT_COLS) do
     local h = CreateFrame("Button", nil, members)
@@ -1034,11 +815,11 @@ end
 local listHolder = CreateFrame("Frame", nil, members)
 listHolder:SetPoint("TOPLEFT", 0, -46)
 listHolder:SetPoint("BOTTOMRIGHT", 0, 36)
-local memberList = CreateList(listHolder, 24)
+local memberList = CreateList(listHolder, 24, 662)
 
 -- Kompakte Liste: Kopf mit Anzahl und "Offline zeigen", darunter die Namen
 local rosterBg = roster:CreateTexture(nil, "BACKGROUND")
-rosterBg:SetAllPoints(); rosterBg:SetColorTexture(0.16, 0.12, 0.09, 0.45)
+rosterBg:SetAllPoints(); ns.DarkBg(rosterBg, 0.45)
 local rosterCount = roster:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
 rosterCount:SetPoint("TOPLEFT", 10, -10)
 local rosterOffline = CreateFrame("CheckButton", nil, roster, "UICheckButtonTemplate")
@@ -1292,7 +1073,7 @@ bInactive:SetScript("OnClick", function(self)
         for _, d in ipairs(steps) do
             root:CreateRadio(DaysLabel(d), function() return not promoteMode and inactiveDays == d end, function() SetInactive(d) end)
         end
-        root:CreateButton(L["Eigene Tage …"], function() StaticPopup_Show("GUILDPRIDE_INACTIVE_DAYS") end)
+        root:CreateButton(L["Eigene Tage …"], function() ns.Popup("GUILDPRIDE_INACTIVE_DAYS") end)
         -- Ränge unter mir, die nie angezeigt und entfernt werden (z. B. Twinks)
         local _, _, my = GetGuildInfo("player")
         local num = GuildControlGetNumRanks and GuildControlGetNumRanks() or 0
@@ -1334,7 +1115,7 @@ bInactive:SetScript("OnClick", function(self)
                         toSub:CreateButton((L["%d Tage"]):format(d), function() AddPromoteRule(from, to, d) end)
                     end
                     toSub:CreateButton(L["Eigene Tage …"], function()
-                        StaticPopup_Show("GUILDPRIDE_PROMOTE_DAYS", nil, nil, { from = from, to = to })
+                        ns.Popup("GUILDPRIDE_PROMOTE_DAYS", nil, nil, { from = from, to = to })
                     end)
                 end
             end
@@ -1362,7 +1143,13 @@ local function SetView(list)
     chatPane:SetShown(not list); roster:SetShown(not list); members:SetShown(list)
     if bViewChat.gpBg then bViewChat.gpBg:SetTexture(MEDIA .. (list and "nav" or "nav_active")) end
     if bViewList.gpBg then bViewList.gpBg:SetTexture(MEDIA .. (list and "nav_active" or "nav")) end
+    if frame.selected == community.tabId then MarkTabs() end
     RefreshMembers()
+end
+-- Gildenseite öffnen: große Mitgliederliste oder Chat
+function ns.ShowMembers(list)
+    GuildPrideDB.listView = list and true or false
+    SelectTab(community.tabId)
 end
 bViewChat:SetScript("OnClick", function() SetView(false) end)
 bViewList:SetScript("OnClick", function() SetView(true) end)
@@ -1648,6 +1435,114 @@ local function RowClicks(row)
     end)
 end
 
+-- Eine Zeile der großen Liste füllen
+function members.FillRow(row, m)
+    if not row.gpMenu then
+        row.gpMenu = true
+        row.mid:ClearAllPoints(); row.mid:SetPoint("LEFT", 244, 0)
+        row.mid:SetWidth(264); row.mid:SetJustifyH("LEFT"); row.mid:SetWordWrap(false)
+        row.right:SetWidth(144); row.right:SetJustifyH("RIGHT"); row.right:SetWordWrap(false)
+        row.lvl = row:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+        row.lvl:SetPoint("LEFT", 200, 0)
+        local hl = row:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); Paint(hl, "glow", 0.10)
+        RowClicks(row)
+        -- Online mit einem Twink: wer der Main ist, zeigt erst die Maus
+        row:SetScript("OnEnter", function(self)
+            if self.data and self.data.playing then members.PlayingTooltip(self) end
+        end)
+        row:SetScript("OnLeave", GameTooltip_Hide)
+    end
+    row.data = m
+    local who = m.playing or m   -- Main offline, Twink online: der Twink steht in der Zeile
+    local active = m.online or (m.alts and m.groupOnline)
+    local alpha = active and 1 or 0.55   -- Offline-Mitglieder gedimmt
+    if m.isAlt then
+        -- nur ASCII: das Baumzeichen fehlt in der Spielschrift und erschien als Kästchen
+        row.left:SetText("    |cff777777-|r " .. CrownedName(who))
+    else
+        row.left:SetText(CrownedName(who))
+    end
+    row.left:SetAlpha(alpha); row.mid:SetAlpha(alpha)
+    -- Knopf "+3" hinter dem Namen: Twinks auf- und zuklappen
+    if not row.gpToggle then
+        local t = CreateFrame("Button", nil, row)
+        t:SetSize(28, 16)
+        t:SetPoint("LEFT", row.left, "RIGHT", 6, 0)
+        t.text = t:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
+        t.text:SetAllPoints()
+        t:SetScript("OnClick", function(self)
+            local d = self:GetParent().data
+            if not d then return end
+            ns.ExpandedAlts[d.full] = not ns.ExpandedAlts[d.full] or nil
+            RefreshMembers()
+        end)
+        t:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            GameTooltip:AddLine(ns.ExpandedAlts[self:GetParent().data.full] and L["Twinks zuklappen"] or L["Twinks zeigen"])
+            GameTooltip:Show()
+        end)
+        t:SetScript("OnLeave", GameTooltip_Hide)
+        row.gpToggle = t
+    end
+    local nAlts = m.alts and #m.alts or 0
+    row.gpToggle:SetShown(nAlts > 0 and inactiveDays == 0)
+    if nAlts > 0 then
+        row.gpToggle.text:SetText((expanded[m.full] and "−" or "+") .. nAlts)
+    end
+    row.lvl:SetText((who.level and who.level > 0) and who.level or "")
+    row.lvl:SetAlpha(alpha)
+    local mid = who.rank or ""
+    if source and who.inGuild then mid = mid .. "  |cff999999(" .. L["Gilde"] .. ")|r" end
+    local key = ns.KeyText and who.full and ns.KeyText(who.full)
+    if key then mid = mid .. "  " .. key end
+    if who.note and who.note ~= "" then mid = mid .. "  |cff888888" .. who.note .. "|r" end
+    if m.isAlt and ns.IsNewLink and ns.CanSetAlts and ns.CanSetAlts() and ns.IsNewLink(m.full) then
+        mid = mid .. "  |cffffd100" .. L["neu verknüpft"] .. "|r"
+    end
+    row.mid:SetText(mid)
+    row.right:SetText(who.online and ("|cff40ff40●|r " .. (who.zone or "")) or ("|cff777777" .. (who.last or "") .. "|r"))
+end
+
+-- Nur die sichtbaren Zeilen zeichnen: Die Zeilen wandern beim Blättern mit, statt dass jedes
+-- Mitglied eine eigene bekommt (große Gilden mit allen Offline-Mitgliedern).
+-- list: Liste aus CreateList, rowH: Zeilenhöhe, fill(row, mitglied); → Funktion Draw(daten)
+function members.Virtual(list, rowH, fill)
+    local scroll, data, drawing = list:GetParent(), {}, false
+    local function Draw(new)
+        if drawing then return end
+        drawing = true
+        data = new or data
+        local h = scroll:GetHeight() or 0
+        if h < rowH then h = 480 end   -- Größe noch unbekannt
+        list:SetHeight(math.max(1, #data * rowH))
+        -- Liste ist kürzer geworden (Suche, Filter): nicht ins Leere blättern
+        local pos, last = scroll:GetVerticalScroll() or 0, math.max(0, #data * rowH - h)
+        if pos > last then
+            pos = last
+            if scroll.UpdateScrollChildRect then scroll:UpdateScrollChildRect() end
+            scroll:SetVerticalScroll(last)
+        end
+        local first, n = math.floor(pos / rowH), 0
+        for k = 1, math.ceil(h / rowH) + 1 do
+            local m = data[first + k]
+            if not m then break end
+            local row = list:GetRow(k)
+            row:ClearAllPoints()
+            row:SetPoint("TOPLEFT", 0, -(first + k - 1) * rowH)
+            Paint(row.bg, "glow", 0.05)
+            row.bg:SetShown((first + k) % 2 == 0)
+            fill(row, m)
+            n = k
+        end
+        for k = n + 1, #list.rows do list.rows[k]:Hide() end
+        drawing = false
+    end
+    scroll:HookScript("OnVerticalScroll", function() Draw() end)
+    scroll:HookScript("OnSizeChanged", function() Draw() end)
+    return Draw
+end
+members.Draw = members.Virtual(memberList, 24, members.FillRow)
+
 function members:Refresh()
     local function mark(btn, on)
         if btn.gpBg then btn.gpBg:SetTexture(MEDIA .. (on and "nav_active" or "nav")) end
@@ -1676,67 +1571,7 @@ function members:Refresh()
     end
     if promoteMode then UpdateAction("promote", data)
     else UpdateAction("kick", canInactive and inactiveDays > 0 and data or nil) end
-    for i, m in ipairs(data) do
-        local row = memberList:GetRow(i)
-        if not row.gpMenu then
-            row.gpMenu = true
-            row.mid:SetWidth(260); row.mid:SetJustifyH("LEFT"); row.mid:SetWordWrap(false)
-            RowClicks(row)
-            -- Online mit einem Twink: wer der Main ist, zeigt erst die Maus
-            row:SetScript("OnEnter", function(self)
-                if self.data and self.data.playing then members.PlayingTooltip(self) end
-            end)
-            row:SetScript("OnLeave", GameTooltip_Hide)
-        end
-        row.data = m
-        local who = m.playing or m   -- Main offline, Twink online: der Twink steht in der Zeile
-        local active = m.online or (m.alts and m.groupOnline)
-        local alpha = active and 1 or 0.55   -- Offline-Mitglieder gedimmt
-        if m.isAlt then
-            -- nur ASCII: das Baumzeichen fehlt in der Spielschrift und erschien als Kästchen
-            row.left:SetText("    |cff777777-|r " .. CrownedName(who))
-        else
-            row.left:SetText(CrownedName(who))
-        end
-        row.left:SetAlpha(alpha); row.mid:SetAlpha(alpha)
-        -- Knopf "+3" hinter dem Namen: Twinks auf- und zuklappen
-        if not row.gpToggle then
-            local t = CreateFrame("Button", nil, row)
-            t:SetSize(28, 16)
-            t:SetPoint("LEFT", row.left, "RIGHT", 6, 0)
-            t.text = t:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
-            t.text:SetAllPoints()
-            t:SetScript("OnClick", function(self)
-                local d = self:GetParent().data
-                if not d then return end
-                ns.ExpandedAlts[d.full] = not ns.ExpandedAlts[d.full] or nil
-                RefreshMembers()
-            end)
-            t:SetScript("OnEnter", function(self)
-                GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-                GameTooltip:AddLine(ns.ExpandedAlts[self:GetParent().data.full] and L["Twinks zuklappen"] or L["Twinks zeigen"])
-                GameTooltip:Show()
-            end)
-            t:SetScript("OnLeave", GameTooltip_Hide)
-            row.gpToggle = t
-        end
-        local nAlts = m.alts and #m.alts or 0
-        row.gpToggle:SetShown(nAlts > 0 and inactiveDays == 0)
-        if nAlts > 0 then
-            row.gpToggle.text:SetText((expanded[m.full] and "−" or "+") .. nAlts)
-        end
-        local mid = (who.level and who.level > 0) and ("Lvl %d · %s"):format(who.level, who.rank or "") or (who.rank or "")
-        if source and who.inGuild then mid = mid .. "  |cff999999(" .. L["Gilde"] .. ")|r" end
-        local key = ns.KeyText and who.full and ns.KeyText(who.full)
-        if key then mid = mid .. "  " .. key end
-        if who.note and who.note ~= "" then mid = mid .. "  |cff888888" .. who.note .. "|r" end
-        if m.isAlt and ns.IsNewLink and ns.CanSetAlts and ns.CanSetAlts() and ns.IsNewLink(m.full) then
-            mid = mid .. "  |cffffd100" .. L["neu verknüpft"] .. "|r"
-        end
-        row.mid:SetText(mid)
-        row.right:SetText(who.online and ("|cff40ff40●|r " .. (who.zone or "")) or ("|cff777777" .. (who.last or "") .. "|r"))
-    end
-    memberList:Finish(#data)
+    members.Draw(data)
 end
 
 -- Kompakte Liste: Name und Level, Rest im Tooltip
@@ -1761,32 +1596,31 @@ local function RosterTooltip(row)
 end
 members.PlayingTooltip = RosterTooltip
 
+roster.Draw = members.Virtual(rosterList, 20, function(row, m)
+    if not row.gpMenu then
+        row.gpMenu = true
+        row.mid:Hide()
+        row.left:SetPoint("RIGHT", row.right, "LEFT", -4, 0)
+        row.left:SetWordWrap(false)
+        RowClicks(row)
+        row:SetScript("OnEnter", RosterTooltip)
+        row:SetScript("OnLeave", GameTooltip_Hide)
+    end
+    row.data = m
+    local active = m.online or (m.alts and m.groupOnline)
+    local who = m.playing or m
+    row.left:SetText((active and "|cff40ff40●|r " or "|cff555555●|r ") .. CrownedName(who)
+        .. ((m.alts and #m.alts > 0) and (" |cff999999+" .. #m.alts .. "|r") or ""))
+    row.left:SetAlpha(active and 1 or 0.55)
+    row.right:SetText((who.level and who.level > 0) and who.level or "")
+end)
+
 function roster:Refresh()
     rosterOffline:SetChecked(showOffline)
     UpdateRosterInvite()
     local data, total, online = MemberData({ offline = showOffline, noExpand = true })
     rosterCount:SetText((L["%d online · %d offline"]):format(online, total - online))
-    for i, m in ipairs(data) do
-        local row = rosterList:GetRow(i)
-        if not row.gpMenu then
-            row.gpMenu = true
-            row.mid:Hide()
-            row.left:SetPoint("RIGHT", row.right, "LEFT", -4, 0)
-            row.left:SetWordWrap(false)
-            RowClicks(row)
-            row:SetScript("OnEnter", RosterTooltip)
-            row:SetScript("OnLeave", GameTooltip_Hide)
-        end
-        row.data = m
-        local active = m.online or (m.alts and m.groupOnline)
-        local alpha = active and 1 or 0.55
-        local who = m.playing or m
-        row.left:SetText((active and "|cff40ff40●|r " or "|cff555555●|r ") .. CrownedName(who)
-            .. ((m.alts and #m.alts > 0) and (" |cff999999+" .. #m.alts .. "|r") or ""))
-        row.left:SetAlpha(alpha)
-        row.right:SetText((who.level and who.level > 0) and who.level or "")
-    end
-    rosterList:Finish(#data)
+    roster.Draw(data)
 end
 
 -- Style gewechselt: Kronen in der neuen Farbe zeigen
@@ -1945,73 +1779,11 @@ end
 end
 
 -- Für andere Module freigeben
--- Teile des Fensters für die wählbaren Layouts (GuildPrideLayout.lua)
----------------------------------------------------------------------
--- „Mehr“: selten Gebrauchtes als Kacheln mit kurzer Erklärung.
--- Die Kacheln entstehen beim Öffnen, weil die Seiten aus anderen Dateien erst später kommen.
----------------------------------------------------------------------
-do   -- eigener Block (Grenze von 200 lokalen Variablen)
-    local DESC = {
-        ["45"] = L["Items, die du suchst – die Gilde sieht es im Tooltip"],
-        ["50"] = L["Abstimmen und eigene Umfragen starten"],
-        ["57"] = L["Welche Dungeons Gildenmitglieder noch brauchen"],
-        ["58"] = L["Raid-Bereitschaft, Boss-Notizen, Materialliste und mehr"],
-        ["60"] = L["Erfolge, Bosse und Rekorde der Gilde"],
-        ["65"] = L["Gemeinsame Ziele der Gilde mit Fortschritt"],
-        ["85"] = L["Wer wie lange offline ist und wer zu Events kommt"],
-    }
-    local more = AddTab(L["Mehr"], 75)
-    local hint = more:CreateFontString(nil, "OVERLAY", "GPFont_Muted")
-    hint:SetPoint("TOPLEFT", 4, -4)
-    hint:SetText(L["Seltener gebraucht – ein Klick öffnet die Seite."])
-    local cards = {}
-    local function Card(i)
-        local c = cards[i]
-        if c then return c end
-        c = CreateFrame("Button", nil, more)
-        c:SetSize(300, 58)
-        local b = c:CreateTexture(nil, "BACKGROUND"); b:SetAllPoints(); ns.DarkBg(b, 0.45)
-        local edge = c:CreateTexture(nil, "BORDER"); edge:SetPoint("TOPLEFT"); edge:SetPoint("BOTTOMLEFT"); edge:SetWidth(3)
-        Paint(edge, "ember")
-        local hl = c:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); Paint(hl, "glow", 0.12)
-        c.name = c:CreateFontString(nil, "OVERLAY", "GPFont_TextBold")
-        c.name:SetPoint("TOPLEFT", 14, -10)
-        Paint(c.name, "button")
-        c.desc = c:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
-        c.desc:SetPoint("TOPLEFT", 14, -32); c.desc:SetWidth(278)
-        c.desc:SetJustifyH("LEFT"); c.desc:SetWordWrap(false)
-        cards[i] = c
-        return c
-    end
-    -- sichtbare Seiten unter „Mehr“ in fester Reihenfolge
-    function ns.MoreKeys()
-        local out = {}
-        for _, key in ipairs(MORE_KEYS) do
-            local t = TabByKey(key)
-            if t and not TabHidden(t) then out[#out + 1] = key end
-        end
-        return out
-    end
-    function more:Refresh()
-        local keys = ns.MoreKeys()
-        for i, key in ipairs(keys) do
-            local t = TabByKey(key)
-            local c = Card(i)
-            c:ClearAllPoints()
-            c:SetPoint("TOPLEFT", ((i - 1) % 2) * 312, -28 - math.floor((i - 1) / 2) * 68)
-            c.name:SetText(t.label .. (t.badge and ("  |cffff8c40" .. t.badge .. "|r") or ""))
-            c.desc:SetText(DESC[key] or "")
-            c:SetScript("OnClick", function() PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB); SelectTab(t.id) end)
-            c:Show()
-        end
-        for i = #keys + 1, #cards do cards[i]:Hide() end
-    end
-end
-
+-- Teile des Fensters (Aufbau: GuildPrideLayout.lua)
 ns.UIParts = { frame = frame, bg = bg, side = side, header = header, crestGlow = crestGlow,
     factionLogo = factionLogo, versionText = versionText, title = title, subtitle = subtitle,
     pageTitle = pageTitle, close = close, head = head, content = content, tabs = tabs,
-    LayoutTabs = LayoutTabs, MarkTabs = MarkTabs, moreBack = moreBack }
+    LayoutTabs = LayoutTabs, MarkTabs = MarkTabs }
 ns.AddTab = AddTab
 ns.MenuEntry = MenuEntry   -- für GuildPrideSettingsUI.lua
 ns.SelectTab = SelectTab

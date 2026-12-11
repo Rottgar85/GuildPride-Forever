@@ -58,7 +58,7 @@ StaticPopupDialogs["GUILDPRIDE_PLAYER_NOTE"] = {
 function ns.EditPlayerNote(name)
     local k = Key(name)
     if not k then return end
-    StaticPopup_Show("GUILDPRIDE_PLAYER_NOTE", Ambiguate(k, "none"), nil, k)
+    ns.Popup("GUILDPRIDE_PLAYER_NOTE", Ambiguate(k, "none"), nil, k)
 end
 
 -- Notiz im Tooltip über Spielern (Welt, Gruppe …)

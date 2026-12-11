@@ -68,7 +68,7 @@ panel:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, -30)
 panel:SetFrameLevel(page:GetFrameLevel() + 20)
 panel:EnableMouse(true)
 panel:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 2 })
-ns.DarkPanel(panel, 0.17, 0.14, 0.11, 0.96)
+ns.DarkPanel(panel, ns.Palette.steel[1], ns.Palette.steel[2], ns.Palette.steel[3], 0.98)
 ns.Paint(panel, "accent")
 panel:Hide()
 
@@ -278,7 +278,7 @@ local function AddClubManagement(root, m)
     end
     if canNote and C_Club.SetClubMemberNote then
         root:CreateButton(L["Notiz bearbeiten"], function()
-            StaticPopup_Show("GUILDPRIDE_CLUB_NOTE", m.name, nil, m)
+            ns.Popup("GUILDPRIDE_CLUB_NOTE", m.name, nil, m)
         end)
         -- Community-Notizen lassen sich direkt setzen
         local list = ns.NoteTemplates and ns.NoteTemplates() or {}
@@ -294,7 +294,7 @@ local function AddClubManagement(root, m)
     end
     if canKick and C_Club.KickMember then
         root:CreateButton(L["|cffff4040Aus der Community entfernen|r"], function()
-            StaticPopup_Show("GUILDPRIDE_CLUB_KICK", m.name, m.club and m.club.name or "", m)
+            ns.Popup("GUILDPRIDE_CLUB_KICK", m.name, m.club and m.club.name or "", m)
         end)
     end
 end
@@ -344,7 +344,7 @@ AddAltMenu = function(root, m)
     end
     if ns.CanSetAlts and ns.CanSetAlts() and not m.isSelf then
         root:CreateButton(L["Twink von … festlegen"], function()
-            StaticPopup_Show("GUILDPRIDE_ALT_OF", Ambiguate(m.full, "guild"), nil, m.full)
+            ns.Popup("GUILDPRIDE_ALT_OF", Ambiguate(m.full, "guild"), nil, m.full)
         end)
         if ns.IsManualAlt(m.full) then
             root:CreateButton(L["Twink-Zuordnung lösen"], function() ns.ClearAltManual(m.full) end)

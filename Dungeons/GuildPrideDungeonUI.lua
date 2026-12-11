@@ -31,6 +31,7 @@ local function List(parent, width, count, height, paint, click)
     local box = CreateFrame("Frame", nil, parent)
     box:SetSize(width, count * height)
     Back(box)
+    ns.Edge(box, "edge", 0.6)
     box.rows, box.items, box.offset = {}, {}, 0
     for i = 1, count do
         local r = CreateFrame("Button", nil, box)
@@ -164,6 +165,7 @@ local function BuildWindow()
     win.title:SetPoint("TOPLEFT", 14, -12)
     win.title:SetPoint("RIGHT", -40, 0)
     if ns.Paint then ns.Paint(win.title, "heading") end
+    ns.Kit.Band(win, 26)
     win.map = MapView(win, function(d) D.ShowMap(d) end)
     win.map:SetPoint("TOPLEFT", 12, -34)
     win.size = Button(win, "", 90, function()

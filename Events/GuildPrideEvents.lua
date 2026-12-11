@@ -371,7 +371,7 @@ local function ShowFresh()
     local head = #list == 1 and L["Neues Gildenevent"] or (L["%d neue Gildenevents"]):format(#list)
     if GuildPrideDB.sound then PlaySound(SOUNDKIT.RAID_WARNING, "Master") end
     if GuildPrideDB.popup then
-        StaticPopup_Show("GUILDPRIDE_NEW_EVENT", head .. "\n\n" .. table.concat(lines, "\n"))
+        ns.Popup("GUILDPRIDE_NEW_EVENT", head .. "\n\n" .. table.concat(lines, "\n"))
     end
 end
 
@@ -401,33 +401,55 @@ page:HookScript("OnShow", function()
         if e.unseen then e.unseen = nil; any = true end
     end
     wipe(fresh)
-    StaticPopup_Hide("GUILDPRIDE_NEW_EVENT")
+    ns.PopupHide("GUILDPRIDE_NEW_EVENT")
     if any then ns.UpdateEventBadge() end
 end)
 end
 local selected
-local ROWS = 6
-local rows = {}
+local ROWS, ROW_H, LIST_W = 6, 70, 256   -- links Karten, rechts das gewählte Event
+local rows, offset = {}, 0
+local dScroll
 
 for i = 1, ROWS do
     local b = CreateFrame("Button", nil, page)
-    b:SetSize(650, 24)
-    b:SetPoint("TOPLEFT", 0, -(i - 1) * 25)
+    b:SetSize(LIST_W, ROW_H - 6)
+    b:SetPoint("TOPLEFT", 0, -(i - 1) * ROW_H)
     b.bg = b:CreateTexture(nil, "BACKGROUND")
     b.bg:SetAllPoints()
-    b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-    b.when = b:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
-    b.when:SetPoint("LEFT", 6, 0)
-    b.title = b:CreateFontString(nil, "OVERLAY", "GPFont_Normal")
-    b.title:SetPoint("LEFT", 110, 0)
-    b.info = b:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
-    b.info:SetPoint("RIGHT", -6, 0)
-    -- Spalte Dungeon/Raid mit Gruppengröße
-    b.kind = b:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
-    b.kind:SetPoint("RIGHT", -100, 0); b.kind:SetWidth(110); b.kind:SetJustifyH("LEFT")
-    b:SetScript("OnClick", function(self) selected = self.event and self.event.id; page:Refresh() end)
+    ns.Paint(b.bg, "card")
+    b.edge = ns.Edge(b, "edge", 0.6)
+    local hl = b:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(); ns.Paint(hl, "glow", 0.08)
+    -- Datum als Kalenderblatt
+    local box = CreateFrame("Frame", nil, b)
+    box:SetSize(40, 46); box:SetPoint("LEFT", 9, 0)
+    local boxBg = box:CreateTexture(nil, "BACKGROUND"); boxBg:SetAllPoints(); ns.Paint(boxBg, "field")
+    ns.Edge(box, "edgeDim")
+    b.day = box:CreateFontString(nil, "OVERLAY", "GPFont_Large")
+    b.day:SetPoint("TOP", 0, -6)
+    b.wday = box:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
+    b.wday:SetPoint("BOTTOM", 0, 6)
+    local function Line(font, y)
+        local fs = b:CreateFontString(nil, "OVERLAY", font)
+        fs:SetPoint("TOPLEFT", 58, y); fs:SetWidth(LIST_W - 66)
+        fs:SetJustifyH("LEFT"); fs:SetWordWrap(false)
+        return fs
+    end
+    b.title = Line("GPFont_Normal", -9)
+    b.kind = Line("GPFont_TextSmall", -26)   -- Dungeon/Raid mit Gruppengröße
+    b.info = Line("GPFont_MutedSmall", -45)
+    b.pill = ns.Kit.Pill(b)
+    b.pill:SetPoint("BOTTOMRIGHT", -7, 6)
+    b:SetScript("OnClick", function(self)
+        selected = self.event and self.event.id
+        dScroll:SetVerticalScroll(0)
+        page:Refresh()
+    end)
     rows[i] = b
 end
+local moreText = page:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
+moreText:SetPoint("TOPLEFT", 2, -ROWS * ROW_H)
+page:EnableMouseWheel(true)
+page:SetScript("OnMouseWheel", function(_, delta) offset = offset - delta; page:Refresh() end)
 
 local empty = page:CreateFontString(nil, "OVERLAY", "GPFont_Muted")
 empty:SetPoint("TOP", 0, -60)
@@ -435,21 +457,72 @@ empty:SetText(L["Keine anstehenden Events."])
 
 -- Detailbereich
 local detail = CreateFrame("Frame", nil, page, "BackdropTemplate")
-detail:SetPoint("TOPLEFT", 0, -ROWS * 25 - 8)
+detail:SetPoint("TOPLEFT", LIST_W + 12, 0)
 detail:SetPoint("BOTTOMRIGHT", 0, 34)
 detail:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8" })
-ns.DarkPanel(detail, 0.20, 0.16, 0.13, 0.40)
+ns.DarkPanel(detail, ns.Palette.steel[1], ns.Palette.steel[2], ns.Palette.steel[3], 0.85)
+ns.Edge(detail, "edge", 0.6)
 
+local DETAIL_W, COL_W = 370, 118
 local dTitle = detail:CreateFontString(nil, "OVERLAY", "GPFont_Large")
-dTitle:SetPoint("TOPLEFT", 8, -8)
+dTitle:SetPoint("TOPLEFT", 14, -12)
+dTitle:SetWidth(392); dTitle:SetJustifyH("LEFT"); dTitle:SetWordWrap(false)
 local dWhen = detail:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
 dWhen:SetPoint("TOPLEFT", dTitle, "BOTTOMLEFT", 0, -4)
-local dDesc = detail:CreateFontString(nil, "OVERLAY", "GPFont_Text")
-dDesc:SetPoint("TOPLEFT", dWhen, "BOTTOMLEFT", 0, -6)
-dDesc:SetWidth(620); dDesc:SetJustifyH("LEFT")
-local dPeople = detail:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
-dPeople:SetPoint("TOPLEFT", dDesc, "BOTTOMLEFT", 0, -8)
-dPeople:SetWidth(620); dPeople:SetJustifyH("LEFT"); dPeople:SetSpacing(3)
+dWhen:SetWidth(392); dWhen:SetJustifyH("LEFT")
+dScroll = ns.NewScroll(detail)
+dScroll:SetPoint("TOPLEFT", dWhen, "BOTTOMLEFT", 0, -10)
+dScroll:SetPoint("BOTTOMRIGHT", detail, "BOTTOMRIGHT", -28, 96)
+local dChild = CreateFrame("Frame", nil, dScroll)
+dChild:SetSize(DETAIL_W + 6, 10)
+dScroll:SetScrollChild(dChild)
+local dDesc = dChild:CreateFontString(nil, "OVERLAY", "GPFont_Text")
+dDesc:SetWidth(DETAIL_W); dDesc:SetJustifyH("LEFT")
+local dCount = dChild:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+dCount:SetWidth(DETAIL_W); dCount:SetJustifyH("LEFT"); dCount:SetSpacing(3)
+local dBar = ns.Kit.Bar(dChild, DETAIL_W)
+local dPeople = dChild:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+dPeople:SetWidth(DETAIL_W); dPeople:SetJustifyH("LEFT"); dPeople:SetSpacing(3)
+-- Je Rolle eine Karte mit den Zusagen
+local dCols = {}
+for _, key in ipairs({ "TANK", "HEALER", "DAMAGER" }) do
+    local c = ns.Kit.Card(dChild)
+    c:SetWidth(COL_W)
+    local top = c:CreateTexture(nil, "ARTWORK")
+    top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT"); top:SetHeight(2)
+    if key == "TANK" then top:SetColorTexture(0.36, 0.53, 0.75, 1) else ns.Paint(top, key == "HEALER" and "good" or "bad") end
+    c.names = c:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+    c.names:SetPoint("TOPLEFT", 10, -32); c.names:SetWidth(COL_W - 16)
+    c.names:SetJustifyH("LEFT"); c.names:SetSpacing(3)
+    c.key = key
+    dCols[#dCols + 1] = c
+end
+
+-- Inhalt untereinander stellen. people = Anmeldungen zeigen (sonst nur Text), size = Plätze oder nil
+local function Arrange(people, size)
+    local y = 0
+    local function Put(w, h, gap)
+        w:ClearAllPoints(); w:SetPoint("TOPLEFT", 0, -y)
+        y = y + h + gap
+    end
+    local function TextH(fs) return tonumber(fs:GetStringHeight()) or 14 end
+    if (dDesc:GetText() or "") ~= "" then Put(dDesc, TextH(dDesc), 12) end
+    dCount:SetShown(people); dBar:SetShown(people and size ~= nil)
+    for _, c in ipairs(dCols) do c:SetShown(people) end
+    if people then
+        Put(dCount, TextH(dCount), 6)
+        if size then Put(dBar, 8, 12) end
+        local h = 0
+        for _, c in ipairs(dCols) do h = math.max(h, 32 + TextH(c.names) + 10) end
+        for i, c in ipairs(dCols) do
+            c:SetHeight(h)
+            c:ClearAllPoints(); c:SetPoint("TOPLEFT", (i - 1) * (COL_W + 8), -y)
+        end
+        y = y + h + 12
+    end
+    Put(dPeople, TextH(dPeople), 4)
+    dChild:SetHeight(y)
+end
 
 local function Btn(text, w, anchor, x, onClick)
     local b = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
@@ -464,18 +537,19 @@ local bYes   = Btn(L["Zusagen"], 90, nil, 0, function() if Sel() then SignUp(Sel
 local bMaybe = Btn(L["Vielleicht"], 90, bYes, 4, function() if Sel() then SignUp(Sel(), "maybe") end end)
 local bNo    = Btn(L["Absagen"], 90, bMaybe, 4, function() if Sel() then SignUp(Sel(), "no") end end)
 local bDel   = Btn(L["Löschen"], 80, bNo, 20, function()
-    if Sel() then StaticPopup_Show("GUILDPRIDE_DELETE_EVENT", Sel().title, nil, Sel()) end
+    if Sel() then ns.Popup("GUILDPRIDE_DELETE_EVENT", Sel().title, nil, Sel()) end
 end)
 local bNew   = Btn(L["Neues Event"], 110, bDel, 8, function() ns.ShowCreateDialog() end)
-local bAttend = Btn(L["Anwesenheit"], 110, bNew, 8, function() end)   -- Klick siehe unten
+bNew:ClearAllPoints(); bNew:SetPoint("TOPRIGHT", page, "TOPRIGHT", 0, 38)   -- neben dem Seitentitel
+local bAttend = Btn(L["Anwesenheit"], 110, bDel, 8, function() end)   -- Klick siehe unten
 
--- Rollenwahl (oben rechts im Detailbereich)
+-- Rollenwahl (unten im Detailbereich, über den Offiziersknöpfen)
 local roleBtns = {}
 local roleLabel = detail:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
 for i, key in ipairs({ "TANK", "HEALER", "DAMAGER" }) do
     local b = CreateFrame("Button", nil, detail, "UIPanelButtonTemplate")
     b:SetSize(58, 20)
-    b:SetPoint("TOPRIGHT", detail, "TOPRIGHT", -8 - (3 - i) * 62, -8)
+    b:SetPoint("LEFT", roleLabel, "RIGHT", 8 + (i - 1) * 62, 0)
     b:SetText(ROLES[key].label)
     b:SetScript("OnClick", function()
         GuildPrideDB.role = key
@@ -485,19 +559,18 @@ for i, key in ipairs({ "TANK", "HEALER", "DAMAGER" }) do
     end)
     roleBtns[key] = b
 end
-roleLabel:SetPoint("RIGHT", roleBtns.TANK, "LEFT", -6, 0)
+roleLabel:SetPoint("BOTTOMLEFT", 14, 69)
 roleLabel:SetText(L["Meine Rolle:"])
 
 -- Offiziers-Notiz bearbeiten
 local bNote = CreateFrame("Button", nil, detail, "UIPanelButtonTemplate")
 bNote:SetSize(140, 22)
-bNote:SetPoint("BOTTOMRIGHT", -8, 8)
 bNote:SetText(L["Notiz bearbeiten"])
 bNote:SetScript("OnClick", function()
-    if Sel() then StaticPopup_Show("GUILDPRIDE_EVENT_NOTE", nil, nil, Sel()) end
+    if Sel() then ns.Popup("GUILDPRIDE_EVENT_NOTE", nil, nil, Sel()) end
 end)
 
--- Event bearbeiten (oben rechts neben „Aufstellung …“)
+-- Event bearbeiten (neben „Aufstellung …“)
 local bEdit = CreateFrame("Button", nil, detail, "UIPanelButtonTemplate")
 bEdit:SetSize(100, 22)
 bEdit:SetText(L["Bearbeiten"])
@@ -533,18 +606,18 @@ end
 
 local bInvite = CreateFrame("Button", nil, detail, "UIPanelButtonTemplate")
 bInvite:SetSize(170, 22)
-bInvite:SetPoint("RIGHT", bNote, "LEFT", -6, 0)
+bInvite:SetPoint("BOTTOMLEFT", 14, 10)
 bInvite:SetText(L["Alle Zugesagten einladen"])
 bInvite:SetScript("OnClick", function() if Sel() then InviteAttendees(Sel()) end end)
 
 -- Raid-Aufstellung (GuildPrideRoster.lua): Offiziere teilen ein, alle sehen sie
 local bRoster = CreateFrame("Button", nil, detail, "UIPanelButtonTemplate")
 bRoster:SetSize(130, 22)
--- oben rechts unter "Meine Rolle" (unten ist die Knopfreihe schon voll)
-bRoster:SetPoint("TOPRIGHT", detail, "TOPRIGHT", -8, -34)
+bRoster:SetPoint("BOTTOMLEFT", 14, 37)
 bRoster:SetText(L["Aufstellung …"])
 bRoster:SetScript("OnClick", function() if Sel() and ns.ShowRoster then ns.ShowRoster(Sel()) end end)
-bEdit:SetPoint("RIGHT", bRoster, "LEFT", -6, 0)
+bEdit:SetPoint("LEFT", bRoster, "RIGHT", 6, 0)
+bNote:SetPoint("LEFT", bEdit, "RIGHT", 6, 0)
 
 ---------------------------------------------------------------------
 -- Anwesenheit: wer zugesagt hat und wer wirklich in der Gruppe war.
@@ -622,7 +695,7 @@ end
 local attendView = false
 local bRecord = CreateFrame("Button", nil, detail, "UIPanelButtonTemplate")
 bRecord:SetSize(160, 22)
-bRecord:SetPoint("RIGHT", bInvite, "LEFT", -6, 0)
+bRecord:SetPoint("LEFT", bInvite, "RIGHT", 6, 0)
 bRecord:SetText(L["Anwesenheit erfassen"])
 bRecord:SetScript("OnClick", function() if Sel() then RecordAttendance(Sel()) end end)
 
@@ -685,19 +758,25 @@ bAttend:SetScript("OnClick", function() attendView = not attendView; page:Refres
 function page:Refresh()
     local list = UpcomingEvents()
     empty:SetShown(#list == 0)
+    offset = math.max(0, math.min(offset, #list - ROWS))
+    moreText:SetText(#list > ROWS and (L["Mausrad: %d weitere"]):format(#list - ROWS) or "")
+    if not selected and list[1] then selected = list[1].id end   -- gleich etwas zeigen
     for i, b in ipairs(rows) do
-        local e = list[i]
+        local e = list[i + offset]
         b.event = e
         b:SetShown(e ~= nil)
         if e then
             local c = CountSignups(e)
+            local x = InstOf(e)
             local mine = e.signups[Me()]
-            b.when:SetText(ns.FormatDate(e.t, "short"))
-            b.title:SetText(e.title .. (e.rep and ("  |cff999999(" .. L["jede Woche"] .. ")|r") or ""))
-            b.kind:SetText(KindCell(e))
-            b.info:SetText(("%s%d|r / %s%d|r%s"):format(STATUS.yes.color, c.yes, STATUS.maybe.color, c.maybe,
-                mine and ("  " .. STATUS[mine.s].color .. "●|r") or ""))
-            b.bg:SetColorTexture(1, 0.82, 0, e.id == selected and 0.18 or (i % 2 == 0 and 0.04 or 0))
+            local state = mine and ns.Overview.STATE[mine.s]
+            b.day:SetText(date("%d", e.t))
+            b.wday:SetText(ns.FormatDate(e.t, "short"):match("^%S+") or "")
+            b.title:SetText(e.title)
+            b.kind:SetText(KindCell(e) .. (e.rep and ("  |cff92969d" .. L["jede Woche"] .. "|r") or ""))
+            b.info:SetText(date("%H:%M", e.t) .. "  ·  " .. (x and ("%d / %d"):format(c.yes, x.size) or tostring(c.yes)))
+            b.pill:Set(state and state[1] or L["noch offen"], state and state[2] or "gold")
+            for _, t in ipairs(b.edge) do ns.Paint(t, e.id == selected and "gold" or "edge", e.id == selected and 1 or 0.6) end
         end
     end
 
@@ -721,7 +800,8 @@ function page:Refresh()
         dWhen:SetText(L["Nur auf diesem Rechner gespeichert."])
         dDesc:SetText("")
         dPeople:SetText(AttendanceText())
-        bNote:Hide(); bInvite:Hide(); bEdit:Hide()
+        bNote:Hide(); bInvite:Hide(); bEdit:Hide(); bRoster:Hide()
+        Arrange(false)
         return
     end
     if not e then return end
@@ -750,32 +830,43 @@ function page:Refresh()
     end
 
     local groups = { yes = {}, maybe = {}, no = {} }
+    local byRole, noRole = { TANK = {}, HEALER = {}, DAMAGER = {} }, {}   -- Zusagen
     local roleCount = { TANK = 0, HEALER = 0, DAMAGER = 0 }
     for name, s in pairs(e.signups) do
         local label = Ambiguate(name, "guild")
+        if s.s == "yes" then table.insert(byRole[s.r or ""] or noRole, label) end
         if s.r and ROLES[s.r] and s.s ~= "no" then
             label = ("%s %s(%s)|r"):format(label, ROLES[s.r].color, ROLES[s.r].short)
             if s.s == "yes" then roleCount[s.r] = roleCount[s.r] + 1 end
         end
         table.insert(groups[s.s], label)
     end
-    local lines = {
-        (L["Zusagen nach Rolle: %sTanks %d|r · %sHeiler %d|r · %sDD %d|r"]):format(
-            ROLES.TANK.color, roleCount.TANK, ROLES.HEALER.color, roleCount.HEALER,
-            ROLES.DAMAGER.color, roleCount.DAMAGER),
-    }
-    if #groups.yes > 0 or inst then lines[#lines + 1] = Lineup(roleCount, #groups.yes, inst and inst.size) end
-    for _, key in ipairs({ "yes", "maybe", "no" }) do
+    local count = inst and (L["%d von %d zugesagt"]):format(#groups.yes, inst.size) or (L["%d zugesagt"]):format(#groups.yes)
+    if #groups.yes > 0 or inst then count = count .. "\n" .. Lineup(roleCount, #groups.yes, inst and inst.size) end
+    dCount:SetText(count)
+    if inst then dBar:Set(#groups.yes, inst.size) end
+    for _, c in ipairs(dCols) do
+        table.sort(byRole[c.key])
+        c.title:SetText(ROLES[c.key].label .. "  " .. #byRole[c.key])
+        c.names:SetText(#byRole[c.key] > 0 and table.concat(byRole[c.key], "\n") or "|cff92969d–|r")
+    end
+    local lines = {}
+    if #noRole > 0 then
+        table.sort(noRole)
+        lines[1] = (L["Zugesagt ohne Rolle: %s"]):format(table.concat(noRole, ", "))
+    end
+    for _, key in ipairs({ "maybe", "no" }) do
         table.sort(groups[key])
         lines[#lines + 1] = ("%s%s (%d):|r %s"):format(STATUS[key].color, STATUS[key].label, #groups[key],
             #groups[key] > 0 and table.concat(groups[key], ", ") or "–")
     end
     dPeople:SetText(table.concat(lines, "\n"))
+    Arrange(true, inst and inst.size or nil)
 end
 
 -- für GuildPrideEventDialog.lua
 ns.EventsX = { CanManage = CanManage, Clean = Clean, CreateEvent = CreateEvent, EditEvent = EditEvent,
-    InstOf = InstOf, Me = Me, ParseDate = ParseDate }
+    InstOf = InstOf, Me = Me, ParseDate = ParseDate, page = page }
 
 ---------------------------------------------------------------------
 -- Sync beim Login + Erinnerung 15 Min. vorher

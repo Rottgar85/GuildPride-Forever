@@ -85,7 +85,7 @@ local function Build()
     win:SetMovable(true); win:EnableMouse(true)
     win:RegisterForDrag("LeftButton")
     win:SetScript("OnDragStart", win.StartMoving)
-    win:SetScript("OnDragStop", win.StopMovingOrSizing)
+    ns.Kit.KeepPosition(win, "GuildPrideBackupFrame")
     tinsert(UISpecialFrames, "GuildPrideBackupFrame")   -- ESC schließt
 
     local title = win:CreateFontString(nil, "OVERLAY", "GPFont_Large")
@@ -119,7 +119,7 @@ local function Build()
         row.btn:SetText(L["Wiederherstellen"])
         row.btn:SetScript("OnClick", function()
             local snap = DB().snaps[i]
-            if snap then StaticPopup_Show("GUILDPRIDE_RESTORE", DateText(snap.t), nil, i) end
+            if snap then ns.Popup("GUILDPRIDE_RESTORE", DateText(snap.t), nil, i) end
         end)
         win.rows[i] = row
     end

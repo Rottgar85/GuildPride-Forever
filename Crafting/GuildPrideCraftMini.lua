@@ -219,7 +219,7 @@ local function Build()
     close:SetScale(0.8)
     if ns.SkinClose then ns.SkinClose(close) end
     close:SetScript("OnClick", function() Mini.Toggle(false) end)
-    local title = win:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local title = win:CreateFontString(nil, "OVERLAY", "GPFont_TextBold")
     title:SetPoint("TOPLEFT", 10, -8)
     title:SetText(L["Handwerk"])
     win.rows = {}
@@ -227,7 +227,7 @@ local function Build()
         local r = CreateFrame("Button", nil, win)
         r:SetSize(280, 15)
         r:SetPoint("TOPLEFT", 10, -24 - (i - 1) * 15)
-        r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        r.text = r:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
         r.text:SetAllPoints(); r.text:SetJustifyH("LEFT"); r.text:SetWordWrap(false)
         r:SetScript("OnClick", function(self)
             local d = self.data

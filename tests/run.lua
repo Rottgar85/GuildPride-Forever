@@ -26,6 +26,11 @@ W.Load("GuildPrideCrafts.lua")
 W.Load("GuildPrideGoals.lua")
 W.Load("GuildPrideBoard.lua")
 W.Load("GuildPrideWishlist.lua")
+W.Load("GuildPrideTheme.lua")
+W.Load("GuildPrideKit.lua")
+-- Rückfragen: hier ohne eigenes Fenster (das prüft windows.lua)
+W.ns.Popup = function(...) return StaticPopup_Show(...) end
+W.ns.PopupHide = function(...) return StaticPopup_Hide(...) end
 W.Load("GuildPrideInk.lua")
 W.Start()
 local ns = W.ns
@@ -559,32 +564,14 @@ test("Wunschliste: Tooltip und Drop-Hinweis", function()
     ns.GuildTable("wish")["Anna"], ns.GuildTable("wish")["Bert"] = nil, nil
 end)
 
-test("Tinte: helle Farben werden dunkel, dunkle bleiben", function()
-    local Ink = ns.Ink
-    Ink.on = true
-    local r, g, b = Ink.Color(0.92, 0.90, 0.88)
-    eq(r < 0.3 and g < 0.3 and b < 0.3, true, "heller Text -> dunkle Tinte")
-    eq((Ink.Color(0.1, 0.2, 0.1)), 0.1, "dunkel bleibt")
-    local t = Ink.Text("|cffffd100Gold|r und |cff40ff40grün|r")
-    eq(t:find("ffd100", 1, true), nil, "Gold umgerechnet")
-    eq(t:find("|r und ", 1, true) ~= nil, true, "Text bleibt")
-    Ink.on = false
-    eq(Ink.Text("|cffffd100Gold|r"), "|cffffd100Gold|r", "aus = unverändert")
-end)
-test("Tinte: dunkle Flächen werden im Buch hell", function()
-    local Ink = ns.Ink
+test("Dunkle Flächen: Stahl hinter Listen, fast schwarz hinter Eingabefeldern", function()
     local got
-    local panel = { SetBackdropColor = function(_, r, g, b, a) got = { r, g, b, a } end }
-    Ink.Set(false)
-    ns.DarkPanel(panel, 0.07, 0.05, 0.04, 0.97)
-    eq(got[1], 0.07, "aus: Originalfarbe")
-    Ink.Set(true)
-    eq(got[1] > 0.8 and got[2] > 0.8, true, "an: helles Papier")
-    local box = { SetBackdropColor = function(_, r) got = { r } end }
-    ns.DarkPanel(box, 0, 0, 0, 0.35)
-    eq(got[1] > 0.3 and got[1] < 0.6, true, "halbdurchsichtig: Braunton")
-    Ink.Set(false)
-    eq(got[1], 0, "wieder dunkel")
+    local tex = { SetColorTexture = function(_, ...) got = { ... } end }
+    ns.DarkBg(tex, 0.3); eq(got[1], ns.Palette.steel[1]); eq(got[4], 0.6)
+    ns.DarkBg(tex, 0.9, "field"); eq(got[1], ns.Palette.field[1]); eq(got[4], 1)
+    ns.DarkPanel({ SetBackdropColor = function(_, ...) got = { ... } end }, 0.1, 0.2, 0.3)
+    eq(got[2], 0.2); eq(got[4], 1)
+    ns.DarkPanel({}, 0, 0, 0)   -- ohne Backdrop: kein Fehler
 end)
 ---------------------------------------------------------------------
 -- Kanal-Nachricht so, wie WoW sie meldet: 7. Wert Kanalnummer, 8. Kanalname
@@ -1448,6 +1435,11 @@ require("selftest")(test, eq, W, ns)
 require("craftserver")(test, eq, W, ns)
 require("profiles")(test, eq, W, ns)
 require("dashboard")(test, eq, W, ns)
+require("theme")(test, eq, W, ns)
+require("nav")(test, eq, W, ns)
+require("overview")(test, eq, W, ns)
+require("alliance")(test, eq, W, ns)
+require("alliancenet")(test, eq, W, ns)
 test("Abgefangene Fehler: auch in den späteren Tests hat eigener Code nicht still versagt", function()
     eq(#W.swallowed, 0, (W.swallowed[1] or ""):sub(1, 700))
 end)

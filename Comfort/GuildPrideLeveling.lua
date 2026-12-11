@@ -218,7 +218,8 @@ local function BuildBar()
     end)
     if bar.SetBackdrop then
         bar:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1 })
-        bar:SetBackdropColor(0, 0, 0, 0.55); bar:SetBackdropBorderColor(0.8, 0.65, 0.2, 0.9)
+        local P = ns.Palette
+        bar:SetBackdropColor(P.obsidian[1], P.obsidian[2], P.obsidian[3], 0.8); bar:SetBackdropBorderColor(P.gold[1], P.gold[2], P.gold[3], 0.9)
     end
     -- Ruhebonus (hell) liegt hinter den EP (kräftig)
     bar.rest = CreateFrame("StatusBar", nil, bar)
@@ -230,7 +231,7 @@ local function BuildBar()
     bar.xp:SetStatusBarTexture(BAR_TEX); bar.xp:SetStatusBarColor(0.58, 0.2, 0.95, 1)
     bar.xp:SetMinMaxValues(0, 1)
     bar.xp:SetFrameLevel((tonumber(bar.rest:GetFrameLevel()) or 1) + 1)
-    bar.text = bar.xp:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    bar.text = bar.xp:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
     bar.text:SetPoint("CENTER", bar, "CENTER", 0, 0)
     bar:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")

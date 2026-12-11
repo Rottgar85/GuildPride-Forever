@@ -118,7 +118,7 @@ function Links.Show(kind)
         return false
     end
     shownUrl = url
-    StaticPopup_Show("GUILDPRIDE_GUILD_LINK", kind == "discord" and L["Discord der Gilde\n\nStrg+C kopiert den Link."]
+    ns.Popup("GUILDPRIDE_GUILD_LINK", kind == "discord" and L["Discord der Gilde\n\nStrg+C kopiert den Link."]
         or L["Community der Gilde\n\nStrg+C kopiert den Link, dann im Spiel unter „Gilde & Communitys“ einfügen."])
     return true
 end

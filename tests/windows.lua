@@ -342,40 +342,144 @@ guard("Einstellungen: nach der Suche ist nichts mehr ausgegraut, auch zugeklappt
     GuildPrideDB.zzTabelle = true; assert(ns.OptGet(opt) == true)
     GuildPrideDB.zzTabelle = nil
 end)
-guard("Aufgeräumt: wenige Einstellungs-Abschnitte, Seitenleiste ohne Unterseiten, Seltenes unter „Mehr“", function()
+guard("Aufgeräumt: wenige Einstellungs-Abschnitte", function()
     local L = ns.L
     local heads = {}
     for _, o in ipairs(ns.SettingOptions) do
         if o.header then heads[#heads + 1] = o.header end
         assert(o.key ~= "compactMenu", "Schalter „Kompaktes Menü“ gibt es nicht mehr")
     end
-    assert(table.concat(heads, ",") == table.concat({ L["Allgemein"], L["Hinweise"], L["Gilde"], L["Komfort"], L["Handwerk"], L["Auktionshaus"] }, ","),
+    assert(table.concat(heads, ",") == table.concat({ L["Allgemein"], L["Darstellung"], L["Hinweise"], L["Gilde"], L["Kommunikation"], L["Datenschutz"], L["Komfort"], L["Handwerk"], L["Auktionshaus"] }, ","),
         "Abschnitte: " .. table.concat(heads, ","))
-    -- Seitenleiste: jeder Eintrag ist genau eine Seite, die seltenen stehen unter „Mehr“
-    local side = {}
-    for _, t in ipairs(ns.MenuTabs()) do side[t.key] = true end
-    for _, k in ipairs({ "10", "20", "30", "40", "70", "75" }) do assert(side[k], "in der Seitenleiste: " .. k) end
-    for _, k in ipairs({ "45", "50", "57", "58", "60", "65", "85" }) do assert(not side[k], "nicht in der Seitenleiste: " .. k) end
-    local more = ns.MoreKeys()
-    assert(table.concat(more, ",") == "45,50,57,58,60,65", "Kacheln unter Mehr: " .. table.concat(more, ","))
-    -- Kachel öffnet die Seite, zurück geht es zu „Mehr“
-    local byKey = {}
+end)
+guard("Navigation: alle Einträge da, Gruppen klappen, Menü-Einstellungen gelten, Aufrufe öffnen ihr Fenster", function()
+    local Nav, byKey = ns.Nav, {}
     for id, t in pairs(ns.UIParts.tabs) do byKey[t.key] = id end
-    ns.OpenTab({ tabId = byKey["45"] })
-    assert(ns.CurrentTabKey() == "45", "Wünsche offen")
-    assert(ns.UIParts.moreBack:IsShown(), "Zurück-Knopf sichtbar")
-    ns.UIParts.moreBack.scripts.OnClick(ns.UIParts.moreBack)
-    assert(ns.CurrentTabKey() == "75", "zurück auf Mehr")
-    assert(not ns.UIParts.moreBack:IsShown(), "auf Mehr selbst kein Zurück-Knopf")
-    ns.OpenTab({ tabId = byKey["30"] })
-    assert(not ns.UIParts.moreBack:IsShown(), "Events ohne Zurück-Knopf")
-    -- alle Kacheln ausgeblendet: „Mehr“ verschwindet
-    local old = GuildPrideDB.menu
-    GuildPrideDB.menu = {}
-    for _, k in ipairs(more) do GuildPrideDB.menu[k] = { hide = true } end
-    assert(ns.TabHidden(ns.UIParts.tabs[byKey["75"]]), "leeres Mehr ist weg")
-    GuildPrideDB.menu = old
+    local oldMenu, oldNav, oldList, oldMotd = GuildPrideDB.menu, GuildPrideDB.uiNav, GuildPrideDB.listView, W.canMotd
+    GuildPrideDB.menu, GuildPrideDB.uiNav = nil, nil
+    W.canMotd = true
+    if not ns.GuildFrame:IsShown() then ns.ToggleUI() end
     ns.MenuChanged()
+    local seen = {}
+    for _, t in ipairs(ns.MenuTabs()) do seen[t.key] = true end
+    for _, k in ipairs({ "10", "20", "30", "40", "45", "50", "54", "55", "56", "57", "58", "60", "65", "70", "80", "85" }) do assert(seen[k], "Seite fehlt: " .. k) end
+    for _, e in ipairs(Nav.EXTRA) do assert(seen[e.key], "Aufruf fehlt: " .. e.key) end
+    assert(byKey["75"] == nil, "„Mehr“ gibt es nicht mehr")
+    -- ohne Offiziersrecht weder Verwaltung noch Bewerbungen
+    W.canMotd = false
+    ns.MenuChanged()
+    for _, k in ipairs({ "80", "apps" }) do
+        assert(ns.TabHidden(Nav.ByKey(k)) and not Nav.ByKey(k):IsShown(), "nur für Offiziere: " .. k)
+    end
+    W.canMotd = true
+    -- zugeklappte Gruppe: Eintrag weg; Seite von anderswo geöffnet: Gruppe geht auf
+    assert(not Nav.ByKey("50"):IsShown(), "Werkzeuge anfangs zu")
+    ns.OpenTab({ tabId = byKey["10"] }); ns.OpenTab({ tabId = byKey["50"] })
+    assert(ns.CurrentTabKey() == "50" and Nav.ByKey("50"):IsShown(), "Umfragen offen und zu sehen")
+    Nav.SetOpen("werk", false); ns.MenuChanged()
+    assert(not Nav.ByKey("50"):IsShown(), "bleibt zu, solange die Seite dieselbe ist")
+    -- Mitglieder und Chat sind dieselbe Seite mit zwei Einträgen
+    Nav.ByKey("members").scripts.OnClick(Nav.ByKey("members"))
+    assert(ns.CurrentTabKey() == "20" and GuildPrideDB.listView == true and Nav.ByKey("members").mark:IsShown(), "Mitglieder")
+    Nav.ByKey("20").scripts.OnClick(Nav.ByKey("20"))
+    assert(GuildPrideDB.listView == false and Nav.ByKey("20").mark:IsShown() and not Nav.ByKey("members").mark:IsShown(), "Chat")
+    -- alte Einstellungen: ausgeblendet, umbenannt, Startreiter
+    GuildPrideDB.menu = { ["60"] = { hide = true }, ["70"] = { name = "Regeln", order = 5 }, ["75"] = { hide = true, order = 80 } }
+    ns.MenuChanged()
+    assert(not Nav.ByKey("60"):IsShown(), "ausgeblendet"); assert(Nav.ByKey("70").label == "Regeln", "umbenannt")
+    local oldStart = GuildPrideDB.startTab
+    GuildPrideDB.startTab = "30"; assert(ns.StartTabId() == byKey["30"], "Startreiter")
+    GuildPrideDB.startTab = "75"; assert(ns.StartTabId() == byKey["10"], "alter Startreiter „Mehr“")
+    GuildPrideDB.startTab = oldStart
+    -- Hinweis an der zugeklappten Gruppe
+    ns.SetNavBadge("dkp", "(3)"); ns.SetNavBadge("dkp", nil)
+    -- jeder Aufruf läuft ohne Fehler (zweimal: auf und zu)
+    for _, e in ipairs(Nav.EXTRA) do
+        local it = Nav.ByKey(e.key)
+        it.scripts.OnClick(it); it.scripts.OnClick(it)
+    end
+    GuildPrideDB.menu, GuildPrideDB.uiNav, GuildPrideDB.listView, W.canMotd = oldMenu, oldNav, oldList, oldMotd
+    if not ns.GuildFrame:IsShown() then ns.ToggleUI() end
+    ns.MenuChanged()
+end)
+guard("Rückfragen: eigenes Fenster mit Ja, Nein, Escape und Eingabe", function()
+    local oldShow, oldCombat, blizzard = StaticPopup_Show, InCombatLockdown, nil
+    StaticPopup_Show = function(name) blizzard = name end
+    StaticPopup_Hide = function() end
+    local bound
+    SetOverrideBindingClick = function(_, _, key, name) bound = key .. ">" .. name end
+    ClearOverrideBindings = function() bound = nil end
+    local said
+    StaticPopupDialogs.GP_TEST = { text = "%s?", button1 = "Ja", button2 = "Nein", OnAccept = function(_, d) said = "ja" .. d end,
+        OnCancel = function(_, d, why) said = why .. d end }
+    local function Click(b) b.scripts.OnClick(b) end
+    local d = ns.Popup("GP_TEST", "Frage", nil, 7)
+    assert(d:IsShown() and d.text:GetText() == "Frage?" and bound == "ESCAPE>GuildPrideDialogEsc", "offen, Escape gehört ihr")
+    assert(not d.editBox:IsShown(), "ohne Eingabefeld")
+    Click(d.yes); assert(said == "ja7" and not d:IsShown() and bound == nil, "Ja schließt und gibt Escape frei")
+    ns.Popup("GP_TEST", "x", nil, 1); Click(d.no); assert(said == "clicked1" and not d:IsShown(), "Nein")
+    ns.Popup("GP_TEST", "x", nil, 2); Click(d.esc); assert(said == "escape2" and not d:IsShown(), "Escape")
+    said = nil
+    ns.Popup("GP_TEST", "x", nil, 3); ns.PopupHide("GP_TEST"); assert(said == nil and not d:IsShown(), "still geschlossen")
+    -- Eingabe: Enter bestätigt; Rückgabe true lässt offen
+    StaticPopupDialogs.GP_EDIT = { text = "Name", button1 = "OK", hasEditBox = true, OnShow = function(s) s.editBox:SetText("alt") end,
+        OnAccept = function(s) said = s.editBox:GetText(); return said == "" end }
+    ns.Popup("GP_EDIT")
+    assert(d.editBox:IsShown() and d.editBox:GetText() == "alt" and not d.no:IsShown(), "Eingabefeld gefüllt, nur ein Knopf")
+    d.editBox:SetText(""); Click(d.yes); assert(d:IsShown(), "bleibt offen")
+    -- eine andere Rückfrage daneben und alles im Kampf: Blizzards Fenster
+    ns.Popup("GP_TEST", "x"); assert(blizzard == "GP_TEST", "zweite geht an Blizzard")
+    d.editBox:SetText("neu"); d.editBox.scripts.OnEnterPressed(d.editBox); assert(said == "neu" and not d:IsShown(), "Enter")
+    blizzard = nil
+    InCombatLockdown = function() return true end
+    ns.Popup("GP_TEST", "x"); assert(blizzard == "GP_TEST" and not d:IsShown(), "im Kampf Blizzard")
+    StaticPopup_Show, InCombatLockdown = oldShow, oldCombat
+    StaticPopupDialogs.GP_TEST, StaticPopupDialogs.GP_EDIT = nil, nil
+end)
+guard("Fensterpositionen und kompakte Ansicht", function()
+    GuildPrideDB.uiWindows = { X = { p = "LEFT", r = "LEFT", x = 1, y = 1 } }
+    local old = InCombatLockdown
+    InCombatLockdown = function() return true end
+    assert(ns.Kit.ResetPositions() == false and GuildPrideDB.uiWindows, "im Kampf nicht")
+    InCombatLockdown = old
+    assert(ns.Kit.ResetPositions() == true and GuildPrideDB.uiWindows == nil, "zurückgesetzt")
+    local opt
+    for _, o in ipairs(ns.SettingOptions) do if o.key == "uiDensity" then opt = o end end
+    ns.OptSet(opt, true); assert(ns.Compact() and ns.OptGet(opt), "kompakt")
+    ns.OptSet(opt, false); assert(not ns.Compact() and GuildPrideDB.uiDensity == nil, "normal")
+end)
+guard("Gildenaufträge: Fenster geht ohne Auktionshaus – einstellen, annehmen, abgeben, löschen", function()
+    local AH = ns.AH
+    AH.OrdersWindow.Toggle()
+    local win = AH.OrdersWindow._Window()
+    if not win:IsShown() then AH.OrdersWindow.Toggle() end
+    local function Find(own)
+        for _, r in ipairs(win.rows) do
+            if r:IsShown() and r.order and (r.order.mine or false) == own and r.order.item == 2870 then return r end
+        end
+    end
+    win.itemBox.GetText = function() return "2870" end
+    win.qtyBox.GetText = function() return "3" end
+    win.addBtn.scripts.OnClick(win.addBtn)
+    local row = Find(true)
+    assert(row and row.order.qty == 3, "eingestellter Auftrag steht in der Liste")
+    row.action.scripts.OnClick(row.action)
+    assert(not Find(true), "gelöscht")
+    -- fremder Auftrag
+    local oldMember, other = ns.IsGuildMember, "Beispiel"
+    ns.IsGuildMember = function() return true end
+    ns.GuildTable("orders")[other] = { v = 1, o = { { id = "q1", i = 2870, q = 5, t = GetServerTime() } } }
+    AH.OrdersChanged()
+    row = Find(false)
+    assert(row and row.order.owner == other, "Auftrag aus der Gilde erscheint sofort")
+    row.action.scripts.OnClick(row.action)
+    assert(Find(false).order.by == ns.Me(), "angenommen")
+    row = Find(false); row.action.scripts.OnClick(row.action)
+    assert(Find(false).order.by == nil, "abgegeben")
+    ns.GuildTable("orders")[other] = nil
+    ns.IsGuildMember = oldMember
+    AH.OrdersWindow.Toggle()
+    assert(not win:IsShown(), "zu")
 end)
 guard("Stufen: bei Light verschwindet alles andere aus Menüs, Einstellungen, Suche und Befehlen", function()
     local oldPreset = GuildPrideDB.preset
@@ -425,6 +529,29 @@ for id = 1, 40 do
         ns.RefreshUI()
     end)
 end
+guard("Baukasten: Fenster und alle Bauteile", function()
+    local K = ns.Kit
+    local win = K.Window({ name = "GuildPrideKitTest", title = "Titel", sub = "Zeile", width = 400, height = 300 })
+    local b = K.Button(win, "Knopf", 100, function() end)
+    K.SetActive(b, true); K.SetActive(b, false); ns.PaintEnabled(b.gpBg, false); ns.PaintEnabled(b.gpBg, true)
+    local got
+    local s = K.Search(win, 120, "Suchen", function(t) got = t end)
+    s:SetText("abc"); Run(s, "OnTextChanged"); if got ~= "abc" then error("Suche meldet nichts", 0) end
+    Run(s, "OnEscapePressed"); Run(s, "OnEnterPressed")
+    K.Card(win, "Karte")
+    local p = K.Pill(win)
+    for _, st in ipairs({ "good", "bad", "gold", "unbekannt" }) do p:Set("x", st) end
+    local bar = K.Bar(win, 102)
+    bar:Set(5, 10); if bar.fill:GetWidth() ~= 50 then error("Balken falsch", 0) end
+    bar:Set(nil, 0); bar:Set(20, 10); if bar.fill:GetWidth() ~= 100 then error("Balken zu lang", 0) end
+    Run(win, "OnDragStop"); if not ns.Kit.SavedPosition("GuildPrideKitTest") then error("Position nicht gemerkt", 0) end
+    win:Show(); win:Hide()
+    GuildPrideDB.uiWindows.GuildPrideKitTest = nil
+    local list = ns.ListWindow({ name = "GuildPrideKitList", rows = 3 })
+    list:SetLines({ "1", "2", "3", "4", "5" }); list.scripts.OnMouseWheel(list, -1)
+    if list.offset ~= 2 then error("Blättern falsch", 0) end
+    list:SetLines({})
+end)
 call("ShowIntro"); call("ShowIntro", true); call("ShowSetup"); call("ShowNews")
 call("ShowCopy", "Titel", "Text")
 call("QoL.ToggleMenu"); call("QoL.ToggleMenu")   -- /gp qol: auf und wieder zu
@@ -498,6 +625,151 @@ call("DiagReport")
 -- Profile, Dashboard, serverweite Handwerksanfrage
 call("Profiles.Confirm"); call("Profiles.Confirm", "raider"); call("Profiles.Preview", "leader")
 call("Profiles.Apply", "crafter"); call("Profiles.Undo"); call("Profiles.Confirm", "handwerker")
+guard("Sammelseiten: Mitteilungen, Raids, Statistiken; Offizierskacheln nur für Offiziere", function()
+    local old, now = W.canMotd, GetServerTime()
+    W.canMotd = false
+    local function Tile(page)
+        for _, w in ipairs(widgets) do if w._parent == page and w._shown and w.scripts.OnClick then return w end end
+    end
+    for _, page in ipairs({ ns.HubMessages, ns.HubRaids, ns.HubStats }) do ns.OpenTab(page); page:Refresh() end
+    ns.SetNavBadge("messenger", "(2)"); ns.HubMessages:Refresh(); ns.SetNavBadge("messenger", nil)
+    local t = Tile(ns.HubRaids)
+    assert(t, "Raids ohne Kacheln")
+    t.scripts.OnClick(t)
+    W.canMotd = true
+    ns.Board.Post("Testaushang"); ns.HubMessages:Refresh(); ns.HubStats:Refresh(); ns.Board.Remove()
+    W.canMotd = old
+    assert(now > 0)
+end)
+guard("Gildenallianz: Seite leer, eingeladen, verbunden; Event-Fenster; ausgeschaltet kein Eintrag", function()
+    local Al, oldFeature, oldMotd = ns.Alliance, ns.Feature, W.canMotd
+    local U, page, tab = Al.UI, Al.UI.page, ns.Nav.ByKey("24")
+    local saved = ns.GuildTable("alliance")
+    local function eq(a, b, m) assert(a == b, (m or "") .. ": " .. tostring(a) .. " statt " .. tostring(b)) end
+    local db = Al.DB()
+    local old = {}
+    for k, v in pairs(db) do old[k] = v; db[k] = nil end
+    ns.Feature = function() return false end
+    eq(ns.TabHidden(tab), true, "aus: versteckt")
+    page:Refresh()
+    ns.Feature = function(key) return key == "alliance" end
+    eq(ns.TabHidden(tab), false, "an: da")
+    W.canMotd = false
+    ns.OpenTab(page); page:Refresh()
+    eq(U.cards.start:IsShown(), true); eq(U.cards.start.more:IsShown(), false, "gründen nur Offiziere"); eq(U.cards.events:IsShown(), false)
+    W.canMotd = true
+    db = Al.DB()
+    local now = math.floor(GetServerTime())
+    db.invites.iiiiiiii1 = { who = "Adele", dir = "in", alliance = "aaaaaaaaa", t = now, state = "asked", name = "Bund", guild = "Adler", gid = "bbbbbbbbb" }
+    db.invites.iiiiiiii2 = { who = "Cora", dir = "out", alliance = "aaaaaaaaa", t = now, state = "accepted", guild = "Chor" }
+    db.invites.iiiiiiii3 = { who = "Dora", dir = "out", alliance = "aaaaaaaaa", t = now, state = "sent" }
+    db.invites.iiiiiiii4 = { who = "Emil", dir = "out", alliance = "aaaaaaaaa", t = now, state = "done" }
+    page:Refresh()
+    local rows, waiting = U.InviteRows()
+    eq(#rows, 3); eq(waiting, 2); eq(U.cards.invites:IsShown(), true); eq(tab.badge, "(2)")
+    for _, r in ipairs(rows) do if r.click then r.click(); ns.PopupHide("GUILDPRIDE_ALLIANCE_INVITE"); ns.PopupHide("GUILDPRIDE_ALLIANCE_CONFIRM") end end
+    db.invites = {}
+    for _, c in ipairs({ U.cards.start, U.cards.guilds, U.cards.relays }) do c.more.scripts.OnClick(c.more); if _G.GuildPrideDialog then GuildPrideDialog:Hide() end end
+    U.cards.chat.more.scripts.OnClick(U.cards.chat.more)
+    eq(GuildPrideDB.allianceChatMuted, true); U.cards.chat.more.scripts.OnClick(U.cards.chat.more); eq(GuildPrideDB.allianceChatMuted, nil)
+    assert(Al.Guilds.Create("Bund"))
+    page:Refresh()
+    eq(U.cards.start:IsShown(), false); eq(U.cards.events:IsShown(), true); eq(U.input:IsShown(), false, "Chat noch aus"); eq(tab.badge, nil)
+    for _, r in ipairs(U.ShareRows()) do eq(r.pill[1], ns.L["aus"]); r.click() end
+    for _, r in ipairs(U.ShareRows()) do eq(r.pill[1], ns.L["an"]) end
+    page:Refresh(); eq(U.input:IsShown(), true)
+    db.guilds.bbbbbbbbb = { name = "Adler", state = "active", relays = { "Adele" }, ver = now, seen = now - 500 }
+    U.input:SetText("Hallo"); U.input.scripts.OnEnterPressed(U.input); eq(U.input:GetText(), "", "gesendet"); assert(U.ChatText():find("Hallo", 1, true))
+    U.input.scripts.OnEnterPressed(U.input); U.input.scripts.OnEscapePressed(U.input)
+    for _, r in ipairs(U.GuildRows()) do eq(r.text, "Adler"); r.click(); GuildPrideDialog:Hide() end
+    for _, r in ipairs(U.RelayRows()) do r.click(); GuildPrideDialog:Hide() end
+    -- Event anlegen: erst falsch, dann richtig
+    U.EditEvent()
+    local form = GuildPrideAllianceEventEdit
+    form.name:SetText("Molten Core"); form.day:SetText("quatsch"); form.ok.scripts.OnClick(form.ok); eq(form:IsShown(), true); assert(form.err:GetText() ~= "")
+    local oldParse, want = ns.EventsX.ParseDate, now + 90000
+    ns.EventsX.ParseDate = function() return want end
+    form.ok.scripts.OnClick(form.ok); eq(form:IsShown(), false)
+    local list = U.EventRows()
+    eq(#list, 1); eq(list[1].text, "Molten Core")
+    page:Refresh(); list[1].click()
+    local win, id = GuildPrideAllianceEvent, Al.Events.List()[1].id
+    eq(win:IsShown(), true); eq(win.edit:IsShown(), true, "eigenes Event")
+    win.role.HEALER.scripts.OnClick(win.role.HEALER); win.answer.yes.scripts.OnClick(win.answer.yes)
+    eq(db.signups[id][ns.Me()].r, "HEALER"); eq(U.EventRows()[1].pill[2], "good")
+    win.role.TANK.scripts.OnClick(win.role.TANK); eq(db.signups[id][ns.Me()].r, "TANK", "Rolle wechseln")
+    win.answer.no.scripts.OnClick(win.answer.no); eq(db.signups[id][ns.Me()].s, "no")
+    win.edit.scripts.OnClick(win.edit); eq(form.name:GetText(), "Molten Core"); form.name:SetText("Anders"); form.ok.scripts.OnClick(form.ok)
+    eq(win.title:GetText(), "Anders", "Fenster zieht mit")
+    win.delete.scripts.OnClick(win.delete); eq(GuildPrideDialog:IsShown(), true); GuildPrideDialog.yes.scripts.OnClick(GuildPrideDialog.yes)
+    eq(#U.EventRows(), 0); eq(win:IsShown(), false, "gelöscht: zu")
+    -- fremdes Event: nur anmelden
+    db.events.eeeeeeeee = { owner = "bbbbbbbbb", ver = now, t = now + 5000, title = "Fremd", desc = "Text", by = "Adele" }
+    U.ShowEvent("eeeeeeeee"); eq(win.edit:IsShown(), false); eq(win.delete:IsShown(), false)
+    W.canMotd = false; page:Refresh(); eq(U.cards.events.more:IsShown(), false); eq(U.ShareRows()[1].click, nil); eq(#U.InviteRows(), 0)
+    U.EditEvent(); eq(form:IsShown(), false, "Mitglied legt nichts an")
+    U.ShowEvent("gibtsnich"); win:Hide()
+    W.canMotd = true; U.cards.leave.more.scripts.OnClick(U.cards.leave.more); GuildPrideDialog.yes.scripts.OnClick(GuildPrideDialog.yes)
+    eq(db.alliance, nil); page:Refresh(); eq(U.cards.start:IsShown(), true)
+    for k in pairs(db) do db[k] = nil end
+    for k, v in pairs(old) do db[k] = v end
+    ns.EventsX.ParseDate, ns.Feature, W.canMotd = oldParse, oldFeature, oldMotd
+    assert(saved == ns.GuildTable("alliance"))
+    ns.MenuChanged()
+end)
+guard("Events: Karten, Blättern, Rollen, Anwesenheit", function()
+    local page, ev, me, old = ns.EventsX.page, ns.GuildTable("events"), ns.Me(), W.canMotd
+    W.canMotd = true
+    local now = GetServerTime()
+    for i = 1, 9 do
+        ev["zz" .. i] = { id = "zz" .. i, t = now + i * 600, title = "Abend " .. i, desc = "", creator = me, signups = { [me] = { s = "yes", v = 1, r = "TANK" } } }
+    end
+    ev.zz1.signups.A, ev.zz1.signups.B = { s = "yes", v = 1 }, { s = "maybe", v = 1, r = "HEALER" }
+    ev.zz1.signups.C = { s = "no", v = 1 }
+    ns.OpenTab(page); page:Refresh()
+    page.scripts.OnMouseWheel(page, -1); page.scripts.OnMouseWheel(page, -99); page.scripts.OnMouseWheel(page, 99)
+    for _, w in ipairs(widgets) do if w._parent == page and w.event and w.scripts.OnClick then w.scripts.OnClick(w) end end
+    for i = 1, 9 do ev["zz" .. i] = nil end
+    page:Refresh()
+    W.canMotd = old
+end)
+guard("Übersicht: Karten gefüllt und leer, Bewerbungen nur für Offiziere", function()
+    local page, old = ns.OverviewPage, W.canMotd
+    local now = GetServerTime()
+    ns.GuildTable("events").zzt = { id = "zzt", t = now + 600, title = "Testabend", signups = { [ns.Me()] = { s = "yes", v = 1 } } }
+    ns.GuildTable("apps").zzt = { id = "zzt", name = "Bewerber", t = now, status = "new", a = {} }
+    W.canMotd = true
+    ns.OpenTab(page); page:Refresh()
+    W.canMotd = false
+    ns.SetNavBadge("messenger", "(2)"); page:Refresh(); ns.SetNavBadge("messenger", nil)
+    ns.GuildTable("events").zzt, ns.GuildTable("apps").zzt = nil, nil
+    page:Refresh()
+    W.canMotd = old
+end)
+guard("Mitgliederliste: nur sichtbare Zeilen, auch bei 500 Mitgliedern", function()
+    local oldRoster, oldList = W.roster, GuildPrideDB.listView
+    W.roster = {}
+    for i = 1, 500 do W.roster[i] = { "M" .. i, 3 } end
+    local before = #widgets
+    ns.ShowMembers(true)
+    assert(#widgets - before < 1500, "zu viele Elemente: " .. (#widgets - before))
+    before = #widgets
+    ns.ShowMembers(false)   -- schmale Liste neben dem Chat
+    assert(#widgets - before < 600, "schmale Liste, zu viele Elemente: " .. (#widgets - before))
+    W.roster = oldRoster
+    ns.ShowMembers(oldList)
+end)
+guard("Einkleiden: Seite bekommt ihre neuen Knöpfe beim Wählen", function()
+    local page = ns.SettingsPage
+    local b = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+    b.GetObjectType = function() return "Button" end
+    b.Left, b.Middle, b.Right = b, b, b
+    page.GetChildren = function() return b end
+    ns.SkinPage(page)
+    page.GetChildren = nil
+    assert(rawget(b, "gpBg"), "Knopf nicht eingekleidet")
+    b:Hide()
+end)
 guard("Dashboard: Kacheln der Übersicht klickbar, aus wie früher", function()
     local page = ns.OverviewPage
     assert(page and page.tiles and page.tiles[3], "Übersicht ohne Kacheln")

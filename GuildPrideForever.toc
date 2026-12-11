@@ -3,7 +3,7 @@
 ## Notes: Guild window, events, raid tools, crafting, auction house, departures and rares for your guild
 ## Notes-deDE: Gildenfenster, Events, Raid-Werkzeuge, Handwerk, Auktionshaus, Abfahrten und Rares für deine Gilde
 ## Author: Rottgar85
-## Version: 2.61.0
+## Version: 2.62.0-beta1
 ## SavedVariables: GuildPrideDB, GuildPrideBackupDB, GuildPrideRaresDB, ScalesDB, GuildPrideAHDB
 ## SavedVariablesPerCharacter: ScalesCharDB
 ## OptionalDeps: EllesmereUIBags, BagBrother, Bagnon, Bagnonium, Combuctor, ElvUI, Baganator, AdiBags, BetterBags
@@ -15,6 +15,8 @@ Locale\GuildPrideLocale.lua
 Locale\GuildPrideLocaleMore.lua
 Dev\GuildPrideErrors.lua
 UI\GuildPrideTheme.lua
+UI\GuildPrideKit.lua
+UI\GuildPrideDialog.lua
 UI\GuildPrideReadable.lua
 Core\GuildPride.lua
 Core\GuildPrideCleanup.lua
@@ -28,7 +30,10 @@ Map\GuildPrideMapPins.xml
 UI\GuildPrideInk.lua
 UI\GuildPrideItemID.lua
 Guild\GuildPrideInvite.lua
+UI\GuildPrideNav.lua
 UI\GuildPrideUI.lua
+UI\GuildPrideCards.lua
+UI\GuildPrideOverview.lua
 UI\GuildPrideMilestonesUI.lua
 UI\GuildPrideSettingsUI.lua
 UI\GuildPrideCopy.lua
@@ -109,6 +114,15 @@ Raid\GuildPrideCooldowns.lua
 Guild\GuildPrideMentor.lua
 Community\GuildPrideQuiz.lua
 Guild\GuildPrideTools.lua
+Guild\GuildPrideHubs.lua
+Alliance\GuildPrideAlliance.lua
+Alliance\GuildPrideAllianceRules.lua
+Alliance\GuildPrideAllianceProtocol.lua
+Alliance\GuildPrideAllianceNet.lua
+Alliance\GuildPrideAllianceGuilds.lua
+Alliance\GuildPrideAllianceChat.lua
+Alliance\GuildPrideAllianceEvents.lua
+Alliance\GuildPrideAllianceUI.lua
 Dungeons\GuildPrideDungeonData.lua
 Dungeons\GuildPrideDungeons.lua
 Dungeons\GuildPrideUpgrades.lua
@@ -159,6 +173,7 @@ AuctionHouse\GuildPrideAHSell.lua
 AuctionHouse\GuildPrideAHUI.lua
 AuctionHouse\GuildPrideAHModernUI.lua
 AuctionHouse\GuildPrideAHModernTabs.lua
+AuctionHouse\GuildPrideOrdersWindow.lua
 Crafting\GuildPrideCraftGuides.lua
 Crafting\GuildPrideCraftCore.lua
 Crafting\GuildPrideCraftRouteData.lua

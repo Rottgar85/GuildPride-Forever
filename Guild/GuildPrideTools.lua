@@ -1,9 +1,9 @@
--- GuildPride: Seite „Werkzeuge“ (unter „Mehr“) – ein Knopf je Werkzeug mit kurzer Erklärung
+-- GuildPride: Seite „Alle Werkzeuge“ – ein Knopf je Werkzeug mit kurzer Erklärung
 local ADDON, ns = ...
 local L = ns.L
 if not ns.AddTab then return end
 
-local page = ns.AddTab(L["Werkzeuge"], 58)
+local page = ns.AddTab(L["Alle Werkzeuge"], 58)
 local TOOLS = {
     { key = "inv_potion_54", icon = "INV_Potion_54", label = L["Raid-Bereitschaft"], text = L["Vor dem Raid: wer ist satt, hat Tränke dabei und heile Ausrüstung? (Leiter und Assistenten)"],
       open = function() ns.Ready.Open() end },
@@ -30,26 +30,33 @@ local function Hidden()
     GuildPrideDB.toolsHidden = type(GuildPrideDB.toolsHidden) == "table" and GuildPrideDB.toolsHidden or {}
     return GuildPrideDB.toolsHidden
 end
-local W, H, GAP = 306, 52, 6
-local showAll = false
-local tiles = {}
-for i, t in ipairs(TOOLS) do
-    local b = CreateFrame("Button", nil, page)
-    b:SetSize(W, H)
+local W, H, GAP = 336, 52, 6
+ns.TOOLS = TOOLS   -- auch für die Sammelseiten (GuildPrideHubs.lua)
+
+-- Kachel mit Symbol, Name und Erklärung; den Klick setzt der Aufrufer
+function ns.ToolTile(parent, t, w, h)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(w, h)
     local bg = b:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    if ns.DarkBg then ns.DarkBg(bg, 0.45) else bg:SetColorTexture(0, 0, 0, 0.4) end
+    bg:SetAllPoints(); ns.Paint(bg, "card")
+    ns.Edge(b, "edge", 0.6)
     local glow = b:CreateTexture(nil, "HIGHLIGHT")
-    glow:SetAllPoints()
-    if ns.Paint then ns.Paint(glow, "glow", 0.12) else glow:SetColorTexture(1, 0.8, 0.4, 0.1) end
+    glow:SetAllPoints(); ns.Paint(glow, "glow", 0.12)
     local icon = b:CreateTexture(nil, "ARTWORK")
     icon:SetSize(36, 36); icon:SetPoint("LEFT", 10, 0)
     icon:SetTexture("Interface\\Icons\\" .. t.icon); icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
     local title = b:CreateFontString(nil, "OVERLAY", "GPFont_TextBold")
     title:SetPoint("TOPLEFT", icon, "TOPRIGHT", 10, 1); title:SetText(t.label)
     local fs = b:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
-    fs:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -2); fs:SetWidth(W - 66)
+    fs:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -2); fs:SetWidth(w - 66)
     fs:SetJustifyH("LEFT"); fs:SetMaxLines(2); fs:SetText(t.text)
+    return b
+end
+
+local showAll = false
+local tiles = {}
+for i, t in ipairs(TOOLS) do
+    local b = ns.ToolTile(page, t, W, H)
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b:SetScript("OnClick", function(_, button)
         if button == "RightButton" then

@@ -12,7 +12,7 @@ local T = GP.Transit
 local L = GP.L or setmetatable({}, { __index = function(_, k) return k end })
 if not T then return end
 
-local ROWS, ROW_H, GAP, WIDTH = 6, 46, 4, 390
+local ROWS, ROW_H, GAP, WIDTH = 6, 54, 4, 390
 local TOP = 40      -- Kopf mit Symbol, Titel und Anlegername
 local REACH = 120   -- yd um den Halt
 local MEDIA = GP.MEDIA or "Interface\\AddOns\\GuildPrideForever\\Media\\"
@@ -21,7 +21,7 @@ local ICON = { boat = MEDIA .. "transit_boat", zeppelin = MEDIA .. "transit_zepp
               tram = MEDIA .. "transit_tram" }   -- Lokomotive, eigenes Symbol im Stil der Polestar-Bilder
 -- Farbe je Art: Schiffe meerblau, Zeppeline und Luftschiffe messing
 local TINT = { boat = { 0.45, 0.75, 1 }, zeppelin = { 1, 0.78, 0.35 }, airship = { 1, 0.78, 0.35 }, tram = { 0.75, 0.75, 0.8 } }
-local GREEN, GOLD, GREY = { 0.35, 0.95, 0.45 }, { 1, 0.82, 0.2 }, { 0.6, 0.6, 0.6 }
+local GREEN, GOLD, GREY = GP.Palette.goodText, GP.Palette.goldLight, GP.Palette.mutedCard
 
 local REMIND_LEAD = 60   -- s vor der Abfahrt erinnern
 -- Die Tiefenbahn hält etwa alle 70 s: 1 Minute Vorlauf käme fast sofort, darum dort 15 s
@@ -80,16 +80,17 @@ local function MakeRow(i)
     r:SetSize(WIDTH - 20, ROW_H)
     r:SetPoint("TOPLEFT", 10, -TOP - (i - 1) * (ROW_H + GAP))
     r.bg = r:CreateTexture(nil, "BACKGROUND")
-    r.bg:SetAllPoints(); r.bg:SetColorTexture(1, 1, 1, 0.05)
+    r.bg:SetAllPoints(); GP.Paint(r.bg, "card")
+    GP.Edge(r, "edge", 0.6)
     r.edge = r:CreateTexture(nil, "BORDER")                 -- farbige Kante links
     r.edge:SetPoint("TOPLEFT"); r.edge:SetPoint("BOTTOMLEFT"); r.edge:SetWidth(3)
     r.iconBg = r:CreateTexture(nil, "ARTWORK", nil, 1)
-    r.iconBg:SetSize(34, 34); r.iconBg:SetPoint("LEFT", 9, 0); r.iconBg:SetColorTexture(0, 0, 0, 0.35)
+    r.iconBg:SetSize(34, 34); r.iconBg:SetPoint("LEFT", 9, 0); GP.Paint(r.iconBg, "field")
     r.icon = r:CreateTexture(nil, "ARTWORK", nil, 2)
     r.icon:SetSize(30, 30); r.icon:SetPoint("CENTER", r.iconBg, "CENTER")
-    r.to = Text(r, "GameFontNormal", 1, 1, 1)
+    r.to = Text(r, "GPFont_Text", 1, 1, 1)
     r.to:SetPoint("TOPLEFT", 50, -8); r.to:SetPoint("RIGHT", -92, 0)
-    r.status = Text(r, "GameFontHighlightSmall")
+    r.status = Text(r, "GPFont_MutedSmall")
     r.status:SetPoint("TOPLEFT", 50, -25); r.status:SetPoint("RIGHT", -84, 0)
     -- Erinnerung: 1 Min. vor der Abfahrt Bescheid geben
     r.bell = CreateFrame("Button", nil, r)
@@ -109,13 +110,13 @@ local function MakeRow(i)
         GameTooltip:Show()
     end)
     r.bell:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    r.clock = Text(r, "GameFontNormalLarge"); r.clock:SetJustifyH("RIGHT")
+    r.clock = Text(r, "GPFont_Large"); r.clock:SetJustifyH("RIGHT")
     r.clock:SetPoint("TOPRIGHT", -10, -7)
-    r.clockLabel = Text(r, "GameFontDisableSmall"); r.clockLabel:SetJustifyH("RIGHT")
+    r.clockLabel = Text(r, "GPFont_MutedSmall"); r.clockLabel:SetJustifyH("RIGHT")
     r.clockLabel:SetPoint("TOPRIGHT", -10, -27)
     r.barBg = r:CreateTexture(nil, "ARTWORK")
     r.barBg:SetPoint("BOTTOMLEFT", 3, 0); r.barBg:SetPoint("BOTTOMRIGHT", 0, 0); r.barBg:SetHeight(2)
-    r.barBg:SetColorTexture(1, 1, 1, 0.08)
+    GP.Paint(r.barBg, "field")
     r.bar = r:CreateTexture(nil, "ARTWORK", nil, 1)
     r.bar:SetPoint("BOTTOMLEFT", 3, 0); r.bar:SetHeight(2)
     r:Hide()
@@ -136,12 +137,13 @@ local function Build()
     frame:SetScript("OnDragStart", frame.StartMoving)
     frame:SetScript("OnDragStop", function() frame:StopMovingOrSizing(); SavePos() end)
     -- Kopf: Symbol, Titel, Anleger
+    GP.Kit.Band(frame, TOP - 7)
     frame.logo = frame:CreateTexture(nil, "ARTWORK")
     frame.logo:SetSize(24, 24); frame.logo:SetPoint("TOPLEFT", 12, -10)
-    frame.logo:SetTexture(ICON.boat); frame.logo:SetVertexColor(1, 0.82, 0.45)
-    frame.title = Text(frame, "GameFontNormal")
+    frame.logo:SetTexture(ICON.boat); frame.logo:SetVertexColor(unpack(GP.Palette.gold))
+    frame.title = Text(frame, "GPFont_Normal")
     frame.title:SetPoint("TOPLEFT", 42, -10); frame.title:SetText(L["GuildPride – Schiffe"])
-    frame.dock = Text(frame, "GameFontDisableSmall")
+    frame.dock = Text(frame, "GPFont_MutedSmall")
     frame.dock:SetPoint("TOPLEFT", 42, -24); frame.dock:SetPoint("RIGHT", -30, 0)
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     close:SetSize(22, 22); close:SetPoint("TOPRIGHT", -4, -6)
@@ -150,7 +152,7 @@ local function Build()
     frame.close = close
     frame.rows = {}
     for i = 1, ROWS do frame.rows[i] = MakeRow(i) end
-    frame.hint = Text(frame, "GameFontDisableSmall")
+    frame.hint = Text(frame, "GPFont_MutedSmall")
     frame.hint:SetWidth(WIDTH - 24)
     frame.hint:SetText(L["Fahr einmal mit – dann misst GuildPride die Zeiten für dich und deine Gilde."])
     frame:Hide()

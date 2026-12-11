@@ -202,17 +202,17 @@ local function BuildPicker()
     local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -4, -4)
     if GP.SkinClose then GP.SkinClose(close) end
-    f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    f.title = f:CreateFontString(nil, "OVERLAY", "GPFont_Normal")
     f.title:SetPoint("TOPLEFT", 12, -12); f.title:SetPoint("RIGHT", -28, 0)
     f.title:SetJustifyH("LEFT"); f.title:SetWordWrap(false)
-    local ql = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local ql = f:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
     ql:SetPoint("TOPLEFT", 12, -38); ql:SetText(L["Anzahl herstellen:"])
     f.qtyBox = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
     f.qtyBox:SetSize(50, 20); f.qtyBox:SetPoint("LEFT", ql, "RIGHT", 10, 0)
     f.qtyBox:SetAutoFocus(false); f.qtyBox:SetNumeric(true)
     f.qtyBox:SetScript("OnEscapePressed", function() f:Hide() end)
     if GP.SkinEditBox then GP.SkinEditBox(f.qtyBox) end
-    local hl = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local hl = f:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
     hl:SetPoint("TOPLEFT", 12, -62); hl:SetText(L["In welche Liste?"])
     f.buttons = {}
     for i = 1, MAX_PICK do
@@ -229,7 +229,7 @@ local function BuildPicker()
     if GP.SkinButton then GP.SkinButton(f.newBtn) end
     f.newBtn:SetText(L["Neue Liste …"])
     f.newBtn:SetScript("OnClick", function()
-        StaticPopup_Show("GUILDPRIDE_AH_CRAFT_NEWLIST", L["Name der neuen Einkaufsliste:"])
+        GP.Popup("GUILDPRIDE_AH_CRAFT_NEWLIST", L["Name der neuen Einkaufsliste:"])
     end)
     -- Temporäre Liste: verschwindet, sobald alles gekauft ist
     f.tempBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
@@ -409,7 +409,7 @@ local function BuildBar()
         L["Trägt die Zutaten mit Menge in eine Einkaufsliste ein. Mehrere Rezepte in einer Liste werden zusammengezählt."])
     -- Kosten und Gewinn des gewählten Rezepts unter den Knöpfen; neu gerechnet, wenn ein anderes
     -- Rezept gewählt wird, sonst alle 5 Sekunden (neue Preise)
-    bar.info = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    bar.info = bar:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
     -- eine Zeile, mittig unter den Knöpfen; ohne feste Breite, damit nichts umbricht
     bar.info:SetPoint("BOTTOM", bar, "BOTTOM", 0, 0)
     bar.info:SetJustifyH("CENTER")

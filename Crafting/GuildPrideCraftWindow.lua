@@ -357,7 +357,6 @@ function W.NowLines(line)
     return out
 end
 
-local GOLD = { 0.79, 0.64, 0.36 }
 -- Klappmenü „Mehr …“: weitere Ansichten und Fenster (das Fenster selbst zeigt nur das Leveln)
 local MODE_NAMES = { prof = "Leveln", codex = "Rezepte", profit = "Gewinn", guild = "Gilde & Twinks" }
 W.MENU = {
@@ -369,22 +368,21 @@ W.MENU = {
     { action = "mini",    text = "Kompaktansicht", hint = "Kleines Fenster beim Leveln" },
 }
 
-local function Line(parent, x1, y, x2)
-    local t = parent:CreateTexture(nil, "ARTWORK")
-    t:SetHeight(1)
-    t:SetPoint("TOPLEFT", x1, y); t:SetPoint("RIGHT", parent, "RIGHT", x2, 0)
-    t:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 0.35)
-    return t
+-- Hervorhebung unter der Maus
+local function Hover(b)
+    local hl = b:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints()
+    ns.Paint(hl, "glow", 0.12)
 end
 
 local function Bar(parent, h)
     local b = CreateFrame("StatusBar", nil, parent)
     b:SetHeight(h)
-    b:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar")
-    b:SetStatusBarColor(GOLD[1], GOLD[2], GOLD[3])
+    b:SetStatusBarTexture("Interface\\Buttons\\WHITE8x8")
+    b:SetStatusBarColor(unpack(ns.Palette.gold))
     b:SetMinMaxValues(0, 1); b:SetValue(0)
     b.bg = b:CreateTexture(nil, "BACKGROUND")
-    b.bg:SetAllPoints(); b.bg:SetColorTexture(0, 0, 0, 0.45)
+    b.bg:SetAllPoints(); ns.Paint(b.bg, "field")
     return b
 end
 
@@ -416,7 +414,7 @@ local function Build()
     win:SetMovable(true)
     win:RegisterForDrag("LeftButton")
     win:SetScript("OnDragStart", win.StartMoving)
-    win:SetScript("OnDragStop", win.StopMovingOrSizing)
+    ns.Kit.KeepPosition(win, "GuildPrideCraftWindow")
     if ns.SkinDialog then ns.SkinDialog(win) end
     win:Hide()
     tinsert(UISpecialFrames, "GuildPrideCraftWindow")
@@ -435,7 +433,7 @@ local function Build()
     win.more:SetPoint("TOPRIGHT", -34, -12)
     win.back = Button(win, L["‹ Leveln"], 90, function() W.SetMode("prof") end)
     win.back:SetPoint("RIGHT", win.more, "LEFT", -6, 0)
-    Line(win, 14, -44, -14)
+    ns.Kit.Band(win, 39)
 
     local menu = CreateFrame("Frame", nil, win)
     menu:SetFrameStrata("DIALOG")
@@ -443,21 +441,19 @@ local function Build()
     menu:SetWidth(240)
     menu:EnableMouse(true)
     local mbg = menu:CreateTexture(nil, "BACKGROUND")
-    mbg:SetAllPoints(); mbg:SetColorTexture(0.06, 0.06, 0.07, 0.96)
-    local medge = menu:CreateTexture(nil, "BORDER")
-    medge:SetPoint("TOPLEFT"); medge:SetPoint("TOPRIGHT"); medge:SetHeight(2)
-    medge:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 1)
+    mbg:SetAllPoints(); ns.Paint(mbg, "steel")
+    ns.Edge(menu, "edgeButton")
     local y = -6
     for _, e in ipairs(W.MENU) do
         if e.sep then
             local t = menu:CreateTexture(nil, "ARTWORK")
             t:SetHeight(1); t:SetPoint("TOPLEFT", 8, y - 4); t:SetPoint("RIGHT", -8, 0)
-            t:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 0.35)
+            ns.Paint(t, "accent", 0.35)
             y = y - 9
         else
             local b = CreateFrame("Button", nil, menu)
             b:SetHeight(34); b:SetPoint("TOPLEFT", 4, y); b:SetPoint("RIGHT", -4, 0)
-            b:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2", "ADD")
+            Hover(b)
             b.text = b:CreateFontString(nil, "OVERLAY", "GPFont_Text")
             b.text:SetPoint("TOPLEFT", 8, -3); b.text:SetText(L[e.text])
             b.hint = b:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
@@ -476,7 +472,8 @@ local function Build()
     win.side = CreateFrame("Frame", nil, win)
     win.side:SetPoint("TOPLEFT", 12, -50); win.side:SetSize(186, 538)
     local sbg = win.side:CreateTexture(nil, "BACKGROUND")
-    sbg:SetAllPoints(); sbg:SetColorTexture(0, 0, 0, 0.25)
+    sbg:SetAllPoints(); ns.Paint(sbg, "steel", 0.7)
+    ns.Edge(win.side, "edge", 0.6)
     win.mineLabel = win.side:CreateFontString(nil, "OVERLAY", "GPFont_TextBold")
     win.mineLabel:SetText(L["Deine Berufe"])
     win.otherLabel = win.side:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
@@ -486,10 +483,10 @@ local function Build()
         local b = CreateFrame("Button", nil, win.side)
         b:SetSize(178, 30)
         b.hl = b:CreateTexture(nil, "BACKGROUND")
-        b.hl:SetAllPoints(); b.hl:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 0.22); b.hl:Hide()
+        b.hl:SetAllPoints(); ns.Paint(b.hl, "accent", 0.22); b.hl:Hide()
         b.edge = b:CreateTexture(nil, "ARTWORK")
         b.edge:SetPoint("TOPLEFT"); b.edge:SetPoint("BOTTOMLEFT"); b.edge:SetWidth(3)
-        b.edge:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 1); b.edge:Hide()
+        ns.Paint(b.edge, "accent"); b.edge:Hide()
         b.icon = b:CreateTexture(nil, "ARTWORK")
         b.icon:SetSize(24, 24); b.icon:SetPoint("LEFT", 6, 0)
         b.text = b:CreateFontString(nil, "OVERLAY", "GPFont_Text")
@@ -499,7 +496,7 @@ local function Build()
         b.skill:SetPoint("TOPRIGHT", -4, -3)
         b.bar = Bar(b, 4)
         b.bar:SetPoint("BOTTOMLEFT", b.icon, "BOTTOMRIGHT", 6, 1); b.bar:SetPoint("RIGHT", -4, 0)
-        b:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2", "ADD")
+        Hover(b)
         b:SetScript("OnClick", function()
             selLine = b.line
             if ns.CraftNPC then ns.CraftNPC.SetLine(selLine) end
@@ -546,10 +543,11 @@ local function Build()
     win.now = CreateFrame("Frame", nil, win)
     win.now:SetPoint("TOPLEFT", X0, -178); win.now:SetPoint("RIGHT", -16, 0); win.now:SetHeight(94)
     local nbg = win.now:CreateTexture(nil, "BACKGROUND")
-    nbg:SetAllPoints(); nbg:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 0.10)
+    nbg:SetAllPoints(); ns.Paint(nbg, "card")
+    ns.Edge(win.now, "edge", 0.6)
     local nedge = win.now:CreateTexture(nil, "ARTWORK")
     nedge:SetPoint("TOPLEFT"); nedge:SetPoint("BOTTOMLEFT"); nedge:SetWidth(3)
-    nedge:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 1)
+    ns.Paint(nedge, "accent")
     win.now.title = win.now:CreateFontString(nil, "OVERLAY", "GPFont_TextBold")
     win.now.title:SetPoint("TOPLEFT", 12, -8)
     win.now.title:SetText(L["Als Nächstes"])
@@ -617,10 +615,10 @@ local function Build()
         r.icon = r:CreateTexture(nil, "ARTWORK")
         r.icon:SetSize(16, 16); r.icon:SetPoint("LEFT", 19, 0)
         r.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
-        r.text = r:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        r.text = r:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
         r.text:SetPoint("LEFT", 20, 0); r.text:SetPoint("RIGHT", -2, 0)
         r.text:SetJustifyH("LEFT"); r.text:SetWordWrap(false)
-        r:SetHighlightTexture("Interface\\Buttons\\UI-Listbox-Highlight2", "ADD")
+        Hover(r)
         r:SetScript("OnEnter", function(self)
             local l = self.data
             if l and l.item then
@@ -757,11 +755,11 @@ local function SetRows(list, x, top, n)
         if l then
             r.text:SetText(l.text)
             if l.current then
-                r.stripe:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 0.25)
+                ns.Paint(r.stripe, "accent", 0.25)
             elseif (i + win.offset) % 2 == 0 then
-                r.stripe:SetColorTexture(1, 1, 1, 0.04)
+                ns.Paint(r.stripe, "glow", 0.05)
             else
-                r.stripe:SetColorTexture(0, 0, 0, 0)
+                ns.Paint(r.stripe, "glow", 0)
             end
             r:SetAlpha(l.done and 0.6 or 1)
             local tex = W.RowIcon(l)

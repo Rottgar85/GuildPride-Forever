@@ -9,8 +9,9 @@ local L = ns.L
 function ns.ListWindow(o)
     local rows, width = o.rows or 12, o.width or 480
     local top = o.top or -54
+    local rowH = ns.Compact and ns.Compact() and 18 or 20
     local win = CreateFrame("Frame", o.name, UIParent, "BackdropTemplate")
-    win:SetSize(width, -top + 20 + rows * 20 + (o.extra or 40))
+    win:SetSize(width, -top + 20 + rows * rowH + (o.extra or 40))
     win:SetPoint("CENTER", 0, 60)
     win:SetFrameStrata("DIALOG")
     win:SetMovable(true); win:EnableMouse(true); win:SetClampedToScreen(true)
@@ -19,6 +20,11 @@ function ns.ListWindow(o)
     win:SetScript("OnDragStop", win.StopMovingOrSizing)
     if ns.SkinDialog then ns.SkinDialog(win) end
     if o.name then tinsert(UISpecialFrames, o.name) end
+    -- Kopfleiste und gemerkte Fensterposition (UI/GuildPrideKit.lua)
+    if ns.Kit then
+        ns.Kit.Band(win, 45)
+        ns.Kit.KeepPosition(win, o.name)
+    end
     local close = CreateFrame("Button", nil, win, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -6, -6)
     if ns.SkinClose then ns.SkinClose(close) end
@@ -33,9 +39,11 @@ function ns.ListWindow(o)
     win.rows = {}
     for i = 1, rows do
         local r = CreateFrame("Frame", nil, win)
-        r:SetSize(width - 28, 18)
-        r:SetPoint("TOPLEFT", 14, top - (i - 1) * 20)
+        r:SetSize(width - 28, rowH - 2)
+        r:SetPoint("TOPLEFT", 14, top - (i - 1) * rowH)
         if ns.Paint and i % 2 == 0 then ns.Paint(r:CreateTexture(nil, "BACKGROUND"), "glow", 0.05):SetAllPoints() end
+        -- nur zu sehen, wo ein Fenster seine Zeilen anklickbar macht
+        if ns.Paint then ns.Paint(r:CreateTexture(nil, "HIGHLIGHT"), "glow", 0.10):SetAllPoints() end
         r.text = r:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
         r.text:SetPoint("LEFT", 4, 0); r.text:SetPoint("RIGHT", -4, 0)
         r.text:SetJustifyH("LEFT"); r.text:SetWordWrap(false)
@@ -44,7 +52,14 @@ function ns.ListWindow(o)
     win.empty = win:CreateFontString(nil, "OVERLAY", "GPFont_Muted")
     win.empty:SetPoint("TOPLEFT", 18, top - 4); win.empty:SetPoint("RIGHT", -18, 0); win.empty:SetJustifyH("LEFT")
     win.empty:SetText(o.empty or L["Noch keine Einträge."])
-    win.bottomY = top - rows * 20 - 8
+    win.bottomY = top - rows * rowH - 8
+
+    -- schmale Anzeige rechts, wie weit geblättert ist (nur wenn nicht alles hineinpasst)
+    local trackH = rows * rowH - 2
+    local thumb = win:CreateTexture(nil, "ARTWORK")
+    thumb:SetWidth(3)
+    thumb:Hide()
+    if ns.Paint then ns.Paint(thumb, "accent", 0.7) end
 
     win.lines, win.offset = {}, 0
     function win:Paint()
@@ -55,6 +70,14 @@ function ns.ListWindow(o)
             if line then self.rows[i].text:SetText(ns.ColorSafe and ns.ColorSafe(line) or line) end
         end
         self.empty:SetShown(#self.lines == 0)
+        local n = #self.lines
+        thumb:SetShown(n > rows)
+        if n > rows then
+            local h = math.max(16, trackH * rows / n)
+            thumb:SetHeight(h)
+            thumb:ClearAllPoints()
+            thumb:SetPoint("TOPRIGHT", win, "TOPRIGHT", -8, top - (trackH - h) * self.offset / (n - rows))
+        end
     end
     function win:SetLines(lines)
         self.lines = lines or {}

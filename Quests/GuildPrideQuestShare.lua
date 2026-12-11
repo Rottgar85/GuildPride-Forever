@@ -261,7 +261,7 @@ end)
 -- Zustimmung: einmal fragen, wenn es das erste Mal etwas zu teilen gibt
 ---------------------------------------------------------------------
 StaticPopupDialogs["GUILDPRIDE_QUEST_SHARE"] = {
-    text = L["Questbelohnungen mit allen GuildPride-Spielern teilen?\n\nDann sehen alle schneller, was eine Quest bringt. Gesendet werden nur Questnummer, Erfahrung, Gold und Gegenstände; andere sehen dabei deinen Charakternamen als Absender. Jederzeit änderbar unter Einstellungen › Gilde."],
+    text = L["Questbelohnungen mit allen GuildPride-Spielern teilen?\n\nDann sehen alle schneller, was eine Quest bringt. Gesendet werden nur Questnummer, Erfahrung, Gold und Gegenstände; andere sehen dabei deinen Charakternamen als Absender. Jederzeit änderbar unter Einstellungen › Datenschutz."],
     button1 = YES, button2 = NO,
     OnAccept = function()
         GuildPrideDB.questShare = true
@@ -276,7 +276,7 @@ function S.Ask()
     if asked or not wantAsk or type(GuildPrideDB) ~= "table" or GuildPrideDB.questShare ~= nil then return false end
     if InCombatLockdown() or not ChannelOk() or (ns.TierAllows and not ns.TierAllows("solo")) then return false end
     asked = true
-    StaticPopup_Show("GUILDPRIDE_QUEST_SHARE")
+    ns.Popup("GUILDPRIDE_QUEST_SHARE")
     return true
 end
 

@@ -182,12 +182,12 @@ local function Build()
     ProfessionsFrame:HookScript("OnShow", function() Card.ShowSoon() end)
     ProfessionsFrame:HookScript("OnHide", function() panel:Hide() end)
     if ns.SkinDialog then ns.SkinDialog(panel) end
-    local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local title = panel:CreateFontString(nil, "OVERLAY", "GPFont_Normal")
     title:SetPoint("TOPLEFT", 12, -10)
     title:SetText(L["GuildPride Handwerk"])
     panel.lines = {}
     for i = 1, MAX_LINES do
-        local fs = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        local fs = panel:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
         fs:SetPoint("TOPLEFT", 12, -32 - (i - 1) * 14)
         fs:SetWidth(WIDTH - 24)
         fs:SetJustifyH("LEFT")

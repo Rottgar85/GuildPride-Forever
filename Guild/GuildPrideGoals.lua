@@ -497,7 +497,7 @@ function page:Refresh()
         r.plus:SetShown(officer and g.kind == "manual"); r.minus:SetShown(officer and g.kind == "manual")
         r.plus:SetScript("OnClick", function() Goals.Step(g, 1) end)
         r.minus:SetScript("OnClick", function() Goals.Step(g, -1) end)
-        r.del:SetScript("OnClick", function() StaticPopup_Show("GUILDPRIDE_DELETE_GOAL", g.title, nil, g) end)
+        r.del:SetScript("OnClick", function() ns.Popup("GUILDPRIDE_DELETE_GOAL", g.title, nil, g) end)
         r:Show()
     end
     for i = #list + 1, #rows do rows[i]:Hide() end

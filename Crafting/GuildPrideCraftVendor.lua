@@ -141,7 +141,7 @@ function V.AskBuy()
         if i > 8 then lines[#lines + 1] = "…"; break end
         lines[#lines + 1] = ("%d× %s"):format(b.buy, Craft.ItemName(b.id))
     end
-    StaticPopup_Show("GUILDPRIDE_CRAFT_VENDOR_BUY",
+    ns.Popup("GUILDPRIDE_CRAFT_VENDOR_BUY",
         L["Beim Händler kaufen, was im Tracker fehlt?"] .. "\n\n" .. table.concat(lines, "\n") .. "\n\n"
         .. (L["Zusammen: %s"]):format(money(total)))
 end

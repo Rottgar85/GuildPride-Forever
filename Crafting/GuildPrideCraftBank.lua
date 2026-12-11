@@ -205,7 +205,7 @@ local function BuildBank()
     bankBar:SetSize(250, 62)
     bankBar:SetFrameStrata("HIGH")
     if ns.SkinDialog then ns.SkinDialog(bankBar) end
-    local t = bankBar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local t = bankBar:CreateFontString(nil, "OVERLAY", "GPFont_TextBold")
     t:SetPoint("TOPLEFT", 10, -8); t:SetText(L["GuildPride Handwerk"])
     local get = Button(bankBar, L["Mats holen"], 112, function()
         local n = B.Fetch()
