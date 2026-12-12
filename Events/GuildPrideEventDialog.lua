@@ -217,12 +217,14 @@ bTpl:SetScript("OnClick", function(self)
     end
 end)
 
-function ns.ShowCreateDialog()
+-- prefill = { t = Zeitpunkt } (optional, z. B. aus den Terminvorschlägen Events/GuildPrideEventPlan.lua)
+function ns.ShowCreateDialog(prefill)
     if not CanManage() then ns.Print(L["Nur Offiziere können Events erstellen."]); return end
     -- Vorschlag: heute um 20:00 (nach 20 Uhr: morgen)
     local start = time()
     if tonumber(date("%H")) >= 20 then start = start + 86400 end
-    fTitle:SetText(""); fDate:SetText(date("%d.%m.%Y", start)); fTime:SetText("20:00")
+    local at = type(prefill) == "table" and tonumber(prefill.t) or nil
+    fTitle:SetText(""); fDate:SetText(date("%d.%m.%Y", at or start)); fTime:SetText(at and date("%H:%M", at) or "20:00")
     fDesc:SetText(""); fErr:SetText(""); fRepeat:SetChecked(false)
     fKind, fInst, autoTitle = "", "", nil
     UpdateKind()

@@ -107,6 +107,7 @@ Raid\GuildPrideBossNotes.lua
 Guild\GuildPrideJubilee.lua
 Guild\GuildPrideToday.lua
 Events\GuildPrideEventStats.lua
+Events\GuildPrideEventPlan.lua
 Guild\GuildPrideReview.lua
 Raid\GuildPrideStock.lua
 Raid\GuildPrideLoot.lua
