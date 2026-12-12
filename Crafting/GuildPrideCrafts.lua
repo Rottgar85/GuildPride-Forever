@@ -603,6 +603,12 @@ do
     favor:SetText(L["Händlergunst"])
     if ns.SkinButton then ns.SkinButton(favor) end
     favor:SetScript("OnClick", function() if ns.CraftFavor then ns.CraftFavor.Open() end end)
+    -- Berufs-Abklingzeiten aller Charaktere (GuildPrideCraftCooldowns.lua)
+    local cds = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+    cds:SetSize(130, 18); cds:SetPoint("TOP", favor, "BOTTOM", 0, 1)
+    cds:SetText(L["Abklingzeiten"])
+    if ns.SkinButton then ns.SkinButton(cds) end
+    cds:SetScript("OnClick", function() if ns.CraftCooldowns then ns.CraftCooldowns.Open() end end)
 end
 
 local holder = CreateFrame("Frame", nil, page)

@@ -65,6 +65,14 @@ local function ScalesChanged()
     if S and S.Minimap and S.Minimap.Apply then ns.Try(S.Minimap.Apply) end
 end
 
+-- Planung: Übersichts-Zeilen (ns.Widgets) und Tagesplaner-Quellen haben eigene Daten
+local function Solo() return not ns.TierAllows or ns.TierAllows("solo") end
+local function Widget(k) return function() return ns.Widgets and ns.Widgets.Enabled(k) or false end end
+local function SetWidget(k) return function(v) if ns.Widgets then ns.Widgets.SetEnabled(k, v) end end end
+local function PlanSrc(k) return function() return ns.Planner == nil or ns.Planner.SourceOn(k) end end
+local function SetPlanSrc(k) return function(v) if ns.Planner then ns.Planner.SetSourceOn(k, v) end end end
+local function Changed() if ns.RefreshUI then ns.RefreshUI() end end
+
 local OPT_Y = -4   -- Style- und Layout-Auswahl gibt es seit 2.14 nicht mehr
 local options = {
     { header = L["Allgemein"] },
@@ -150,6 +158,31 @@ local options = {
     { key = "usageShare",    label = L["Dem Entwickler mitteilen, welche Funktionen ich benutze (nur Zähler, keine Inhalte)"],
       changed = function() if ns.Usage then ns.Usage.Changed() end end },
     { key = "errorShare",    label = L["GuildPride-Fehler automatisch an den Entwickler senden (Fehlertext, Versionen, Sprache, Umstände)"] },
+    { key = "lockoutShare",  label = L["Instanz-IDs: eigene Raid-Sperren mit der Gilde teilen (nur Charaktere in dieser Gilde, für die Raidplanung der Offiziere)"],
+      show = function() return not GuildPrideDB or GuildPrideDB.lockouts ~= false end },
+    { header = L["Planung"] },
+    { key = "lockouts",      label = L["Instanz-IDs: Raid-Sperren aller Charaktere, Resets und eigene Einträge (/gp ids)"] },
+    { key = "lockoutRemind", label = L["… beim Einloggen an Sperren erinnern, die bald ablaufen"],
+      show = function() return not GuildPrideDB or GuildPrideDB.lockouts ~= false end },
+    { key = "eventPlan",     label = L["Terminvorschläge aus der Anwesenheit – nur Vorschläge, Events bleiben unverändert (Offiziere, /gp termine)"] },
+    { key = "lootStats",     label = L["Raid-Loot-Analyse: Verteilung, DKP und Hinweise – nur Auswertung (Offiziere, /gp lootanalyse)"] },
+    { key = "loadouts",      label = L["Ausrüstungssets je Rolle mit fehlenden Teilen und Scales-Wertung (/gp sets)"], show = Solo },
+    { key = "logistics",     label = L["Twink-Logistik: Material- und Goldbedarf, Transferempfehlungen, offene Lieferungen (/gp logistik)"], show = Solo },
+    { key = "farmRoutes",    label = L["Farmrouten aus deinen eigenen Sammelpunkten (/gp farm)"], show = Solo },
+    { key = "collections",   label = L["Sammelziele: Reittiere, Haustiere, Ruf, Gegenstände und eigene Ziele (/gp sammlung)"], show = Solo },
+    { key = "widget_lockouts", label = L["Übersicht „Mein Fortschritt“: Instanz-IDs"], get = Widget("lockouts"), set = SetWidget("lockouts"), changed = Changed },
+    { key = "widget_craftcd", label = L["Übersicht „Mein Fortschritt“: Berufs-Abklingzeiten"], get = Widget("craftcd"), set = SetWidget("craftcd"), changed = Changed, show = Solo },
+    { key = "widget_loadouts", label = L["Übersicht „Mein Fortschritt“: Ausrüstungssets"], get = Widget("loadouts"), set = SetWidget("loadouts"), changed = Changed, show = Solo },
+    { key = "widget_logistics", label = L["Übersicht „Mein Fortschritt“: offene Materialtransfers"], get = Widget("logistics"), set = SetWidget("logistics"), changed = Changed, show = Solo },
+    { key = "widget_collections", label = L["Übersicht „Mein Fortschritt“: Sammelziele"], get = Widget("collections"), set = SetWidget("collections"), changed = Changed, show = Solo },
+    { key = "widget_eventplan", label = L["Übersicht „Mein Fortschritt“: Terminvorschlag (Offiziere)"], get = Widget("eventplan"), set = SetWidget("eventplan"), changed = Changed },
+    { key = "widget_lootstats", label = L["Übersicht „Mein Fortschritt“: Loot-Hinweise (Offiziere)"], get = Widget("lootstats"), set = SetWidget("lootstats"), changed = Changed },
+    { key = "plan_lockouts", label = L["Tagesplaner: Instanz-IDs"], get = PlanSrc("lockouts"), set = SetPlanSrc("lockouts") },
+    { key = "plan_craftcd",  label = L["Tagesplaner: Berufs-Abklingzeiten"], get = PlanSrc("craftcd"), set = SetPlanSrc("craftcd"), show = Solo },
+    { key = "plan_loadouts", label = L["Tagesplaner: fehlende Set-Teile"], get = PlanSrc("loadouts"), set = SetPlanSrc("loadouts"), show = Solo },
+    { key = "plan_logistics", label = L["Tagesplaner: Materialtransfers"], get = PlanSrc("logistics"), set = SetPlanSrc("logistics"), show = Solo },
+    { key = "plan_farmroute", label = L["Tagesplaner: gebrauchtes Sammelgut farmen"], get = PlanSrc("farmroute"), set = SetPlanSrc("farmroute"), show = Solo },
+    { key = "plan_collections", label = L["Tagesplaner: Sammelziele"], get = PlanSrc("collections"), set = SetPlanSrc("collections"), show = Solo },
     { header = L["Komfort"], tier = "solo" },
     { key = "dungeonMapAuto", label = L["Dungeonkarte beim Betreten eines Dungeons öffnen (/gp dkarte)"] },
     { key = "dungeonLivePos", label = L["Dungeonkarte: deine Live-Position (verfolgt dafür kurz Flugmeister, solange die Karte offen ist)"],
@@ -276,7 +309,7 @@ end
 local TOP = {}
 for key in ([[replaceGuildFrame easyRead minimap popup helpAlerts shareMilestones raidReady cooldownShare guildQuests questShare
     usageShare errorShare testFeatures mapShow mapShare publicLFG ahTooltip bagMarks craftCard craftSell transitUI mapNotes buffFood restReminder levelInfo autoRepair scalesTooltip
-    plateColors whisperEnabled discordBridge ausweisAuto weeklyGoals roleCheck]]):gmatch("%a+") do TOP[key] = true end
+    plateColors whisperEnabled discordBridge ausweisAuto weeklyGoals roleCheck lockoutShare lockouts]]):gmatch("%a+") do TOP[key] = true end
 -- → sichtbare Zeilen in Reihenfolge, verborgene je Überschrift, verborgene insgesamt
 function ns.SettingsRows(list, all, open)
     local rows, more, hidden, head = {}, {}, 0, nil

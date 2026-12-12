@@ -58,12 +58,19 @@ end)
 ---------------------------------------------------------------------
 -- Abklingzeiten
 ---------------------------------------------------------------------
+-- Zentrale Liste der zeitgebundenen Herstellungen (line = Beruf: 171 Alchemie, 197 Schneiderei, 165 Lederverarbeitung).
+-- Die Dauer kommt immer aus dem Spiel (GetSpellCooldown/GetItemCooldown), nie aus dieser Liste.
+-- Manuelle Einträge (Crafting/GuildPrideCraftCooldowns.lua): craftChars[Name].cdm[key] = { at, name }
 Mini.COOLDOWNS = {
-    { key = "transmute", spells = { 17187, 11479, 11480, 17559, 17560, 17561, 17562, 17563, 17564, 17565, 17566 },
+    { key = "transmute", line = 171, spells = { 17187, 11479, 11480, 17559, 17560, 17561, 17562, 17563, 17564, 17565, 17566 },
       de = "Transmutieren", en = "Transmute" },
-    { key = "mooncloth", spells = { 18560 }, de = "Mondstoff", en = "Mooncloth" },
-    { key = "salt", item = 15846, de = "Salzstreuer", en = "Salt Shaker" },
+    { key = "mooncloth", line = 197, spells = { 18560 }, de = "Mondstoff", en = "Mooncloth" },
+    { key = "salt", line = 165, item = 15846, de = "Salzstreuer", en = "Salt Shaker" },
 }
+
+function Mini.ByKey(key)
+    for _, c in ipairs(Mini.COOLDOWNS) do if c.key == key then return c end end
+end
 
 local function Known(spell)
     if IsPlayerSpell then local ok, r = pcall(IsPlayerSpell, spell); if ok and r then return true end end
@@ -117,14 +124,25 @@ function Mini.ReadCooldowns()
     end
 end
 
--- Alle Abklingzeiten: { { name, what, readyAt, ready } }
+-- Alle Abklingzeiten: { { name, what, readyAt, ready, key, line, src = "auto" | "manual" } }
+-- Vom Spiel gelesene haben Vorrang vor manuellen Einträgen derselben Art.
 function Mini.CooldownList()
     local out, now = {}, GetServerTime()
     for name, e in pairs(Craft.Chars()) do
-        if type(e) == "table" and type(e.cd) == "table" then
+        if type(e) == "table" then
+            local cd = type(e.cd) == "table" and e.cd or {}
             for _, c in ipairs(Mini.COOLDOWNS) do
-                local at = e.cd[c.key]
-                if at then out[#out + 1] = { name = name, what = G.Lang(c), readyAt = at, ready = at <= now } end
+                local at = cd[c.key]
+                if type(at) == "number" then
+                    out[#out + 1] = { name = name, what = G.Lang(c), readyAt = at, ready = at <= now, key = c.key, line = c.line, src = "auto" }
+                end
+            end
+            for key, m in pairs(type(e.cdm) == "table" and e.cdm or {}) do
+                if type(m) == "table" and type(m.at) == "number" and not (type(cd[key]) == "number") then
+                    local c = Mini.ByKey(key)
+                    local what = c and G.Lang(c) or (type(m.name) == "string" and m.name) or tostring(key)
+                    out[#out + 1] = { name = name, what = what, readyAt = m.at, ready = m.at <= now, key = key, line = c and c.line or m.line, src = "manual" }
+                end
             end
         end
     end

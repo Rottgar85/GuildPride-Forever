@@ -43,10 +43,12 @@ end
 ---------------------------------------------------------------------
 local GUILD = { "memberAlerts", "popup", "shareMilestones", "welcomePack", "mapShow", "guildQuests",
     "raidReady", "readyWindow", "bossNotes", "cooldownShare", "wishTooltip", "wishDropHint", "plateColors", "whisperWindow", "whisperEnabled", "dayPlanner",
-    "weeklyGoals", "roleCheck", "roleCheckAuto", "yearReview", "guildDashboard", "attendanceStats" }
+    "weeklyGoals", "roleCheck", "roleCheckAuto", "yearReview", "guildDashboard", "attendanceStats",
+    "lockouts", "lockoutRemind", "eventPlan", "lootStats" }
 local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "profBar", "gatherBar", "repTrack", "supplyWarn", "bagWarn", "dungeonCheck", "bagClean",
     "hearthInfo", "dungeonMapAuto", "dungeonLivePos", "chatLinks", "mapNotes", "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips",
-    "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI", "levelRoute", "questNear", "questReward", "nextLevel", "travelTime", "upgradeFinder", "repPlanner" }
+    "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI", "levelRoute", "questNear", "questReward", "nextLevel", "travelTime", "upgradeFinder", "repPlanner",
+    "loadouts", "logistics", "farmRoutes", "collections" }
 local MAX = { "ahTab", "ahTooltip", "ahSellHint", "ahMailSummary", "craftTrade", "craftSell", "ahPriceHints" }
 local GROUPS = { light = { GUILD }, medium = { GUILD, SOLO }, max = { GUILD, SOLO, MAX } }
 ns.TIER_KEYS = { guild = GUILD, solo = SOLO, max = MAX }
@@ -125,7 +127,8 @@ local CMDS = {}
 for w in ([[handwerk crafting guide track tracker luecken lücken gaps comfort komfort qol ep xp level leveln link links
     buff essen food lagerfeuer rast rest schlafsack rares scales zettel gunst favor berufsleiste profbar sammelleiste gatherbar
     vorrat supplies dungeoncheck aufraeumen aufräumen taschen bags bagclean route levelroute lvlroute reise reisezeit travel
-    upgrades upgrade verbesserungen ruf reputation rep]]):gmatch("%S+") do CMDS[w] = "solo" end
+    upgrades upgrade verbesserungen ruf reputation rep sets loadouts ausruestung ausrüstung logistik logistics
+    cds berufscds handwerkcds transmute farm farmroute farmrouten sammlung sammlungen collections]]):gmatch("%S+") do CMDS[w] = "solo" end
 CMDS.ah = "max"
 ns.TIER_CMDS = CMDS
 
