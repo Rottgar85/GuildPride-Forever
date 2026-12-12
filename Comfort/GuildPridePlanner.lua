@@ -360,22 +360,50 @@ local function Lines(list)
 end
 P.Lines = Lines
 
+-- Charaktere, die in Zeilen vorkommen (für den Filterknopf), ohne Filter gesammelt
+function P.Chars(list)
+    local seen, out = {}, {}
+    for _, e in ipairs(list) do
+        if type(e.char) == "string" and not seen[e.char] then seen[e.char] = true; out[#out + 1] = e.char end
+    end
+    table.sort(out)
+    return out
+end
+function P.NextChar()
+    local keep = P.charFilter
+    P.charFilter = nil
+    local chars = P.Chars(P.Collect(P.Context()))
+    local nxt
+    if not keep then nxt = chars[1]
+    else for i, c in ipairs(chars) do if c == keep then nxt = chars[i + 1]; break end end end
+    P.charFilter = nxt
+    return nxt
+end
+
 function P.Refresh()
     if not (win and win:IsShown()) then return end
     win.list = P.Collect(P.Context())
     win:SetLines(Lines(win.list))
+    if win.char then win.char:SetText(P.charFilter and Ambiguate(P.charFilter, "none") or L["alle Charaktere"]) end
 end
 
 function P.Toggle(on)
     if not win then
         win = ns.ListWindow({ name = "GuildPridePlanner", title = L["Was mache ich heute?"], rows = 14, width = 620,
             sub = L["Das Dringendste zuerst – Klick setzt einen Wegpunkt oder öffnet die Seite."],
-            empty = L["Gerade steht nichts an. Questbuch (/gp questbuch) und Dungeons (/gp dungeons) haben immer etwas."] })
+            empty = L["Gerade steht nichts an. Questbuch (/gp questbuch) und Dungeons (/gp dungeons) haben immer etwas."], extra = 44 })
+        if ns.WinButton then
+            win.char = ns.WinButton(win, L["alle Charaktere"], 150)
+            win.char:SetScript("OnClick", function() P.NextChar(); win.offset = 0; P.Refresh() end)
+        end
         for i, row in ipairs(win.rows) do
             row:EnableMouse(true)
-            row:SetScript("OnMouseUp", function()
+            row:SetScript("OnMouseUp", function(_, button)
                 local e = win.list and win.list[i + win.offset]
-                if e and e.click then ns.Try(e.click) end
+                if not e then return end
+                if button == "RightButton" then
+                    if e.id then P.MarkDone(e.id); P.Refresh() end
+                elseif e.click then ns.Try(e.click) end
             end)
             row:SetScript("OnEnter", function(self)
                 local e = win.list and win.list[i + win.offset]
@@ -384,6 +412,7 @@ function P.Toggle(on)
                 GameTooltip:SetText(e.text, 1, 1, 1, 1, true)
                 if e.sub then GameTooltip:AddLine(e.sub, 0.8, 0.8, 0.8, true) end
                 if e.click then GameTooltip:AddLine(L["Klick: hinführen"], 0.4, 1, 0.4) end
+                if e.id then GameTooltip:AddLine(L["Rechtsklick: für heute erledigt"], 0.6, 0.6, 0.6) end
                 GameTooltip:Show()
             end)
             row:SetScript("OnLeave", function() GameTooltip:Hide() end)

@@ -186,7 +186,7 @@ return function(test, eq, W, ns)
         eq(n >= 10, true)
         local ids = {}
         for _, c in ipairs(ST.checks) do ids[#ids + 1] = c[1]; eq(type(c[2]), "string"); eq(type(c[3]), "function") end
-        eq(table.concat(ids, ","), "items,bags,weekly,hearth,map,taxi,group,chat,modules,saved")
+        eq(table.concat(ids, ","), "items,bags,weekly,hearth,map,taxi,group,chat,modules,planning,saved")
         eq(ST.Add("probe", "Probe", function() return ST.OK, "gut" end), true)
         eq(#ST.checks, n + 1)
         eq(ST.Add("probe", "Probe 2", function() error("kaputt") end), true)

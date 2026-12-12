@@ -294,11 +294,15 @@ end
 LS.Window = function() return win end
 LS.State = state
 
+local cached
+function LS.ResetCache() cached = nil end
 if ns.Widgets then
     ns.Widgets.Register({ key = "lootstats", order = 80, label = L["Loot-Hinweise (Offiziere)"],
         wanted = function() return LS.Wanted() and LS.CanSee() end,
         row = function(now)
-            local r = LS.Analyze({ days = 30, now = now })
+            -- höchstens einmal pro Minute rechnen (die Übersicht frischt öfter auf)
+            if not cached or now - cached.at >= 60 or now < cached.at then cached = { at = now, r = LS.Analyze({ days = 30, now = now }) } end
+            local r = cached.r
             if #r.flags == 0 then return nil end
             return { text = (L["Loot-Analyse: %d Hinweise (30 Tage)"]):format(#r.flags), sub = LS.FlagText(r.flags[1]),
                      click = function() state.view, state.period = "flags", 1; LS.Open(true) end }

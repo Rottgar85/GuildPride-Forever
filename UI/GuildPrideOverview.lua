@@ -115,6 +115,7 @@ local function Open(key) return function() if ns.Dashboard then ns.Dashboard.Ope
 local function Apps() ns.ToggleApps() end
 
 local cToday  = Card(1, L["Heute"])
+local cMine   = Card(1, L["Mein Fortschritt"], { L["Planung"], Open("47") })   -- Planungs-Module (ns.Widgets)
 local cEvents = Card(1, L["Nächste Events"], { L["Alle Events"], Open("30") })
 local cMotd   = Card(1, L["Nachricht des Tages"])
 local cWeek   = Card(1, L["Diese Woche"])
@@ -230,6 +231,9 @@ function page:Refresh()
     bPlan:SetShown(ns.Planner ~= nil and ns.Planner.Wanted())
 
     SetText(cToday, TodayText())
+    local mine = ns.Widgets and ns.Widgets.Rows(now) or {}
+    cMine:SetShown(#mine > 0)
+    if #mine > 0 then SetRows(cMine, mine, "") end
     local rows = {}
     for i, e in ipairs(events) do
         rows[i] = { text = e.title, sub = (L["%s · %d Zusagen"]):format(e.when, e.yes), pill = { e.text, e.state }, click = Open("30") }
