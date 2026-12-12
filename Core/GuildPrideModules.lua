@@ -77,6 +77,41 @@ function ns.DailyResetIn() return ResetIn("GetSecondsUntilDailyReset") end
 function ns.WeeklyResetIn() return ResetIn("GetSecondsUntilWeeklyReset") end
 
 ---------------------------------------------------------------------
+-- Woher kommt ein Gegenstand? Boss-Drops aus Dungeons/GuildPrideDungeonData.lua (erst bei Bedarf indiziert)
+-- → { { dungeon = Eintrag, boss = Name, npc = ID } } oder nil
+---------------------------------------------------------------------
+local dropIndex
+function ns.ItemDrops(id)
+    id = tonumber(id)
+    if not id then return nil end
+    if not dropIndex then
+        dropIndex = {}
+        for _, d in ipairs(type(ns.DungeonData) == "table" and ns.DungeonData or {}) do
+            for _, b in ipairs(type(d.bosses) == "table" and d.bosses or {}) do
+                for _, item in ipairs(type(b[3]) == "table" and b[3] or {}) do
+                    local list = dropIndex[item] or {}
+                    dropIndex[item] = list
+                    if #list < 4 then list[#list + 1] = { dungeon = d, npc = b[1], boss = b[2] } end
+                end
+            end
+        end
+    end
+    return dropIndex[id]
+end
+function ns.ItemDropsReset() dropIndex = nil end   -- für Tests
+
+-- Kurztext „Boss (Dungeon)“ zur ersten Quelle
+function ns.ItemDropText(id)
+    local src = ns.ItemDrops(id)
+    src = src and src[1]
+    if not src then return nil end
+    local D = ns.Dungeons
+    local boss = D and D.BossName and D.BossName(src.npc, src.boss) or src.boss
+    local inst = D and D.Name and D.Name(src.dungeon) or src.dungeon.name or src.dungeon.key
+    return ("%s (%s)"):format(tostring(boss), tostring(inst))
+end
+
+---------------------------------------------------------------------
 -- Dashboard-Widgets (Karte „Mein Fortschritt“, UI/GuildPrideOverview.lua)
 --   ns.Widgets.Register({ key, label, order, row = function(now) → { text, sub, click } oder nil })
 ---------------------------------------------------------------------
