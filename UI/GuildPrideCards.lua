@@ -3,7 +3,8 @@
 --   local c = grid:Card(spalte, titel, { Linktext, Klick })
 --   c:SetBody(text)   oder   c:SetRows(liste, text wenn leer)
 --   grid:Layout()     stellt die Karten untereinander; ausgeblendete lassen keine Lücke
--- Zeilen: { text =, sub =, pill = { Text, Zustand }, click = Funktion }. Der Baukasten selbst: GuildPrideKit.lua
+-- Zeilen: { text =, sub =, pill = { Text, Zustand }, click = Funktion, right = Funktion (Rechtsklick), tip = { Zeilen } }.
+-- Der Baukasten selbst: GuildPrideKit.lua
 local ADDON, ns = ...
 local HEAD = 34   -- Platz für die Überschrift einer Karte
 
@@ -25,6 +26,7 @@ local function NewRow(c)
     r.line = r:CreateTexture(nil, "BORDER")
     r.line:SetPoint("BOTTOMLEFT"); r.line:SetPoint("BOTTOMRIGHT"); r.line:SetHeight(1)
     ns.Paint(r.line, "edge", 0.5)
+    if r.RegisterForClicks then r:RegisterForClicks("LeftButtonUp", "RightButtonUp") end
     return r
 end
 
@@ -51,8 +53,20 @@ local function SetRows(c, list, emptyText)
         r.sub:SetWidth(c.w - 20 - right)
         r.sub:SetText(item.sub or "")
         r.line:SetShown(i < #list)
-        r:SetScript("OnClick", item.click)
-        r:EnableMouse(item.click ~= nil)
+        local click, right, tip = item.click, item.right, item.tip
+        r:SetScript("OnClick", (click or right) and function(self, button)
+            if button == "RightButton" then if right then right(self) end
+            elseif click then click(self, button) end
+        end or nil)
+        r:SetScript("OnEnter", tip and function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+            for n, line in ipairs(tip) do
+                if n == 1 then GameTooltip:SetText(line, 1, 1, 1, 1, true) else GameTooltip:AddLine(line, 0.8, 0.8, 0.8, true) end
+            end
+            GameTooltip:Show()
+        end or nil)
+        r:SetScript("OnLeave", tip and function() GameTooltip:Hide() end or nil)
+        r:EnableMouse(click ~= nil or right ~= nil or tip ~= nil)
         r:Show()
         y = y + h
     end

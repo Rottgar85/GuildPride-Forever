@@ -137,6 +137,8 @@ do
     local function M(name) return ns[name] end
     local function Wanted(name) return function() local m = M(name); return m ~= nil and (not m.Wanted or m.Wanted()) end end
     local place = TileGrid(child, {
+        { icon = "INV_Misc_Spyglass_02", label = L["Intelligence"], text = L["Empfehlungen mit Begründung aus allen Modulen."],
+          open = function() ns.Intel.OpenPage() end, ok = function() return ns.Intel ~= nil and ns.Intel.OpenPage ~= nil and ns.Intel.Wanted() end },
         { icon = "INV_Misc_PocketWatch_02", label = L["Tagesplaner"], text = L["Was heute ansteht, über alle Charaktere."],
           open = function() ns.Planner.Toggle(true) end, ok = Wanted("Planner") },
         { icon = "INV_Misc_Key_03", label = L["Instanz-IDs"], text = L["Raid-Sperren aller Charaktere und Resets."],

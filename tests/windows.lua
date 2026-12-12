@@ -172,6 +172,7 @@ Enum = setmetatable({}, { __index = function(t, k)
     local e = setmetatable({}, { __index = function() return 0 end }); rawset(t, k, e); return e
 end })
 hooksecurefunc = function() end
+debugstack = function() return "" end   -- sonst Platzhalter: CleanStack (GuildPrideErrors.lua) liefe endlos
 GetGuildRosterLastOnline = function() return 0, 0, 1, 2 end
 GetNumTalentTabs, GetNumTalents, GetNumSpecializations = function() return 0 end, function() return 0 end, function() return 0 end
 C_SpecializationInfo = { GetSpecialization = function() return nil end }

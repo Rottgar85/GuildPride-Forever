@@ -72,6 +72,9 @@ local function SetWidget(k) return function(v) if ns.Widgets then ns.Widgets.Set
 local function PlanSrc(k) return function() return ns.Planner == nil or ns.Planner.SourceOn(k) end end
 local function SetPlanSrc(k) return function(v) if ns.Planner then ns.Planner.SetSourceOn(k, v) end end end
 local function Changed() if ns.RefreshUI then ns.RefreshUI() end end
+local function IntelOn() return not GuildPrideDB or GuildPrideDB.intel ~= false end
+local function IntelRule(id) return function() return ns.Intel == nil or ns.Intel.RuleOn(id) end end
+local function SetIntelRule(id) return function(v) if ns.Intel then ns.Intel.SetRuleOn(id, v) end end end
 
 local OPT_Y = -4   -- Style- und Layout-Auswahl gibt es seit 2.14 nicht mehr
 local options = {
@@ -183,6 +186,24 @@ local options = {
     { key = "plan_logistics", label = L["Tagesplaner: Materialtransfers"], get = PlanSrc("logistics"), set = SetPlanSrc("logistics"), show = Solo },
     { key = "plan_farmroute", label = L["Tagesplaner: gebrauchtes Sammelgut farmen"], get = PlanSrc("farmroute"), set = SetPlanSrc("farmroute"), show = Solo },
     { key = "plan_collections", label = L["Tagesplaner: Sammelziele"], get = PlanSrc("collections"), set = SetPlanSrc("collections"), show = Solo },
+    { key = "intel",         label = L["GuildPride Intelligence: Empfehlungen mit Begründung aus allen Modulen (Seite „Intelligence“, /gp intel) – nur lokal"],
+      changed = function() if ns.Intel then ns.Intel.Touch() end end },
+    { key = "widget_intel",  label = L["Übersicht „Mein Fortschritt“: Zahl der Empfehlungen"], get = Widget("intel"), set = SetWidget("intel"), changed = Changed, show = IntelOn },
+    { key = "plan_intel",    label = L["Tagesplaner: Empfehlungen von Intelligence"], get = PlanSrc("intel"), set = SetPlanSrc("intel"), show = IntelOn },
+    { key = "rule_mail",     label = L["Regel: Post läuft ab (alle Charaktere)"], get = IntelRule("mail.expiring"), set = SetIntelRule("mail.expiring"), show = IntelOn },
+    { key = "rule_rankcap",  label = L["Regel: Beruf eines Twinks am Rang-Limit"], get = IntelRule("craft.rankcap"), set = SetIntelRule("craft.rankcap"), show = IntelOn },
+    { key = "rule_rest",     label = L["Regel: Ruhebonus eines Twinks ist voll"], get = IntelRule("rest.full"), set = SetIntelRule("rest.full"), show = IntelOn },
+    { key = "rule_stale",    label = L["Regel: Warnung bei veralteten Charakterdaten"], get = IntelRule("data.stale"), set = SetIntelRule("data.stale"), show = IntelOn },
+    { key = "rule_prep",     label = L["Regel: Raid-Vorbereitung (Reparatur, Tränke, Buff-Food vor einer Zusage)"], get = IntelRule("raid.prep"), set = SetIntelRule("raid.prep"), show = IntelOn },
+    { key = "rule_roles",    label = L["Regel: Rollenlücken bei Events (Offiziere und Ersteller)"], get = IntelRule("raid.roles"), set = SetIntelRule("raid.roles"), show = IntelOn },
+    { key = "rule_lockout",  label = L["Regel: Zusage für einen Raid, für den du schon gespeichert bist"], get = IntelRule("raid.lockout"), set = SetIntelRule("raid.lockout"), show = IntelOn },
+    { key = "rule_notes",    label = L["Regel: Boss-Notizen fehlen für einen geplanten Raid (Offiziere)"], get = IntelRule("raid.bossnotes"), set = SetIntelRule("raid.bossnotes"), show = IntelOn },
+    { key = "rule_stock",    label = L["Regel: Material für die Gilde bei deinen Charakteren"], get = IntelRule("guild.stock"), set = SetIntelRule("guild.stock"), show = IntelOn },
+    { key = "rule_orders",   label = L["Regel: Gildenaufträge, die du herstellen kannst"], get = IntelRule("guild.orders"), set = SetIntelRule("guild.orders"), show = IntelOn },
+    { key = "rule_transfer", label = L["Regel: Material von Twinks nutzen"], get = IntelRule("economy.transfer"), set = SetIntelRule("economy.transfer"), show = IntelOn },
+    { key = "rule_surplus",  label = L["Regel: Überschuss verkaufen (Preis ohne Gewähr)"], get = IntelRule("economy.surplus"), set = SetIntelRule("economy.surplus"), show = IntelOn },
+    { key = "rule_collect",  label = L["Regel: Sammelziel fast geschafft"], get = IntelRule("world.collect"), set = SetIntelRule("world.collect"), show = IntelOn },
+    { key = "rule_bridge",   label = L["Regel: Zeilen des Tagesplaners übernehmen"], get = IntelRule("planner.bridge"), set = SetIntelRule("planner.bridge"), show = IntelOn },
     { header = L["Komfort"], tier = "solo" },
     { key = "dungeonMapAuto", label = L["Dungeonkarte beim Betreten eines Dungeons öffnen (/gp dkarte)"] },
     { key = "dungeonLivePos", label = L["Dungeonkarte: deine Live-Position (verfolgt dafür kurz Flugmeister, solange die Karte offen ist)"],

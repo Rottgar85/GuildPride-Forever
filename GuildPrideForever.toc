@@ -20,6 +20,7 @@ UI\GuildPrideDialog.lua
 UI\GuildPrideReadable.lua
 Core\GuildPride.lua
 Core\GuildPrideModules.lua
+Core\GuildPrideIntel.lua
 Core\GuildPrideCleanup.lua
 Core\GuildPrideTalents.lua
 Dev\GuildPrideTester.lua
@@ -223,6 +224,8 @@ Comfort\GuildPrideNextLevel.lua
 Comfort\GuildPrideTwinks.lua
 Comfort\GuildPrideLoadouts.lua
 Comfort\GuildPrideCollections.lua
+Core\GuildPrideIntelRules.lua
+UI\GuildPrideIntelUI.lua
 Scales\GuildPrideScalesLocaleEN.lua
 Scales\GuildPrideScalesLocaleDE.lua
 Scales\GuildPrideScalesCompat.lua
