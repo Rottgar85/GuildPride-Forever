@@ -111,6 +111,7 @@ Events\GuildPrideEventPlan.lua
 Guild\GuildPrideReview.lua
 Raid\GuildPrideStock.lua
 Raid\GuildPrideLoot.lua
+Raid\GuildPrideLootStats.lua
 Raid\GuildPrideAlbum.lua
 Raid\GuildPrideCooldowns.lua
 Guild\GuildPrideMentor.lua
