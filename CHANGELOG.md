@@ -1,5 +1,19 @@
 # GuildPride Changelog
 
+## 2.64.0
+
+**Deutsch**
+- Neu: **GuildPride Intelligence** (`/gp intel`, Seite „Intelligence“ in der Gruppe Aktivitäten): verbindet Tagesplaner, Instanz-IDs, Events, Twink-Logistik, Materialliste, Gildenaufträge, Sammelziele und mehr zu einer Liste mit Stufen – Muss heute, Empfehlenswert, Kann warten, Optional. Jede Empfehlung sagt, warum sie dort steht und woher die Daten kommen; ein Klick öffnet das zuständige Werkzeug
+- Neu: Hinweise, die es vorher nicht gab: Post läuft auf einem Twink ab, Beruf eines Twinks am Rang-Limit, Vorbereitung vor einem Raid mit Zusage (Reparatur, Tränke, Buff-Food), Rollenlücken bei Events (Offiziere), Zusage für einen Raid, für den du schon gespeichert bist, Material, das die Gilde sucht und deine Charaktere haben, Gildenaufträge, die du herstellen kannst, Überschuss mit Auktionspreis
+- Rechtsklick hakt eine Empfehlung ab (Umschalt: ignorieren, Strg: auf morgen). Sie kommt erst wieder, wenn sich die Lage ändert. Alte oder unvollständige Daten sind markiert und landen nie unter „Muss heute“
+- Alles bleibt auf deinem PC, es wird nichts gesendet. Hauptschalter und jede Regel einzeln unter Einstellungen › Planung
+
+**English**
+- New: **GuildPride Intelligence** (`/gp intel`, page "Intelligence" in the Activities group): combines the day planner, instance IDs, events, alt logistics, material list, guild orders, collection goals and more into one list with levels – must do today, recommended, can wait, optional. Each recommendation says why it is there and where the data comes from; a click opens the responsible tool
+- New: hints that did not exist before: mail expiring on an alt, an alt's profession at rank cap, preparation before a raid you signed up for (repairs, potions, buff food), role gaps in events (officers), sign-up for a raid you are already saved to, material the guild needs and your characters have, guild orders you can craft, surplus with an auction price
+- Right-click ticks a recommendation off (Shift: ignore, Ctrl: tomorrow). It only comes back when the situation changes. Old or incomplete data is marked and never lands under "must do today"
+- Everything stays on your PC, nothing is sent. Main switch and every rule separately under Settings › Planning
+
 ## 2.63.0
 
 **Deutsch**

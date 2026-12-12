@@ -116,6 +116,14 @@ T.ITEMS = {
     { "sammlung", "Planung", "/gp sammlung: „Reittiere: 5“ und „Ruf: <Fraktion>; Ehrfürchtig“ zeigen den echten Stand; ist das Reittier-Journal nicht lesbar, steht „nicht lesbar“ und ? oben", "2.63.0" },
     { "lootanalyse", "Planung", "Offizier: /gp lootanalyse zeigt Spieler, Hinweise, Slots, Klassen, Instanzen; „Bericht“ öffnet das Kopierfenster; Mitglied ohne Rechte bekommt nur den Hinweis „nur Offiziere“", "2.63.0" },
     { "planerabhaken", "Planung", "/gp heute: Rechtsklick auf eine Zeile hakt sie für heute ab; Knopf „alle Charaktere“ filtert nach Charakter", "2.63.0" },
+    { "intelseite", "Intelligence", "Nach einem Neustart: Eintrag „Intelligence“ in der Gruppe Aktivitäten; /gp intel öffnet die Seite; Karten Als Nächstes, Charaktere, Raid, Gilde, Wirtschaft, Welt, Warnungen erscheinen ohne Lua-Fehler", "2.64.0" },
+    { "intelklick", "Intelligence", "Klick auf eine Empfehlung öffnet das passende Fenster (Instanz-IDs, Materialliste, Events, Twinks …); Tooltip zeigt Stufe, Gründe und Quellen", "2.64.0" },
+    { "intelstatus", "Intelligence", "Rechtsklick: Empfehlung weg und Chatzeile „Erledigt“; Umschalt+Rechtsklick „Ignoriert“; Strg+Rechtsklick „Verschoben“; nach /reload bleibt sie weg; Zeile „Ausgeblendet …“ holt alles zurück", "2.64.0" },
+    { "intelraid", "Intelligence", "Zusage zu einem Raid-Event in den nächsten 48 Std. mit kaputter Ausrüstung oder ohne Tränke: Empfehlung „Vorbereiten für …“ unter Raid", "2.64.0" },
+    { "intelrollen", "Intelligence", "Offizier, Raid-Event mit Zusagen ohne Tank: Empfehlung „es fehlen … Tank(s)“; Mitglied ohne Rechte sieht sie nicht", "2.64.0" },
+    { "intelgilde", "Intelligence", "Materialliste sucht ein Item, das ein Twink hat: Empfehlung „Die Gilde sucht …“ mit Twink-Namen", "2.64.0" },
+    { "intelaus", "Intelligence", "Einstellungen › Planung: „GuildPride Intelligence“ aus → Seite zeigt nur den Hinweis, Zeile auf „Mein Fortschritt“ weg; einzelne Regel aus → ihre Empfehlungen weg", "2.64.0" },
+    { "intelleistung", "Intelligence", "/gp leistung: „GuildPride Intelligence“ steht in der Liste, Auswertung deutlich unter 50 ms; /gp selbsttest › „intel“ ist OK", "2.64.0" },
 }
 
 local function DB()

@@ -67,3 +67,9 @@ damit ein Schalter nie Daten überschreibt. Bestehende Tabellen wurden nicht umg
 `lua5.1 tests/run.lua` (Dateien `tests/lockouts.lua`, `craftcd.lua`, `loadouts.lua`, `eventplan.lua`, `logistics.lua`,
 `farmroute.lua`, `collections.lua`, `lootstats.lua`, `planning.lua`), `lua5.1 tests/windows.lua` (Fenster, Einstellungen,
 Seite „Planung“), `luacheck .`. Im Spiel: Testpunkte der Kategorie „Planung“ in der Testliste (Entwicklerfenster › „Testliste“).
+
+## GuildPride Intelligence (ab 2.64.0)
+
+Die Seite **Intelligence** (`/gp intel`) verbindet diese Werkzeuge und weitere Module zu Empfehlungen mit Begründung.
+Sie liest nur über Adapter und speichert nur Status in `GuildPrideDB.intelData` (v1). Aufbau, Bewertung und Datenquellen:
+`docs/INTELLIGENCE_ARCHITECTURE.md`, `docs/INTELLIGENCE_DATA_SOURCES.md`; Stand und offene Punkte: `docs/INTELLIGENCE_ROADMAP.md`.
