@@ -523,6 +523,27 @@ ST.Add("group", L["Gruppe, Rollen, Talente (Rollenabgleich, Raid-Bereitschaft)"]
 ST.Add("chat", L["Addon-Nachrichten im Chat-Kanal (nur Abfrage, nichts gesendet)"], CheckChat)
 ST.Add("modules", L["Neue Funktionen geladen und aufrufbar"], CheckModules)
 ST.Add("planning", L["Planung: Raid-Sperren, Reittier- und Haustier-Journal, Tagesreset, Ausrüsten (Instanz-IDs, Sammelziele, Sets)"], CheckPlanning)
+-- GuildPride Intelligence: geladen, Seite da, eine Auswertung läuft (Zahlen nur zur Info)
+ST.INTEL_MODULES = {
+    { "Intel", "Intel", { "Evaluate", "Score", "SetStatus", "OpenPage" }, function(m) return type(m.Evaluate(GetServerTime()).list) == "table" end },
+    -- Handelsbuch braucht die Auktionsrechnungen im Briefkasten
+    { "Tasks", "Tasks", { "Add", "Claim", "List", "Open" }, function(m) return type(m.List(GetServerTime())) == "table" end },
+    { "BossPlan", "BossNotes", { "Parse", "Checklist", "OpenChecklist" }, function(m) return #m.Parse("Phase 1: x // [ ] y").checks == 1 end },
+    { "TradeBook", "TradeBook", { "ScanMail", "Sum", "Open" }, function() return type(GetInboxInvoiceInfo) == "function" and type(GetInboxHeaderInfo) == "function" end },
+}
+local function CheckIntel()
+    local status, mods = CheckList(ST.INTEL_MODULES)
+    local out = { mods }
+    local I = ns.Intel
+    if I and I.Evaluate then
+        local ok, res = pcall(I.Evaluate, GetServerTime(), true)
+        if ok and type(res) == "table" then
+            out[#out + 1] = (L["%d Regeln aktiv, %d pausiert · berechnet in %.1f ms"]):format(#I.ruleList - #res.skipped, #res.skipped, tonumber(res.ms) or 0)
+        end
+    end
+    return status, out
+end
+ST.Add("intel", L["GuildPride Intelligence: Regeln, Datenquellen, Auswertung"], CheckIntel)
 ST.Add("saved", L["Gespeicherte Daten: Größe (GuildPrideDB, GuildPrideAHDB)"], CheckSaved)
 
 ---------------------------------------------------------------------

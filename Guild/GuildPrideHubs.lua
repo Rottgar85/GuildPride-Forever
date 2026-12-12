@@ -137,6 +137,8 @@ do
     local function M(name) return ns[name] end
     local function Wanted(name) return function() local m = M(name); return m ~= nil and (not m.Wanted or m.Wanted()) end end
     local place = TileGrid(child, {
+        { icon = "INV_Misc_Spyglass_02", label = L["Intelligence"], text = L["Empfehlungen mit Begründung aus allen Modulen."],
+          open = function() ns.Intel.OpenPage() end, ok = function() return ns.Intel ~= nil and ns.Intel.OpenPage ~= nil and ns.Intel.Wanted() end },
         { icon = "INV_Misc_PocketWatch_02", label = L["Tagesplaner"], text = L["Was heute ansteht, über alle Charaktere."],
           open = function() ns.Planner.Toggle(true) end, ok = Wanted("Planner") },
         { icon = "INV_Misc_Key_03", label = L["Instanz-IDs"], text = L["Raid-Sperren aller Charaktere und Resets."],
@@ -151,6 +153,14 @@ do
           open = function() ns.FarmRoute.Open(true) end, ok = Wanted("FarmRoute") },
         { icon = "Ability_Hunter_BeastTaming", label = L["Sammelziele"], text = L["Reittiere, Haustiere, Ruf und eigene Ziele."],
           open = function() ns.Collections.Open(true) end, ok = Wanted("Collections") },
+        { icon = "INV_Misc_Book_09", label = L["Charakter-Zentrale"], text = L["Alle deine Charaktere nebeneinander."],
+          open = function() ns.Intel.OpenCenter(true) end, ok = function() return ns.Intel ~= nil and ns.Intel.OpenCenter ~= nil end },
+        { icon = "INV_Misc_Trophy_03", label = L["Ruhmeshalle"], text = L["Erstkills, Meilensteine und Treueste – der Jahresrückblick."],
+          open = function() ns.Review.Open() end, ok = Wanted("Review") },
+        { icon = "INV_Misc_Note_06", label = L["Aufgabenbrett"], text = L["Aufgaben der Gilde übernehmen und fertig melden."],
+          open = function() ns.Tasks.Open(true) end, ok = Wanted("Tasks") },
+        { icon = "INV_Misc_Coin_17", label = L["Handelsbuch"], text = L["Verkäufe, Käufe und eigene Buchungen."],
+          open = function() ns.TradeBook.Open(true) end, ok = Wanted("TradeBook") },
         { icon = "INV_Misc_Note_01", label = L["Terminvorschläge"], text = L["Wann die meisten Zeit haben."], officer = true,
           open = function() ns.EventPlan.Open(true) end, ok = Wanted("EventPlan") },
         { icon = "INV_Misc_Coin_02", label = L["Loot-Analyse"], text = L["Wer hat was bekommen – Hinweise, kein Urteil."], officer = true,

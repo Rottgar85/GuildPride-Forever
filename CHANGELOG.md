@@ -1,5 +1,61 @@
 # GuildPride Changelog
 
+## 2.67.0
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Charakter-Zentrale** (`/gp zentrale`, Kachel auf der Seite Planung, Knopf auf der Intelligence-Seite): alle deine Charaktere nebeneinander mit Stufe, Gold, Ruhebonus, Talentpunkten je Baum, Questbuch-Stand und offenen Punkten, sortierbar. Talentpunkte werden beim Einloggen gemerkt
+- Neu in **Intelligence**: „Terminkonflikt“ (zwei Zusagen weniger als drei Stunden auseinander) und für Offiziere ein Hinweis der Loot-Analyse, wer oft da war und noch nichts bekommen hat (nur Hinweis, keine Lootvergabe)
+- Neu: Kachel **Ruhmeshalle** auf der Seite Planung – öffnet den Jahresrückblick mit Erstkills, Meilensteinen und den Treuesten
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **character hub** (`/gp zentrale`, tile on the Planning page, button on the Intelligence page): all your characters side by side with level, gold, rested XP, talent points per tree, quest progress and open items, sortable. Talent points are saved at login
+- New in **Intelligence**: "schedule conflict" (two sign-ups less than three hours apart) and, for officers, a loot analysis hint about who attended often and has received nothing yet (a hint only, no loot distribution)
+- New: **Hall of fame** tile on the Planning page – opens the year in review with first kills, milestones and the most loyal members
+
+## 2.66.0
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Aufgabenbrett der Gilde** (`/gp aufgaben`, Kachel auf der Seite Planung): Offiziere stellen Aufgaben ein (Titel, Beschreibung, Frist, Zahl der Helfer), Mitglieder übernehmen sie und melden sie fertig, ein Offizier hakt ab. Es passiert nichts von selbst – keine Post, kein Gold, kein Loot. Alle in der Gilde brauchen 2.66, um das Brett zu sehen
+- Neu: **Boss-Strategien** in den Boss-Notizen: Zeilen wie „Phase 1: …“, „Tank: …“, „Heiler: …“, „Achtung: …“ werden gegliedert angezeigt, deine Rolle aus der Event-Anmeldung ist hervorgehoben. Zeilen mit „[ ] …“ bilden eine **Checkliste** vor dem Pull (Knopf „Checkliste“), die Haken bleiben auf deinem PC. Ältere Versionen zeigen dieselbe Notiz als Text
+- Neu in **Intelligence**: übernommene Aufgaben, Aufgaben ohne Helfer, fertig gemeldete Aufgaben (Offiziere) und offene Punkte der Checkliste vor einem Raid mit Zusage
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **guild task board** (`/gp tasks`, tile on the Planning page): officers post tasks (title, description, deadline, number of helpers), members take them and report them done, an officer ticks them off. Nothing happens automatically – no mail, no gold, no loot. Everyone in the guild needs 2.66 to see the board
+- New: **boss strategies** in the boss notes: lines like "Phase 1: …", "Tank: …", "Healer: …", "Warning: …" are shown structured, your role from event sign-ups is highlighted. Lines with "[ ] …" form a **checklist** before the pull (button "Checklist"); ticks stay on your PC. Older versions show the same note as text
+- New in **Intelligence**: tasks you took, tasks without helpers, tasks reported done (officers) and open checklist items before a raid you signed up for
+
+## 2.65.0
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Handelsbuch** (`/gp handelsbuch`, Kachel auf der Seite Planung): Auktionsverkäufe und -käufe werden beim Öffnen des Briefkastens gebucht (Erlös nach Gebühr, Menge, Käufer), jeder Brief nur einmal. Eigene Buchungen wie „+12g Verkauf an Gildenmitglied“ oder „-3g 50s Reparatur“ kommen dazu. Summen für 7 und 30 Tage, Bestseller, Filter je Charakter. Bleibt auf deinem PC
+- Neu im **Questbuch**: Der Tooltip einer Questkette zeigt, wie weit deine anderen Charaktere damit sind. Der Stand wird jetzt auch nach jeder abgegebenen Quest gemerkt
+- Neu in **Intelligence**: „Questkette fast fertig“ (nur noch 1–2 Quests), „Questgebiete für Twinks“ (Gebiet mit vielen offenen Quests in passender Stufe) und „Selbst herstellen statt kaufen“ (gebrauchtes Material, das selbst hergestellt mindestens ein Viertel günstiger ist). Unter „Als Nächstes“ steht die geschätzte Zeit für die Liste
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **trade book** (`/gp tradebook`, tile on the Planning page): auction sales and purchases are recorded when you open your mailbox (proceeds after the cut, quantity, buyer), each mail only once. Add your own entries like "+12g sold to guild member" or "-3g 50s repairs". Totals for 7 and 30 days, best sellers, filter per character. Stays on your PC
+- New in the **quest book**: a quest chain's tooltip shows how far your other characters are with it. Progress is now also saved after every quest you turn in
+- New in **Intelligence**: "quest chain almost done" (only 1–2 quests left), "questing zones for alts" (a zone with many open quests at a fitting level) and "craft instead of buying" (needed material that is at least a quarter cheaper to craft yourself). "Next up" shows the estimated time for the list
+
+## 2.64.0
+
+**Deutsch**
+- Neu: **GuildPride Intelligence** (`/gp intel`, Seite „Intelligence“ in der Gruppe Aktivitäten): verbindet Tagesplaner, Instanz-IDs, Events, Twink-Logistik, Materialliste, Gildenaufträge, Sammelziele und mehr zu einer Liste mit Stufen – Muss heute, Empfehlenswert, Kann warten, Optional. Jede Empfehlung sagt, warum sie dort steht und woher die Daten kommen; ein Klick öffnet das zuständige Werkzeug
+- Neu: Hinweise, die es vorher nicht gab: Post läuft auf einem Twink ab, Beruf eines Twinks am Rang-Limit, Vorbereitung vor einem Raid mit Zusage (Reparatur, Tränke, Buff-Food), Rollenlücken bei Events (Offiziere), Zusage für einen Raid, für den du schon gespeichert bist, Material, das die Gilde sucht und deine Charaktere haben, Gildenaufträge, die du herstellen kannst, Überschuss mit Auktionspreis
+- Rechtsklick hakt eine Empfehlung ab (Umschalt: ignorieren, Strg: auf morgen). Sie kommt erst wieder, wenn sich die Lage ändert. Alte oder unvollständige Daten sind markiert und landen nie unter „Muss heute“
+- Alles bleibt auf deinem PC, es wird nichts gesendet. Hauptschalter und jede Regel einzeln unter Einstellungen › Planung
+
+**English**
+- New: **GuildPride Intelligence** (`/gp intel`, page "Intelligence" in the Activities group): combines the day planner, instance IDs, events, alt logistics, material list, guild orders, collection goals and more into one list with levels – must do today, recommended, can wait, optional. Each recommendation says why it is there and where the data comes from; a click opens the responsible tool
+- New: hints that did not exist before: mail expiring on an alt, an alt's profession at rank cap, preparation before a raid you signed up for (repairs, potions, buff food), role gaps in events (officers), sign-up for a raid you are already saved to, material the guild needs and your characters have, guild orders you can craft, surplus with an auction price
+- Right-click ticks a recommendation off (Shift: ignore, Ctrl: tomorrow). It only comes back when the situation changes. Old or incomplete data is marked and never lands under "must do today"
+- Everything stays on your PC, nothing is sent. Main switch and every rule separately under Settings › Planning
+
 ## 2.63.0
 
 **Deutsch**

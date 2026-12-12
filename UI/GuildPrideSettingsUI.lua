@@ -72,6 +72,9 @@ local function SetWidget(k) return function(v) if ns.Widgets then ns.Widgets.Set
 local function PlanSrc(k) return function() return ns.Planner == nil or ns.Planner.SourceOn(k) end end
 local function SetPlanSrc(k) return function(v) if ns.Planner then ns.Planner.SetSourceOn(k, v) end end end
 local function Changed() if ns.RefreshUI then ns.RefreshUI() end end
+local function IntelOn() return not GuildPrideDB or GuildPrideDB.intel ~= false end
+local function IntelRule(id) return function() return ns.Intel == nil or ns.Intel.RuleOn(id) end end
+local function SetIntelRule(id) return function(v) if ns.Intel then ns.Intel.SetRuleOn(id, v) end end end
 
 local OPT_Y = -4   -- Style- und Layout-Auswahl gibt es seit 2.14 nicht mehr
 local options = {
@@ -117,6 +120,7 @@ local options = {
     { key = "wishDropHint",  label = L["Bei einem Drop zeigen, wer in der Gruppe ihn sich wünscht"] },
     { key = "bossNotes",     label = L["Boss-Notizen beim Betreten einer Instanz zeigen"] },
     { header = L["Gilde"] },
+    { key = "guildTasks",    label = L["Aufgabenbrett: Offiziere stellen Aufgaben ein, Mitglieder übernehmen sie (/gp aufgaben)"] },
     { key = "weeklyGoals",   label = L["Gilden-Wochenziele: eigene Dungeonläufe und besiegte Bosse der Woche zählen und mit der Gilde teilen"],
       changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
     { key = "roleCheck",     label = L["Rollenabgleich: fehlende Rollen der Gruppe und passende Gildenmitglieder zeigen, eigene Rolle mit der Gilde teilen (/gp rollen)"],
@@ -170,11 +174,14 @@ local options = {
     { key = "logistics",     label = L["Twink-Logistik: Material- und Goldbedarf, Transferempfehlungen, offene Lieferungen (/gp logistik)"], show = Solo },
     { key = "farmRoutes",    label = L["Farmrouten aus deinen eigenen Sammelpunkten (/gp farm)"], show = Solo },
     { key = "collections",   label = L["Sammelziele: Reittiere, Haustiere, Ruf, Gegenstände und eigene Ziele (/gp sammlung)"], show = Solo },
+    { key = "tradeBook",     label = L["Handelsbuch: Auktionsverkäufe und -käufe aus dem Briefkasten und eigene Buchungen (/gp handelsbuch)"], show = Solo },
     { key = "widget_lockouts", label = L["Übersicht „Mein Fortschritt“: Instanz-IDs"], get = Widget("lockouts"), set = SetWidget("lockouts"), changed = Changed },
     { key = "widget_craftcd", label = L["Übersicht „Mein Fortschritt“: Berufs-Abklingzeiten"], get = Widget("craftcd"), set = SetWidget("craftcd"), changed = Changed, show = Solo },
     { key = "widget_loadouts", label = L["Übersicht „Mein Fortschritt“: Ausrüstungssets"], get = Widget("loadouts"), set = SetWidget("loadouts"), changed = Changed, show = Solo },
     { key = "widget_logistics", label = L["Übersicht „Mein Fortschritt“: offene Materialtransfers"], get = Widget("logistics"), set = SetWidget("logistics"), changed = Changed, show = Solo },
     { key = "widget_collections", label = L["Übersicht „Mein Fortschritt“: Sammelziele"], get = Widget("collections"), set = SetWidget("collections"), changed = Changed, show = Solo },
+    { key = "widget_tradebook", label = L["Übersicht „Mein Fortschritt“: Handelsbuch (7 Tage)"], get = Widget("tradebook"), set = SetWidget("tradebook"), changed = Changed, show = Solo },
+    { key = "widget_tasks",  label = L["Übersicht „Mein Fortschritt“: Aufgabenbrett"], get = Widget("tasks"), set = SetWidget("tasks"), changed = Changed },
     { key = "widget_eventplan", label = L["Übersicht „Mein Fortschritt“: Terminvorschlag (Offiziere)"], get = Widget("eventplan"), set = SetWidget("eventplan"), changed = Changed },
     { key = "widget_lootstats", label = L["Übersicht „Mein Fortschritt“: Loot-Hinweise (Offiziere)"], get = Widget("lootstats"), set = SetWidget("lootstats"), changed = Changed },
     { key = "plan_lockouts", label = L["Tagesplaner: Instanz-IDs"], get = PlanSrc("lockouts"), set = SetPlanSrc("lockouts") },
@@ -183,6 +190,33 @@ local options = {
     { key = "plan_logistics", label = L["Tagesplaner: Materialtransfers"], get = PlanSrc("logistics"), set = SetPlanSrc("logistics"), show = Solo },
     { key = "plan_farmroute", label = L["Tagesplaner: gebrauchtes Sammelgut farmen"], get = PlanSrc("farmroute"), set = SetPlanSrc("farmroute"), show = Solo },
     { key = "plan_collections", label = L["Tagesplaner: Sammelziele"], get = PlanSrc("collections"), set = SetPlanSrc("collections"), show = Solo },
+    { key = "intel",         label = L["GuildPride Intelligence: Empfehlungen mit Begründung aus allen Modulen (Seite „Intelligence“, /gp intel) – nur lokal"],
+      changed = function() if ns.Intel then ns.Intel.Touch() end end },
+    { key = "widget_intel",  label = L["Übersicht „Mein Fortschritt“: Zahl der Empfehlungen"], get = Widget("intel"), set = SetWidget("intel"), changed = Changed, show = IntelOn },
+    { key = "plan_intel",    label = L["Tagesplaner: Empfehlungen von Intelligence"], get = PlanSrc("intel"), set = SetPlanSrc("intel"), show = IntelOn },
+    { key = "rule_mail",     label = L["Regel: Post läuft ab (alle Charaktere)"], get = IntelRule("mail.expiring"), set = SetIntelRule("mail.expiring"), show = IntelOn },
+    { key = "rule_rankcap",  label = L["Regel: Beruf eines Twinks am Rang-Limit"], get = IntelRule("craft.rankcap"), set = SetIntelRule("craft.rankcap"), show = IntelOn },
+    { key = "rule_rest",     label = L["Regel: Ruhebonus eines Twinks ist voll"], get = IntelRule("rest.full"), set = SetIntelRule("rest.full"), show = IntelOn },
+    { key = "rule_stale",    label = L["Regel: Warnung bei veralteten Charakterdaten"], get = IntelRule("data.stale"), set = SetIntelRule("data.stale"), show = IntelOn },
+    { key = "rule_prep",     label = L["Regel: Raid-Vorbereitung (Reparatur, Tränke, Buff-Food vor einer Zusage)"], get = IntelRule("raid.prep"), set = SetIntelRule("raid.prep"), show = IntelOn },
+    { key = "rule_roles",    label = L["Regel: Rollenlücken bei Events (Offiziere und Ersteller)"], get = IntelRule("raid.roles"), set = SetIntelRule("raid.roles"), show = IntelOn },
+    { key = "rule_lockout",  label = L["Regel: Zusage für einen Raid, für den du schon gespeichert bist"], get = IntelRule("raid.lockout"), set = SetIntelRule("raid.lockout"), show = IntelOn },
+    { key = "rule_notes",    label = L["Regel: Boss-Notizen fehlen für einen geplanten Raid (Offiziere)"], get = IntelRule("raid.bossnotes"), set = SetIntelRule("raid.bossnotes"), show = IntelOn },
+    { key = "rule_stock",    label = L["Regel: Material für die Gilde bei deinen Charakteren"], get = IntelRule("guild.stock"), set = SetIntelRule("guild.stock"), show = IntelOn },
+    { key = "rule_orders",   label = L["Regel: Gildenaufträge, die du herstellen kannst"], get = IntelRule("guild.orders"), set = SetIntelRule("guild.orders"), show = IntelOn },
+    { key = "rule_transfer", label = L["Regel: Material von Twinks nutzen"], get = IntelRule("economy.transfer"), set = SetIntelRule("economy.transfer"), show = IntelOn },
+    { key = "rule_surplus",  label = L["Regel: Überschuss verkaufen (Preis ohne Gewähr)"], get = IntelRule("economy.surplus"), set = SetIntelRule("economy.surplus"), show = IntelOn },
+    { key = "rule_collect",  label = L["Regel: Sammelziel fast geschafft"], get = IntelRule("world.collect"), set = SetIntelRule("world.collect"), show = IntelOn },
+    { key = "rule_qalmost",  label = L["Regel: Questkette fast fertig"], get = IntelRule("quest.almost"), set = SetIntelRule("quest.almost"), show = IntelOn },
+    { key = "rule_qtwinks",  label = L["Regel: Questgebiete für Twinks"], get = IntelRule("quest.twinks"), set = SetIntelRule("quest.twinks"), show = IntelOn },
+    { key = "rule_taskmine", label = L["Regel: übernommene Aufgaben vom Aufgabenbrett"], get = IntelRule("guild.task.mine"), set = SetIntelRule("guild.task.mine"), show = IntelOn },
+    { key = "rule_taskhelp", label = L["Regel: Aufgabe sucht Helfer"], get = IntelRule("guild.task.help"), set = SetIntelRule("guild.task.help"), show = IntelOn },
+    { key = "rule_taskdone", label = L["Regel: fertig gemeldete Aufgaben abhaken (Offiziere)"], get = IntelRule("guild.task.review"), set = SetIntelRule("guild.task.review"), show = IntelOn },
+    { key = "rule_checklist", label = L["Regel: Checkliste der Boss-Strategien vor dem Raid"], get = IntelRule("raid.checklist"), set = SetIntelRule("raid.checklist"), show = IntelOn },
+    { key = "rule_conflict", label = L["Regel: Terminkonflikt zwischen zwei Zusagen"], get = IntelRule("events.conflict"), set = SetIntelRule("events.conflict"), show = IntelOn },
+    { key = "rule_lootflags", label = L["Regel: Hinweise der Loot-Analyse (Offiziere)"], get = IntelRule("raid.lootflags"), set = SetIntelRule("raid.lootflags"), show = IntelOn },
+    { key = "rule_craft",    label = L["Regel: Selbst herstellen statt kaufen (Preis ohne Gewähr)"], get = IntelRule("economy.craft"), set = SetIntelRule("economy.craft"), show = IntelOn },
+    { key = "rule_bridge",   label = L["Regel: Zeilen des Tagesplaners übernehmen"], get = IntelRule("planner.bridge"), set = SetIntelRule("planner.bridge"), show = IntelOn },
     { header = L["Komfort"], tier = "solo" },
     { key = "dungeonMapAuto", label = L["Dungeonkarte beim Betreten eines Dungeons öffnen (/gp dkarte)"] },
     { key = "dungeonLivePos", label = L["Dungeonkarte: deine Live-Position (verfolgt dafür kurz Flugmeister, solange die Karte offen ist)"],

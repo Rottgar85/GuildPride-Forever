@@ -1,7 +1,8 @@
 -- GuildPride: Überblick über deine Charaktere (/gp twinks): Stufe, Gold, Ruhebonus, Berufe, ablaufende Post
 -- Jeder Charakter merkt seinen Stand beim Spielen; es ist immer der Stand vom letzten Mal. Nur der aktuelle
 -- Goldstand, kein Verlauf. Nichts wird gesendet. Berufe: Crafting/GuildPrideCraftCore.lua (Craft.MyProfessions).
--- Gespeichert: GuildPrideDB.twinkInfo[Charakter] = { class, level, money, rest (Prozent einer Stufe), zone, t, mail = { n, exp } }
+-- Gespeichert: GuildPrideDB.twinkInfo[Charakter] = { class, level, money, rest (Prozent einer Stufe), zone, t, mail = { n, exp },
+--              tal = { Punkte je Talentbaum } }
 local _, ns = ...
 local L = ns.L
 
@@ -37,6 +38,13 @@ function T.Save()
     if max and max > 0 then e.rest = math.floor((Number(rest) or 0) / max * 100 + 0.5) end
     local zone = GetRealZoneText and GetRealZoneText()
     if type(zone) == "string" and zone ~= "" and not ns.IsSecret(zone) then e.zone = zone end
+    -- Talentpunkte je Baum (nur Zahlen, Reihenfolge wie im Talentfenster); nicht lesbar: alter Stand bleibt
+    local trees = ns.TalentTrees and ns.TalentTrees()
+    if type(trees) == "table" and #trees > 0 then
+        local tal = {}
+        for i, t in ipairs(trees) do if i <= 4 then tal[i] = Number(t.points) or 0 end end
+        e.tal = tal
+    end
     e.t = time()
 end
 

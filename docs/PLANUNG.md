@@ -67,3 +67,34 @@ damit ein Schalter nie Daten überschreibt. Bestehende Tabellen wurden nicht umg
 `lua5.1 tests/run.lua` (Dateien `tests/lockouts.lua`, `craftcd.lua`, `loadouts.lua`, `eventplan.lua`, `logistics.lua`,
 `farmroute.lua`, `collections.lua`, `lootstats.lua`, `planning.lua`), `lua5.1 tests/windows.lua` (Fenster, Einstellungen,
 Seite „Planung“), `luacheck .`. Im Spiel: Testpunkte der Kategorie „Planung“ in der Testliste (Entwicklerfenster › „Testliste“).
+
+## GuildPride Intelligence (ab 2.64.0)
+
+Die Seite **Intelligence** (`/gp intel`) verbindet diese Werkzeuge und weitere Module zu Empfehlungen mit Begründung.
+Sie liest nur über Adapter und speichert nur Status in `GuildPrideDB.intelData` (v1). Aufbau, Bewertung und Datenquellen:
+`docs/INTELLIGENCE_ARCHITECTURE.md`, `docs/INTELLIGENCE_DATA_SOURCES.md`; Stand und offene Punkte: `docs/INTELLIGENCE_ROADMAP.md`.
+
+## Handelsbuch (ab 2.65.0)
+
+`/gp handelsbuch` (Schalter `tradeBook`, ab Medium), Datei `Comfort/GuildPrideTradeBook.lua`, gespeichert in
+`GuildPrideDB.tradeBook` (v1, höchstens 2000 Einträge, älter als 400 Tage fällt weg). Bucht beim offenen Briefkasten
+Auktionsrechnungen (`GetInboxInvoiceInfo`: `seller` = Verkauf mit Erlös nach Gebühr, `buyer` = Kauf; `seller_temp_invoice`
+erst, wenn das Geld da ist). Doppelte Buchung verhindert das Merkmal Art|Gegenstand|Menge|Gegenüber|Betrag plus Ablaufzeit
+des Briefs (±3 Std.). Verkaufszeit = Ablauf − 30 Tage (die genaue Zeit verrät die Rechnung nicht). Eigene Buchungen:
+„+12g Notiz“ / „-3g 50s Notiz“. Jeder Eintrag trägt seine Herkunft (`mail`/`hand`). Nichts wird gesendet, nichts aus dem
+Briefkasten genommen. Tests: `tests/intelmore.lua`.
+
+## Aufgabenbrett und Boss-Strategien (ab 2.66.0)
+
+**Aufgabenbrett** (`/gp aufgaben`, Schalter `guildTasks`, Datei `Guild/GuildPrideTasks.lua`): Gildendaten `GuildTable("tasks")`
+und `GuildTable("taskClaims")`. Nachrichten (neu, nur an die Gilde):
+`TKO` id · ver · autor · zustand (0 offen, 1 erledigt, 2 gelöscht) · frist · plätze · titel · text – nur Offiziere, ID muss mit
+dem Autor beginnen, von Nicht-Offizieren erst bei zwei gleichen Meldungen; `TKC` id · ver · zustand (1 übernommen, 2 fertig
+gemeldet, 0 zurückgezogen) – nur direkt vom Spieler selbst, nie weitergeleitet; `TKQ` Prüfwert beim Einloggen (Antwort wie bei
+Boss-Notizen und Materialliste). Höchstens 40 Aufgaben, Titel 60, Text 300 Zeichen. Erledigte stehen 14 Tage da, gelöschte
+werden nach 60 Tagen vergessen.
+
+**Boss-Strategien** (`Raid/GuildPrideBossPlan.lua`): kein neues Nachrichtenformat. Die Gliederung steckt als Zeilen im Text der
+Boss-Notiz (`BOS`, 600 Zeichen): `Phase N:`/`PN:`, `Tank:`, `Heiler:`/`Heal:`/`Healer:`, `Schaden:`/`DD:`/`DPS:`/`Damage:`,
+`Achtung:`/`Warning:`, Checkliste `[ ] …`. Haken nur lokal in `GuildPrideDB.bossChecks[Notiz] = { ver, [i] = true }`;
+eine neue Fassung der Notiz setzt sie zurück. Tests: `tests/tasks.lua`.
