@@ -105,6 +105,17 @@ T.ITEMS = {
     { "allianzmitglied", "Allianz", "Ein einfaches Mitglied (Tester) sieht die Allianz, obwohl ein Offizier sie gegründet hat, der nicht Gildenleiter ist", "2.62.0" },
     { "allianzchat", "Allianz", "Chat einschalten (Seite › Wir teilen), /gp a Hallo und Eingabefeld auf der Seite: kommt in beiden Gilden genau einmal an; andere Gilde kurz offline = kommt später nach", "2.62.0" },
     { "allianzevent", "Allianz", "Neues Event auf der Seite anlegen, andere Gilde meldet sich mit Rolle an, ändern und löschen kommt drüben an", "2.62.0" },
+    { "planseite", "Planung", "Nach einem Neustart des Spiels: Eintrag „Planung“ in der Gruppe Aktivitäten; Kacheln öffnen ihr Fenster; Einstellungen › Planung: Schalter aus = Kachel und Zeile weg", "2.63.0" },
+    { "ids", "Planung", "Mit Raid-Sperre: /gp ids zeigt Raid, Bosse und Ablauf; nach dem Ausloggen eines Twinks erscheinen dessen Sperren mit Datum; eigener Eintrag „Onyxias Hort; 48“ erscheint und lässt sich löschen; /gp selbsttest › „planning“ zeigt GetSavedInstanceInfo vorhanden", "2.63.0" },
+    { "idsgilde", "Planung", "Zwei Mitglieder mit „Raid-Sperren teilen“ an: Offizier sieht in /gp ids › Gilde, wer für welchen Raid frei ist; mit Schalter aus kommt nichts an", "2.63.0" },
+    { "berufscds", "Planung", "Alchemist mit Transmutieren auf Abklingzeit: /gp cds zeigt die Restzeit; nach Ablauf „bereit“ und Zeile im Tagesplaner", "2.63.0" },
+    { "sets", "Planung", "/gp sets: „Aktuelle speichern …“, Rolle wählen, ein Teil in die Bank legen: „fehlt“ mit Quelle; „Anlegen“ im Kampf verweigert, außerhalb legt es die Teile aus den Taschen an", "2.63.0" },
+    { "termine", "Planung", "Offizier mit mehreren erfassten Raids: /gp termine zeigt Vorschläge mit Prognose; Klick auf einen Vorschlag öffnet den Event-Dialog mit Datum und Uhrzeit vorausgefüllt; bestehende Events bleiben unverändert", "2.63.0" },
+    { "logistik", "Planung", "Item-Tracker auf Twink A, Material auf Twink B: /gp logistik empfiehlt die Lieferung; Klick übernimmt sie; am Briefkasten von B erinnert der Chat; erledigt erst nach Klick in „Lieferungen“", "2.63.0" },
+    { "farm", "Planung", "Nach etwas Bergbau: /gp farm zeigt die Punkte des Gebiets als Rundweg mit Länge und Zeit; „Nächster Punkt“ setzt den Wegpunkt; ohne Auktionspreis steht „Fehlt: Kein Auktionspreis“", "2.63.0" },
+    { "sammlung", "Planung", "/gp sammlung: „Reittiere: 5“ und „Ruf: <Fraktion>; Ehrfürchtig“ zeigen den echten Stand; ist das Reittier-Journal nicht lesbar, steht „nicht lesbar“ und ? oben", "2.63.0" },
+    { "lootanalyse", "Planung", "Offizier: /gp lootanalyse zeigt Spieler, Hinweise, Slots, Klassen, Instanzen; „Bericht“ öffnet das Kopierfenster; Mitglied ohne Rechte bekommt nur den Hinweis „nur Offiziere“", "2.63.0" },
+    { "planerabhaken", "Planung", "/gp heute: Rechtsklick auf eine Zeile hakt sie für heute ab; Knopf „alle Charaktere“ filtert nach Charakter", "2.63.0" },
 }
 
 local function DB()

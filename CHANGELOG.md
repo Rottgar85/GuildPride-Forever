@@ -1,5 +1,33 @@
 # GuildPride Changelog
 
+## 2.63.0
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Planung** als eigene Seite (Gruppe Aktivitäten) und Karte **„Mein Fortschritt“** auf der Übersicht. Was dort erscheint, stellst du unter Einstellungen › Planung ein; jedes Werkzeug lässt sich ausschalten
+- Neu: **Instanz-IDs** (`/gp ids`): Raid-Sperren aller deiner Charaktere mit Ablaufzeit, Boss-Fortschritt, Tages- und Wochenreset, eigene Einträge von Hand. Teilen mit der Gilde nur mit eigenem Schalter (ab Werk aus), dann sehen Offiziere, wer für welchen Raid frei ist
+- Neu: **Berufs-Abklingzeiten** (`/gp cds`): Transmutieren, Mondstoff, Salzstreuer aller Charaktere mit Filter; fehlt eine Zeit, trägst du sie selbst ein
+- Neu: **Ausrüstungssets je Rolle** (`/gp sets`): angelegte Ausrüstung speichern, fehlende Teile mit Dropquelle, Wertung über Scales, fehlende Teile auf die Wunschliste. Anlegen nie im Kampf
+- Neu: **Terminvorschläge** für Offiziere (`/gp termine`): aus der erfassten Anwesenheit, mit Tanks und Heilern. Nur Vorschläge, bestehende Events bleiben unverändert
+- Neu: **Twink-Logistik** (`/gp logistik`): Materialbedarf aus dem Item-Tracker, Bestände aller Charaktere, Empfehlung „32× von B an A“. Lieferungen gelten erst als erledigt, wenn du sie bestätigst; GuildPride verschickt keine Post. Goldbewegungen zum Eintragen
+- Neu: **Farmrouten** (`/gp farm`): Rundweg durch deine eigenen Sammelpunkte mit Runden- und Anreisezeit, Wert je Runde und Bedarf. Fehlende Daten stehen dabei, statt geschätzt zu werden
+- Neu: **Sammelziele** (`/gp sammlung`): Reittiere, Haustiere, Ruf, Gegenstände und eigene Ziele; automatisch, wo das Spiel es verrät, sonst von Hand
+- Neu: **Loot-Analyse** für Offiziere (`/gp lootanalyse`): Beute je Spieler, Slot, Klasse und Raid, DKP und Hinweise auf Ungleichgewichte, Bericht zum Kopieren. Nur Auswertung, GuildPride vergibt keinen Loot
+- Verbessert: **Tagesplaner**: Rechtsklick hakt einen Punkt für heute ab, Filter nach Charakter, neue Einträge aus den Planungs-Werkzeugen
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **Planning** as its own page (Activities group) and a **"My progress"** card on the overview. Choose what appears there under Settings › Planning; every tool can be switched off
+- New: **instance IDs** (`/gp ids`): raid lockouts of all your characters with expiry, boss progress, daily and weekly reset, manual entries. Sharing with the guild only with its own switch (off by default), then officers see who is free for which raid
+- New: **profession cooldowns** (`/gp cds`): transmutes, mooncloth, salt shaker of all characters with filters; if a time is missing, you enter it yourself
+- New: **equipment sets per role** (`/gp sets`): save your worn gear, missing items with drop source, score via Scales, missing items to the wishlist. Never equips in combat
+- New: **event time suggestions** for officers (`/gp termine`): from recorded attendance, with tanks and healers. Suggestions only, existing events stay unchanged
+- New: **alt logistics** (`/gp logistik`): material needs from the item tracker, stock of all characters, suggestions like "32× from B to A". Deliveries only count as done once you confirm them; GuildPride never sends mail. Gold transfers to note down
+- New: **farm routes** (`/gp farm`): a loop through your own gathering spots with lap and travel time, value per lap and needs. Missing data is named instead of guessed
+- New: **collection goals** (`/gp sammlung`): mounts, pets, reputation, items and your own goals; automatic where the game tells, otherwise by hand
+- New: **loot analysis** for officers (`/gp lootanalyse`): loot per player, slot, class and raid, DKP and hints on imbalances, report to copy. Analysis only, GuildPride never assigns loot
+- Improved: **day planner**: right-click ticks an entry off for today, filter by character, new entries from the planning tools
+
 ## 2.62.0
 
 **Deutsch**
