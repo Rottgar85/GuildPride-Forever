@@ -47,6 +47,8 @@ Jeder Adapter liest nur, was das Modul schon führt. „Alter“ = wie aktuell d
 | `guild.task.help` | Gilde | tasks | `/gp aufgaben` |
 | `guild.task.review` | Gilde (Offiziere) | tasks | `/gp aufgaben` |
 | `raid.checklist` | Raid | events, bossnotes | Checkliste der Boss-Notizen |
+| `events.conflict` | Raid | events | Reiter Events |
+| `raid.lootflags` (schwer) | Raid (Offiziere) | lootstats | `/gp lootanalyse` |
 
 ## Nicht genutzte oder nicht vorhandene Quellen
 

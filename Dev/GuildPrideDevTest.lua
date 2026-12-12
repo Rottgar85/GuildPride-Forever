@@ -133,6 +133,9 @@ T.ITEMS = {
     { "aufgabenmitglied", "Aufgabenbrett", "Als Mitglied: „Ich übernehme“, dann „Fertig melden“; der Offizier sieht den Namen mit ✓ und unter Intelligence „fertig gemeldet – abhaken?“; „Abhaken“ setzt die Aufgabe auf erledigt (grün)", "2.66.0" },
     { "bossstrategie", "Boss-Notizen", "Als Offizier /gp boss › „Vorlage“: Phase, Tank, Heiler, Schaden, Achtung und zwei Checklisten-Zeilen ausfüllen und speichern; Anzeige ist gegliedert, „Checkliste“ öffnet die Liste zum Abhaken; nach /reload sind die Haken noch da", "2.66.0" },
     { "intelcheck", "Intelligence", "Zusage zu einem Raid in den nächsten 48 Std., dessen Boss-Notizen eine Checkliste haben: Empfehlung „Checkliste für …: n Punkte offen“; Klick öffnet die Checkliste", "2.66.0" },
+    { "zentrale", "Intelligence", "/gp zentrale: alle Charaktere mit Stufe, Gold, Talenten (z. B. 31/20/0), Questbuch-Stand; Knopf „Sortierung“ wechselt die Spalte, der eingeloggte Charakter bleibt oben; Maus über eine Zeile zeigt Berufe und Stand", "2.67.0" },
+    { "konflikt", "Intelligence", "Für zwei Events zusagen, die weniger als 3 Std. auseinander beginnen: Empfehlung „Zwei Zusagen kurz hintereinander“ unter Raid", "2.67.0" },
+    { "ruhmeshalle", "Planung", "Seite Planung: Kacheln „Charakter-Zentrale“ und „Ruhmeshalle“ öffnen die Zentrale bzw. den Jahresrückblick", "2.67.0" },
 }
 
 local function DB()

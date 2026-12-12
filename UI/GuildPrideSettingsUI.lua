@@ -213,6 +213,8 @@ local options = {
     { key = "rule_taskhelp", label = L["Regel: Aufgabe sucht Helfer"], get = IntelRule("guild.task.help"), set = SetIntelRule("guild.task.help"), show = IntelOn },
     { key = "rule_taskdone", label = L["Regel: fertig gemeldete Aufgaben abhaken (Offiziere)"], get = IntelRule("guild.task.review"), set = SetIntelRule("guild.task.review"), show = IntelOn },
     { key = "rule_checklist", label = L["Regel: Checkliste der Boss-Strategien vor dem Raid"], get = IntelRule("raid.checklist"), set = SetIntelRule("raid.checklist"), show = IntelOn },
+    { key = "rule_conflict", label = L["Regel: Terminkonflikt zwischen zwei Zusagen"], get = IntelRule("events.conflict"), set = SetIntelRule("events.conflict"), show = IntelOn },
+    { key = "rule_lootflags", label = L["Regel: Hinweise der Loot-Analyse (Offiziere)"], get = IntelRule("raid.lootflags"), set = SetIntelRule("raid.lootflags"), show = IntelOn },
     { key = "rule_craft",    label = L["Regel: Selbst herstellen statt kaufen (Preis ohne Gewähr)"], get = IntelRule("economy.craft"), set = SetIntelRule("economy.craft"), show = IntelOn },
     { key = "rule_bridge",   label = L["Regel: Zeilen des Tagesplaners übernehmen"], get = IntelRule("planner.bridge"), set = SetIntelRule("planner.bridge"), show = IntelOn },
     { header = L["Komfort"], tier = "solo" },

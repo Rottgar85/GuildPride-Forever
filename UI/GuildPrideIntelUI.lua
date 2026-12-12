@@ -58,6 +58,7 @@ local function CharRows(now)
         for _, p in ipairs(c.profs) do
             if #parts < 2 and p.skill then parts[#parts + 1] = ("%s %d/%d"):format(tostring(p.name or "?"), p.skill, p.max or 0) end
         end
+        if c.tal and #c.tal > 0 then parts[#parts + 1] = (L["Talente %s"]):format(table.concat(c.tal, "/")) end
         if c.lockouts > 0 then parts[#parts + 1] = (L["%d IDs"]):format(c.lockouts) end
         if c.cdsReady > 0 then parts[#parts + 1] = (L["%d Abklingzeit(en) bereit"]):format(c.cdsReady) end
         if c.transfersOut + c.transfersIn > 0 then parts[#parts + 1] = (L["%d Lieferungen offen"]):format(c.transfersOut + c.transfersIn) end
@@ -121,7 +122,7 @@ do
     scroll:SetScrollChild(child)
     local grid = ns.CardColumns(child, { { x = 0, w = WIDTH } }, 0)
     local cTop = grid:Card(1, L["Als Nächstes"], { L["Tagesplaner"], function() if ns.Planner then ns.Planner.Toggle(true) end end })
-    local cChars = grid:Card(1, L["Charaktere"], { L["Twinks"], function() if ns.Twinks then ns.Twinks.Open() end end })
+    local cChars = grid:Card(1, L["Charaktere"], { L["Charakter-Zentrale"], function() if I.OpenCenter then I.OpenCenter(true) end end })
     local cArea = {}
     for _, a in ipairs({ "raid", "guild", "economy", "world", "personal" }) do
         cArea[a] = grid:Card(1, a == "personal" and L["Weitere persönliche Ziele"] or I.AREA_LABEL[a])

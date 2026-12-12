@@ -1,92 +1,92 @@
-# GuildPride Intelligence – Abschlussbericht (Version 2.64.0, Entwurf)
+# GuildPride Intelligence – Abschlussbericht (Versionen 2.64.0 bis 2.67.0, Entwurf)
 
 Branch `claude/project-thread-8zralc`, PR #17 (Basis: PR #16 / 2.63.0). Nicht gemergt, nicht getaggt. **Nicht im Spiel getestet.**
+Jeder Abschnitt liegt zum Testen in Uwes Addon-Ordner; Merge, Tag und Release erst nach seinem Spieltest und Okay.
 
 ## Umgesetzte Funktionen
 
-- Intelligence-Kern: Modulregister mit Abhängigkeiten und Zuständen, Datenadapter, deterministische Regel-Engine, Bewertung
-  mit Gründen und vier Stufen, Empfehlungsspeicher (Erledigt, Ignoriert, Verschoben, Nicht mehr relevant) mit Fingerabdruck,
-  Zwischenspeicher mit Invalidierung, Sperre gegen Kreise, kein Rechnen im Kampf.
-- 14 Regeln: Brücke zum Tagesplaner; Post läuft ab; Beruf eines Twinks am Rang-Limit; Ruhebonus voll; veraltete
-  Charakterdaten; Raid-Vorbereitung; Rollenlücken bei Events; Zusage trotz Instanz-ID; fehlende Boss-Notizen; Material für die
-  Gilde; Gildenaufträge herstellen; Material von Twinks; Überschuss verkaufen; Sammelziel fast geschafft.
-- Charaktermodell `I.Characters()` (Charakter-Zentrale, Karte auf der Seite).
-- Seite „Intelligence“ (Aktivitäten, `/gp intel`, `/gp empfehlungen`), Kachel auf „Planung“, Zeile auf „Mein Fortschritt“,
-  Tagesplaner-Quelle `intel`, Einstellungen (Hauptschalter, je Regel, Übersicht, Planer), Selbsttest-Punkt `intel`,
-  Leistungs-Monitor, 8 Testpunkte für die Entwickler-Testliste.
+**2.64.0 – Intelligence-Kern und Seite**
+- Modulregister mit Abhängigkeiten und Zuständen, Datenadapter, deterministische Regel-Engine, Bewertung mit Gründen und vier
+  Stufen, Empfehlungsspeicher (Erledigt, Ignoriert, Verschoben, Nicht mehr relevant) mit Fingerabdruck, Zwischenspeicher mit
+  Invalidierung über Ereignisse, Sperre gegen Kreise, kein Rechnen im Kampf, leichte/volle Auswertung („schwere“ Regeln).
+- Seite „Intelligence“ (`/gp intel`), Kachel auf „Planung“, Zeile auf „Mein Fortschritt“, Tagesplaner-Quelle, Einstellungen je
+  Regel, Selbsttest-Punkt `intel`, Leistungs-Monitor.
 
-## Wiederverwendet
+**2.65.0 – lokal**
+- Handelsbuch (`/gp handelsbuch`): Auktionsrechnungen aus dem Briefkasten (jeder Brief einmal) und eigene Buchungen.
+- Questbuch merkt angefangene Ketten je Charakter; Tooltip „Deine anderen Charaktere“.
+- Zeitsumme unter „Als Nächstes“.
 
-Tagesplaner und seine Quellen, `ns.Widgets`, `ns.Store`, `ns.AddPlannerSource`, Lockouts, CraftCooldowns, Loadouts,
-Logistics, Collections, Twinks, Craft, Today/Events, Instances (`Need`), Ready, BossNotes, Stock, AH-Aufträge und -Preise,
-Kartenbaukasten (`ns.CardColumns`), Leistungs-Monitor, Selbsttest, Lokalisierung.
+**2.66.0 – Gilde**
+- Aufgabenbrett (`/gp aufgaben`) mit neuen Gildennachrichten TKO/TKC/TKQ (Uwe hat den neuen Nachrichten zugestimmt).
+- Boss-Strategien: Phasen, Rollen, Warnung, Checkliste als Zeilen im bestehenden BOS-Text; Haken lokal.
 
-## Geänderte Dateien
+**2.67.0 – Abschluss**
+- Charakter-Zentrale (`/gp zentrale`): alle Charaktere, sortierbar, mit Talentpunkten je Baum und Questbuch-Stand.
+- Kacheln „Charakter-Zentrale“ und „Ruhmeshalle“ (öffnet den vorhandenen Jahresrückblick – nichts doppelt gebaut).
+- README um 2.63–2.67 ergänzt.
 
-`GuildPrideForever.toc` (3 Dateien, Version 2.64.0), `Core/GuildPride.lua` (Standard `intel = true`), `Core/GuildPrideTier.lua`
-(`intel` in allen Stufen), `UI/GuildPrideNav.lua` (Eintrag 48), `UI/GuildPrideCards.lua` (Rechtsklick und Tooltip je Zeile,
-rückwärtskompatibel), `UI/GuildPrideSettingsUI.lua`, `Guild/GuildPrideHubs.lua` (Kachel), `Dev/GuildPrideSelfTest.lua`,
-`Dev/GuildPrideDevTest.lua`, `Locale/GuildPrideLocale.lua` (151 englische Texte), `CHANGELOG.md`, `UI/GuildPrideNewsData.lua`
-(erzeugt), `docs/PLANUNG.md`, `tests/run.lua`, `tests/selftest.lua`, `tests/windows.lua` (`debugstack` im Nachbau).
+**Regeln (23):** `planner.bridge`, `mail.expiring`, `craft.rankcap`, `rest.full`, `data.stale`, `raid.prep`, `raid.roles`,
+`raid.lockout`, `raid.bossnotes`, `raid.checklist`, `raid.lootflags`, `events.conflict`, `guild.stock`, `guild.orders`,
+`guild.task.mine`, `guild.task.help`, `guild.task.review`, `economy.transfer`, `economy.surplus`, `economy.craft`,
+`world.collect`, `quest.almost`, `quest.twinks` – jede einzeln abschaltbar (Einstellungen › Planung).
+
+## Wiederverwendet statt neu gebaut
+
+Tagesplaner und seine Quellen, `ns.Widgets`, `ns.Store`, `ns.AddPlannerSource`, Lockouts, CraftCooldowns, Loadouts, Logistics,
+Collections, Twinks, Craft (`CheapestPrice`), Today/Events, Instances (`Need`), Ready, BossNotes (Nachrichtenformat unverändert),
+Stock (Muster für das Aufgabenbrett), LootStats (`Analyze`/`Flags`), Questbuch (`questBookSum`), Jahresrückblick
+(= Wall of Fame), Talentpunkte (`ns.TalentTrees`, C_Traits), Kartenbaukasten, ListWindow, Selbsttest, Lokalisierung.
 
 ## Neue Dateien
 
-`Core/GuildPrideIntel.lua`, `Core/GuildPrideIntelRules.lua`, `UI/GuildPrideIntelUI.lua`, `tests/intel.lua`,
-`docs/INTELLIGENCE_AUDIT.md`, `docs/INTELLIGENCE_ARCHITECTURE.md`, `docs/INTELLIGENCE_DATA_SOURCES.md`,
-`docs/INTELLIGENCE_ROADMAP.md`, dieser Bericht.
+`Core/GuildPrideIntel.lua`, `Core/GuildPrideIntelRules.lua`, `Core/GuildPrideIntelMore.lua`, `UI/GuildPrideIntelUI.lua`,
+`UI/GuildPrideCharCenter.lua`, `Comfort/GuildPrideTradeBook.lua`, `Guild/GuildPrideTasks.lua`, `Raid/GuildPrideBossPlan.lua`,
+Tests `tests/intel.lua`, `tests/intelmore.lua`, `tests/tasks.lua`, `tests/finish.lua`, Doku `docs/INTELLIGENCE_*.md`.
 
-## SavedVariables und Migration
+## SavedVariables
 
-- `GuildPrideDB.intelData` v1 `{ status, rulesOff, modulesOff }` über `ns.Store`: Migration entfernt ungültige Einträge,
-  ist wiederholbar, lässt neuere Versionen unberührt. Bestehende Tabellen wurden nicht verändert.
-- Schalter `intel` (Standard an); Übersichtszeile `dashWidgets.intel`, Planer-Quelle `plannerOff.intel` (bestehende Tabellen).
+- `GuildPrideDB.intelData` v1 (Status, abgeschaltete Regeln/Module) und `GuildPrideDB.tradeBook` v1 über `ns.Store`:
+  Migration bereinigt, ist wiederholbar und lässt neuere Versionen unberührt.
+- Neue Felder in bestehenden Tabellen (rückwärtskompatibel, nur ergänzt): `questBookSum[Char].ch/faction`, `twinkInfo[Char].tal`.
+- Neu, lokal: `bossChecks`, `charCenterSort`. Gildendaten: `GuildTable("tasks")`, `GuildTable("taskClaims")`.
+- Schalter `intel`, `tradeBook`, `guildTasks` (Standard an).
 
-## Neue Schnittstellen
+## Kommunikation
 
-`ns.Intel`: `RegisterModule`, `RegisterAdapter`, `RegisterRule`, `Evaluate(now, force, { full })`, `Touch`, `Score`,
-`SetStatus`, `Visible`, `Explain`, `Characters`, `ModuleState`, `SetModuleOn`, `SetRuleOn`, `OpenPage`. Keine neue
-Addon-Nachricht, kein neuer Kanal.
+Nur das Aufgabenbrett sendet (TKO nur Offiziere mit passender ID, von anderen erst bei zwei gleichen Meldungen; TKC nur direkt
+vom Spieler, in `NO_RELAY`; TKQ gedrosselt in `ASKS`). Alles andere bleibt lokal. Keine automatische Post, kein Gold, keine
+Lootvergabe, keine DKP-Buchung.
 
 ## Testergebnisse (außerhalb des Spiels)
 
-- `lua5.1 tests/run.lua`: 847 bestanden, 0 fehlgeschlagen (vorher 832; 15 neue in `tests/intel.lua`: Regel-Engine,
-  Bewertung, fehlende Quellen, abgeschaltete/fehlende Module, Doppel, Status, Nicht mehr relevant, Migration und kaputte
-  Daten, große Datenmengen, leicht/voll und Kreis, unbekannte Werte, 0/1/60 Charaktere, Raid-Regeln, Gilde/Logistik,
-  keine Kommunikation, fehlende Spiel-Funktionen, Tagesplaner-Quelle).
-- `lua5.1 tests/windows.lua`: 610 Schritte ohne Fehler, 21 Reiter.
-- `luacheck .`: 0 Warnungen / 0 Fehler in 301 Dateien; `luac5.1 -p` für alle geänderten Dateien.
-
-## Leistung (Lua 5.1 außerhalb des Spiels, 50 Twinks)
-
-Leichte Auswertung 0,7 ms, volle Auswertung 30 ms (überwiegend der Tagesplaner selbst), aus dem Zwischenspeicher
-< 0,001 ms. Im Spiel nicht gemessen; `/gp leistung` zeigt den echten Wert.
-
-Nebenbefund: Im Fenstertest fehlte `debugstack`; der Platzhalter ließ die Fehlerbereinigung endlos laufen. Mit Nachbau läuft
-der Fenstertest in 2 s statt 8 s. Im Spiel gibt es `debugstack`, dort betrifft das nichts.
+- `lua5.1 tests/run.lua`: 867 bestanden, 0 fehlgeschlagen (Ausgangsstand vor Intelligence: 832).
+- `lua5.1 tests/windows.lua`: 631 Schritte ohne Fehler, 21 Reiter.
+- `luacheck .`: 0 Warnungen / 0 Fehler in 309 Dateien. CI (luacheck) auf GitHub grün bis 2.66.0.
+- Leistung (50 Twinks, außerhalb des Spiels): leichte Auswertung ~0,7 ms, volle ~30 ms (größtenteils Tagesplaner), aus dem
+  Zwischenspeicher < 0,001 ms. Im Spiel zeigt `/gp leistung` den echten Wert.
 
 ## Bekannte Einschränkungen
 
-- Twink-Daten sind der Stand vom letzten Einloggen (als „veraltet“ markiert ab 14 Tagen).
-- „Gildenauftrag herstellen“ kennt nur Rezepte, deren Ergebnis das Spiel schon einmal verraten hat.
-- Raid-Vorbereitung prüft nur den eingeloggten Charakter und nur das nächste Event mit Zusage.
-- Rollenlücken nur für Tanks und Heiler (Bedarf aus `ns.Instances.Need`), nur Offiziere und Ersteller.
-- Überschuss-Preise sind Momentaufnahmen und als Schätzung markiert.
+- Twink-Daten sind der Stand vom letzten Einloggen (ab 14 Tagen „veraltet“, nie „Muss heute“).
+- Handelsbuch: Verkaufszeit = Briefablauf − 30 Tage; Handel über das Handelsfenster wird nicht erfasst.
+- Questgebiete für Twinks sind eine Schätzung (Stufe der Ketten, nicht Fraktion/Volk des Twinks).
+- Boss-Strategien: weiterhin höchstens 600 Zeichen je Notiz (ältere Versionen schneiden sonst ab).
+- Aufgabenbrett sehen nur Spieler mit 2.66 oder neuer.
+- Einzelne Talente: in Forever nicht nachgewiesen, daher nur Punkte je Baum.
 
-## Nicht umgesetzt (siehe Roadmap)
+## Nicht umgesetzt (bewusst)
 
-Talentplaner (einzelne Talente in Forever nicht nachweisbar), Quests über Twinks, Boss-Strategien mit Phasen,
-Verbrauchsbedarf je Boss, Handelsbuch, Gilden-Aufgabenbrett, Wall of Fame, persönliche Wegpunktliste, Reservierungen,
-Kaufen-/Herstellen-/Sammeln-Vergleich, Eventvorlagen.
+Einzelner Talentplaner (API nicht nachgewiesen), Buff-/Debuff-Abdeckung im Raid (bräuchte Spielmechanik-Annahmen),
+Verbrauchsbedarf je Boss, Gildenbank zugesagt/geliefert, Event-Vorlagen, Handelsfenster im Handelsbuch, Sammeln als dritter
+Weg im Kostenvergleich, persönliche Wegpunktliste, Reservierungen, externe Plugins (laut Auftrag ausgeschlossen).
 
 ## Erforderliche Tests im Spiel
 
-Die 8 Punkte der Kategorie „Intelligence“ in der Entwickler-Testliste (`intelseite`, `intelklick`, `intelstatus`,
-`intelraid`, `intelrollen`, `intelgilde`, `intelaus`, `intelleistung`) und `/gp selbsttest` › `intel`.
+Entwickler-Testliste, Kategorien „Intelligence“, „Handelsbuch“, „Questbuch“, „Aufgabenbrett“, „Boss-Notizen“, „Planung“
+(Versionen 2.64.0–2.67.0), dazu `/gp selbsttest` › `intel`. Für das Aufgabenbrett ein zweiter Spieler mit 2.66+.
 
-## Empfohlene nächste Schritte
+## Nächste Schritte
 
-1. PR #16 im Spiel testen und mergen, dann PR #17 testen.
-2. Questabschlüsse je Charakter speichern (Grundlage für Quest-Intelligence).
-3. Handelsbuch mit Briefkasten-Verkäufen und manuellen Buchungen.
-4. Boss-Notizen strukturieren (Phasen, Rollen, Verbrauch) und daraus den Verbrauchsplaner speisen.
-5. README um Intelligence ergänzen, sobald der README-Strang fertig ist.
+1. Uwe testet im Spiel; Fehler werden zuerst in seinem Ordner behoben.
+2. Nach seinem Okay: PR #16, dann PR #17 mergen und taggen (Release über CurseForge/Wago).

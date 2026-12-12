@@ -226,3 +226,54 @@ I.RegisterRule({ id = "raid.checklist", module = "bossnotes", area = "raid", bas
             end
         end
     end })
+
+---------------------------------------------------------------------
+-- Events: Terminkonflikte (2.67)
+---------------------------------------------------------------------
+I.CONFLICT_GAP = 3 * 3600   -- Zusagen, die weniger als 3 Stunden auseinander beginnen
+I.RegisterRule({ id = "events.conflict", module = "events", area = "raid", base = 25, sources = { "events" },
+    name = L["Terminkonflikt"], desc = L["Du hast für zwei Events zugesagt, die weniger als drei Stunden auseinander beginnen."],
+    eval = function(ctx, emit)
+        local mine = {}
+        for _, e in ipairs(ctx.get("events")) do
+            local s = type(e.signups) == "table" and e.signups[ctx.me]
+            if type(s) == "table" and s.s == "yes" and tonumber(e.t) and e.t > ctx.now then mine[#mine + 1] = e end
+        end
+        table.sort(mine, function(a, b) if a.t ~= b.t then return a.t < b.t end return tostring(a.id) < tostring(b.id) end)
+        for i = 1, #mine - 1 do
+            local a, b = mine[i], mine[i + 1]
+            if b.t - a.t < I.CONFLICT_GAP then
+                emit({ key = tostring(a.id or a.title) .. "|" .. tostring(b.id or b.title), char = ctx.me, due = a.t, benefit = 2, effort = 2,
+                       must = a.t - ctx.now <= DAY, fp = a.t .. ":" .. b.t,
+                       title = (L["Zwei Zusagen kurz hintereinander: %s und %s"]):format(ns.Clean(a.title, 30), ns.Clean(b.title, 30)),
+                       desc = (L["%s und %s – bei einem absagen oder mit den Erstellern sprechen."]):format(
+                           ns.FormatDate(a.t, "short"), ns.FormatDate(b.t, "short")),
+                       open = function() if ns.Planner and ns.Planner.OpenTabKey then ns.Planner.OpenTabKey("30") end end })
+            end
+        end
+    end })
+
+---------------------------------------------------------------------
+-- Raid: Hinweise der Loot-Analyse für Offiziere (2.67)
+---------------------------------------------------------------------
+I.RegisterModule({ key = "lootstats", label = L["Loot-Analyse"], area = "raid", present = function() return ns.LootStats ~= nil end, wanted = W("LootStats") })
+I.RegisterAdapter({ key = "lootstats", module = "lootstats", label = L["Loot-Analyse"], get = function() return ns.LootStats end })
+I.RegisterRule({ id = "raid.lootflags", module = "lootstats", area = "raid", base = 5, officer = true, heavy = true, sources = { "lootstats" },
+    name = L["Loot: regelmäßig da, nichts bekommen"], desc = L["Die Loot-Analyse der letzten 90 Tage nennt Mitglieder, die oft da waren und noch nichts bekommen haben (nur Offiziere, nur ein Hinweis)."],
+    eval = function(ctx, emit)
+        local LS = ctx.get("lootstats")
+        if LS.CanSee and not LS.CanSee() then return end
+        local r = LS.Analyze({ days = 90, now = ctx.now })
+        local names = {}
+        for _, f in ipairs(r.flags or {}) do if f.kind == "none" then names[#names + 1] = f end end
+        if #names == 0 then return end
+        local parts = {}
+        for i, f in ipairs(names) do
+            if i > 4 then parts[#parts + 1] = "…"; break end
+            parts[#parts + 1] = ("%s (%d)"):format(Short(f.name), f.raids)
+        end
+        emit({ key = "none", benefit = 1, fp = tostring(#names), quality = I.Q.computed,
+               title = (L["Loot-Analyse: %d Mitglieder oft da, noch nichts bekommen"]):format(#names),
+               desc = table.concat(parts, ", ") .. " – " .. L["Anlass zum Nachsehen, kein Urteil."],
+               open = function() LS.Open(true) end })
+    end })

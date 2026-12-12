@@ -65,6 +65,22 @@ function I.Characters(now)
             c.class, c.level, c.money = e.class, ns.Bounded(e.level, 1, 100), ns.Bounded(e.money, 0)
             c.rest, c.zone, c.mail = ns.Bounded(e.rest, 0, 200), e.zone, type(e.mail) == "table" and e.mail or nil
             c.t = ns.Bounded(e.t, 1)
+            if type(e.tal) == "table" then
+                local tal = {}
+                for i = 1, math.min(4, #e.tal) do tal[i] = ns.Bounded(e.tal[i], 0, 100) or 0 end
+                c.tal = tal
+            end
+        end
+    end
+    -- Questbuch: erledigt/gesamt über alle Gebiete (Stand vom letzten Speichern)
+    for name, sum in pairs(Tbl(type(GuildPrideDB) == "table" and GuildPrideDB.questBookSum)) do
+        local c = type(sum) == "table" and type(sum.zones) == "table" and Get(name)
+        if c then
+            local d, n = 0, 0
+            for _, z in pairs(sum.zones) do
+                if type(z) == "table" then d, n = d + (tonumber(z[1]) or 0), n + (tonumber(z[2]) or 0) end
+            end
+            if n > 0 then c.quests = { done = d, total = n } end
         end
     end
     local Craft = M("Craft")

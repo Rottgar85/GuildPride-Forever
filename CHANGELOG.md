@@ -1,5 +1,19 @@
 # GuildPride Changelog
 
+## 2.67.0
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Charakter-Zentrale** (`/gp zentrale`, Kachel auf der Seite Planung, Knopf auf der Intelligence-Seite): alle deine Charaktere nebeneinander mit Stufe, Gold, Ruhebonus, Talentpunkten je Baum, Questbuch-Stand und offenen Punkten, sortierbar. Talentpunkte werden beim Einloggen gemerkt
+- Neu in **Intelligence**: „Terminkonflikt“ (zwei Zusagen weniger als drei Stunden auseinander) und für Offiziere ein Hinweis der Loot-Analyse, wer oft da war und noch nichts bekommen hat (nur Hinweis, keine Lootvergabe)
+- Neu: Kachel **Ruhmeshalle** auf der Seite Planung – öffnet den Jahresrückblick mit Erstkills, Meilensteinen und den Treuesten
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **character hub** (`/gp zentrale`, tile on the Planning page, button on the Intelligence page): all your characters side by side with level, gold, rested XP, talent points per tree, quest progress and open items, sortable. Talent points are saved at login
+- New in **Intelligence**: "schedule conflict" (two sign-ups less than three hours apart) and, for officers, a loot analysis hint about who attended often and has received nothing yet (a hint only, no loot distribution)
+- New: **Hall of fame** tile on the Planning page – opens the year in review with first kills, milestones and the most loyal members
+
 ## 2.66.0
 
 **Deutsch**

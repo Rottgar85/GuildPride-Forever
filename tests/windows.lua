@@ -655,6 +655,7 @@ call("Logistics.Open", true); call("Logistics.Refresh"); call("Logistics.Open", 
 call("FarmRoute.Open", true); call("FarmRoute.Refresh"); call("FarmRoute.Open", false)
 call("Collections.Open", true); call("Collections.Refresh"); call("Collections.Open", false)
 call("TradeBook.Open", true); call("TradeBook.AddManual", "+5g Test"); call("TradeBook.Refresh"); call("TradeBook.Open", false)
+call("Intel.OpenCenter", true); call("Intel.RefreshCenter"); call("Intel.OpenCenter", false)
 call("Tasks.Open", true); call("Tasks.Refresh"); call("Tasks.Open", false); call("BossNotes.Open", "r:ony"); call("BossNotes.OpenChecklist", "r:ony"); call("BossNotes.RefreshChecklist")
 W.canMotd = true; call("LootStats.Open", true); call("LootStats.Refresh"); call("LootStats.Open", false)
 call("CraftGaps.Open"); call("CraftGaps.Refresh"); ns.IsDev = function() return true end
