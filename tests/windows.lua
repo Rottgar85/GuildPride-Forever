@@ -620,6 +620,7 @@ call("Rep.Open"); call("Rep.Open", 72); call("Rep.Refresh"); call("Rep.Command",
 call("Travel.OpenToDungeon", "brd"); call("Travel.OpenToDungeon", "ony"); call("Travel.Toggle", false)
 call("EventStats.Open", "members"); call("EventStats.Refresh"); call("EventStats.Export"); call("EventStats.Open", "overview")
 call("Lockouts.Open", true); call("Lockouts.Refresh"); call("Lockouts.Open", false)
+call("CraftCooldowns.Open", true); call("CraftCooldowns.Refresh"); call("CraftCooldowns.Open", false)
 call("CraftGaps.Open"); call("CraftGaps.Refresh"); ns.IsDev = function() return true end
 call("Tester.Open"); call("Tester.Refresh"); call("DevTest.Open"); call("DevTest.Refresh"); call("ErrorShare.Toggle")
 call("DiagReport")

@@ -2890,6 +2890,21 @@ local enUS = not ns.IS_GERMAN and {
     ["Nur Dungeons"] = "Dungeons only",
     ["Nur gespeicherte"] = "Saved only",
     ["Nur verfügbare"] = "Available only",
+    ["Abklingzeit fehlt."] = "Cooldown missing.",
+    ["Stunden bis bereit: 0 bis 336."] = "Hours until ready: 0 to 336.",
+    ["Zu viele manuelle Einträge für diesen Charakter."] = "Too many manual entries for this character.",
+    ["manuell"] = "manual",
+    ["bereit ab %s"] = "ready from %s",
+    ["vom Spiel gelesen"] = "read from the game",
+    ["Alle Berufe"] = "All professions",
+    ["Berufs-Abklingzeiten"] = "Profession cooldowns",
+    ["Transmutieren, Mondstoff und Salzstreuer aller Charaktere. Rechtsklick löscht manuelle Einträge."] = "Transmute, Mooncloth and Salt Shaker on all characters. Right-click deletes manual entries.",
+    ["Noch keine Abklingzeiten. Sie erscheinen, sobald ein Charakter mit passendem Rezept eingeloggt war."] = "No cooldowns yet. They appear once a character with a matching recipe has logged in.",
+    ["Abklingzeit für %s: Art; Stunden bis bereit (z. B. Transmutieren; 20)"] = "Cooldown for %s: type; hours until ready (e.g. Transmute; 20)",
+    ["Verfügbare Berufs-Abklingzeiten"] = "Available profession cooldowns",
+    ["Berufs-Abklingzeiten: %d bereit"] = "Profession cooldowns: %d ready",
+    ["nächste: %s (%s) in %s"] = "next: %s (%s) in %s",
+    ["Abklingzeit bereit: %s"] = "Cooldown ready: %s",
 } or {}
 
 -- Weitere Sprachen (GuildPrideLocaleMore.lua) -> Englisch -> deutscher Text als Rückfall

@@ -128,7 +128,7 @@ for w in ([[handwerk crafting guide track tracker luecken lücken gaps comfort k
     buff essen food lagerfeuer rast rest schlafsack rares scales zettel gunst favor berufsleiste profbar sammelleiste gatherbar
     vorrat supplies dungeoncheck aufraeumen aufräumen taschen bags bagclean route levelroute lvlroute reise reisezeit travel
     upgrades upgrade verbesserungen ruf reputation rep sets loadouts ausruestung ausrüstung logistik logistics
-    farm farmroute farmrouten sammlung sammlungen collections]]):gmatch("%S+") do CMDS[w] = "solo" end
+    cds berufscds handwerkcds transmute farm farmroute farmrouten sammlung sammlungen collections]]):gmatch("%S+") do CMDS[w] = "solo" end
 CMDS.ah = "max"
 ns.TIER_CMDS = CMDS
 
