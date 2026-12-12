@@ -221,6 +221,7 @@ Comfort\GuildPrideBagClean.lua
 Comfort\GuildPrideNextLevel.lua
 Comfort\GuildPrideTwinks.lua
 Comfort\GuildPrideLoadouts.lua
+Comfort\GuildPrideCollections.lua
 Scales\GuildPrideScalesLocaleEN.lua
 Scales\GuildPrideScalesLocaleDE.lua
 Scales\GuildPrideScalesCompat.lua
