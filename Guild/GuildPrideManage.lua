@@ -125,8 +125,11 @@ blocked:SetScript("OnEvent", function(_, _, addon, func)
     -- Aufrufs, der Stapel zeigt also die auslösende Zeile unseres Codes.
     local file, line = debugstack(2):match("(GuildPride%w*%.lua)[^:]*:(%d+)")
     local shown = file and ("%s, %s:%s"):format(func, file, line) or func
-    local text = func == "UNKNOWN()" and L["|cffff4040WoW hat eine Aktion blockiert (%s).|r"]
-        or L["|cffff4040WoW hat die Aktion blockiert (%s). Bitte im Blizzard-Gildenfenster ausführen.|r"]
+    -- Der Hinweis aufs Gildenfenster passt nur zu Gilden-Aktionen (nicht etwa zu UseContainerItem)
+    local guildy = func:find("Guild") or func:find("Club") or func:find("Invite") or func:find("Promote")
+        or func:find("Demote") or func:find("Leader") or func:find("Rank") or func:find("Note")
+    local text = guildy and L["|cffff4040WoW hat die Aktion blockiert (%s). Bitte im Blizzard-Gildenfenster ausführen.|r"]
+        or L["|cffff4040WoW hat eine Aktion blockiert (%s).|r"]
     ns.Print(text:format(shown))
 end)
 
