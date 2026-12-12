@@ -155,6 +155,8 @@ do
           open = function() ns.Collections.Open(true) end, ok = Wanted("Collections") },
         { icon = "INV_Misc_Book_09", label = L["Charakter-Zentrale"], text = L["Alle deine Charaktere nebeneinander."],
           open = function() ns.Intel.OpenCenter(true) end, ok = function() return ns.Intel ~= nil and ns.Intel.OpenCenter ~= nil end },
+        { icon = "Ability_Marksmanship", label = L["Talentplaner"], text = L["Builds planen, im Talentfenster markieren."],
+          open = function() ns.TalentPlan.OpenPlanner(true) end, ok = function() return ns.TalentPlan ~= nil and ns.TalentPlan.OpenPlanner ~= nil end },
         { icon = "INV_Misc_Trophy_03", label = L["Ruhmeshalle"], text = L["Erstkills, Meilensteine und Treueste – der Jahresrückblick."],
           open = function() ns.Review.Open() end, ok = Wanted("Review") },
         { icon = "INV_Misc_Note_06", label = L["Aufgabenbrett"], text = L["Aufgaben der Gilde übernehmen und fertig melden."],

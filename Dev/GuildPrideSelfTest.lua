@@ -386,6 +386,15 @@ local function CheckGroup()
         out[#out + 1] = ("GetTalentTabInfo: %s"):format(#parts > 0 and table.concat(parts, " ") or "-")
         if #parts == 0 then status = ST.Worst(status, ST.UNSURE) end
     end
+    -- Talentplaner (2.68): einzelne Talente, Reihen-Sperren, Voraussetzungen, Talentfenster
+    local TP = ns.TalentPlan
+    if TP and TP.Lines then
+        local okL, lines = pcall(TP.Lines)
+        if okL and type(lines) == "table" then
+            for i = 2, #lines do out[#out + 1] = lines[i] end
+            if tostring(lines[2]):find("FEHLT", 1, true) then status = ST.Worst(status, ST.UNSURE) end
+        end
+    end
     local RC = ns.RoleCheck
     if RC and RC.TalentRoles then
         local _, class = UnitClass("player")

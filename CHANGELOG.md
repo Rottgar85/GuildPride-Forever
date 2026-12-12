@@ -1,5 +1,21 @@
 # GuildPride Changelog
 
+## 2.68.0
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Talentplaner** (`/gp talente`, Kachel auf der Seite Planung): mehrere Talentbuilds je Charakter anlegen, bearbeiten, umbenennen, duplizieren, löschen und einen als Zielbuild festlegen. Punkte per Klick setzen und zurücknehmen; Reihen-Sperren, Voraussetzungen, Höchstrang und Punkte je Stufe werden geprüft. Notiz, Zielstufe, Export und Import als Text (nur Zahlen, es wird nichts ausgeführt)
+- Neu: **Markierung im Talentfenster**: grün = wie im Zielbuild, gelb = es fehlen noch Punkte (mit Anzahl), rot = anders verteilt. Daneben Fortschritt, offene Punkte, Abweichungen und der nächste sinnvolle Punkt (nur, wenn er schon gesetzt werden kann). Aktualisiert sich bei jeder Talentänderung
+- Die Talentdaten kommen direkt aus dem WoW-Forever-Client (C_Traits), es gibt keine mitgelieferte Talentliste. Fehlen sie, zeigt GuildPride einen Hinweis statt einer falschen Markierung. GuildPride verteilt nie selbst Talentpunkte
+- Neu in **Intelligence**: freie Talentpunkte für den Zielbuild, Abweichung vom Zielbuild, Charakter ohne Zielbuild, unvollständiger Zielbuild eines Twinks. Die **Charakter-Zentrale** zeigt den Zielbuild-Stand im Tooltip, der **Selbsttest** prüft den Talentplaner mit
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **talent planner** (`/gp talente`, tile on the Planning page): create, edit, rename, duplicate and delete several talent builds per character and set one as target build. Add and remove points by click; row locks, prerequisites, highest rank and points per level are checked. Note, target level, export and import as text (numbers only, nothing is executed)
+- New: **highlighting in the talent window**: green = as in the target build, yellow = points still missing (with count), red = spent differently. Beside it: progress, open points, differences and the next sensible point (only if it can be spent already). Updates on every talent change
+- The talent data comes straight from the WoW Forever client (C_Traits); there is no bundled talent list. If it is missing, GuildPride shows a note instead of a wrong highlight. GuildPride never spends talent points for you
+- New in **Intelligence**: unspent points for the target build, difference from the target build, character without target build, incomplete target build of an alt. The **character hub** shows the target build state in its tooltip, the **self test** checks the talent planner too
+
 ## 2.67.0
 
 **Deutsch**

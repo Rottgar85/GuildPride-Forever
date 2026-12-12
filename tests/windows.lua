@@ -656,6 +656,39 @@ call("FarmRoute.Open", true); call("FarmRoute.Refresh"); call("FarmRoute.Open", 
 call("Collections.Open", true); call("Collections.Refresh"); call("Collections.Open", false)
 call("TradeBook.Open", true); call("TradeBook.AddManual", "+5g Test"); call("TradeBook.Refresh"); call("TradeBook.Open", false)
 call("Intel.OpenCenter", true); call("Intel.RefreshCenter"); call("Intel.OpenCenter", false)
+call("TalentPlan.OpenPlanner", true); call("TalentPlan.OpenPlanner", false)
+guard("Talentplaner: Fenster mit Daten – Punkte setzen, zurücknehmen, speichern, Vergleich, Diagnose", function()
+    local TP = ns.TalentPlan
+    local oldUC = rawget(_G, "UnitClass")
+    rawset(_G, "UnitClass", function() return "Krieger", "WARRIOR" end)
+    local ok, err = pcall(function()
+        GuildPrideDB.talentData = { v = 1, classes = { WARRIOR = { tree = 1, trees = { { id = 1, name = "A" }, { id = 2, name = "B" }, { id = 3, name = "C" } },
+            nodes = { [1] = { tree = 1, x = 0, y = 0, max = 5, pre = {} }, [2] = { tree = 1, x = 0, y = 100, max = 3, req = 5, pre = { { 1, "all" } } },
+                      [3] = { tree = 2, x = 0, y = 0, max = 1, pre = {} } } } } }
+        GuildPrideDB.talentPlans = nil
+        ns.StoreRecheck("talentData"); ns.StoreRecheck("talentPlans")
+        TP.OpenPlanner(true)
+        local id = TP.Builds.New("Test")
+        TP.Select(id)
+        local tree = TP.win.trees[1]
+        local first = tree.buttons[1]
+        if not first or first.nodeID ~= 1 then error("Talentknopf fehlt") end
+        for _ = 1, 5 do first:GetScript("OnClick")(first, "LeftButton") end
+        tree.buttons[2]:GetScript("OnClick")(tree.buttons[2], "LeftButton")
+        if TP.edit.draft.ranks[2] ~= 1 then error("Reihe 2 nach 5 Punkten frei") end
+        first:GetScript("OnClick")(first, "RightButton")
+        if TP.edit.draft.ranks[1] ~= 5 then error("Reihen-Sperre verhindert das Zurücknehmen") end
+        first:GetScript("OnEnter")(first)
+        TP.win.bSave:GetScript("OnClick")()
+        if TP.Builds.Mine().builds[id].ranks[2] ~= 1 or TP.edit.dirty then error("nicht gespeichert") end
+        TP.win.bActive:GetScript("OnClick")(); TP.win.bMarks:GetScript("OnClick")(); TP.win.bMarks:GetScript("OnClick")()
+        TP.win.bClear:GetScript("OnClick")(); TP.win.bUndo:GetScript("OnClick")()
+        TP.OpenCompare(); TP.Diagnose(); TP.RefreshPlanner()
+        TP.OpenPlanner(false)
+    end)
+    rawset(_G, "UnitClass", oldUC)
+    if not ok then error(err, 0) end
+end)
 call("Tasks.Open", true); call("Tasks.Refresh"); call("Tasks.Open", false); call("BossNotes.Open", "r:ony"); call("BossNotes.OpenChecklist", "r:ony"); call("BossNotes.RefreshChecklist")
 W.canMotd = true; call("LootStats.Open", true); call("LootStats.Refresh"); call("LootStats.Open", false)
 call("CraftGaps.Open"); call("CraftGaps.Refresh"); ns.IsDev = function() return true end

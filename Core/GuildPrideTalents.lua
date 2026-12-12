@@ -15,14 +15,20 @@ local function Call(tbl, name, ...)
     return nil
 end
 
-local function FromTraits()
-    local T = rawget(_G, "C_Traits")
+-- Talentsatz (configID) der aktiven Spezialisierung; auch vom Talentplaner (Talents/) genutzt
+function ns.TalentConfigID()
     local config = Num(Call(rawget(_G, "C_ClassTalents"), "GetActiveConfigID"))
     if not config then
         local S = rawget(_G, "C_SpecializationInfo")
         local group = Num(Call(S, "GetActiveSpecGroup"))
         config = group and Num(Call(S, "GetCombatConfigIDForSpecGroup", group))
     end
+    return config
+end
+
+local function FromTraits()
+    local T = rawget(_G, "C_Traits")
+    local config = ns.TalentConfigID()
     local info = config and Call(T, "GetConfigInfo", config)
     local tree = type(info) == "table" and type(info.treeIDs) == "table" and Num(info.treeIDs[1])
     local groups = tree and Call(T, "GetGroupDisplayInfoByTreeID", tree)
