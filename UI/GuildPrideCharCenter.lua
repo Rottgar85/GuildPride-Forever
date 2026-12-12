@@ -104,7 +104,7 @@ function I.RefreshCenter()
     for _, col in ipairs(COLS) do
         head[#head + 1] = (col.key == key and "|cffffd100" or "|cff999999") .. L[col.label] .. (col.key == key and " ▼" or "") .. "|r"
     end
-    local lines, rows = { table.concat(head, "  ·  ") }, { { tip = { L["Sortieren: Knopf „Sortierung“ unten"] } } }
+    local lines, rows = { table.concat(head, "  ·  ") }, { { tip = L["Sortieren: Knopf „Sortierung“ unten"] } }
     for _, c in ipairs(list) do
         local cells = I.CenterCells(c, now)
         local parts = {}

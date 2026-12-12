@@ -202,8 +202,10 @@ function ns.ClickableRows(win, list)
             local e = all and all[i + (win.offset or 0)]
             if not (e and (e.tip or e.link)) then return end
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            if e.link then GameTooltip:SetHyperlink(e.link) else GameTooltip:SetText(e.tip, 1, 1, 1, 1, true) end
-            if e.tipMore then for _, l in ipairs(e.tipMore) do GameTooltip:AddLine(l, 0.8, 0.8, 0.8, true) end end
+            local tip, more = e.tip, e.tipMore
+            if type(tip) == "table" then more = more or { unpack(tip, 2) }; tip = tip[1] end
+            if e.link then GameTooltip:SetHyperlink(e.link) else GameTooltip:SetText(tostring(tip or ""), 1, 1, 1, 1, true) end
+            if type(more) == "table" then for _, l in ipairs(more) do GameTooltip:AddLine(tostring(l), 0.8, 0.8, 0.8, true) end end
             GameTooltip:Show()
         end)
         row:SetScript("OnLeave", function() GameTooltip:Hide() end)
