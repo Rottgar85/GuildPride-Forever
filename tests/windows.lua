@@ -624,6 +624,7 @@ call("CraftCooldowns.Open", true); call("CraftCooldowns.Refresh"); call("CraftCo
 call("Loadouts.Open", true); call("Loadouts.Refresh"); call("Loadouts.Open", false)
 W.canMotd = true; call("EventPlan.Open", true); call("EventPlan.Refresh"); call("EventPlan.Open", false)
 call("Logistics.Open", true); call("Logistics.Refresh"); call("Logistics.Open", false)
+call("FarmRoute.Open", true); call("FarmRoute.Refresh"); call("FarmRoute.Open", false)
 call("CraftGaps.Open"); call("CraftGaps.Refresh"); ns.IsDev = function() return true end
 call("Tester.Open"); call("Tester.Refresh"); call("DevTest.Open"); call("DevTest.Refresh"); call("ErrorShare.Toggle")
 call("DiagReport")

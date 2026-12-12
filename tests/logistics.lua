@@ -173,7 +173,8 @@ return function(test, eq, W, ns)
         GuildPrideDB.logistics = true
         -- Fenster in allen drei Ansichten
         Lg.Open(true)
-        for _ = 1, 3 do Lg.Window().view:Click() end
-        eq(Lg.State.view, "plan")
+        local views = {}
+        for _ = 1, 3 do Lg.Window().view:GetScript("OnClick")(); views[#views + 1] = Lg.State.view end
+        eq(table.concat(views, ","), "transfers,gold,plan")
     end)
 end
