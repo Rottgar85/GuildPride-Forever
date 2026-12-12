@@ -139,10 +139,18 @@ do
         cChars:Show(); cInfo:Show()
         local now = GetServerTime()
         local res = I.Evaluate(now, nil, { full = true })
-        local top, shown = {}, {}
+        local top, shown, recs = {}, {}, {}
         for _, rec in ipairs(res.list) do
             if #top < TOP and rec.area ~= "warn" and (rec.bucket == "must" or rec.bucket == "recommended") then
-                top[#top + 1] = Row(rec); shown[rec] = true
+                top[#top + 1] = Row(rec); shown[rec] = true; recs[#recs + 1] = rec
+            end
+        end
+        if #recs > 0 then
+            local min, known, unknown = I.PlanTime(recs)
+            if known > 0 then
+                top[#top + 1] = { text = "|cff999999" .. (L["Zeit für diese Liste: etwa %s"]):format(ns.Countdown(min * 60)) .. "|r",
+                                  sub = unknown > 0 and (L["%d Punkte ohne Schätzung"]):format(unknown) or nil,
+                                  tip = { L["Grobe Schätzung aus den Regeln, ohne Wege und Wartezeiten."] } }
             end
         end
         cTop:SetRows(top, L["Gerade nichts Dringendes. Unten stehen Ziele, die warten können."])

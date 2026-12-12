@@ -24,8 +24,8 @@ Status: **fertig** (in diesem Stand gebaut und getestet, außerhalb des Spiels) 
 |---|---|---|
 | Charakter-Zentrale 2.0 | teilweise: einheitliches Modell + Karte auf der Intelligence-Seite | eigene Ansicht mit Vergleich je Spalte |
 | Talentplaner | nicht möglich (einzelne Talente) / offen (Punkte je Baum vergleichen) | im Spiel prüfen, was `C_Traits` je Knoten liefert (Selbsttest) |
-| Quest-Intelligence über Twinks | offen | beim Einloggen erledigte Questbuch-Quests je Charakter merken (begrenzt), dann Regel „gemeinsame offene Ketten“ |
-| Tages- und Wochenplanung | teilweise: vier Stufen mit Gründen, Fristen, Status | Zeitplan mit Summe geschätzter Zeiten |
+| Quest-Intelligence über Twinks | fertig (2.65): Stand angefangener Ketten je Charakter in `questBookSum.ch`, Tooltip „Deine anderen Charaktere“, Regeln `quest.almost` und `quest.twinks` | Fraktion/Volk der Twinks beim Stufenabgleich berücksichtigen (wird seit 2.65 mit gespeichert) |
+| Tages- und Wochenplanung | teilweise: vier Stufen mit Gründen, Fristen, Status; Zeitsumme unter „Als Nächstes“ (2.65) | Zeitschätzung für mehr Regeln und Planer-Quellen |
 | Raid-Aufstellungs-Assistent | teilweise: Rollenlücken je Event aus `Inst.Need` | Buff-/Debuff-Abdeckung nur mit belegter Klassenliste |
 | Boss-Strategie-Datenbank | offen | Notizen um Phasen, Rollen, Checkliste erweitern (Nachrichtenformat BOS versioniert erweitern) |
 | Raid-Verbrauchsplaner | teilweise: Vorbereitung vor Zusage (Haltbarkeit, Tränke, Food) | Bedarf je Boss/Rolle von Hand pflegen, Bestand über Twinks |
@@ -33,10 +33,10 @@ Status: **fertig** (in diesem Stand gebaut und getestet, außerhalb des Spiels) 
 | Gilden-Aufgabenbrett | offen | neues Modul mit eigener Nachricht und Prüfung |
 | Gildenbank-Bedarfsplanung | teilweise: „du hast, was die Gilde sucht“ | zugesagte vs. gelieferte Mengen |
 | Gilden-Event-System 2.0 | teilweise: Rollenlücken, Terminvorschläge (PR 16) | Vorlagen, Konflikte zwischen Terminen |
-| Wall of Fame | offen (Daten in Album, Meilensteine, Jubiläen) | gemeinsame Ansicht |
-| Handelsbuch | offen | Verkäufe aus dem Briefkasten + manuelle Buchungen mit Herkunft |
+| Wall of Fame | vorhanden als Jahresrückblick (`/gp rueckblick`: Erstkills, Meilensteine, häufigste Teilnehmer, Ehrentitel) | nicht doppelt bauen; höchstens eine Kachel, die den Rückblick öffnet |
+| Handelsbuch | fertig (2.65): `Comfort/GuildPrideTradeBook.lua`, Auktionsrechnungen aus der Post + Hand-Buchungen, Herkunft je Eintrag | Handel per Handelsfenster automatisch (TRADE_*-Ereignisse prüfen) |
 | Herstellungs-Auftragsbörse | teilweise: „Auftrag, den du herstellen kannst“ mit Zutaten | Materialbedarf in den Auftrag |
-| Material- und Wirtschaftsplanung | teilweise: Transfers, Überschuss | Kaufen/Herstellen/Sammeln-Vergleich (`Craft.CheapestPrice`) |
+| Material- und Wirtschaftsplanung | teilweise: Transfers, Überschuss, „Selbst herstellen statt kaufen“ (`economy.craft`, 2.65) | Sammeln als dritter Weg (Farmrouten-Wert) |
 | Farmrouten, Sammelziele | vorhanden (PR 16), Regel „fast geschafft“ | Verknüpfung mit Wegpunkten |
 | Persönliche Wegpunkte | offen | Liste eigener Wegpunkte auf Basis `CraftNPC.Waypoint` |
 | Inventar- und Post-Intelligence | teilweise: Post läuft ab, Transfers | Reservierungen |

@@ -1,5 +1,19 @@
 # GuildPride Changelog
 
+## 2.65.0
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Handelsbuch** (`/gp handelsbuch`, Kachel auf der Seite Planung): Auktionsverkäufe und -käufe werden beim Öffnen des Briefkastens gebucht (Erlös nach Gebühr, Menge, Käufer), jeder Brief nur einmal. Eigene Buchungen wie „+12g Verkauf an Gildenmitglied“ oder „-3g 50s Reparatur“ kommen dazu. Summen für 7 und 30 Tage, Bestseller, Filter je Charakter. Bleibt auf deinem PC
+- Neu im **Questbuch**: Der Tooltip einer Questkette zeigt, wie weit deine anderen Charaktere damit sind. Der Stand wird jetzt auch nach jeder abgegebenen Quest gemerkt
+- Neu in **Intelligence**: „Questkette fast fertig“ (nur noch 1–2 Quests), „Questgebiete für Twinks“ (Gebiet mit vielen offenen Quests in passender Stufe) und „Selbst herstellen statt kaufen“ (gebrauchtes Material, das selbst hergestellt mindestens ein Viertel günstiger ist). Unter „Als Nächstes“ steht die geschätzte Zeit für die Liste
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **trade book** (`/gp tradebook`, tile on the Planning page): auction sales and purchases are recorded when you open your mailbox (proceeds after the cut, quantity, buyer), each mail only once. Add your own entries like "+12g sold to guild member" or "-3g 50s repairs". Totals for 7 and 30 days, best sellers, filter per character. Stays on your PC
+- New in the **quest book**: a quest chain's tooltip shows how far your other characters are with it. Progress is now also saved after every quest you turn in
+- New in **Intelligence**: "quest chain almost done" (only 1–2 quests left), "questing zones for alts" (a zone with many open quests at a fitting level) and "craft instead of buying" (needed material that is at least a quarter cheaper to craft yourself). "Next up" shows the estimated time for the list
+
 ## 2.64.0
 
 **Deutsch**

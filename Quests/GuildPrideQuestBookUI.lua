@@ -316,6 +316,15 @@ local function ChainTooltip(self, it)
         GameTooltip:AddLine(("%s%d. [%d] %s%s"):format(done and READY or "", i, q and q[2] or 0, B.Name(id), B.DungeonTag(id, true)),
             done and 0.5 or 0.9, done and 0.5 or 0.9, done and 0.5 or 0.9)
     end
+    local others = B.ChainByChars and B.ChainByChars(it.c.key) or {}
+    if #others > 0 then
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(L["Deine anderen Charaktere:"], 1, 0.82, 0)
+        for i, o in ipairs(others) do
+            if i > 6 then GameTooltip:AddLine("…", 0.6, 0.6, 0.6); break end
+            GameTooltip:AddLine((L["%s: %d von %d erledigt"]):format(Ambiguate(o.name, "none"), math.min(o.done, #it.c.ids), #it.c.ids), 0.8, 0.8, 0.8)
+        end
+    end
     GameTooltip:AddLine(" ")
     GameTooltip:AddLine(L["Klick: Quests der Kette zeigen"], 0.5, 0.5, 0.5)
     GameTooltip:Show()
@@ -736,6 +745,15 @@ ev:SetScript("OnEvent", function(_, event)
         -- Stand des Charakters merken, damit er in der Übersicht der anderen auftaucht
         C_Timer.After(45, function() ns.Try(B.Save) end)
         return
+    end
+    if event == "QUEST_TURNED_IN" or event == "PLAYER_LEVEL_UP" then
+        -- auch ohne offene Seite: Stand für Twinks und Intelligence (gebündelt, nie im Kampf)
+        ns.Debounce("questbookSave", 20, function()
+            if InCombatLockdown() then return end
+            B.Invalidate()
+            ns.Try(B.Save)
+            if ns.Intel and ns.Intel.Touch then ns.Intel.Touch() end
+        end)
     end
     if not page:IsShown() then return end
     ns.Debounce("questbook", 1, function()

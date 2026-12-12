@@ -526,6 +526,8 @@ ST.Add("planning", L["Planung: Raid-Sperren, Reittier- und Haustier-Journal, Tag
 -- GuildPride Intelligence: geladen, Seite da, eine Auswertung läuft (Zahlen nur zur Info)
 ST.INTEL_MODULES = {
     { "Intel", "Intel", { "Evaluate", "Score", "SetStatus", "OpenPage" }, function(m) return type(m.Evaluate(GetServerTime()).list) == "table" end },
+    -- Handelsbuch braucht die Auktionsrechnungen im Briefkasten
+    { "TradeBook", "TradeBook", { "ScanMail", "Sum", "Open" }, function() return type(GetInboxInvoiceInfo) == "function" and type(GetInboxHeaderInfo) == "function" end },
 }
 local function CheckIntel()
     local status, mods = CheckList(ST.INTEL_MODULES)

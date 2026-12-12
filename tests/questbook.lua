@@ -460,11 +460,19 @@ return function(test, eq, W, ns)
         local rows, done, total = B.OverviewRows(ns.Me())
         eq(#rows, 1); eq(rows[1].t, "zone"); eq(rows[1].file, "Testtal")
         eq(done, 2); eq(total, 5)
+        -- angefangene Ketten werden mit gemerkt (für den Tooltip und Intelligence)
+        eq(GuildPrideDB.questBookSum[ns.Me()].ch["Testtal:1"], 2)
+        eq(GuildPrideDB.questBookSum[ns.Me()].faction, "A")
+        eq(#B.ChainByChars("Testtal:1"), 0, "der eingeloggte Charakter zählt nicht als „anderer“")
         local oldMe = ns.Me
         ns.Me = function() return "Zweiter-Realm" end
+        B.SetDone(1, true)
         B.Save(me)
         ns.Me = oldMe
         eq(#B.Characters(), 2)
+        local others = B.ChainByChars("Testtal:1")
+        eq(#others, 1); eq(others[1].name, "Zweiter-Realm"); eq(others[1].done, 1); eq(others[1].level, 10)
+        eq(#B.ChainByChars("Gibt:es:nicht"), 0)
         eq(B.Characters()[1].key, ns.Me())   -- der eigene steht vorn
         eq(#B.OverviewRows("Unbekannt"), 0)
         GuildPrideDB.questBookSum = nil

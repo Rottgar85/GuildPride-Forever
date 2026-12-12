@@ -153,6 +153,8 @@ do
           open = function() ns.FarmRoute.Open(true) end, ok = Wanted("FarmRoute") },
         { icon = "Ability_Hunter_BeastTaming", label = L["Sammelziele"], text = L["Reittiere, Haustiere, Ruf und eigene Ziele."],
           open = function() ns.Collections.Open(true) end, ok = Wanted("Collections") },
+        { icon = "INV_Misc_Coin_17", label = L["Handelsbuch"], text = L["Verkäufe, Käufe und eigene Buchungen."],
+          open = function() ns.TradeBook.Open(true) end, ok = Wanted("TradeBook") },
         { icon = "INV_Misc_Note_01", label = L["Terminvorschläge"], text = L["Wann die meisten Zeit haben."], officer = true,
           open = function() ns.EventPlan.Open(true) end, ok = Wanted("EventPlan") },
         { icon = "INV_Misc_Coin_02", label = L["Loot-Analyse"], text = L["Wer hat was bekommen – Hinweise, kein Urteil."], officer = true,

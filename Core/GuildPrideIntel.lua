@@ -367,6 +367,16 @@ function I.Open(rec)
     return false
 end
 
+-- Geschätzte Zeit einer Liste: Minuten, Zahl mit Schätzung, Zahl ohne
+function I.PlanTime(list)
+    local min, known, unknown = 0, 0, 0
+    for _, rec in ipairs(type(list) == "table" and list or {}) do
+        local eff = ns.Bounded(rec.effort, 0, 600)
+        if eff then min, known = min + eff, known + 1 else unknown = unknown + 1 end
+    end
+    return min, known, unknown
+end
+
 -- Tooltip-Zeilen einer Empfehlung: Begründung, Quellen, Status
 function I.Explain(rec)
     local lines = {}

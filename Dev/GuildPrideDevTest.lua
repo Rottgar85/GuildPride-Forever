@@ -124,6 +124,11 @@ T.ITEMS = {
     { "intelgilde", "Intelligence", "Materialliste sucht ein Item, das ein Twink hat: Empfehlung „Die Gilde sucht …“ mit Twink-Namen", "2.64.0" },
     { "intelaus", "Intelligence", "Einstellungen › Planung: „GuildPride Intelligence“ aus → Seite zeigt nur den Hinweis, Zeile auf „Mein Fortschritt“ weg; einzelne Regel aus → ihre Empfehlungen weg", "2.64.0" },
     { "intelleistung", "Intelligence", "/gp leistung: „GuildPride Intelligence“ steht in der Liste, Auswertung deutlich unter 50 ms; /gp selbsttest › „intel“ ist OK", "2.64.0" },
+    { "handelsbuch", "Handelsbuch", "Etwas im Auktionshaus verkaufen, Briefkasten öffnen: /gp handelsbuch zeigt den Verkauf (Erlös nach Gebühr, Menge, Käufer). Briefkasten schließen und wieder öffnen: kein doppelter Eintrag", "2.65.0" },
+    { "handelsbuchhand", "Handelsbuch", "Knopf „Buchung …“: „+12g Test“ und „-3g 50s Reparatur“ eintragen; Summen oben stimmen; Shift + Rechtsklick löscht einen Eintrag; Knopf „Alle Charaktere“ / „Nur dieser Charakter“ filtert", "2.65.0" },
+    { "questtwinks", "Questbuch", "Mit einem Twink einloggen, Questbuch einmal öffnen, zurück zum Main: Tooltip einer angefangenen Kette zeigt „Deine anderen Charaktere“ mit Stand", "2.65.0" },
+    { "intelquest", "Intelligence", "Kette mit nur noch 1–2 offenen Quests: Empfehlung „Questkette fast fertig“; Twink unter Stufe 60: „… (Stufe X): Quests in …“; Klick öffnet das Questbuch im Gebiet", "2.65.0" },
+    { "intelzeit", "Intelligence", "Unter „Als Nächstes“ steht „Zeit für diese Liste: etwa …“ (nur wenn Empfehlungen mit Zeitschätzung da sind)", "2.65.0" },
 }
 
 local function DB()

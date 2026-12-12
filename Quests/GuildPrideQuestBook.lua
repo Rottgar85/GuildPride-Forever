@@ -872,16 +872,36 @@ end
 
 ---------------------------------------------------------------------
 -- Übersicht je Charakter
--- GuildPrideDB.questBookSum[Charakter] = { class, level, t, zones = { [Gebietsdatei] = { erledigt, gesamt } } }
+-- GuildPrideDB.questBookSum[Charakter] = { class, level, faction, t, zones = { [Gebietsdatei] = { erledigt, gesamt } },
+--                                          ch = { [Kettenschlüssel] = erledigte Quests } (nur angefangene Ketten) }
 ---------------------------------------------------------------------
+B.MAX_CHAIN_MARKS = 1500
 function B.Save(me)
     if type(GuildPrideDB) ~= "table" then return end
     if type(GuildPrideDB.questBookSum) ~= "table" then GuildPrideDB.questBookSum = {} end
     me = me or B.Me()
-    local list = B.Summary(me)
-    local zones = {}
-    for _, z in ipairs(list) do zones[z.file] = { z.done, z.total } end
-    GuildPrideDB.questBookSum[ns.Me()] = { class = me.class, level = me.level, t = time(), zones = zones }
+    local zones, ch, n = {}, {}, 0
+    for _, z in ipairs(B.Zones(me)) do
+        local done, total = 0, 0
+        for _, c in ipairs(z.chains) do
+            local d = 0
+            for _, id in ipairs(c.ids) do if B.Done(id) then d = d + 1 end end
+            done, total = done + d, total + #c.ids
+            if d > 0 and n < B.MAX_CHAIN_MARKS then ch[c.key] = d; n = n + 1 end
+        end
+        zones[z.file] = { done, total }
+    end
+    GuildPrideDB.questBookSum[ns.Me()] = { class = me.class, level = me.level, faction = me.faction, t = time(), zones = zones, ch = ch }
+end
+
+-- Stand einer Kette bei deinen anderen Charakteren: { { name, done, level } } (nur gemerkte, ohne den eingeloggten)
+function B.ChainByChars(key)
+    local out, me = {}, ns.Me()
+    for _, c in ipairs(B.Characters()) do
+        local d = c.key ~= me and type(c.sum.ch) == "table" and tonumber(c.sum.ch[key])
+        if d then out[#out + 1] = { name = c.key, done = d, level = c.sum.level } end
+    end
+    return out
 end
 
 -- Charaktere mit gemerktem Stand, der eigene zuerst

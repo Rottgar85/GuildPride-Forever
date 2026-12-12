@@ -73,3 +73,13 @@ Seite „Planung“), `luacheck .`. Im Spiel: Testpunkte der Kategorie „Planun
 Die Seite **Intelligence** (`/gp intel`) verbindet diese Werkzeuge und weitere Module zu Empfehlungen mit Begründung.
 Sie liest nur über Adapter und speichert nur Status in `GuildPrideDB.intelData` (v1). Aufbau, Bewertung und Datenquellen:
 `docs/INTELLIGENCE_ARCHITECTURE.md`, `docs/INTELLIGENCE_DATA_SOURCES.md`; Stand und offene Punkte: `docs/INTELLIGENCE_ROADMAP.md`.
+
+## Handelsbuch (ab 2.65.0)
+
+`/gp handelsbuch` (Schalter `tradeBook`, ab Medium), Datei `Comfort/GuildPrideTradeBook.lua`, gespeichert in
+`GuildPrideDB.tradeBook` (v1, höchstens 2000 Einträge, älter als 400 Tage fällt weg). Bucht beim offenen Briefkasten
+Auktionsrechnungen (`GetInboxInvoiceInfo`: `seller` = Verkauf mit Erlös nach Gebühr, `buyer` = Kauf; `seller_temp_invoice`
+erst, wenn das Geld da ist). Doppelte Buchung verhindert das Merkmal Art|Gegenstand|Menge|Gegenüber|Betrag plus Ablaufzeit
+des Briefs (±3 Std.). Verkaufszeit = Ablauf − 30 Tage (die genaue Zeit verrät die Rechnung nicht). Eigene Buchungen:
+„+12g Notiz“ / „-3g 50s Notiz“. Jeder Eintrag trägt seine Herkunft (`mail`/`hand`). Nichts wird gesendet, nichts aus dem
+Briefkasten genommen. Tests: `tests/intelmore.lua`.
