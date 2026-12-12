@@ -17,6 +17,7 @@ Jeder Adapter liest nur, was das Modul schon führt. „Alter“ = wie aktuell d
 | `planner` | `planner` | Modul `ns.Planner` (alle Quellen außer `intel`) | Events, Heute, Quests, Dungeons, Berufe, Ziele, Rares, Upgrades, Abgabe, Ruf, Planungs-Werkzeuge | wie die Quelle |
 | `questbook` | `quests` | Modul `ns.QuestBook` (eingeloggter Charakter, live) | `C_QuestLog.IsQuestFlaggedCompleted` + Haken von Hand | – |
 | `questsums` | `quests` | `GuildPrideDB.questBookSum` (je Charakter: Gebiete, angefangene Ketten, Stufe) | gespeichert beim Einloggen, nach Questabgabe und beim Öffnen des Questbuchs | Twinks: Zeitpunkt `t` |
+| `tasks` | `tasks` | `ns.Tasks.List()` – Aufgaben mit Helfern, eigener Zusage, Fristen | Aufgabenbrett der Gilde (TKO/TKC) | synchronisiert über die Gilde |
 | `tradebook` | `tradebook` | Modul `ns.TradeBook` | `GetInboxInvoiceInfo` (Briefkasten offen) + Hand-Buchungen | – (Herkunft je Eintrag) |
 
 `collections` liest die Regel „Sammelziel fast geschafft“ direkt über `ns.Collections.List` (Stand je Ziel mit Zeitpunkt).
@@ -42,6 +43,10 @@ Jeder Adapter liest nur, was das Modul schon führt. „Alter“ = wie aktuell d
 | `quest.almost` (schwer) | Persönlich | questbook | `/gp questbuch` (Gebiet) |
 | `quest.twinks` | Persönlich | questsums | `/gp questbuch` (Gebiet) |
 | `economy.craft` (schwer) | Wirtschaft | logistics, craft, prices | `/gp logistik` |
+| `guild.task.mine` | Gilde | tasks | `/gp aufgaben` |
+| `guild.task.help` | Gilde | tasks | `/gp aufgaben` |
+| `guild.task.review` | Gilde (Offiziere) | tasks | `/gp aufgaben` |
+| `raid.checklist` | Raid | events, bossnotes | Checkliste der Boss-Notizen |
 
 ## Nicht genutzte oder nicht vorhandene Quellen
 

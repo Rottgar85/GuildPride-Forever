@@ -157,3 +157,72 @@ I.RegisterRule({ id = "economy.craft", module = "logistics", area = "economy", b
             end
         end
     end })
+
+---------------------------------------------------------------------
+-- Gilde: Aufgabenbrett (2.66)
+---------------------------------------------------------------------
+I.RegisterModule({ key = "tasks", label = L["Aufgabenbrett"], area = "guild", present = function() return ns.Tasks ~= nil end, wanted = W("Tasks") })
+I.RegisterAdapter({ key = "tasks", module = "tasks", label = L["Aufgabenbrett"], get = function(ctx) return ns.Tasks.List(ctx.now) end })
+
+I.RegisterRule({ id = "guild.task.mine", module = "tasks", area = "guild", base = 25, sources = { "tasks" },
+    name = L["Übernommene Aufgaben"], desc = L["Eine Aufgabe vom Aufgabenbrett, die du übernommen und noch nicht fertig gemeldet hast."],
+    eval = function(ctx, emit)
+        for _, x in ipairs(ctx.get("tasks")) do
+            if x.t.state == "open" and x.mine == "take" then
+                emit({ key = x.id, char = ctx.me, due = x.t.due, benefit = 2, fp = tostring(x.t.ver),
+                       title = (L["Aufgabe: %s"]):format(x.t.title),
+                       desc = x.t.due and (L["übernommen · bis %s"]):format(ns.FormatDate(x.t.due, "short")) or L["übernommen · ohne Frist"],
+                       open = function() ns.Tasks.Open(true, x.id) end })
+            end
+        end
+    end })
+
+I.RegisterRule({ id = "guild.task.help", module = "tasks", area = "guild", base = 10, sources = { "tasks" },
+    name = L["Aufgabe sucht Helfer"], desc = L["Eine offene Aufgabe auf dem Aufgabenbrett, die noch niemand übernommen hat."],
+    eval = function(ctx, emit)
+        for _, x in ipairs(ctx.get("tasks")) do
+            if x.t.state == "open" and not x.mine and #x.helpers == 0 and not x.overdue then
+                emit({ key = x.id, due = x.t.due, benefit = 1, fp = tostring(x.t.ver),
+                       title = (L["Aufgabe sucht Helfer: %s"]):format(x.t.title), desc = x.t.text,
+                       open = function() ns.Tasks.Open(true, x.id) end })
+            end
+        end
+    end })
+
+I.RegisterRule({ id = "guild.task.review", module = "tasks", area = "guild", base = 20, officer = true, sources = { "tasks" },
+    name = L["Fertig gemeldete Aufgaben"], desc = L["Mitglieder haben eine Aufgabe fertig gemeldet; ein Offizier hakt sie ab (nur Offiziere)."],
+    eval = function(ctx, emit)
+        for _, x in ipairs(ctx.get("tasks")) do
+            if x.t.state == "open" and x.reported > 0 then
+                emit({ key = x.id, benefit = 1, effort = 5, ready = true, fp = tostring(x.reported),
+                       title = (L["%s: fertig gemeldet – abhaken?"]):format(x.t.title),
+                       desc = (L["%d von %d Helfern melden fertig"]):format(x.reported, #x.helpers),
+                       open = function() ns.Tasks.Open(true, x.id) end })
+            end
+        end
+    end })
+
+---------------------------------------------------------------------
+-- Raid: Checkliste der Boss-Strategien vor einem Event mit Zusage
+---------------------------------------------------------------------
+I.RegisterRule({ id = "raid.checklist", module = "bossnotes", area = "raid", base = 20, sources = { "events", "bossnotes" },
+    name = L["Checkliste vor dem Raid"], desc = L["Die Boss-Strategien der Instanz deines nächsten Events haben noch offene Punkte auf der Checkliste."],
+    eval = function(ctx, emit)
+        local B = ctx.get("bossnotes")
+        if not (B.ChecklistOpen and B.OpenChecklist) then return end
+        for _, e in ipairs(ctx.get("events")) do
+            local s = type(e.signups) == "table" and e.signups[ctx.me]
+            if (e.kind == "raid" or e.kind == "dungeon") and e.inst and s and s.s == "yes" and e.t - ctx.now <= 2 * DAY then
+                local key = (e.kind == "raid" and "r:" or "") .. e.inst
+                local n = B.ChecklistOpen(key)
+                if n > 0 then
+                    emit({ key = (e.id or e.title) .. ":" .. key, char = ctx.me, due = e.t, eventNear = true, effort = 5 * n, benefit = 2,
+                           fp = tostring(n),
+                           title = (L["Checkliste für %s: %d Punkte offen"]):format(ns.Clean(e.title, 40), n),
+                           desc = (L["Event am %s"]):format(ns.FormatDate(e.t, "short")),
+                           open = function() B.OpenChecklist(key) end })
+                end
+                break   -- nur das nächste Event
+            end
+        end
+    end })

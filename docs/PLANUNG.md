@@ -83,3 +83,18 @@ erst, wenn das Geld da ist). Doppelte Buchung verhindert das Merkmal Art|Gegenst
 des Briefs (±3 Std.). Verkaufszeit = Ablauf − 30 Tage (die genaue Zeit verrät die Rechnung nicht). Eigene Buchungen:
 „+12g Notiz“ / „-3g 50s Notiz“. Jeder Eintrag trägt seine Herkunft (`mail`/`hand`). Nichts wird gesendet, nichts aus dem
 Briefkasten genommen. Tests: `tests/intelmore.lua`.
+
+## Aufgabenbrett und Boss-Strategien (ab 2.66.0)
+
+**Aufgabenbrett** (`/gp aufgaben`, Schalter `guildTasks`, Datei `Guild/GuildPrideTasks.lua`): Gildendaten `GuildTable("tasks")`
+und `GuildTable("taskClaims")`. Nachrichten (neu, nur an die Gilde):
+`TKO` id · ver · autor · zustand (0 offen, 1 erledigt, 2 gelöscht) · frist · plätze · titel · text – nur Offiziere, ID muss mit
+dem Autor beginnen, von Nicht-Offizieren erst bei zwei gleichen Meldungen; `TKC` id · ver · zustand (1 übernommen, 2 fertig
+gemeldet, 0 zurückgezogen) – nur direkt vom Spieler selbst, nie weitergeleitet; `TKQ` Prüfwert beim Einloggen (Antwort wie bei
+Boss-Notizen und Materialliste). Höchstens 40 Aufgaben, Titel 60, Text 300 Zeichen. Erledigte stehen 14 Tage da, gelöschte
+werden nach 60 Tagen vergessen.
+
+**Boss-Strategien** (`Raid/GuildPrideBossPlan.lua`): kein neues Nachrichtenformat. Die Gliederung steckt als Zeilen im Text der
+Boss-Notiz (`BOS`, 600 Zeichen): `Phase N:`/`PN:`, `Tank:`, `Heiler:`/`Heal:`/`Healer:`, `Schaden:`/`DD:`/`DPS:`/`Damage:`,
+`Achtung:`/`Warning:`, Checkliste `[ ] …`. Haken nur lokal in `GuildPrideDB.bossChecks[Notiz] = { ver, [i] = true }`;
+eine neue Fassung der Notiz setzt sie zurück. Tests: `tests/tasks.lua`.

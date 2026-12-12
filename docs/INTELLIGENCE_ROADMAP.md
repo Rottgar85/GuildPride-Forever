@@ -27,10 +27,10 @@ Status: **fertig** (in diesem Stand gebaut und getestet, außerhalb des Spiels) 
 | Quest-Intelligence über Twinks | fertig (2.65): Stand angefangener Ketten je Charakter in `questBookSum.ch`, Tooltip „Deine anderen Charaktere“, Regeln `quest.almost` und `quest.twinks` | Fraktion/Volk der Twinks beim Stufenabgleich berücksichtigen (wird seit 2.65 mit gespeichert) |
 | Tages- und Wochenplanung | teilweise: vier Stufen mit Gründen, Fristen, Status; Zeitsumme unter „Als Nächstes“ (2.65) | Zeitschätzung für mehr Regeln und Planer-Quellen |
 | Raid-Aufstellungs-Assistent | teilweise: Rollenlücken je Event aus `Inst.Need` | Buff-/Debuff-Abdeckung nur mit belegter Klassenliste |
-| Boss-Strategie-Datenbank | offen | Notizen um Phasen, Rollen, Checkliste erweitern (Nachrichtenformat BOS versioniert erweitern) |
+| Boss-Strategie-Datenbank | fertig (2.66): Phasen, Rollen, Warnung, Checkliste als Zeilen im BOS-Text (kein neues Format), Haken lokal, Regel `raid.checklist` | Platz: BOS-Text bleibt auf 600 Zeichen |
 | Raid-Verbrauchsplaner | teilweise: Vorbereitung vor Zusage (Haltbarkeit, Tränke, Food) | Bedarf je Boss/Rolle von Hand pflegen, Bestand über Twinks |
 | Raid-Auswertung | vorhanden (Loot-Analyse, PR 16) | Hinweise als Empfehlung für Offiziere |
-| Gilden-Aufgabenbrett | offen | neues Modul mit eigener Nachricht und Prüfung |
+| Gilden-Aufgabenbrett | fertig (2.66): `Guild/GuildPrideTasks.lua`, Nachrichten TKO/TKC/TKQ, Regeln `guild.task.mine`, `guild.task.help`, `guild.task.review` | Verknüpfung mit Materialliste (Aufgabe = Material liefern) |
 | Gildenbank-Bedarfsplanung | teilweise: „du hast, was die Gilde sucht“ | zugesagte vs. gelieferte Mengen |
 | Gilden-Event-System 2.0 | teilweise: Rollenlücken, Terminvorschläge (PR 16) | Vorlagen, Konflikte zwischen Terminen |
 | Wall of Fame | vorhanden als Jahresrückblick (`/gp rueckblick`: Erstkills, Meilensteine, häufigste Teilnehmer, Ehrentitel) | nicht doppelt bauen; höchstens eine Kachel, die den Rückblick öffnet |

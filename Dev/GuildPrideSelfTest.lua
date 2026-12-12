@@ -527,6 +527,8 @@ ST.Add("planning", L["Planung: Raid-Sperren, Reittier- und Haustier-Journal, Tag
 ST.INTEL_MODULES = {
     { "Intel", "Intel", { "Evaluate", "Score", "SetStatus", "OpenPage" }, function(m) return type(m.Evaluate(GetServerTime()).list) == "table" end },
     -- Handelsbuch braucht die Auktionsrechnungen im Briefkasten
+    { "Tasks", "Tasks", { "Add", "Claim", "List", "Open" }, function(m) return type(m.List(GetServerTime())) == "table" end },
+    { "BossPlan", "BossNotes", { "Parse", "Checklist", "OpenChecklist" }, function(m) return #m.Parse("Phase 1: x // [ ] y").checks == 1 end },
     { "TradeBook", "TradeBook", { "ScanMail", "Sum", "Open" }, function() return type(GetInboxInvoiceInfo) == "function" and type(GetInboxHeaderInfo) == "function" end },
 }
 local function CheckIntel()

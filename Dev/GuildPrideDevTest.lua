@@ -129,6 +129,10 @@ T.ITEMS = {
     { "questtwinks", "Questbuch", "Mit einem Twink einloggen, Questbuch einmal öffnen, zurück zum Main: Tooltip einer angefangenen Kette zeigt „Deine anderen Charaktere“ mit Stand", "2.65.0" },
     { "intelquest", "Intelligence", "Kette mit nur noch 1–2 offenen Quests: Empfehlung „Questkette fast fertig“; Twink unter Stufe 60: „… (Stufe X): Quests in …“; Klick öffnet das Questbuch im Gebiet", "2.65.0" },
     { "intelzeit", "Intelligence", "Unter „Als Nächstes“ steht „Zeit für diese Liste: etwa …“ (nur wenn Empfehlungen mit Zeitschätzung da sind)", "2.65.0" },
+    { "aufgabenoffi", "Aufgabenbrett", "Als Offizier /gp aufgaben › „Neue Aufgabe …“ mit „Kräuter sammeln; 20 Friedensblumen; 3; 2“: Aufgabe mit Frist und 2 Plätzen erscheint; ein zweiter Spieler mit 2.66 sieht sie nach kurzer Zeit (oder nach dem Einloggen)", "2.66.0" },
+    { "aufgabenmitglied", "Aufgabenbrett", "Als Mitglied: „Ich übernehme“, dann „Fertig melden“; der Offizier sieht den Namen mit ✓ und unter Intelligence „fertig gemeldet – abhaken?“; „Abhaken“ setzt die Aufgabe auf erledigt (grün)", "2.66.0" },
+    { "bossstrategie", "Boss-Notizen", "Als Offizier /gp boss › „Vorlage“: Phase, Tank, Heiler, Schaden, Achtung und zwei Checklisten-Zeilen ausfüllen und speichern; Anzeige ist gegliedert, „Checkliste“ öffnet die Liste zum Abhaken; nach /reload sind die Haken noch da", "2.66.0" },
+    { "intelcheck", "Intelligence", "Zusage zu einem Raid in den nächsten 48 Std., dessen Boss-Notizen eine Checkliste haben: Empfehlung „Checkliste für …: n Punkte offen“; Klick öffnet die Checkliste", "2.66.0" },
 }
 
 local function DB()

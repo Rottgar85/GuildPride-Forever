@@ -44,7 +44,7 @@ end
 local GUILD = { "memberAlerts", "popup", "shareMilestones", "welcomePack", "mapShow", "guildQuests",
     "raidReady", "readyWindow", "bossNotes", "cooldownShare", "wishTooltip", "wishDropHint", "plateColors", "whisperWindow", "whisperEnabled", "dayPlanner",
     "weeklyGoals", "roleCheck", "roleCheckAuto", "yearReview", "guildDashboard", "attendanceStats",
-    "lockouts", "lockoutRemind", "eventPlan", "lootStats", "intel" }
+    "lockouts", "lockoutRemind", "eventPlan", "lootStats", "intel", "guildTasks" }
 local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "profBar", "gatherBar", "repTrack", "supplyWarn", "bagWarn", "dungeonCheck", "bagClean",
     "hearthInfo", "dungeonMapAuto", "dungeonLivePos", "chatLinks", "mapNotes", "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips",
     "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI", "levelRoute", "questNear", "questReward", "nextLevel", "travelTime", "upgradeFinder", "repPlanner",

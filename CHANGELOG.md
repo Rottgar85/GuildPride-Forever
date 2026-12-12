@@ -1,5 +1,19 @@
 # GuildPride Changelog
 
+## 2.66.0
+
+**Deutsch**
+- **Nach dem Update das Spiel einmal neu starten**, `/reload` reicht nicht
+- Neu: **Aufgabenbrett der Gilde** (`/gp aufgaben`, Kachel auf der Seite Planung): Offiziere stellen Aufgaben ein (Titel, Beschreibung, Frist, Zahl der Helfer), Mitglieder übernehmen sie und melden sie fertig, ein Offizier hakt ab. Es passiert nichts von selbst – keine Post, kein Gold, kein Loot. Alle in der Gilde brauchen 2.66, um das Brett zu sehen
+- Neu: **Boss-Strategien** in den Boss-Notizen: Zeilen wie „Phase 1: …“, „Tank: …“, „Heiler: …“, „Achtung: …“ werden gegliedert angezeigt, deine Rolle aus der Event-Anmeldung ist hervorgehoben. Zeilen mit „[ ] …“ bilden eine **Checkliste** vor dem Pull (Knopf „Checkliste“), die Haken bleiben auf deinem PC. Ältere Versionen zeigen dieselbe Notiz als Text
+- Neu in **Intelligence**: übernommene Aufgaben, Aufgaben ohne Helfer, fertig gemeldete Aufgaben (Offiziere) und offene Punkte der Checkliste vor einem Raid mit Zusage
+
+**English**
+- **Restart the game once after updating**, `/reload` is not enough
+- New: **guild task board** (`/gp tasks`, tile on the Planning page): officers post tasks (title, description, deadline, number of helpers), members take them and report them done, an officer ticks them off. Nothing happens automatically – no mail, no gold, no loot. Everyone in the guild needs 2.66 to see the board
+- New: **boss strategies** in the boss notes: lines like "Phase 1: …", "Tank: …", "Healer: …", "Warning: …" are shown structured, your role from event sign-ups is highlighted. Lines with "[ ] …" form a **checklist** before the pull (button "Checklist"); ticks stay on your PC. Older versions show the same note as text
+- New in **Intelligence**: tasks you took, tasks without helpers, tasks reported done (officers) and open checklist items before a raid you signed up for
+
 ## 2.65.0
 
 **Deutsch**

@@ -13,7 +13,7 @@ local B = {}
 ns.BossNotes = B
 local Inst = ns.Instances
 local MAX_NOTES, BOSS_MAX, TEXT_MAX = 120, 40, 600
-B.TEMPLATE = L["Tank: \nHeiler: \nSchaden: \nAchtung: "]
+B.TEMPLATE = L["Phase 1: \nPhase 2: \nTank: \nHeiler: \nSchaden: \nAchtung: \n[ ] Tränke\n[ ] Buff-Food"]
 -- Zeilen stehen in den Daten als „ // “
 function B.Show(text) return (tostring(text or ""):gsub(" // ", "\n")) end
 function B.Pack(text) return (tostring(text or ""):gsub("%s*[\r\n]+%s*", " // ")) end
@@ -143,7 +143,8 @@ function B.Refresh()
     end
     if not cur and win.list[1] then cur = win.list[1]; selected = cur.id; lines[1] = "|cffffd100" .. cur.boss .. "|r  |cff888888" .. cur.text .. "|r" end
     win:SetLines(lines)
-    win.body:SetText(cur and ("|cffffd100" .. cur.boss .. "|r\n" .. B.Show(cur.text) .. "\n|cff888888" .. Ambiguate(cur.author, "guild") .. "|r") or "")
+    local body = cur and (B.Format and B.Format(cur) or B.Show(cur.text))
+    win.body:SetText(cur and ("|cffffd100" .. cur.boss .. "|r\n" .. body .. "\n|cff888888" .. Ambiguate(cur.author, "guild") .. "|r") or "")
     local edit = CanManage()
     for _, f in ipairs(win.edit) do f:SetShown(edit) end
     win.del:SetEnabled(cur ~= nil)
@@ -206,6 +207,7 @@ local function Build()
     Button(L["Vorlage"], 110, 20, 88, function() if win.text:GetText() == "" then win.text:SetText(B.TEMPLATE) end; win.text:SetFocus() end)
     Button("<", 30, 14, 14, function() Step(-1) end, true)
     Button(">", 30, 48, 14, function() Step(1) end, true)
+    Button(L["Checkliste"], 100, 84, 14, function() if B.OpenChecklist then B.OpenChecklist(instKey) end end, true)
     Button(L["Speichern"], 110, 194, 14, function()
         if B.Save(win.editing, instKey, win.boss:GetText(), win.text:GetText()) then Fill(nil); B.Refresh()
         else ns.Print(L["Bitte Boss und Taktik eintragen."]) end
