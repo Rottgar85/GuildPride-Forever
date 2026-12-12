@@ -349,8 +349,35 @@ guard("Aufgeräumt: wenige Einstellungs-Abschnitte", function()
         if o.header then heads[#heads + 1] = o.header end
         assert(o.key ~= "compactMenu", "Schalter „Kompaktes Menü“ gibt es nicht mehr")
     end
-    assert(table.concat(heads, ",") == table.concat({ L["Allgemein"], L["Darstellung"], L["Hinweise"], L["Gilde"], L["Kommunikation"], L["Datenschutz"], L["Komfort"], L["Handwerk"], L["Auktionshaus"] }, ","),
+    assert(table.concat(heads, ",") == table.concat({ L["Allgemein"], L["Darstellung"], L["Hinweise"], L["Gilde"], L["Kommunikation"], L["Datenschutz"], L["Planung"], L["Komfort"], L["Handwerk"], L["Auktionshaus"] }, ","),
         "Abschnitte: " .. table.concat(heads, ","))
+end)
+local function check(a, b, m) assert(a == b, (m or "") .. ": " .. tostring(a) .. " statt " .. tostring(b)) end
+guard("Planung: Einstellungen – Abschnitt mit Schaltern, Übersichts-Zeilen und Planer-Quellen über get/set", function()
+    local byKey, inPlan, head = {}, false, nil
+    for _, o in ipairs(ns.SettingOptions) do
+        if o.header then head = o.header end
+        if o.key then byKey[o.key] = o end
+        if head == ns.L["Planung"] and o.key == "lockouts" then inPlan = true end
+    end
+    check(inPlan, true)
+    for _, k in ipairs({ "lockouts", "lockoutRemind", "lockoutShare", "eventPlan", "lootStats", "loadouts", "logistics", "farmRoutes", "collections" }) do
+        check(byKey[k] ~= nil, true, k)
+    end
+    local w = byKey.widget_collections
+    local old = GuildPrideDB.dashWidgets
+    GuildPrideDB.dashWidgets = nil
+    check(w.get(), true)
+    w.set(false); check(w.get(), false); check(ns.Widgets.Enabled("collections"), false)
+    w.set(true); check(ns.Widgets.Enabled("collections"), true)
+    GuildPrideDB.dashWidgets = old
+    local p = byKey.plan_farmroute
+    local oldOff = GuildPrideDB.plannerOff
+    p.set(false); check(p.get(), false); check(ns.Planner.SourceOn("farmroute"), false)
+    p.set(true); check(p.get(), true)
+    GuildPrideDB.plannerOff = oldOff
+    -- Voreinstellung: Teilen der Sperren aus, alles andere an
+    check(ns.DEFAULTS == nil or ns.DEFAULTS.lockoutShare == false, true)
 end)
 guard("Navigation: alle Einträge da, Gruppen klappen, Menü-Einstellungen gelten, Aufrufe öffnen ihr Fenster", function()
     local Nav, byKey = ns.Nav, {}
@@ -619,6 +646,14 @@ call("Review.Open"); call("Review.Open", "all"); call("Review.Open", 2025); call
 call("Rep.Open"); call("Rep.Open", 72); call("Rep.Refresh"); call("Rep.Command", "sturm"); call("Rep.Open", nil, false)
 call("Travel.OpenToDungeon", "brd"); call("Travel.OpenToDungeon", "ony"); call("Travel.Toggle", false)
 call("EventStats.Open", "members"); call("EventStats.Refresh"); call("EventStats.Export"); call("EventStats.Open", "overview")
+call("Lockouts.Open", true); call("Lockouts.Refresh"); call("Lockouts.Open", false)
+call("CraftCooldowns.Open", true); call("CraftCooldowns.Refresh"); call("CraftCooldowns.Open", false)
+call("Loadouts.Open", true); call("Loadouts.Refresh"); call("Loadouts.Open", false)
+W.canMotd = true; call("EventPlan.Open", true); call("EventPlan.Refresh"); call("EventPlan.Open", false)
+call("Logistics.Open", true); call("Logistics.Refresh"); call("Logistics.Open", false)
+call("FarmRoute.Open", true); call("FarmRoute.Refresh"); call("FarmRoute.Open", false)
+call("Collections.Open", true); call("Collections.Refresh"); call("Collections.Open", false)
+W.canMotd = true; call("LootStats.Open", true); call("LootStats.Refresh"); call("LootStats.Open", false)
 call("CraftGaps.Open"); call("CraftGaps.Refresh"); ns.IsDev = function() return true end
 call("Tester.Open"); call("Tester.Refresh"); call("DevTest.Open"); call("DevTest.Refresh"); call("ErrorShare.Toggle")
 call("DiagReport")
@@ -631,7 +666,7 @@ guard("Sammelseiten: Mitteilungen, Raids, Statistiken; Offizierskacheln nur für
     local function Tile(page)
         for _, w in ipairs(widgets) do if w._parent == page and w._shown and w.scripts.OnClick then return w end end
     end
-    for _, page in ipairs({ ns.HubMessages, ns.HubRaids, ns.HubStats }) do ns.OpenTab(page); page:Refresh() end
+    for _, page in ipairs({ ns.HubMessages, ns.HubRaids, ns.HubStats, ns.HubPlan }) do ns.OpenTab(page); page:Refresh() end
     ns.SetNavBadge("messenger", "(2)"); ns.HubMessages:Refresh(); ns.SetNavBadge("messenger", nil)
     local t = Tile(ns.HubRaids)
     assert(t, "Raids ohne Kacheln")

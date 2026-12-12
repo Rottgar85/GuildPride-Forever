@@ -124,3 +124,44 @@ do
     end
     ns.HubStats = page
 end
+
+---------------------------------------------------------------------
+-- Planung: Fortschritt und die Planungs-Werkzeuge (Instanz-IDs, Abklingzeiten, Sets, Termine, Logistik,
+-- Farmrouten, Sammelziele, Loot-Analyse). Jede Kachel nur, wenn das Werkzeug eingeschaltet ist.
+---------------------------------------------------------------------
+do
+    local page = ns.AddTab(L["Planung"], 47)
+    local child = ScrollPage(page)
+    local grid = ns.CardColumns(child, { { x = 0, w = WIDTH } }, 0)
+    local cMine = grid:Card(1, L["Mein Fortschritt"])
+    local function M(name) return ns[name] end
+    local function Wanted(name) return function() local m = M(name); return m ~= nil and (not m.Wanted or m.Wanted()) end end
+    local place = TileGrid(child, {
+        { icon = "INV_Misc_PocketWatch_02", label = L["Tagesplaner"], text = L["Was heute ansteht, über alle Charaktere."],
+          open = function() ns.Planner.Toggle(true) end, ok = Wanted("Planner") },
+        { icon = "INV_Misc_Key_03", label = L["Instanz-IDs"], text = L["Raid-Sperren aller Charaktere und Resets."],
+          open = function() ns.Lockouts.Open(true) end, ok = Wanted("Lockouts") },
+        { icon = "Trade_Alchemy", label = L["Abklingzeiten"], text = L["Transmutieren, Mondstoff & Co. aller Charaktere."],
+          open = function() ns.CraftCooldowns.Open(true) end, ok = Wanted("CraftCooldowns") },
+        { icon = "INV_Shield_06", label = L["Ausrüstungssets"], text = L["Sets je Rolle, fehlende Teile, Wunschliste."],
+          open = function() ns.Loadouts.Open(true) end, ok = Wanted("Loadouts") },
+        { icon = "INV_Misc_Bag_10", label = L["Twink-Logistik"], text = L["Wer schickt wem welches Material."],
+          open = function() ns.Logistics.Open(true) end, ok = Wanted("Logistics") },
+        { icon = "Trade_Mining", label = L["Farmrouten"], text = L["Rundwege aus deinen Sammelpunkten."],
+          open = function() ns.FarmRoute.Open(true) end, ok = Wanted("FarmRoute") },
+        { icon = "Ability_Hunter_BeastTaming", label = L["Sammelziele"], text = L["Reittiere, Haustiere, Ruf und eigene Ziele."],
+          open = function() ns.Collections.Open(true) end, ok = Wanted("Collections") },
+        { icon = "INV_Misc_Note_01", label = L["Terminvorschläge"], text = L["Wann die meisten Zeit haben."], officer = true,
+          open = function() ns.EventPlan.Open(true) end, ok = Wanted("EventPlan") },
+        { icon = "INV_Misc_Coin_02", label = L["Loot-Analyse"], text = L["Wer hat was bekommen – Hinweise, kein Urteil."], officer = true,
+          open = function() ns.LootStats.Open(true) end, ok = Wanted("LootStats") },
+    })
+    function page:Refresh()
+        local rows = ns.Widgets and ns.Widgets.Rows(GetServerTime()) or {}
+        cMine:SetRows(rows, L["Gerade nichts offen. Was hier erscheint, stellst du in den Einstellungen › Planung ein."])
+        grid:Layout()
+        local top = cMine:GetHeight() + ns.Space.gap
+        child:SetHeight(top + place(top))
+    end
+    ns.HubPlan = page
+end
