@@ -200,6 +200,7 @@ Crafting\GuildPrideCraftCatalog.lua
 Crafting\GuildPrideCraftGaps.lua
 Crafting\GuildPrideCraftFavor.lua
 Crafting\GuildPrideCraftCooldowns.lua
+Crafting\GuildPrideLogistics.lua
 Travel\GuildPrideTransitData.lua
 Travel\GuildPrideTransit.lua
 Travel\GuildPrideTransitUI.lua
