@@ -19,6 +19,7 @@ UI\GuildPrideKit.lua
 UI\GuildPrideDialog.lua
 UI\GuildPrideReadable.lua
 Core\GuildPride.lua
+Core\GuildPrideModules.lua
 Core\GuildPrideCleanup.lua
 Core\GuildPrideTalents.lua
 Dev\GuildPrideTester.lua
@@ -130,6 +131,7 @@ Dungeons\GuildPrideDungeonQuestData.lua
 Dungeons\GuildPrideDungeonQuests.lua
 Dungeons\GuildPrideDungeonPos.lua
 Dungeons\GuildPrideDungeonUI.lua
+Dungeons\GuildPrideLockouts.lua
 Quests\GuildPrideQuestData.lua
 Quests\GuildPrideQuestNames_deDE.lua
 Quests\GuildPrideQuestNames_frFR.lua

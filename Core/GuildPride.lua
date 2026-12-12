@@ -269,6 +269,8 @@ local defaults = { sound = true, popup = true, useCustomLogo = false,
                    craftAskServer = false, craftAskServerAlways = false,
                    upgradeFinder = true, ahPriceHints = true, perfWarn = true, repPlanner = true, attendanceStats = true,
                    autoRepair = false, autoRepairGuild = false,
+                   lockouts = true, lockoutRemind = false, lockoutShare = false, loadouts = true, eventPlan = true,
+                   logistics = true, farmRoutes = true, collections = true, lootStats = true,
                    sellJunk = false, autoQuest = false, acceptInvites = false, declineDuels = false, duelAllowKnown = true,
                    hearthInfo = true, chatLinks = true, mapNotes = true, mapNotesPublic = true, mapNotesMinimap = true, craftCard = true, craftHints = true, craftTooltip = true, craftBank = true, craftNPCMap = true, craftTips = true, craftTrade = true, craftNodes = true, craftFish = true, craftSell = true,
                    whisperEnabled = true, whisperWindow = true, whisperCombat = true, whisperKnownOnly = false, whisperOutgoing = true }
@@ -1052,7 +1054,7 @@ local NO_RELAY = { DKP = true, DRW = true, ALT = true, AUS = true, AUSX = true, 
                    CRF = true, CRR = true, GOL = true, BRD = true, LFJ = true, LFJA = true, WSH = true, GPS = true,
                    ORD = true, ORA = true, TRS = true, RDQ = true, RDY = true, GQL = true, MGC = true,
                    CDN = true, PAT = true, QZQ = true, QZA = true, QZR = true, HNT = true, HNX = true, HNF = true, LTL = true, QPL = true, RLN = true,
-                   GWC = true, GRL = true }
+                   GWC = true, GRL = true, LKO = true }
 local recent, recentSweep = {}, 0   -- zuletzt empfangene Nachrichten (gegen Doppelte)
 local forwarded = {}   -- ["Name:id"] = Zeit, gegen doppelte Weiterleitungen
 local MP_MAX = 100
@@ -1061,7 +1063,7 @@ local MP_MAX = 100
 -- sonst könnte einer mit Dauer-Anfragen die Addon-Nachrichten der Gilde lahmlegen
 local ASKS = { REQ = true, EVQ = true, PLQ = true, LFGQ = true, KEYQ = true, MSQ = true, MHQ = true, MHO = true, BLQ = true, CKQ = true, AUSQ = true, JHQ = true, RCPQ = true,
                CRQ = true, CRRQ = true, GOQ = true, BRQ = true, WSQ = true, LYGQ = true, ORQ = true, TRQ = true, DNQ = true, RDQ = true, GQQ = true, BOQ = true, MGQ = true, PAQ = true, LTQ = true, QPQ = true, NMQ = true, GLQ = true, FQQ = true, RLQ = true,
-               GWQ = true, GRQ = true }
+               GWQ = true, GRQ = true, LKQ = true }
 local askedAt, askSweep = {}, 0
 local function TooManyAsks(kind, sender)
     local now, key = GetTime(), kind .. ":" .. sender

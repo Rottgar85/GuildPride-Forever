@@ -274,14 +274,47 @@ P.SOURCES = {
     { "rep", function(add, ctx) if ns.Rep and ns.Rep.PlannerRows then ns.Rep.PlannerRows(add, ctx) end end, "solo" },
 }
 
+-- Abgeschaltete Quellen (GuildPrideDB.plannerOff[Schlüssel] = true) und heute Erledigtes
+-- (GuildPrideDB.plannerDone[id] = Tag) – nur für Zeilen mit eigener id (die neuen Planungs-Module)
+local function Store(key)
+    if type(GuildPrideDB) ~= "table" then return {} end
+    if type(GuildPrideDB[key]) ~= "table" then GuildPrideDB[key] = {} end
+    return GuildPrideDB[key]
+end
+local function Today() return date("%Y%m%d", GetServerTime()) end
+function P.SourceOn(key) return not Store("plannerOff")[key] end
+function P.SetSourceOn(key, on) Store("plannerOff")[key] = (not on) or nil end
+function P.IsDone(id) return id ~= nil and Store("plannerDone")[id] == Today() end
+function P.MarkDone(id)
+    if not id then return end
+    local done, today = Store("plannerDone"), Today()
+    for k, d in pairs(done) do if d ~= today then done[k] = nil end end   -- Vortage räumen
+    done[id] = today
+end
+-- Alle Quellen: die eigenen und die der Planungs-Module (Core/GuildPrideModules.lua)
+function P.AllSources()
+    local list = {}
+    for _, s in ipairs(P.SOURCES) do list[#list + 1] = s end
+    for _, s in ipairs(ns.PLANNER_EXTRA or {}) do list[#list + 1] = s end
+    return list
+end
+-- Filter nach Charakter: nil = alle, sonst nur Zeilen ohne char oder mit diesem char
+P.charFilter = nil
+
 -- Alles einsammeln und sortieren; eine kaputte Quelle stört die anderen nicht
 function P.Collect(ctx)
-    local out = {}
+    local out, ids = {}, {}
     local function add(e)
-        if type(e) == "table" and type(e.text) == "string" then e.order = #out + 1; out[#out + 1] = e end
+        if type(e) ~= "table" or type(e.text) ~= "string" then return end
+        if e.id then
+            if ids[e.id] or P.IsDone(e.id) then return end   -- keine doppelten, Erledigtes nicht mehr
+            ids[e.id] = true
+        end
+        if P.charFilter and e.char and e.char ~= P.charFilter then return end
+        e.order = #out + 1; out[#out + 1] = e
     end
-    for _, s in ipairs(P.SOURCES) do
-        if not s[3] or not ns.TierAllows or ns.TierAllows(s[3]) then ns.Try(s[2], add, ctx) end
+    for _, s in ipairs(P.AllSources()) do
+        if P.SourceOn(s[1]) and (not s[3] or not ns.TierAllows or ns.TierAllows(s[3])) then ns.Try(s[2], add, ctx) end
     end
     table.sort(out, function(a, b)
         if (a.prio or 99) ~= (b.prio or 99) then return (a.prio or 99) < (b.prio or 99) end
