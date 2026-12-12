@@ -23,7 +23,7 @@ Status: **fertig** (in diesem Stand gebaut und getestet, außerhalb des Spiels) 
 | Funktion | Stand | Nächster Schritt |
 |---|---|---|
 | Charakter-Zentrale 2.0 | fertig (2.67): `/gp zentrale`, sortierbar je Spalte, Talentpunkte und Questbuch-Stand je Charakter | – |
-| Talentplaner | teilweise (2.67): Punkte je Baum je Charakter (C_Traits, wie Rollenabgleich) in der Charakter-Zentrale; einzelne Talente nicht nachgewiesen | Knoten-Abfrage in Forever im Selbsttest prüfen, bevor ein Planer gebaut wird |
+| Talentplaner | fertig (2.68): `Talents/`, Builds je Charakter, Markierung im Talentfenster, Regeln `talent.open`, `talent.deviation`, `talent.nobuild`, `talent.twinks`; Doku docs/TALENTPLANER.md | Spieltest in Forever: Reihen-Sperren und Kantenarten im Selbsttest bestätigen; Scales rechnet Talente nicht ein |
 | Quest-Intelligence über Twinks | fertig (2.65): Stand angefangener Ketten je Charakter in `questBookSum.ch`, Tooltip „Deine anderen Charaktere“, Regeln `quest.almost` und `quest.twinks` | Fraktion/Volk der Twinks beim Stufenabgleich berücksichtigen (wird seit 2.65 mit gespeichert) |
 | Tages- und Wochenplanung | teilweise: vier Stufen mit Gründen, Fristen, Status; Zeitsumme unter „Als Nächstes“ (2.65) | Zeitschätzung für mehr Regeln und Planer-Quellen |
 | Raid-Aufstellungs-Assistent | teilweise: Rollenlücken je Event aus `Inst.Need` | Buff-/Debuff-Abdeckung nur mit belegter Klassenliste |

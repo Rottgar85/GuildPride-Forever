@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.67.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.68.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -10,11 +10,12 @@ World of Warcraft addon for WoW Forever only · Version 2.67.0 · Author: Rottga
 
 **Your guild, front and center.** GuildPride replaces the default guild window with a fully styled guild hub – and adds what WoW Forever is missing: ship, zeppelin and Deeprun Tram timers, a rare scanner, a full auction house, a crafting window, raid tools, Discord sync and DKP. Works for any guild and is made **only for WoW Forever**. For Retail and Classic, use the regular GuildPride addon.
 
-### NEW in 2.63 to 2.67
+### NEW in 2.63 to 2.68
 
 - **Planning page and "My progress"** – instance IDs of all characters (`/gp ids`), profession cooldowns (`/gp cds`), equipment sets per role (`/gp sets`), alt logistics (`/gp logistik`), farm routes (`/gp farm`), collection goals (`/gp sammlung`); for officers event time suggestions (`/gp termine`) and a loot analysis (`/gp lootanalyse`, hints only – GuildPride never hands out loot).
 - **GuildPride Intelligence** (`/gp intel`) – one list across all modules with levels (must do today, recommended, can wait, optional), a reason and the data source for every entry, a click opens the right tool. Examples: mail expiring on an alt, raid preparation before a sign-up, role gaps, schedule conflicts, material the guild needs and your alts have, quest chains almost done, craft instead of buy. Right-click to tick off. Everything stays on your PC.
 - **Character hub** (`/gp zentrale`) – all your characters side by side: level, gold, rested XP, talent points per tree, quest progress and what is open, sortable.
+- **Talent planner** (`/gp talente`) – save several talent builds per character (Leveling, PvE DPS, Tank, PvP, Raid …) and pick one as target. When you open the talent window, GuildPride marks every talent: green = as planned, yellow = points still missing, red = spent differently. Beside it: progress and the next sensible point. The talent data comes straight from your WoW Forever client; GuildPride never spends talent points for you.
 - **Trade book** (`/gp handelsbuch`) – auction sales and purchases from your mailbox plus your own entries, totals for 7 and 30 days.
 - **Guild task board** (`/gp aufgaben`) – officers post tasks, members take them and report them done. Nothing happens automatically.
 - **Boss strategies** – boss notes with phases, roles and a checklist before the pull (`/gp boss`).
@@ -174,6 +175,7 @@ World of Warcraft addon for WoW Forever only · Version 2.67.0 · Author: Rottga
 | `/gp quests` · `/gp boss` · `/gp mats` | guild quests · boss notes · material list |
 | `/gp dungeons` · `/gp dkarte` | dungeons with bosses and loot · dungeon map |
 | `/gp intel` · `/gp zentrale` | GuildPride Intelligence · character hub |
+| `/gp talente` · `/gp talente diagnose` | talent planner · what the client provides for it |
 | `/gp ids` · `/gp cds` · `/gp sets` · `/gp logistik` | instance IDs · profession cooldowns · equipment sets · alt logistics |
 | `/gp handelsbuch` · `/gp aufgaben` | trade book · guild task board |
 | `/gp heute` · `/gp vorrat` · `/gp aufraeumen` | what to do today · dungeon check · bag tidy-up |
@@ -219,13 +221,14 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.67.0*
+*Version 2.68.0*
 
-### NEU in 2.63 bis 2.67
+### NEU in 2.63 bis 2.68
 
 - **Seite Planung und „Mein Fortschritt“** – Instanz-IDs aller Charaktere (`/gp ids`), Berufs-Abklingzeiten (`/gp cds`), Ausrüstungssets je Rolle (`/gp sets`), Twink-Logistik (`/gp logistik`), Farmrouten (`/gp farm`), Sammelziele (`/gp sammlung`); für Offiziere Terminvorschläge (`/gp termine`) und eine Loot-Analyse (`/gp lootanalyse`, nur Hinweise – GuildPride vergibt nie Beute).
 - **GuildPride Intelligence** (`/gp intel`) – eine Liste über alle Module mit Stufen (Muss heute, Empfehlenswert, Kann warten, Optional), zu jedem Eintrag Grund und Datenquelle, ein Klick öffnet das passende Werkzeug. Zum Beispiel: Post läuft auf einem Twink ab, Raid-Vorbereitung vor einer Zusage, Rollenlücken, Terminkonflikte, Material, das die Gilde sucht und deine Twinks haben, fast fertige Questketten, selbst herstellen statt kaufen. Rechtsklick hakt ab. Alles bleibt auf deinem PC.
 - **Charakter-Zentrale** (`/gp zentrale`) – alle deine Charaktere nebeneinander: Stufe, Gold, Ruhebonus, Talentpunkte je Baum, Questbuch-Stand und was offen ist, sortierbar.
+- **Talentplaner** (`/gp talente`) – mehrere Talentbuilds je Charakter speichern (Leveling, PvE DPS, Tank, PvP, Raid …) und einen als Ziel festlegen. Öffnest du das Talentfenster, markiert GuildPride jedes Talent: grün = wie geplant, gelb = es fehlen noch Punkte, rot = anders verteilt. Daneben Fortschritt und der nächste sinnvolle Punkt. Die Talentdaten kommen direkt aus deinem WoW-Forever-Client; GuildPride verteilt nie selbst Talentpunkte.
 - **Handelsbuch** (`/gp handelsbuch`) – Auktionsverkäufe und -käufe aus dem Briefkasten und eigene Buchungen, Summen für 7 und 30 Tage.
 - **Aufgabenbrett der Gilde** (`/gp aufgaben`) – Offiziere stellen Aufgaben ein, Mitglieder übernehmen sie und melden sie fertig. Nichts passiert von selbst.
 - **Boss-Strategien** – Boss-Notizen mit Phasen, Rollen und einer Checkliste vor dem Pull (`/gp boss`).
@@ -383,6 +386,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 | `/gp quests` · `/gp boss` · `/gp material` | Quests der Gilde · Boss-Notizen · Materialliste |
 | `/gp dungeons` · `/gp dkarte` | Dungeons mit Bossen und Beute · Dungeonkarte |
 | `/gp intel` · `/gp zentrale` | GuildPride Intelligence · Charakter-Zentrale |
+| `/gp talente` · `/gp talente diagnose` | Talentplaner · was der Client dafür liefert |
 | `/gp ids` · `/gp cds` · `/gp sets` · `/gp logistik` | Instanz-IDs · Berufs-Abklingzeiten · Ausrüstungssets · Twink-Logistik |
 | `/gp handelsbuch` · `/gp aufgaben` | Handelsbuch · Aufgabenbrett der Gilde |
 | `/gp heute` · `/gp vorrat` · `/gp aufraeumen` | Was mache ich heute? · Dungeon-Check · Taschen-Aufräumer |

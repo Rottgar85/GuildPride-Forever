@@ -136,6 +136,16 @@ T.ITEMS = {
     { "zentrale", "Intelligence", "/gp zentrale: alle Charaktere mit Stufe, Gold, Talenten (z. B. 31/20/0), Questbuch-Stand; Knopf „Sortierung“ wechselt die Spalte, der eingeloggte Charakter bleibt oben; Maus über eine Zeile zeigt Berufe und Stand", "2.67.0" },
     { "konflikt", "Intelligence", "Für zwei Events zusagen, die weniger als 3 Std. auseinander beginnen: Empfehlung „Zwei Zusagen kurz hintereinander“ unter Raid", "2.67.0" },
     { "ruhmeshalle", "Planung", "Seite Planung: Kacheln „Charakter-Zentrale“ und „Ruhmeshalle“ öffnen die Zentrale bzw. den Jahresrückblick", "2.67.0" },
+    { "talentdaten", "Talentplaner", "/gp talente diagnose (ab Stufe 10): Zeile „Daten: Baum …, N Talente, … mit Voraussetzung, … mit Reihen-Sperre, max. 51 Punkte“ und drei Bäume mit Namen; Text bitte kopieren und schicken", "2.68.0" },
+    { "talentbuild", "Talentplaner", "/gp talente › „Neu …“ PvE DPS: Punkte per Linksklick setzen, Rechtsklick zurück; Reihe 2 erst nach 5 Punkten im Baum, Talent mit Pfeil erst nach vollem Vorgänger; „Speichern“; nach /reload ist der Build noch da", "2.68.0" },
+    { "talentziel", "Talentplaner", "Zweiten Build anlegen, „Als Ziel“: grüner Stern wandert; im Talentfenster der Knopf „Build wechseln“ schaltet zwischen den Builds um", "2.68.0" },
+    { "talentmarkierung", "Talentplaner", "Zielbuild mit „Meine Talente übernehmen“ anlegen, ein paar Punkte mehr planen, speichern, Talentfenster öffnen: gesetzte Talente grün, geplante gelb mit „+N“, nichts rot", "2.68.0" },
+    { "talentrot", "Talentplaner", "Im Talentfenster einen Punkt in ein Talent setzen, das nicht im Zielbuild ist (nicht übernehmen): Rahmen wird sofort rot mit „x“; zurücknehmen: Rahmen weg", "2.68.0" },
+    { "talentfortschritt", "Talentplaner", "Kasten rechts neben dem Talentfenster: „x von y Zielpunkten korrekt“, offene Punkte, Abweichungen, Fortschritt in %, nächster Punkt nur, wenn er schon setzbar ist", "2.68.0" },
+    { "talentauf", "Talentplaner", "Talentfenster mehrmals öffnen und schließen, Reiter wechseln: Markierungen stimmen jedes Mal, keine doppelten Rahmen, kein Lua-Fehler; im Kampf nichts Auffälliges", "2.68.0" },
+    { "talenttaint", "Talentplaner", "/console taintLog 1, Talentpunkt setzen und übernehmen: Zauber landet ohne „Aktion durch ein Addon blockiert“ auf der Leiste; Logs\\taint.log ohne GuildPride-Eintrag", "2.68.0" },
+    { "talenttwink", "Talentplaner", "Mit einem anderen Charakter einloggen: eigene, leere Buildliste; Intelligence „… hat noch keinen Zielbuild“; Charakter-Zentrale zeigt im Tooltip den Zielbuild-Stand", "2.68.0" },
+    { "talentinspect", "Talentplaner", "Einen anderen Spieler betrachten und dessen Talente öffnen: keine Markierung", "2.68.0" },
 }
 
 local function DB()

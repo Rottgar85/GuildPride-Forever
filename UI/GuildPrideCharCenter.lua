@@ -84,6 +84,15 @@ function I.CenterTip(c)
         tip[#tip + 1] = ("%s %s/%s"):format(tostring(p.name or "?"), tostring(p.skill or "?"), tostring(p.max or "?"))
     end
     if c.tal then tip[#tip + 1] = (L["Talente %s"]):format(table.concat(c.tal, "/")) end
+    -- Zielbuild aus dem Talentplaner (Stand vom letzten Einloggen)
+    local TP = ns.TalentPlan
+    local plan = TP and TP.Builds and TP.Builds.Chars()[c.name]
+    local snap = type(plan) == "table" and plan.snap
+    if type(snap) == "table" and snap.build then
+        tip[#tip + 1] = (L["Zielbuild %s: %d %%, %d offen, %d abweichend"]):format(tostring(snap.build), snap.pct or 0, snap.todo or 0, snap.wrong or 0)
+    elseif (c.level or 0) >= 10 and TP then
+        tip[#tip + 1] = "|cffaaaaaa" .. L["Kein Zielbuild im Talentplaner"] .. "|r"
+    end
     if c.sets > 0 then tip[#tip + 1] = (L["%d Ausrüstungssets"]):format(c.sets) end
     if c.quests then tip[#tip + 1] = (L["Questbuch: %d von %d Quests"]):format(c.quests.done, c.quests.total) end
     if not c.me and c.t then tip[#tip + 1] = (L["Stand vom %s"]):format(ns.FormatDate(c.t, "short")) end
