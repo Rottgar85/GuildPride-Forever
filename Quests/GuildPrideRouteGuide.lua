@@ -38,6 +38,11 @@ end
 
 function G.Wanted() return Rt() ~= nil and Rt().Wanted() end
 function G.AutoOn() return type(GuildPrideDB) == "table" and GuildPrideDB.routeAuto == true end
+-- Einzelne Automatiken (an, solange der Hauptschalter an ist): annehmen, abgeben, Belohnung wählen
+function G.AutoPart(part)
+    if not G.AutoOn() then return false end
+    return type(GuildPrideDB) ~= "table" or GuildPrideDB["routeAuto" .. part] ~= false
+end
 function G.SetAuto(on)
     if type(GuildPrideDB) == "table" then GuildPrideDB.routeAuto = on and true or false end
 end
@@ -120,7 +125,8 @@ end
 local function Node(id, state, me, extra)
     local B = Bk()
     local q = Data().q[id]
-    local n = { id = id, state = state, lvl = QLevel(id), req = q and tonumber(q[3]) or 0, name = B.Name(id) }
+    local n = { id = id, state = state, lvl = QLevel(id), req = q and tonumber(q[3]) or 0, name = B.Name(id),
+                optional = B.IsDungeon ~= nil and B.IsDungeon(id) == true }
     if extra then for k, v in pairs(extra) do n[k] = v end end
     local s = B.Start and B.Start(id)
     if s then n.giver, n.map, n.x, n.y = s.name, s.map, s.x, s.y end
@@ -268,21 +274,43 @@ function G.Skip(ids)
         if type(id) == "number" and not skip[id] then skip[id] = true; batch[#batch + 1] = id end
     end
     if #batch == 0 then return false end
-    log[#log + 1] = batch
+    log[#log + 1] = { kind = "skip", ids = batch }
     while #log > 20 do table.remove(log, 1) end
     G.Forget()
     Notify("refresh")
     return true
 end
--- Letztes Überspringen zurücknehmen → Zahl der Quests oder 0
+-- Als erledigt markieren (für Dinge, die das Spiel nicht erkennt); nur Quests, die das Spiel nicht schon als erledigt kennt
+function G.MarkDone(ids)
+    local B = Bk()
+    local _, log = Skips()
+    local batch = {}
+    for _, id in ipairs(ids or {}) do
+        if type(id) == "number" and B and not B.Done(id) then B.SetDone(id, true); batch[#batch + 1] = id end
+    end
+    if #batch == 0 then return false end
+    log[#log + 1] = { kind = "done", ids = batch }
+    while #log > 20 do table.remove(log, 1) end
+    G.Forget()
+    Notify("refresh")
+    return true
+end
+-- Letztes Überspringen oder Abhaken zurücknehmen → Zahl der Quests oder 0
 function G.Unskip()
     local skip, log = Skips()
     local batch = table.remove(log)
     if not batch then return 0 end
-    for _, id in ipairs(batch) do skip[id] = nil end
+    local B = Bk()
+    for _, id in ipairs(batch.ids or {}) do
+        if batch.kind == "done" then
+            if B and not B.GameDone(id) then B.SetDone(id, false) end
+        else
+            skip[id] = nil
+        end
+    end
     G.Forget()
     Notify("refresh")
-    return #batch
+    return #(batch.ids or {})
 end
 function G.CanUnskip()
     if type(GuildPrideDB) ~= "table" then return false end
@@ -337,6 +365,7 @@ function G.Brief(info)
         for _, q in ipairs(st.nodes) do
             local extra = ""
             if (q.xp or 0) > 0 then extra = "  |cff92969d" .. (L["%d Erfahrung"]):format(q.xp) .. "|r" end
+            if q.optional then extra = extra .. "  |cffe2a39d" .. L["optional (Dungeon)"] .. "|r" end
             lines[#lines + 1] = ("  - %s |cff92969d(%s)|r%s"):format(q.name or ("#" .. q.id), (L["Stufe %d"]):format(q.lvl or 0), extra)
         end
     end
@@ -568,8 +597,11 @@ function G.RouteSet(me)
     local set = {}
     if not R then return set end
     local plan = R.Plan(me, R.Here and R.Here() or nil)
+    local B = Bk()
     for i = 1, math.min(AUTO_ZONES, #plan) do
-        for _, s in ipairs(plan[i].steps) do set[s.id] = true end
+        for _, s in ipairs(plan[i].steps) do
+            if not (B and B.IsDungeon and B.IsDungeon(s.id)) then set[s.id] = true end   -- Dungeon-Quests sind optional
+        end
     end
     return set
 end
@@ -594,7 +626,7 @@ end
 local function Accepted(id) return Mine().acc[id] == true end
 
 local function Detail()
-    if not Active() or QoLDoesIt() then return end
+    if not Active() or QoLDoesIt() or not G.AutoPart("Accept") then return end
     local id = QuestId()
     if not id or not G.IsRouteQuest(id) or (Bk() and Bk().Done(id)) then return end
     if AcceptQuest then
@@ -608,7 +640,7 @@ local function Detail()
 end
 
 local function Progress()
-    if not Active() or QoLDoesIt() then return end
+    if not Active() or QoLDoesIt() or not G.AutoPart("Turnin") then return end
     local id = QuestId()
     if not id or not (Accepted(id) or G.IsRouteQuest(id)) then return end
     local money = GetQuestMoneyToGet and GetQuestMoneyToGet() or 0
@@ -617,7 +649,7 @@ end
 
 -- Belohnung: eine oder keine Wahl gleich nehmen; bei mehreren die beste laut Upgrade-Finder oder Händlerpreis
 local function Complete(try)
-    if not Active() then return end
+    if not Active() or not G.AutoPart("Turnin") then return end
     local id = QuestId()
     if not id or not (Accepted(id) or G.IsRouteQuest(id)) or not GetQuestReward then return end
     local n = GetNumQuestChoices and GetNumQuestChoices() or 0
@@ -626,7 +658,7 @@ local function Complete(try)
         return
     end
     local H = ns.QuestHelp
-    if not (H and H.Choices and H.Best) then return end
+    if not (H and H.Choices and H.Best) or not G.AutoPart("Reward") then return end
     local list = H.Choices()
     if not list then
         try = (try or 0) + 1
@@ -643,12 +675,12 @@ local function Gossip()
     if not C then return end
     if C.GetActiveQuests and C.SelectActiveQuest then
         for _, q in ipairs(C.GetActiveQuests() or {}) do
-            if q.isComplete and q.questID and (Accepted(q.questID) or G.IsRouteQuest(q.questID)) then
+            if q.isComplete and q.questID and G.AutoPart("Turnin") and (Accepted(q.questID) or G.IsRouteQuest(q.questID)) then
                 C.SelectActiveQuest(q.questID); return
             end
         end
     end
-    if QoLDoesIt() then return end
+    if QoLDoesIt() or not G.AutoPart("Accept") then return end
     if C.GetAvailableQuests and C.SelectAvailableQuest then
         for _, q in ipairs(C.GetAvailableQuests() or {}) do
             if q.questID and G.IsRouteQuest(q.questID) and not (Bk() and Bk().Done(q.questID)) then
@@ -660,7 +692,7 @@ end
 
 -- Questliste ohne Nummern (alte Gesprächsfenster): nur fertige Quests der Route abgeben, neue über den Titel
 local function Greeting()
-    if not Active() or QoLDoesIt() then return end
+    if not Active() or QoLDoesIt() or not (G.AutoPart("Accept") or G.AutoPart("Turnin")) then return end
     local B = Bk()
     local set = {}
     for id in pairs(cache or G.RouteSet()) do set[B.Name(id)] = id end

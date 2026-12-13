@@ -13,6 +13,8 @@
 - Neu: **Schrittfenster** der Levelroute (`/gp levelroute`, die große Pfadansicht ist jetzt `/gp levelroute pfad` oder der Knopf **Pfad**): klein, immer nur die nächste Station. Oben die Anweisung mit Entfernung, darunter bei welchem Questgeber du wie viele Quests annimmst oder abgibst („Person 2 von 8“), die Aufgaben der Quests im Log mit Zählern und „Danach:“ die übernächste Station
 - Im Schrittfenster: Fortschrittsbalken des Gebiets, **Erfahrung pro Stunde** und Zeit bis zur nächsten Stufe, **Überspringen** mit **Rückgängig** (übersprungene Quests nimmt auch die Automatik nicht), Größe (Knöpfe − und +), Breite (unten rechts ziehen), Deckkraft (Strg + Mausrad) und **Transparent** (nur Text mit Umriss, Bedienung unter der Maus). Befehle: `/gp levelroute größe 1.2`, `breite 340`, `deckkraft 0.7`, `transparent`, `überspringen`, `rückgängig`
 - Der Richtungspfeil zeigt jetzt auch die geschätzte Restzeit
+- Levelroute: **Dungeon-Quests sind „optional“ markiert** und werden von der Automatik nicht angenommen. Neuer Knopf **Erledigt** im Schrittfenster für Quests, die das Spiel nicht erkennt (Rückgängig nimmt es zurück). Das Schrittfenster **blendet sich im Kampf aus** (`/gp levelroute kampf` schaltet das ab)
+- Die Automatik hat einen Hauptschalter und drei Einzelschalter (annehmen, abgeben, beste Belohnung wählen) unter Einstellungen › Komfort
 
 **English**
 - New: **Level route** as its own window (`/gp levelroute`, tile on the Planning page, the "In quest book" button stays): your path through the quests as a vertical track of nodes joined by lines. Done = green check, active or ready = gold, locked = grey; the next quest sits large in the middle and pulses
@@ -25,6 +27,8 @@
 - New: **step window** for the level route (`/gp levelroute`; the large path view is now `/gp levelroute pfad` or the **Path** button): small, always just the next stop. At the top the instruction with distance, below it which quest giver you accept or hand in how many quests at ("person 2 of 8"), the objectives of your logged quests with counters and "Then:" the stop after next
 - In the step window: progress bar for the zone, **experience per hour** and time to the next level, **Skip** with **Undo** (skipped quests are not accepted by the automation either), size (buttons - and +), width (drag bottom right), opacity (Ctrl + mouse wheel) and **Transparent** (text with outline only, controls under the mouse). Commands: `/gp levelroute größe 1.2`, `breite 340`, `deckkraft 0.7`, `transparent`, `überspringen`, `rückgängig`
 - The direction arrow now also shows the estimated time left
+- Level route: **dungeon quests are marked "optional"** and are not accepted by the automation. New **Done** button in the step window for quests the game does not detect (Undo takes it back). The step window **fades out in combat** (`/gp levelroute kampf` turns that off)
+- The automation has a master switch and three single switches (accept, hand in, pick best reward) under Settings › Comfort
 
 ## 2.69.0
 

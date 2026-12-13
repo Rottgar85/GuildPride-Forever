@@ -255,4 +255,40 @@ return function(test, eq, W, ns)
         eq(G.Duration(30), L["unter 1 Min."]); eq(G.Duration(1800), (L["ca. %d Min."]):format(30))
         eq(G.Duration(5400), (L["ca. %d Std. %d Min."]):format(1, 30)); eq(G.Duration(nil), nil)
     end)
+
+    gtest("Levelroute: als erledigt markieren, Rückgängig, einzelne Automatik-Schalter, Dungeon-Quests optional", function()
+        eq(G.MarkDone({ 2 }), true); eq(B.Done(2), true)
+        eq(G.MarkDone({ 2 }), false, "schon erledigt")
+        eq(G.MarkDone({ 1 }), false, "was das Spiel kennt, bleibt unberührt")
+        eq(G.Skip({ 4 }), true)
+        eq(G.Unskip(), 1); eq(G.IsSkipped(4), false, "zuletzt Übersprungenes zuerst zurück")
+        eq(G.Unskip(), 1); eq(B.Done(2), false, "Abhaken zurückgenommen")
+        eq(B.Done(1), true, "vom Spiel erledigt bleibt erledigt")
+        -- Schalter
+        eq(G.AutoPart("Accept"), false, "Hauptschalter aus")
+        G.SetAuto(true)
+        eq(G.AutoPart("Accept"), true); eq(G.AutoPart("Turnin"), true)
+        GuildPrideDB.routeAutoAccept = false
+        eq(G.AutoPart("Accept"), false); eq(G.AutoPart("Reward"), true)
+        local accepted, qid = 0, 2
+        local oldQ, oldA, oldShift = GetQuestID, AcceptQuest, IsShiftKeyDown
+        GetQuestID = function() return qid end
+        AcceptQuest = function() accepted = accepted + 1 end
+        IsShiftKeyDown = function() return false end
+        W.Fire("QUEST_DETAIL")
+        GetQuestID, AcceptQuest, IsShiftKeyDown = oldQ, oldA, oldShift
+        GuildPrideDB.routeAutoAccept = nil
+        eq(accepted, 0, "Annehmen einzeln aus")
+        -- Dungeon-Quests: markiert und nie von der Automatik angenommen
+        local oldDungeon = B.IsDungeon
+        B.IsDungeon = function(id) return id == 4 end
+        G.Forget()
+        local info = G.Build(me, AWAY)
+        for _, nd in ipairs(info.nodes) do eq(nd.optional, nd.id == 4, "Quest " .. nd.id) end
+        eq(G.RouteSet(me)[4], nil, "Dungeon-Quest bleibt dir überlassen"); eq(G.RouteSet(me)[2], true)
+        local lines = table.concat(G.Brief(info), "\n")
+        B.IsDungeon = oldDungeon
+        G.Forget()
+        eq(type(lines), "string")
+    end)
 end

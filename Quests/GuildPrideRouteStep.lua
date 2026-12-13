@@ -2,10 +2,11 @@
 -- Zeigt immer nur die nächste Station: was jetzt zu tun ist (mit Entfernung), bei welchem Questgeber du wie viele Quests
 -- annimmst oder abgibst („Person 2 von 8“), die Aufgaben der Quests im Log mit Zählern und „Danach:“ die übernächste Station.
 -- Dazu ein Balken mit dem Fortschritt im Gebiet und die Erfahrung pro Stunde mit der Zeit bis zur nächsten Stufe.
--- Knöpfe: Pfad (große Übersicht), Pfeil (Richtungspfeil), Überspringen und Rückgängig.
+-- Knöpfe: Pfad (große Übersicht), Pfeil (Richtungspfeil), Überspringen, Erledigt (für Dinge, die das Spiel nicht erkennt) und Rückgängig.
+-- Im Kampf blendet sich das Fenster aus (Befehl „kampf“ schaltet das ab). Dungeon-Quests sind „optional“ markiert.
 -- Aussehen (je Charakter unabhängig, in GuildPrideDB.routeStep): Größe (Knöpfe − und +), Breite (unten rechts ziehen),
 -- Deckkraft (Strg + Mausrad), Transparent (Knopf T: nur Text mit Umriss, Bedienung erscheint unter der Maus).
--- Befehle: /gp levelroute größe 1.2 · breite 340 · deckkraft 0.7 · transparent · überspringen · rückgängig
+-- Befehle: /gp levelroute größe 1.2 · breite 340 · deckkraft 0.7 · transparent · kampf · überspringen · erledigt · rückgängig
 -- Die Logik (Reihenfolge, Stationen, Weg) steht in GuildPrideRouteGuide.lua, der Pfeil und die Pfadansicht in GuildPrideRouteUI.lua.
 local ADDON, ns = ...
 local L = ns.L
@@ -14,7 +15,7 @@ local S = {}
 ns.RouteStep = S
 
 local MEDIA = "Interface\\AddOns\\GuildPrideForever\\Media\\"
-local DEFAULT = { scale = 1, width = 320, alpha = 0.92, clear = false, open = false }
+local DEFAULT = { scale = 1, width = 320, alpha = 0.92, clear = false, open = false, fade = true }
 local MIN_W, MAX_W = 240, 560
 local MIN_S, MAX_S = 0.7, 1.8
 
@@ -38,6 +39,7 @@ local function Cfg()
     c.alpha = S.Clamp(c.alpha, 0.2, 1, DEFAULT.alpha)
     c.clear = c.clear == true
     c.open = c.open == true
+    c.fade = c.fade ~= false
     return c
 end
 S.Cfg = Cfg
@@ -103,6 +105,7 @@ function S.Refresh()
     end
     win.xpText:SetText(G.XPText() or "")
     win.skip:SetEnabled(stops[1] ~= nil and stops[1].kind == "accept")
+    win.mark:SetEnabled(stops[1] ~= nil and stops[1].kind == "accept")
     win.undo:SetEnabled(G.CanUnskip())
     S.UpdateNow()
     S.Fit()
@@ -126,7 +129,7 @@ end
 function S.Fit()
     if not win then return end
     local h = 40 + 34 + (win.now:GetStringHeight() or 14) + 8 + (win.body:GetStringHeight() or 14) + 8
-        + (win.xpText:GetText() ~= "" and 16 or 0) + 38
+        + (win.xpText:GetText() ~= "" and 16 or 0) + 64
     win:SetHeight(math.max(150, h))
 end
 
@@ -138,7 +141,7 @@ function S.Apply()
     win.bg:SetShown(not c.clear)
     for _, e in ipairs(win.edge) do e:SetShown(not c.clear) end
     win.bg:SetAlpha(c.alpha)
-    win:SetAlpha(c.clear and 1 or math.max(0.55, c.alpha))
+    S.Combat()
     for _, fs in ipairs(win.texts) do StyleText(fs, c.clear) end
     win.bar:SetAlpha(c.clear and 0.8 or 1)
     -- transparent: Bedienung nur unter der Maus
@@ -152,6 +155,13 @@ local function DoSkip()
     local ids = {}
     for _, n in ipairs(st.nodes) do ids[#ids + 1] = n.id end
     if G.Skip(ids) then ns.Print((L["Levelroute: %s übersprungen (Rückgängig bringt es zurück)."]):format(st.name)) end
+end
+local function DoMark()
+    local st = win and win.stops and win.stops[1]
+    if not (st and st.kind == "accept") then return end
+    local ids = {}
+    for _, n in ipairs(st.nodes) do ids[#ids + 1] = n.id end
+    if G.MarkDone(ids) then ns.Print((L["Levelroute: %s als erledigt markiert (Rückgängig bringt es zurück)."]):format(st.name)) end
 end
 local function DoUndo()
     local n = G.Unskip()
@@ -228,7 +238,7 @@ local function Build()
     win.body:SetJustifyH("LEFT"); win.body:SetJustifyV("TOP"); win.body:SetWordWrap(true); win.body:SetSpacing(2)
 
     win.xpText = Text("GPFont_MutedSmall")
-    win.xpText:SetPoint("BOTTOMLEFT", 12, 38); win.xpText:SetPoint("RIGHT", -12, 0)
+    win.xpText:SetPoint("BOTTOMLEFT", 12, 64); win.xpText:SetPoint("RIGHT", -12, 0)
     win.xpText:SetJustifyH("LEFT")
 
     -- Fuß: Überspringen, Rückgängig, Pfad, Pfeil
@@ -246,12 +256,15 @@ local function Build()
     end
     win.skip = Btn(L["Überspringen"], 90, DoSkip, L["Die Quests dieser Station aus der Route nehmen. Rückgängig holt sie zurück."])
     win.skip:SetPoint("BOTTOMLEFT", 10, 8)
+    win.mark = Btn(L["Erledigt"], 70, DoMark, L["Die Quests dieser Station als erledigt markieren, wenn das Spiel es nicht erkennt. Rückgängig holt sie zurück."])
+    win.mark:SetPoint("LEFT", win.skip, "RIGHT", 4, 0)
     win.undo = Btn(L["Rückgängig"], 84, DoUndo)
-    win.undo:SetPoint("LEFT", win.skip, "RIGHT", 4, 0)
+    win.undo:SetPoint("LEFT", win.mark, "RIGHT", 4, 0)
     win.path = Btn(L["Pfad"], 50, function() if ns.RouteUI then ns.RouteUI.Open(true) end end, L["Große Übersicht mit allen Stationen als Pfad"])
-    win.path:SetPoint("LEFT", win.undo, "RIGHT", 4, 0)
+    win.path:SetPoint("BOTTOMLEFT", 10, 34)
     win.arrowBtn = Btn(L["Pfeil"], 50, function() if ns.RouteUI then ns.RouteUI.ToggleArrow() end end, L["Richtungspfeil zur nächsten Station ein- oder ausschalten"])
     win.arrowBtn:SetPoint("LEFT", win.path, "RIGHT", 4, 0)
+    win.stop = nil
 
     -- Breite ziehen (unten rechts)
     win.grip = CreateFrame("Button", nil, win.controls)
@@ -304,7 +317,7 @@ end
 function S.Window() return win end
 
 ---------------------------------------------------------------------
--- Befehle: /gp levelroute größe 1.2 · breite 340 · deckkraft 0.7 · transparent · überspringen · rückgängig
+-- Befehle: /gp levelroute größe 1.2 · breite 340 · deckkraft 0.7 · transparent · kampf · überspringen · erledigt · rückgängig
 ---------------------------------------------------------------------
 function S.Command(rest)
     local word, arg = strtrim(rest or ""):lower():match("^(%S*)%s*(.*)$")
@@ -317,6 +330,15 @@ function S.Command(rest)
         c.alpha = S.Clamp((arg:gsub(",", ".")), 0.2, 1, c.alpha)
     elseif word == "transparent" or word == "klar" then
         c.clear = not c.clear
+    elseif word == "kampf" or word == "combat" then
+        c.fade = not c.fade
+        ns.Print(c.fade and L["Levelroute: Fenster blendet sich im Kampf aus."] or L["Levelroute: Fenster bleibt im Kampf sichtbar."])
+        S.Combat()
+        return true
+    elseif word == "erledigt" or word == "done" then
+        if not win then Build() end
+        S.Refresh(); DoMark()
+        return true
     elseif word == "überspringen" or word == "ueberspringen" or word == "skip" then
         if not win then Build() end
         S.Refresh(); DoSkip()
@@ -333,6 +355,22 @@ function S.Command(rest)
     S.Apply(); S.Refresh()
     return true
 end
+
+-- Im Kampf ausblenden (nur das Fenster, der Pfeil bleibt)
+local inCombat = false
+function S.Combat()
+    if not win then return end
+    local c = Cfg()
+    local hide = c.fade and inCombat
+    win:SetAlpha(hide and 0.15 or (c.clear and 1 or math.max(0.55, c.alpha)))
+    win:EnableMouse(not hide)
+end
+local combat = CreateFrame("Frame")
+ns.RegisterEvents(combat, "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED")
+combat:SetScript("OnEvent", function(_, event)
+    inCombat = event == "PLAYER_REGEN_DISABLED"
+    S.Combat()
+end)
 
 -- Beim Einloggen wieder öffnen, wenn es beim Ausloggen offen war
 local login = CreateFrame("Frame")

@@ -172,7 +172,8 @@ local function Paint(f, n, focus, last, anim)
     local nm = P(st.name)
     if nm then f.name:SetTextColor(nm[1], nm[2], nm[3]) end
     f.name:SetText(n.name or ("#" .. n.id))
-    f.meta:SetText((L["Quest Nr. %d · empfohlene Stufe %d"]):format(n.id, n.lvl or 0))
+    f.meta:SetText((L["Quest Nr. %d · empfohlene Stufe %d"]):format(n.id, n.lvl or 0)
+        .. (n.optional and ("  |cffe2a39d" .. L["optional (Dungeon)"] .. "|r") or ""))
     f.pill:Set(st.text, st.pill)
     f.pill:SetShown(true)
 
