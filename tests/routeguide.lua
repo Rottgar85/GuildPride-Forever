@@ -315,4 +315,50 @@ return function(test, eq, W, ns)
         ns.Travel, ns.Flight = old, oldFlight
         if not ok then error(err, 0) end
     end)
+
+    gtest("Levelroute: Questgebiet der Aufgaben – aus dem Spiel, nie geraten; erst annehmen, wenn der Geber nah ist", function()
+        local oldT, oldTr = ns.Transit, ns.Travel
+        local pos = { 0, 0 }
+        ns.Transit = { Position = function() return pos[1], pos[2], nil, 1 end }
+        ns.Travel = { Wanted = function() return false end, ToWorld = function(_, x, y) return 1, x * 1000, y * 1000 end }
+        local Q = C_QuestLog
+        local ok, err = pcall(function()
+            -- 1) GetNextWaypoint kennt das Gebiet von Quest 7 (im Log)
+            Q.GetNextWaypoint = function(id) if id == 7 then return 100, 0.2, 0.2 end end
+            G.Forget()
+            local info = G.Build(me, AWAY)
+            local n7
+            for _, nd in ipairs(info.nodes) do if nd.id == 7 then n7 = nd end end
+            eq(n7.spot.mx, 0.2)
+            eq(info.focus.id, 7, "Geber von 2 ist weit weg: erst zum Questgebiet von 7")
+            local t = G.Target(n7)
+            eq(t.objective, true); eq(t.map, 100)
+            eq(G.Guide(n7).text, (L["Questgebiet: %s"]):format(n7.name))
+            -- 2) am Geber (Quest 2 bei 50/50 Prozent): erst annehmen
+            pos = { 500, 500 }
+            eq(G.Build(me, AWAY).focus.id, 2, "Geber in der Nähe: erst annehmen")
+            -- 3) das Spiel kennt keinen Ort: kein Pfeil, ehrlicher Text, Geber bleibt das Ziel
+            pos = { 0, 0 }
+            Q.GetNextWaypoint = function() return nil end
+            Q.GetQuestsOnMap = function() return {} end
+            G.Forget()
+            info = G.Build(me, AWAY)
+            eq(info.focus.id, 2, "ohne bekannten Ort bleibt der nächste Geber das Ziel")
+            for _, nd in ipairs(info.nodes) do if nd.id == 7 then n7 = nd end end
+            eq(n7.spot, nil)
+            local g = G.Guide(n7)
+            eq(g.aim, nil, "nie auf einen geratenen Ort zeigen")
+            eq(g.text:find("Aufgaben erledigen", 1, true) ~= nil, true, "ehrlicher Text")
+            -- 4) Quest-Punkte der Karte
+            Q.GetNextWaypoint = nil
+            Q.GetQuestsOnMap = function(map) if map == 100 then return { { questID = 7, x = 0.3, y = 0.4, mapID = 100 } } end return {} end
+            G.Forget()
+            local spot = G.ObjectiveSpot(7)
+            eq(spot.mx, 0.3); eq(spot.my, 0.4); eq(spot.map, 100)
+            eq(G.ObjectiveSpot(4), nil, "Quest ohne Punkt")
+        end)
+        Q.GetNextWaypoint, Q.GetQuestsOnMap = nil, nil
+        ns.Transit, ns.Travel = oldT, oldTr
+        if not ok then error(err, 0) end
+    end)
 end

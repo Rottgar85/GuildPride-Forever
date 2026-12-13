@@ -2520,6 +2520,9 @@ local enUS = not ns.IS_GERMAN and {
     ["Levelroute: %s ist von diesem Flugmeister aus nicht zu erreichen."] = "Level route: %s cannot be reached from this flight master.",
     ["Levelroute: Wähle auf der Flugkarte %s (goldener Ring)."] = "Level route: pick %s on the flight map (golden ring).",
     ["Levelroute: Zielflugpunkt auf der Flugkarte markieren (geflogen wird nie automatisch)"] = "Level route: mark the destination flight point on the flight map (it never flies automatically)",
+    ["Questgebiet: %s"] = "Quest area: %s",
+    ["Aufgaben erledigen im Gebiet %s – der genaue Ort ist dem Spiel nicht bekannt."] = "Do the tasks in %s – the game does not know the exact place.",
+    ["Aufgaben erledigen – der genaue Ort ist dem Spiel nicht bekannt."] = "Do the tasks – the game does not know the exact place.",
     -- Reisezeit-Rechner (Travel/GuildPrideTravelTime.lua)
     ["Reisezeit-Rechner"] = "Travel time calculator",
     ["Reisezeit-Rechner: schnellster Weg mit Flug, Schiff, Ruhestein oder zu Fuß (/gp reise)"] = "Travel time calculator: fastest way by flight, ship, hearthstone or on foot (/gp reise)",

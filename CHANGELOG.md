@@ -16,6 +16,7 @@
 - Levelroute: **Dungeon-Quests sind „optional“ markiert** und werden von der Automatik nicht angenommen. Neuer Knopf **Erledigt** im Schrittfenster für Quests, die das Spiel nicht erkennt (Rückgängig nimmt es zurück). Das Schrittfenster **blendet sich im Kampf aus** (`/gp levelroute kampf` schaltet das ab)
 - Die Automatik hat einen Hauptschalter und drei Einzelschalter (annehmen, abgeben, beste Belohnung wählen) unter Einstellungen › Komfort
 - Levelroute: Führt der schnellste Weg per Flug, wird auf der **Flugkarte des Flugmeisters der Zielflugpunkt mit einem goldenen Ring und „Dein Ziel“ markiert**, dazu ein Hinweis im Chat. Geflogen wird nie automatisch. Schalter unter Einstellungen › Komfort
+- Levelroute: Nach dem Annehmen führt der Pfeil jetzt **zum Questgebiet der Aufgaben** („Questgebiet: …“), danach zum Abgabe-NPC. Den Ort liefert das Spiel (Quest-Wegpunkt und Quest-Punkte der Karte); kennt das Spiel ihn nicht, zeigt der Pfeil nicht ins Blaue, sondern der Text nennt das Gebiet. Steht ein Questgeber mit neuen Quests in der Nähe (unter 100 Yards), werden diese zuerst angenommen. Der Wegpunkt-Knopf und der Klick auf eine Karte führen ebenfalls zum Questgebiet
 
 **English**
 - New: **Level route** as its own window (`/gp levelroute`, tile on the Planning page, the "In quest book" button stays): your path through the quests as a vertical track of nodes joined by lines. Done = green check, active or ready = gold, locked = grey; the next quest sits large in the middle and pulses
@@ -31,6 +32,7 @@
 - Level route: **dungeon quests are marked "optional"** and are not accepted by the automation. New **Done** button in the step window for quests the game does not detect (Undo takes it back). The step window **fades out in combat** (`/gp levelroute kampf` turns that off)
 - The automation has a master switch and three single switches (accept, hand in, pick best reward) under Settings › Comfort
 - Level route: when the fastest way is by flight, the **destination flight point is marked on the flight master's flight map with a golden ring and "Your destination"**, plus a chat hint. It never flies automatically. Switch under Settings › Comfort
+- Level route: after accepting, the arrow now **leads to the quest area of the objectives** ("Quest area: …") and then to the hand-in NPC. The game supplies the place (quest waypoint and the map's quest points); when the game does not know it, the arrow does not point at a guess, the text names the zone instead. A quest giver with new quests nearby (under 100 yards) is visited first. The waypoint button and a click on a card also lead to the quest area
 
 ## 2.69.0
 

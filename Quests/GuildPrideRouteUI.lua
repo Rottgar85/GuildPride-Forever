@@ -126,7 +126,7 @@ local function MakeNode(parent)
     f.pill:SetPoint("TOPRIGHT", -10, -9)
 
     f:SetScript("OnClick", function(self)
-        if self.node and ns.QuestBook and ns.QuestBook.ShowStart then ns.QuestBook.ShowStart(self.node.id) end
+        if self.node then G.ShowGoal(self.node) end
     end)
     f:SetScript("OnEnter", function(self)
         local n = self.node
@@ -328,8 +328,7 @@ local function Build()
 
     -- Knöpfe
     win.way = ns.Kit.Button(win, L["Wegpunkt zur nächsten Quest"], 200, function()
-        local n = win.focus
-        if n and ns.QuestBook and ns.QuestBook.ShowStart then ns.QuestBook.ShowStart(n.id) end
+        if win.focus then G.ShowGoal(win.focus) end
     end)
     win.way:SetPoint("TOPLEFT", 20, -134)
     win.book = ns.Kit.Button(win, L["Im Questbuch"], 120, function()

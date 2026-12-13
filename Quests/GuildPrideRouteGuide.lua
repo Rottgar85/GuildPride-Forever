@@ -25,6 +25,7 @@ local AUTO_ZONES = 2    -- die Automatik nimmt Quests der obersten Gebiete der R
 local ABOVE = 3
 
 local Notify
+local Sqrt = math.sqrt
 local function Rt() return ns.LevelRoute end
 local function Bk() return ns.QuestBook end
 local function Data()
@@ -152,10 +153,97 @@ local function Upcoming(chains, me, n, skip)
     return list
 end
 
--- Der Knoten, um den es jetzt geht: fertige Quest zum Abgeben, sonst die nächste zum Annehmen, sonst die im Log
+-- Abstand in Yards von hier zu einem Ort { map, mx, my }; nil, wenn die Position oder die Karte unbekannt ist
+function G.Dist(t)
+    local TT, T = ns.Travel, ns.Transit
+    if not (t and t.map and t.mx and t.my and TT and TT.ToWorld and T and T.Position) then return nil end
+    local px, py, _, pc = T.Position()
+    if not (px and py) then return nil end
+    local c, x, y = TT.ToWorld(t.map, t.mx, t.my)
+    if not c or c ~= pc then return nil end
+    return Sqrt((x - px) ^ 2 + (y - py) ^ 2)
+end
+
+-- Welche Gebietskarte gehört zu einer Quest (aus den Questdaten)
+local zoneOf, zoneFor
+local function ZoneMap(id)
+    if zoneFor ~= ns.QuestData then
+        zoneOf, zoneFor = {}, ns.QuestData
+        for _, z in ipairs(Data().zones or {}) do
+            for _, c in ipairs(type(z[3]) == "table" and z[3] or {}) do
+                for _, qid in ipairs(type(c[4]) == "table" and c[4] or {}) do
+                    if not zoneOf[qid] then zoneOf[qid] = z[2] end
+                end
+            end
+        end
+    end
+    return zoneOf[id]
+end
+
+local function Num(v) return type(v) == "number" and not ns.IsSecret(v) and v or nil end
+
+-- Wo liegen die Aufgaben einer Quest im Log? Das Spiel kennt den Ort (C_QuestLog.GetNextWaypoint, sonst die
+-- Quest-Punkte der Karte C_QuestLog.GetQuestsOnMap). Die Questdaten von GuildPride haben nur Geber und Abgabe.
+-- → { map, mx, my } oder nil – nie ein geratener Ort
+local spotCache, spotAt = {}, 0
+function G.ObjectiveSpot(id)
+    local Q = C_QuestLog
+    if not Q then return nil end
+    local now = GetTime and GetTime() or 0
+    if now - spotAt > 3 then spotCache, spotAt = {}, now end
+    if spotCache[id] ~= nil then return spotCache[id] or nil end
+    local spot
+    if Q.GetNextWaypoint then
+        local ok, map, x, y = pcall(Q.GetNextWaypoint, id)
+        if ok and Num(map) and Num(x) and Num(y) then spot = { map = map, mx = x, my = y } end
+    end
+    if not spot and Q.GetQuestsOnMap then
+        local maps, seen = {}, {}
+        local R, B = Rt(), Bk()
+        local here = R and R.Here and R.Here()
+        local start = B and B.Start and B.Start(id)
+        for _, m in ipairs({ here and here.map or false, ZoneMap(id) or false, start and start.map or false }) do
+            if m and not seen[m] then seen[m] = true; maps[#maps + 1] = m end
+        end
+        for _, m in ipairs(maps) do
+            local ok, list = pcall(Q.GetQuestsOnMap, m)
+            if ok and type(list) == "table" then
+                for _, e in ipairs(list) do
+                    if type(e) == "table" and e.questID == id and Num(e.x) and Num(e.y) then
+                        spot = { map = Num(e.mapID) or m, mx = e.x, my = e.y }
+                        break
+                    end
+                end
+            end
+            if spot then break end
+        end
+    end
+    spotCache[id] = spot or false
+    return spot
+end
+
+local NEAR = 100   -- so nah (Yards) gilt ein Questgeber als „gleich hier“: erst annehmen, dann zu den Zielen
+
+-- Der Knoten, um den es jetzt geht: fertige Quest zum Abgeben, dann Quests beim Geber in der Nähe, dann das nächste
+-- Questgebiet einer angenommenen Quest (nur wenn der Ort bekannt ist), sonst der nächste Geber
 function G.Focus(nodes)
     for _, n in ipairs(nodes) do if n.state == "turnin" then return n end end
-    for _, n in ipairs(nodes) do if n.state == "next" then return n end end
+    local nextN, objN, objD
+    for _, n in ipairs(nodes) do
+        if n.state == "next" and not nextN then nextN = n end
+        if n.state == "active" and n.spot then
+            local d = G.Dist(n.spot) or math.huge
+            if not objN or d < objD then objN, objD = n, d end
+        end
+    end
+    if nextN and objN then
+        local giver = nextN.map and nextN.x and nextN.y and { map = nextN.map, mx = nextN.x / 100, my = nextN.y / 100 }
+        local d = giver and G.Dist(giver)
+        if d == nil or d <= NEAR then return nextN end   -- Position unbekannt oder gleich hier: erst annehmen
+        return objN
+    end
+    if nextN then return nextN end
+    if objN then return objN end
     for _, n in ipairs(nodes) do if n.state == "active" then return n end end
 end
 
@@ -203,7 +291,7 @@ function G.Build(me, here)
         if i > MAX_STEPS then break end
         local state = G.State(s.id, me)
         if state == "locked" then state = s.inLog and "active" or "next" end   -- die Levelroute hat es als machbar geführt
-        Add(s.id, state, { c = s.c, route = true })
+        Add(s.id, state, { c = s.c, route = true, spot = state == "active" and G.ObjectiveSpot(s.id) or nil })
         if state == "next" then out.next = out.next + 1 end
         first = first or s
     end
@@ -358,7 +446,8 @@ function G.Brief(info)
     local lines = {}
     local stops = G.Stops(info.nodes)
     local st = stops[1]
-    if st then
+    local areaGoal = info.focus and info.focus.state == "active"
+    if st and not areaGoal then
         local k, n = G.StopNumber(stops)
         local head = st.kind == "turnin" and (L["Abgeben bei %s"]):format(st.name) or (L["Person %d von %d: %s"]):format(k, n, st.name)
         lines[#lines + 1] = "|cffe2c98d" .. head .. "|r"
@@ -372,7 +461,10 @@ function G.Brief(info)
     local logN = 0
     for _, n in ipairs(info.nodes) do
         if n.state == "active" and logN < 4 then
-            if logN == 0 then lines[#lines + 1] = ""; lines[#lines + 1] = "|cffe2c98d" .. L["Im Questlog"] .. "|r" end
+            if logN == 0 then
+                if #lines > 0 then lines[#lines + 1] = "" end
+                lines[#lines + 1] = "|cffe2c98d" .. L["Im Questlog"] .. "|r"
+            end
             logN = logN + 1
             lines[#lines + 1] = "  " .. (n.name or ("#" .. n.id))
             local d = G.Details(n.id)
@@ -382,7 +474,7 @@ function G.Brief(info)
             end
         end
     end
-    local nxt = stops[2]
+    local nxt = areaGoal and stops[1] or stops[2]
     if nxt then
         local names = {}
         for i, q in ipairs(nxt.nodes) do if i <= 2 then names[#names + 1] = q.name or ("#" .. q.id) end end
@@ -447,7 +539,6 @@ end
 -- Ort, den man ansteuern muss (Flugmeister, Anleger oder das Ziel selbst). Welt- und Kartenkoordinaten
 -- kommen aus UnitPosition und C_Map (WoW Forever 1.60.1), die Blickrichtung aus GetPlayerFacing.
 ---------------------------------------------------------------------
-local function Sqrt(v) return math.sqrt(v) end
 local MODE = { boat = L["Schiff"], zeppelin = L["Zeppelin"], airship = L["Luftschiff"], tram = L["Tiefenbahn"] }
 local ARRIVED = 12   -- so nah (Yards) gilt ein Ort als erreicht
 
@@ -455,6 +546,11 @@ local ARRIVED = 12   -- so nah (Yards) gilt ein Ort als erreicht
 function G.Target(n)
     local B = Bk()
     if not (B and n) then return nil end
+    if n.state == "active" then
+        local spot = n.spot or G.ObjectiveSpot(n.id)
+        if spot then return { map = spot.map, mx = spot.mx, my = spot.my, name = n.name, objective = true } end
+        return nil
+    end
     local p
     if n.state == "turnin" then p = B.End and B.End(n.id) else p = B.Start and B.Start(n.id) end
     if p and p.map and p.x and p.y then return { map = p.map, mx = p.x / 100, my = p.y / 100, name = p.name or n.name } end
@@ -487,15 +583,16 @@ end
 -- Wohin zeigt der Pfeil, und was ist jetzt zu tun? → { aim = { c, x, y, map?, name } oder nil, text }
 function G.Aim(travel, t)
     local TT = ns.Travel
+    local GO = t and t.objective and L["Questgebiet: %s"] or L["Gehe zu: %s"]
     local function Place(p) return TT and TT.PlaceName and TT.PlaceName(p) or (p and p.name) or "?" end
     if not travel then
         local d = WorldDest(t)
         if not d then return { text = L["Ort des Questgebers unbekannt – Questbuch zeigt, was bekannt ist."] } end
-        return { aim = d, text = (L["Gehe zu: %s"]):format(d.name or "?") }
+        return { aim = d, text = GO:format(d.name or "?") }
     end
     local legs = travel.res.legs
     local first, second = legs[1], legs[2]
-    if not first then return { aim = travel.dest, text = (L["Gehe zu: %s"]):format(travel.dest.name or "?") } end
+    if not first then return { aim = travel.dest, text = GO:format(travel.dest.name or "?") } end
     if first.kind == "hearth" then
         return { text = (L["Ruhestein benutzen: %s"]):format(Place(first.to)) }
     elseif first.kind == "fly" then
@@ -511,16 +608,20 @@ function G.Aim(travel, t)
         return { aim = aim, text = (L["Zum Flugmeister: %s"]):format(aim.name) }
     elseif second and second.kind == "boat" then
         return { aim = aim, text = (L["Zum Anleger (%s): %s"]):format(MODE[second.mode] or L["Schiff"], aim.name) }
-    elseif second and second.kind == "hearth" then
-        return { aim = aim, text = (L["Gehe zu: %s"]):format(aim.name) }
     end
-    return { aim = aim, text = (L["Gehe zu: %s"]):format(aim.name) }
+    return { aim = aim, text = (to.kind == "dest" and GO or L["Gehe zu: %s"]):format(aim.name) }
 end
 
 -- Eine Station: alles für Pfeil und Wegbeschreibung. here = true: Weg neu rechnen
 function G.Guide(n)
     if not n then return nil end
     local t = G.Target(n)
+    if not t and n.state == "active" then
+        local z = ZoneMap(n.id)
+        local zone = z and ns.CraftNPC and ns.CraftNPC.ZoneName and ns.CraftNPC.ZoneName(z)
+        return { node = n, text = zone and (L["Aufgaben erledigen im Gebiet %s – der genaue Ort ist dem Spiel nicht bekannt."]):format(zone)
+            or L["Aufgaben erledigen – der genaue Ort ist dem Spiel nicht bekannt."] }
+    end
     if not t then return { node = n, text = L["Ort des Questgebers unbekannt – Questbuch zeigt, was bekannt ist."] } end
     local travel = G.Travel(t)
     local out = G.Aim(travel, t)
@@ -528,6 +629,18 @@ function G.Guide(n)
     -- ein einziger Fußweg braucht keine Wegbeschreibung
     if travel and #travel.res.legs <= 1 and travel.res.legs[1] and travel.res.legs[1].kind == "walk" then out.travel = nil end
     return out
+end
+
+-- Wegpunkt zur Station (Geber, Abgabe oder Questgebiet); true, wenn ein Ort bekannt ist
+function G.ShowGoal(n)
+    local B = Bk()
+    local t = n and G.Target(n)
+    if not t then return B and n and B.ShowStart and B.ShowStart(n.id) or false end
+    local N = ns.CraftNPC
+    if N and N.Waypoint then N.Waypoint(t.map, t.mx, t.my, t.name or "?") end
+    if N and N.OpenMap then N.OpenMap(t.map) end
+    ns.Print((L["Wegpunkt: %s"]):format(t.name or "?"))
+    return true
 end
 
 -- Pfeilrichtung: Ziel (tx, ty) von der Position (px, py) in Weltkoordinaten aus gesehen, relativ zur Blickrichtung.
@@ -612,7 +725,7 @@ local function Route(id)
     if not cache or not cacheT or now - cacheT > 2 then cache, cacheT = G.RouteSet(), now end
     return cache[id] == true
 end
-function G.Forget() cache = nil end
+function G.Forget() cache = nil; spotCache, spotAt = {}, 0 end
 function G.IsRouteQuest(id) return type(id) == "number" and Route(id) end
 
 local function Shift() return IsShiftKeyDown and IsShiftKeyDown() or false end
