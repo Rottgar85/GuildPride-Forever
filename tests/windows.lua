@@ -350,7 +350,7 @@ guard("Aufgeräumt: wenige Einstellungs-Abschnitte", function()
         if o.header then heads[#heads + 1] = o.header end
         assert(o.key ~= "compactMenu", "Schalter „Kompaktes Menü“ gibt es nicht mehr")
     end
-    assert(table.concat(heads, ",") == table.concat({ L["Allgemein"], L["Darstellung"], L["Hinweise"], L["Gilde"], L["Kommunikation"], L["Datenschutz"], L["Planung"], L["Komfort"], L["Handwerk"], L["Auktionshaus"] }, ","),
+    assert(table.concat(heads, ",") == table.concat({ L["Allgemein"], L["Darstellung"], L["Hinweise"], L["Gilde"], L["Kommunikation"], L["Planung"], L["Komfort"], L["Handwerk"], L["Auktionshaus"] }, ","),
         "Abschnitte: " .. table.concat(heads, ","))
 end)
 local function check(a, b, m) assert(a == b, (m or "") .. ": " .. tostring(a) .. " statt " .. tostring(b)) end

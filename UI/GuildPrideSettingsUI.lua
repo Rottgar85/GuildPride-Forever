@@ -148,7 +148,6 @@ local options = {
     { key = "discordLinked", label = L["Mein Discord ist mit WoW verknüpft (Optionen > Soziales)"] },
     { key = "discordViaGuild", label = L["Discord-Zeilen immer in den Gildenchat (sonst eigener Discord-Kanal der Gilde)"] },
     { key = "discordShowRaw", label = L["Discord-Zeilen im Chat anzeigen"] },
-    { header = L["Datenschutz"] },
     { key = "publicLFG",     label = L["Serverweite Gruppensuche"], public = true,
       changed = function() if ns.PublicLFGChanged then ns.PublicLFGChanged() end end },
     { key = "usageShare",    label = L["Dem Entwickler mitteilen, welche Funktionen ich benutze (nur Zähler, keine Inhalte)"],

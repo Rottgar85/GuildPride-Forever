@@ -40,7 +40,6 @@
 - **Scales:** Item-Bewertung wie Pawn · Upgrade-Pfeile · Charakter-Simulation
 - **Discord & DKP:** Discord-Anbindung · DKP
 
-**Datenschutz:** Gildendaten bleiben in deiner Gilde. Fehlerberichte, Nutzungszähler und Testen nur mit deinem Ja. Abfahrten, Rare-Sichtungen und Auktionspreise werden serverweit geteilt, ohne Gildennamen.
 
 *Alle Befehle: `/gp hilfe` im Spiel. Ausführlich: https://github.com/Rottgar85/GuildPride-Forever*
 
