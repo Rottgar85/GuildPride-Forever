@@ -244,6 +244,154 @@ function G.Details(id)
 end
 
 ---------------------------------------------------------------------
+-- Richtung und Reiseweg zur nächsten Station
+-- Ziel: Abgabeort einer fertigen Quest, sonst der Questgeber. Der Weg kommt aus dem Reisezeit-Rechner
+-- (Travel/GuildPrideTravelTime.lua: Flug, Schiff, Zeppelin, Ruhestein, zu Fuß). Der Pfeil zeigt zum nächsten
+-- Ort, den man ansteuern muss (Flugmeister, Anleger oder das Ziel selbst). Welt- und Kartenkoordinaten
+-- kommen aus UnitPosition und C_Map (WoW Forever 1.60.1), die Blickrichtung aus GetPlayerFacing.
+---------------------------------------------------------------------
+local function Sqrt(v) return math.sqrt(v) end
+local MODE = { boat = L["Schiff"], zeppelin = L["Zeppelin"], airship = L["Luftschiff"], tram = L["Tiefenbahn"] }
+local ARRIVED = 12   -- so nah (Yards) gilt ein Ort als erreicht
+
+-- { map, mx, my, name } des Ortes, an den die Quest als Nächstes führt
+function G.Target(n)
+    local B = Bk()
+    if not (B and n) then return nil end
+    local p
+    if n.state == "turnin" then p = B.End and B.End(n.id) else p = B.Start and B.Start(n.id) end
+    if p and p.map and p.x and p.y then return { map = p.map, mx = p.x / 100, my = p.y / 100, name = p.name or n.name } end
+end
+
+-- Ziel für den Reisezeit-Rechner: { c, x, y (Welt), map, mx, my, name }
+local function WorldDest(t)
+    local TT = ns.Travel
+    if not (TT and TT.ToWorld and t) then return nil end
+    local c, x, y = TT.ToWorld(t.map, t.mx, t.my)
+    if not c then return nil end
+    return { c = c, x = x, y = y, map = t.map, mx = t.mx, my = t.my, name = t.name }
+end
+
+-- Schnellster Weg von hier zum Ziel: { res, steps = { Text }, summary, total } oder nil
+function G.Travel(t)
+    local TT = ns.Travel
+    if not (TT and TT.Wanted and TT.Wanted() and TT.Start and TT.Compare) then return nil end
+    local dest, start = WorldDest(t), TT.Start()
+    if not (dest and start) then return nil end
+    local opts = TT.Options()
+    local ok, list = pcall(TT.Compare, start, dest, opts)
+    local res = ok and type(list) == "table" and list[1]
+    if not res then return nil end
+    local steps = {}
+    for _, leg in ipairs(res.legs) do steps[#steps + 1] = TT.LegText(leg, opts.speed) end
+    return { res = res, steps = steps, summary = TT.Summary(res), total = res.total, dest = dest }
+end
+
+-- Wohin zeigt der Pfeil, und was ist jetzt zu tun? → { aim = { c, x, y, map?, name } oder nil, text }
+function G.Aim(travel, t)
+    local TT = ns.Travel
+    local function Place(p) return TT and TT.PlaceName and TT.PlaceName(p) or (p and p.name) or "?" end
+    if not travel then
+        local d = WorldDest(t)
+        if not d then return { text = L["Ort des Questgebers unbekannt – Questbuch zeigt, was bekannt ist."] } end
+        return { aim = d, text = (L["Gehe zu: %s"]):format(d.name or "?") }
+    end
+    local legs = travel.res.legs
+    local first, second = legs[1], legs[2]
+    if not first then return { aim = travel.dest, text = (L["Gehe zu: %s"]):format(travel.dest.name or "?") } end
+    if first.kind == "hearth" then
+        return { text = (L["Ruhestein benutzen: %s"]):format(Place(first.to)) }
+    elseif first.kind == "fly" then
+        return { text = (L["Flug nehmen: %s"]):format(Place(first.to)) }
+    elseif first.kind == "boat" then
+        return { text = (L["%s nehmen: %s"]):format(MODE[first.mode] or L["Schiff"], Place(first.to)) }
+    end
+    local to = first.to
+    if not (to and to.c and to.x and to.y) then return { text = L["Ort unbekannt"] } end
+    local aim = { c = to.c, x = to.x, y = to.y, name = Place(to) }
+    if to.kind == "dest" then aim.map, aim.mx, aim.my = to.map, to.mx, to.my end
+    if second and second.kind == "fly" then
+        return { aim = aim, text = (L["Zum Flugmeister: %s"]):format(aim.name) }
+    elseif second and second.kind == "boat" then
+        return { aim = aim, text = (L["Zum Anleger (%s): %s"]):format(MODE[second.mode] or L["Schiff"], aim.name) }
+    elseif second and second.kind == "hearth" then
+        return { aim = aim, text = (L["Gehe zu: %s"]):format(aim.name) }
+    end
+    return { aim = aim, text = (L["Gehe zu: %s"]):format(aim.name) }
+end
+
+-- Eine Station: alles für Pfeil und Wegbeschreibung. here = true: Weg neu rechnen
+function G.Guide(n)
+    if not n then return nil end
+    local t = G.Target(n)
+    if not t then return { node = n, text = L["Ort des Questgebers unbekannt – Questbuch zeigt, was bekannt ist."] } end
+    local travel = G.Travel(t)
+    local out = G.Aim(travel, t)
+    out.node, out.target, out.travel = n, t, travel
+    -- ein einziger Fußweg braucht keine Wegbeschreibung
+    if travel and #travel.res.legs <= 1 and travel.res.legs[1] and travel.res.legs[1].kind == "walk" then out.travel = nil end
+    return out
+end
+
+-- Pfeilrichtung: Ziel (tx, ty) von der Position (px, py) in Weltkoordinaten aus gesehen, relativ zur Blickrichtung.
+-- e1 / e2 = Weltvektor für „ein Stück nach Osten“ bzw. „nach Süden“ auf der Karte (aus zwei Kartenpunkten gerechnet,
+-- so bleibt die Rechnung unabhängig davon, wie das Spiel seine Weltachsen legt). facing: GetPlayerFacing (0 = Norden,
+-- gegen den Uhrzeigersinn). Ergebnis: Winkel gegen den Uhrzeigersinn (so dreht Texture:SetRotation), Entfernung in Yards.
+function G.Bearing(px, py, tx, ty, e1, e2, facing)
+    local l1, l2 = Sqrt(e1[1] ^ 2 + e1[2] ^ 2), Sqrt(e2[1] ^ 2 + e2[2] ^ 2)
+    if l1 == 0 or l2 == 0 then return nil end
+    local dx, dy = tx - px, ty - py
+    local east = (dx * e1[1] + dy * e1[2]) / l1
+    local south = (dx * e2[1] + dy * e2[2]) / l2
+    local dist = Sqrt(east * east + south * south)
+    local angle = math.atan2(-east, -south)   -- gegen den Uhrzeigersinn von Norden: Westen positiv
+    return angle - (facing or 0), dist
+end
+
+-- Weltvektoren für Osten/Süden an einem Zielpunkt (einmal je Ziel gemerkt)
+local function Basis(aim)
+    if aim.basis ~= nil then return aim.basis or nil end
+    aim.basis = false
+    local TT = ns.Travel
+    if not (TT and TT.ToMap and TT.ToWorld) then return nil end
+    local map, u, v = aim.map, aim.mx, aim.my
+    if not (map and u and v) then map, u, v = TT.ToMap(aim.c, aim.x, aim.y) end
+    if not map then return nil end
+    local d = 0.01
+    local c0, x0, y0 = TT.ToWorld(map, u, v)
+    local c1, x1, y1 = TT.ToWorld(map, math.min(1, u + d), v)
+    local c2, x2, y2 = TT.ToWorld(map, u, math.min(1, v + d))
+    if not (c0 and c0 == c1 and c0 == c2) then return nil end
+    if x1 == x0 and y1 == y0 then
+        _, x1, y1 = TT.ToWorld(map, math.max(0, u - d), v)
+        x1, y1 = x0 - (x1 - x0), y0 - (y1 - y0)
+    end
+    if x2 == x0 and y2 == y0 then
+        _, x2, y2 = TT.ToWorld(map, u, math.max(0, v - d))
+        x2, y2 = x0 - (x2 - x0), y0 - (y2 - y0)
+    end
+    aim.basis = { { x1 - x0, y1 - y0 }, { x2 - x0, y2 - y0 } }
+    return aim.basis
+end
+
+-- Jetzt: Winkel (Bogenmaß), Entfernung (Yards), erreicht? – oder nil und Grund ("far", "none")
+function G.Pointer(aim)
+    if not aim then return nil, "none" end
+    local T = ns.Transit
+    local px, py, _, pc = nil, nil, nil, nil
+    if T and T.Position then px, py, _, pc = T.Position() end
+    if not (px and py) then return nil, "none" end
+    if pc ~= aim.c then return nil, "far" end
+    local b = Basis(aim)
+    if not b then return nil, "none" end
+    local facing = GetPlayerFacing and GetPlayerFacing() or 0
+    if type(facing) ~= "number" or ns.IsSecret(facing) then facing = 0 end
+    local angle, dist = G.Bearing(px, py, aim.x, aim.y, b[1], b[2], facing)
+    if not angle then return nil, "none" end
+    return angle, dist, dist <= ARRIVED
+end
+
+---------------------------------------------------------------------
 -- Automatik: welche Quests gehören zur Route?
 ---------------------------------------------------------------------
 -- Menge der Quests der obersten Gebiete der Route (annehmbare und schon angenommene)

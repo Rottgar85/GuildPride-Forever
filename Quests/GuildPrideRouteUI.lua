@@ -4,6 +4,8 @@
 -- Oben die Stufe und zwei Balken (Erfahrung bis zur nächsten Stufe, Fortschritt im Gebiet in Prozent).
 -- Klick auf eine Karte setzt den Wegpunkt zum Questgeber. Schalter „Automatisch“: nimmt Quests der Route beim
 -- Ansprechen des Questgebers an und gibt fertige ab (Umschalt halten: nichts automatisch).
+-- Richtungspfeil (Knopf „Richtungspfeil“, /gp levelroute pfeil): kleines Fenster mit Pfeil, Entfernung und Anweisung zur nächsten
+-- Station – zum Flugmeister oder Anleger, wenn der Weg dorthin schneller ist, sonst zum Questgeber. „Weg dorthin“ listet die Schritte.
 -- Animationen: Aufleuchten beim Erledigen (grün) und beim Freischalten (gold), Pulsieren der nächsten Quest.
 local ADDON, ns = ...
 local L = ns.L
@@ -12,7 +14,7 @@ local U = {}
 ns.RouteUI = U
 
 local MEDIA = "Interface\\AddOns\\GuildPrideForever\\Media\\"
-local WIDTH, HEIGHT = 660, 640
+local WIDTH, HEIGHT = 660, 700
 local SPINE = 34        -- Mitte der Linie von links
 local CARD_X = 70
 local CARD_W = 540
@@ -253,6 +255,19 @@ local function Layout()
         win:SetSubText(L["Keine Quest passt zu deiner Stufe – die nächsten sind unten grau."])
     end
     win.auto:SetChecked(G.AutoOn())
+    U.Guide(info.focus)
+    local g = U.guide
+    local lines = {}
+    if g and g.travel and #g.travel.steps > 0 then
+        lines[1] = "|cffe2c98d" .. (L["Weg dorthin: %s – %s"]):format(g.travel.summary or "?", ns.Travel.Minutes(g.travel.total or 0)) .. "|r"
+        for i, t in ipairs(g.travel.steps) do
+            if i > 4 then break end
+            lines[#lines + 1] = ("%d. %s"):format(i, t)
+        end
+    elseif g and g.text then
+        lines[1] = "|cffd7c8a5" .. g.text .. "|r"
+    end
+    win.travel:SetText(table.concat(lines, "\n"))
 
     -- Pfad
     local y = 0
@@ -320,9 +335,11 @@ local function Build()
         if ns.QuestBook and ns.QuestBook.ShowView then ns.QuestBook.ShowView("route") end
     end)
     win.book:SetPoint("LEFT", win.way, "RIGHT", 8, 0)
+    win.arrowBtn = ns.Kit.Button(win, L["Richtungspfeil"], 130, function() U.ToggleArrow() end)
+    win.arrowBtn:SetPoint("LEFT", win.book, "RIGHT", 8, 0)
     win.auto = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
     win.auto:SetSize(24, 24)
-    win.auto:SetPoint("LEFT", win.book, "RIGHT", 14, 0)
+    win.auto:SetPoint("TOPLEFT", 16, -162)
     win.autoText = win:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
     win.autoText:SetPoint("LEFT", win.auto, "RIGHT", 2, 0)
     win.autoText:SetText(L["Quests der Route automatisch annehmen und abgeben"])
@@ -340,16 +357,21 @@ local function Build()
     end)
     win.auto:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
+    win.travel = win:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+    win.travel:SetPoint("TOPLEFT", 20, -192); win.travel:SetPoint("RIGHT", win, "RIGHT", -20, 0)
+    win.travel:SetJustifyH("LEFT"); win.travel:SetJustifyV("TOP"); win.travel:SetSpacing(2)
+    win.travel:SetHeight(66)
+
     -- Pfad
     win.scroll = ns.NewScroll(win)
-    win.scroll:SetPoint("TOPLEFT", 16, -170)
+    win.scroll:SetPoint("TOPLEFT", 16, -264)
     win.scroll:SetPoint("BOTTOMRIGHT", -34, 16)
     win.child = CreateFrame("Frame", nil, win.scroll)
     win.child:SetSize(CARD_X + CARD_W, 10)
     win.scroll:SetScrollChild(win.child)
     win.nodes = {}
     win.empty = win:CreateFontString(nil, "OVERLAY", "GPFont_Muted")
-    win.empty:SetPoint("TOPLEFT", 24, -190); win.empty:SetPoint("RIGHT", -24, 0); win.empty:SetJustifyH("LEFT")
+    win.empty:SetPoint("TOPLEFT", 24, -284); win.empty:SetPoint("RIGHT", -24, 0); win.empty:SetJustifyH("LEFT")
     win.empty:SetText(L["Für diesen Charakter ist gerade nichts auf der Route. Questbuch und Karte zeigen, was es sonst gibt."])
 
     win:SetScript("OnShow", function() U.Refresh() end)
@@ -379,3 +401,101 @@ function U.Open(on)
 end
 
 function U.Window() return win end
+
+---------------------------------------------------------------------
+-- Richtungspfeil
+---------------------------------------------------------------------
+local arrow
+U.guide = nil
+local lastGuide = 0
+
+-- Station und Weg neu rechnen (der Weg ändert sich mit dem Standort)
+function U.Guide(focus)
+    if not focus then U.guide = nil; return end
+    U.guide = G.Guide(focus)
+    lastGuide = GetTime()
+end
+
+local function ArrowOn() return type(GuildPrideDB) == "table" and GuildPrideDB.routeArrow == true end
+
+local function UpdateArrow(self)
+    local g = U.guide
+    self.text:SetText(g and g.text or L["Gerade keine Quest auf der Route."])
+    local angle, dist, arrived = nil, nil, false
+    if g and g.aim then angle, dist, arrived = G.Pointer(g.aim) end
+    if angle then
+        self.arrow:Show()
+        if self.arrow.SetRotation then self.arrow:SetRotation(angle) end
+        local c = P(arrived and "goodText" or "goldLight")
+        if c then self.arrow:SetVertexColor(c[1], c[2], c[3]) end
+        self.dist:SetText(arrived and L["Da!"] or (L["%d Meter"]):format(math.floor(dist + 0.5)))
+    else
+        self.arrow:Hide()
+        self.dist:SetText(dist == "far" and L["Anderes Gebiet – folge der Wegbeschreibung"]
+            or (g and g.aim and L["Position unbekannt (Instanz?)"] or ""))
+    end
+end
+
+local function BuildArrow()
+    local f = CreateFrame("Frame", "GuildPrideRouteArrow", UIParent)
+    f:SetSize(250, 74)
+    f:SetPoint("TOP", UIParent, "TOP", 0, -140)
+    f:SetFrameStrata("MEDIUM")
+    f:SetMovable(true); f:EnableMouse(true); f:SetClampedToScreen(true)
+    f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving)
+    f.bg = f:CreateTexture(nil, "BACKGROUND"); f.bg:SetAllPoints(); Color(f.bg, "obsidian", 0.85)
+    f.edge = ns.Edge(f, "edge", 0.8)
+    f.arrow = f:CreateTexture(nil, "ARTWORK")
+    f.arrow:SetSize(46, 46); f.arrow:SetPoint("LEFT", 12, 0)
+    f.arrow:SetTexture("Interface\\Minimap\\ROTATING-MINIMAPARROW")
+    f.dist = f:CreateFontString(nil, "OVERLAY", "GPFont_Normal")
+    f.dist:SetPoint("TOPLEFT", 68, -10); f.dist:SetPoint("RIGHT", -26, 0); f.dist:SetJustifyH("LEFT")
+    ns.Paint(f.dist, "heading")
+    f.text = f:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+    f.text:SetPoint("TOPLEFT", f.dist, "BOTTOMLEFT", 0, -4); f.text:SetPoint("RIGHT", -10, 0)
+    f.text:SetJustifyH("LEFT"); f.text:SetJustifyV("TOP"); f.text:SetHeight(32)
+    f.close = CreateFrame("Button", nil, f)
+    f.close:SetSize(16, 16); f.close:SetPoint("TOPRIGHT", -4, -4)
+    f.close.t = f.close:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
+    f.close.t:SetAllPoints(); f.close.t:SetText("x")
+    f.close:SetScript("OnClick", function() U.SetArrow(false) end)
+    f:SetScript("OnMouseUp", function(_, button)
+        if button == "RightButton" then U.Open(true) end
+    end)
+    local acc = 0
+    f:SetScript("OnUpdate", function(self, elapsed)
+        acc = acc + (elapsed or 0)
+        if acc < 0.1 then return end
+        acc = 0
+        -- Weg alle paar Sekunden neu rechnen (Standort, Abklingzeit des Ruhesteins, Abfahrtszeiten)
+        if GetTime() - lastGuide > 4 then
+            local info = G.Build(nil, nil)
+            U.Guide(info and info.focus)
+        end
+        UpdateArrow(self)
+    end)
+    if ns.Kit and ns.Kit.KeepPosition then ns.Kit.KeepPosition(f, "GuildPrideRouteArrow") end
+    return f
+end
+
+function U.SetArrow(on)
+    if type(GuildPrideDB) == "table" then GuildPrideDB.routeArrow = on and true or false end
+    if on then
+        if not arrow then arrow = BuildArrow() end
+        local info = G.Build(nil, nil)
+        U.Guide(info and info.focus)
+        UpdateArrow(arrow)
+        arrow:Show()
+    elseif arrow then
+        arrow:Hide()
+    end
+end
+function U.ToggleArrow() U.SetArrow(not (arrow and arrow:IsShown())) end
+function U.Arrow() return arrow end
+
+local login = CreateFrame("Frame")
+ns.RegisterEvents(login, "PLAYER_ENTERING_WORLD")
+login:SetScript("OnEvent", function()
+    if ArrowOn() and G.Wanted() then ns.Try(U.SetArrow, true) end
+end)

@@ -158,4 +158,58 @@ return function(test, eq, W, ns)
         if not ok then error(err, 0) end
     end)
 
+
+    test("Levelroute-Pfeil: Richtung relativ zur Blickrichtung, unabhängig von der Achsenlage", function()
+        -- Welt wie im Spiel: erste Koordinate nach Norden, zweite nach Westen; Osten = (0, -1), Süden = (-1, 0)
+        local e1, e2 = { 0, -1 }, { -1, 0 }
+        local function near(a, b) return math.abs(a - b) < 1e-9 end
+        local a, d = G.Bearing(0, 0, 100, 0, e1, e2, 0)
+        eq(near(a, 0), true, "Ziel im Norden, Blick nach Norden: geradeaus"); eq(near(d, 100), true)
+        a = G.Bearing(0, 0, 0, -100, e1, e2, 0)
+        eq(near(a, -math.pi / 2), true, "Ziel im Osten: nach rechts (im Uhrzeigersinn)")
+        a = G.Bearing(0, 0, 0, 100, e1, e2, 0)
+        eq(near(a, math.pi / 2), true, "Ziel im Westen: nach links")
+        a = G.Bearing(0, 0, -100, 0, e1, e2, 0)
+        eq(near(math.abs(a), math.pi), true, "Ziel im Süden: hinter dir")
+        a = G.Bearing(0, 0, 100, 0, e1, e2, math.pi / 2)
+        eq(near(a, -math.pi / 2), true, "Blick nach Westen, Ziel im Norden: rechts")
+        -- andere Achsenlage (x nach Osten, y nach Süden): gleiche Antworten
+        a = G.Bearing(0, 0, 100, 0, { 1, 0 }, { 0, 1 }, 0)
+        eq(near(a, -math.pi / 2), true, "Ziel im Osten")
+        eq(G.Bearing(0, 0, 1, 1, { 0, 0 }, { 0, 1 }, 0), nil, "kaputte Achsen: nichts")
+    end)
+
+    gtest("Levelroute-Weg: Flugmeister und Anleger als Schritte, Anweisung und Ziel des Pfeils", function()
+        local old = ns.Travel
+        local fm = { kind = "flight", name = "Sturmwind", c = 0, x = 10, y = 20 }
+        local dock = { kind = "dock", name = "Menethil", c = 0, x = 30, y = 40 }
+        local dest = { kind = "dest", name = "Anna", c = 1, x = 50, y = 60, map = 100, mx = 0.5, my = 0.5 }
+        local plan = { legs = { { kind = "walk", to = fm, secs = 60 }, { kind = "fly", to = dest, secs = 300 } }, total = 400 }
+        ns.Travel = { Wanted = function() return true end, Start = function() return { c = 0, x = 0, y = 0 } end,
+            ToWorld = function(map, x, y) return 1, x * 100, y * 100 end, Options = function() return {} end,
+            Compare = function() return { plan } end, LegText = function(leg) return leg.kind .. ">" .. leg.to.name end,
+            Summary = function() return "zu Fuß → Flug" end, PlaceName = function(p) return p.name end, Minutes = function() return "ca. 7 Min." end }
+        local ok, err = pcall(function()
+            local info = G.Build(me, AWAY)
+            local g = G.Guide(info.focus)
+            eq(#g.travel.steps, 2); eq(g.travel.steps[1], "walk>Sturmwind"); eq(g.travel.steps[2], "fly>Anna")
+            eq(g.text, (L["Zum Flugmeister: %s"]):format("Sturmwind")); eq(g.aim.x, 10, "Pfeil zum Flugmeister")
+            plan.legs = { { kind = "walk", to = dock, secs = 60 }, { kind = "boat", mode = "zeppelin", to = dest, secs = 300 } }
+            g = G.Guide(info.focus)
+            eq(g.text, (L["Zum Anleger (%s): %s"]):format(L["Zeppelin"], "Menethil")); eq(g.aim.y, 40)
+            plan.legs = { { kind = "fly", to = dest, secs = 300 } }
+            g = G.Guide(info.focus)
+            eq(g.aim, nil, "schon am Flugmeister: nur die Anweisung"); eq(g.text, (L["Flug nehmen: %s"]):format("Anna"))
+            plan.legs = { { kind = "hearth", to = fm, secs = 10 } }
+            eq(G.Guide(info.focus).text, (L["Ruhestein benutzen: %s"]):format("Sturmwind"))
+            plan.legs = { { kind = "walk", to = dest, secs = 60 } }
+            g = G.Guide(info.focus)
+            eq(g.travel, nil, "ein Fußweg braucht keine Wegbeschreibung"); eq(g.text, (L["Gehe zu: %s"]):format("Anna"))
+            ns.Travel.Wanted = function() return false end
+            g = G.Guide(info.focus)
+            eq(g.aim ~= nil, true, "ohne Reisezeit-Rechner: direkt zum Questgeber")
+        end)
+        ns.Travel = old
+        if not ok then error(err, 0) end
+    end)
 end

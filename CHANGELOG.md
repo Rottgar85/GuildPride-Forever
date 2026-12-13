@@ -8,6 +8,8 @@
 - Jede Karte zeigt Questname, Quest-Nr., empfohlene Stufe, Status, Voraussetzung (zum Beispiel „erst: Vorquest“ oder „ab Stufe 18“), Questgeber, Fortschritt der Ziele und die bekannte Belohnung (Erfahrung, Gold). Klick setzt den Wegpunkt zum Questgeber
 - Die Reihenfolge richtet sich nach den echten Voraussetzungen aus den Questdaten (Ketten, Vorquests, Stufe, Fraktion, Volk, Klasse, Erledigtes) und nach dem Weg, nicht nach der Quest-Nummer. Beim Levelaufstieg prüft die Route neu und sagt, wie viele Quests jetzt passen
 - Neu, ab Werk aus: **Automatik** (Schalter im Fenster und unter Einstellungen › Komfort). Sie nimmt beim Ansprechen des Questgebers nur Quests an, die die Route vorsieht, und gibt fertige ab. Bei mehreren Belohnungen wird die beste laut Upgrade-Finder oder Händlerpreis genommen, sonst wählst du. Umschalt halten: nichts automatisch. Fortschritt gilt je Charakter; Abschluss und Belohnung macht wie immer der Spielserver
+- Neu in der Levelroute: **Richtungspfeil** (Knopf im Fenster oder `/gp levelroute pfeil`): kleines verschiebbares Fenster mit Pfeil, Entfernung und Anweisung zur nächsten Station. Der Pfeil zeigt zum Questgeber, bei fertigen Quests zum Abgabeort
+- **Weg dorthin**: Ist der Reiseweg per Flug, Schiff, Zeppelin oder Ruhestein schneller (Reisezeit-Rechner), zeigt die Levelroute die Schritte, und der Pfeil führt erst zum Flugmeister oder Anleger, danach zum Ziel
 
 **English**
 - New: **Level route** as its own window (`/gp levelroute`, tile on the Planning page, the "In quest book" button stays): your path through the quests as a vertical track of nodes joined by lines. Done = green check, active or ready = gold, locked = grey; the next quest sits large in the middle and pulses
@@ -15,6 +17,8 @@
 - Every card shows quest name, quest no., recommended level, status, requirement (for example "first: previous quest" or "from level 18"), quest giver, objective progress and the known reward (experience, gold). A click sets the waypoint to the quest giver
 - The order follows the real prerequisites from the quest data (chains, previous quests, level, faction, race, class, completed quests) and the walking distance, not the quest number. On a level up the route is re-checked and tells you how many quests fit now
 - New, off by default: **automation** (switch in the window and under Settings › Comfort). When you talk to a quest giver it accepts only quests the route plans and hands in finished ones. With several rewards it picks the best by upgrade finder or vendor price, otherwise you choose. Hold Shift: nothing automatic. Progress is kept per character; completion and reward are always done by the game server
+- New in the level route: **direction arrow** (button in the window or `/gp levelroute pfeil`): a small movable window with an arrow, distance and instruction to the next stop. It points to the quest giver, or to the hand-in place for finished quests
+- **Way there**: when travel by flight, ship, zeppelin or hearthstone is faster (travel time calculator), the level route lists the steps and the arrow first leads to the flight master or dock, then to the destination
 
 ## 2.69.0
 

@@ -241,5 +241,7 @@ ns.Command({ "route", "levelroute", "lvlroute" }, function(rest)
         return
     end
     rest = strtrim(rest or ""):lower()
-    if rest == "weiter" or rest == "next" or rest == "wegpunkt" then R.ShowNext() else R.Open() end
+    if rest == "weiter" or rest == "next" or rest == "wegpunkt" then R.ShowNext()
+    elseif (rest == "pfeil" or rest == "arrow") and ns.RouteUI and ns.RouteUI.ToggleArrow then ns.RouteUI.ToggleArrow()
+    else R.Open() end
 end)
