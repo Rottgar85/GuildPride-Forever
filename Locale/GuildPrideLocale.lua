@@ -2060,6 +2060,7 @@ local enUS = not ns.IS_GERMAN and {
     ["%d von %d zugesagt"] = "%d of %d signed up",
     ["Zugesagt ohne Rolle: %s"] = "Signed up without a role: %s",
     ["Kommunikation"] = "Communication",
+    ["Alles wird mit anderen GuildPride-Spielern geteilt."] = "Everything is shared with other GuildPride players.",
     ["Aktivitäten"] = "Activities",
     ["Handel"] = "Trade",
     ["Welt"] = "World",

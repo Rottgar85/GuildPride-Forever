@@ -502,6 +502,11 @@ settingsSearch:SetAutoFocus(false)
 local settingsSearchHint = settingsSearch:CreateFontString(nil, "OVERLAY", "GPFont_Muted")
 settingsSearchHint:SetPoint("LEFT", 4, 0)
 settingsSearchHint:SetText(L["Einstellung suchen …"])
+do   -- kleiner Hinweis rechts neben der Suche
+    local note = settingsPage:CreateFontString(nil, "OVERLAY", "GPFont_Muted")
+    note:SetPoint("TOPRIGHT", -32, -6); note:SetWidth(250); note:SetJustifyH("RIGHT")
+    note:SetText(L["Alles wird mit anderen GuildPride-Spielern geteilt."])
+end
 settingsSearch:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
 settingsSearch:SetScript("OnEnterPressed", settingsSearch.ClearFocus)
 ns.SettingsSearchBox = settingsSearch   -- für Tests
