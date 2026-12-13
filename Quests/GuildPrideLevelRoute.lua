@@ -21,6 +21,8 @@ local CAP = 60             -- Höchststufe
 
 local function Opt(key) return type(GuildPrideDB) == "table" and GuildPrideDB[key] ~= false end
 function R.Wanted() return Opt("levelRoute") end
+-- von Hand übersprungene Quests (GuildPrideRouteGuide.lua)
+function R.Skipped(id) return ns.RouteGuide ~= nil and ns.RouteGuide.IsSkipped(id) end
 
 local function Book() return ns.QuestBook end
 local function Data()
@@ -75,7 +77,7 @@ function R.ZoneSteps(z, me)
                 if first then
                     first = false
                     local inLog = B.InLog and B.InLog(id) or false
-                    if not seen[id] and R.Fits(ql, me.level) and (inLog or B.Available(id, me)) then
+                    if not seen[id] and not R.Skipped(id) and R.Fits(ql, me.level) and (inLog or B.Available(id, me)) then
                         seen[id] = true
                         local s = B.Start and B.Start(id)
                         steps[#steps + 1] = { id = id, c = c, lvl = ql, inLog = inLog, giver = s and s.name,
@@ -231,7 +233,9 @@ end
 
 function R.Open()
     local B = Book()
-    if B and B.ShowView then B.ShowView("route") else R.ShowNext() end
+    if ns.RouteStep and ns.RouteStep.Open then ns.RouteStep.Open(true)   -- Schrittansicht (GuildPrideRouteStep.lua)
+    elseif ns.RouteUI and ns.RouteUI.Open then ns.RouteUI.Open(true)   -- Pfad-Fenster (GuildPrideRouteUI.lua)
+    elseif B and B.ShowView then B.ShowView("route") else R.ShowNext() end
 end
 
 ns.Command({ "route", "levelroute", "lvlroute" }, function(rest)
@@ -240,5 +244,9 @@ ns.Command({ "route", "levelroute", "lvlroute" }, function(rest)
         return
     end
     rest = strtrim(rest or ""):lower()
-    if rest == "weiter" or rest == "next" or rest == "wegpunkt" then R.ShowNext() else R.Open() end
+    if rest == "weiter" or rest == "next" or rest == "wegpunkt" then R.ShowNext()
+    elseif (rest == "pfeil" or rest == "arrow") and ns.RouteUI and ns.RouteUI.ToggleArrow then ns.RouteUI.ToggleArrow()
+    elseif (rest == "pfad" or rest == "übersicht" or rest == "uebersicht") and ns.RouteUI then ns.RouteUI.Open(true)
+    elseif ns.RouteStep and ns.RouteStep.Command and ns.RouteStep.Command(rest) then   -- größe, breite, deckkraft, transparent, …
+    else R.Open() end
 end)

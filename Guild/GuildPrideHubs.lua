@@ -141,6 +141,8 @@ do
           open = function() ns.Intel.OpenPage() end, ok = function() return ns.Intel ~= nil and ns.Intel.OpenPage ~= nil and ns.Intel.Wanted() end },
         { icon = "INV_Misc_PocketWatch_02", label = L["Tagesplaner"], text = L["Was heute ansteht, über alle Charaktere."],
           open = function() ns.Planner.Toggle(true) end, ok = Wanted("Planner") },
+        { icon = "INV_Misc_Map_01", label = L["Levelroute"], text = L["Dein Weg durch die Quests – die nächste zuerst."],
+          open = function() ns.LevelRoute.Open() end, ok = function() return ns.RouteUI ~= nil and ns.LevelRoute ~= nil and ns.LevelRoute.Wanted() end },
         { icon = "INV_Misc_Key_03", label = L["Instanz-IDs"], text = L["Raid-Sperren aller Charaktere und Resets."],
           open = function() ns.Lockouts.Open(true) end, ok = Wanted("Lockouts") },
         { icon = "Trade_Alchemy", label = L["Abklingzeiten"], text = L["Transmutieren, Mondstoff & Co. aller Charaktere."],

@@ -323,6 +323,89 @@ guard("Handwerk: Fenster „Rezepte für Händlergunst“ geht auf, wechselt den
     F.Open()
     assert(not win:IsShown(), "zweiter Klick schließt")
 end)
+guard("Levelroute: Fenster baut den Pfad, Knoten, Automatik-Schalter, Aktualisierung bei Ereignissen", function()
+    local U = ns.RouteUI
+    assert(U and ns.RouteGuide, "Module geladen")
+    U.Open(true)
+    local win = U.Window()
+    assert(win and win:IsShown(), "Fenster offen")
+    local f = win.nodes[1]
+    if f then f.scripts.OnEnter(f); f.scripts.OnLeave(f) end
+    win.auto:SetChecked(true); win.auto.scripts.OnClick(win.auto)
+    assert(ns.RouteGuide.AutoOn() == true, "Schalter an")
+    win.auto:SetChecked(false); win.auto.scripts.OnClick(win.auto)
+    assert(ns.RouteGuide.AutoOn() == false, "Schalter aus")
+    W.Fire("PLAYER_LEVEL_UP", 12); W.Fire("QUEST_TURNED_IN", 1); W.Fire("QUEST_LOG_UPDATE")
+    win.way.scripts.OnClick(win.way); win.book.scripts.OnClick(win.book)
+    win.arrowBtn.scripts.OnClick(win.arrowBtn)
+    local arrow = U.Arrow()
+    assert(arrow and arrow:IsShown() and GuildPrideDB.routeArrow == true, "Pfeil an")
+    arrow.scripts.OnUpdate(arrow, 1); arrow.scripts.OnUpdate(arrow, 5)
+    arrow.scripts.OnMouseUp(arrow, "RightButton")
+    assert(ns.RunCommand("levelroute pfeil") == true and not arrow:IsShown() and GuildPrideDB.routeArrow == false, "Befehl schaltet den Pfeil aus")
+    U.Open(false)
+    assert(not win:IsShown(), "schließt")
+    assert(ns.RunCommand("levelroute pfad") == true and win:IsShown(), "/gp levelroute pfad öffnet den Pfad")
+    U.Open(false)
+end)
+guard("Levelroute: Schrittfenster zeigt Station, Fortschritt, Weg; Größe, Breite, Deckkraft, Transparent, Überspringen", function()
+    local S = ns.RouteStep
+    assert(S, "Modul geladen")
+    assert(ns.RunCommand("levelroute") == true, "Befehl")
+    local win = S.Window()
+    assert(win and win:IsShown(), "/gp levelroute öffnet das Schrittfenster")
+    win.scripts.OnUpdate(win, 1); win.scripts.OnUpdate(win, 6)
+    win.bigger.scripts.OnClick(win.bigger); win.smaller.scripts.OnClick(win.smaller)
+    win.clearBtn.scripts.OnClick(win.clearBtn)
+    assert(GuildPrideDB.routeStep.clear == true, "transparent")
+    win.scripts.OnUpdate(win, 1)
+    win.clearBtn.scripts.OnClick(win.clearBtn)
+    assert(GuildPrideDB.routeStep.clear == false, "wieder normal")
+    win.scripts.OnMouseWheel(win, 1)
+    win.skip.scripts.OnClick(win.skip); win.undo.scripts.OnClick(win.undo)
+    win.mark.scripts.OnClick(win.mark); win.undo.scripts.OnClick(win.undo)
+    W.Fire("PLAYER_REGEN_DISABLED"); W.Fire("PLAYER_REGEN_ENABLED")
+    assert(ns.RunCommand("levelroute kampf") == true and GuildPrideDB.routeStep.fade == false, "Ausblenden im Kampf aus")
+    ns.RunCommand("levelroute kampf"); ns.RunCommand("levelroute erledigt"); ns.RunCommand("levelroute rückgängig")
+    win.path.scripts.OnClick(win.path); win.arrowBtn.scripts.OnClick(win.arrowBtn)
+    win.grip.scripts.OnMouseDown(win.grip); win.grip.scripts.OnMouseUp(win.grip)
+    assert(ns.RunCommand("levelroute größe 1.4") == true and GuildPrideDB.routeStep.scale == 1.4, "Größe")
+    assert(ns.RunCommand("levelroute breite 9999") == true and GuildPrideDB.routeStep.width == 560, "Breite begrenzt")
+    assert(ns.RunCommand("levelroute deckkraft 0.5") == true and GuildPrideDB.routeStep.alpha == 0.5, "Deckkraft")
+    assert(ns.RunCommand("levelroute transparent") == true and GuildPrideDB.routeStep.clear == true, "transparent per Befehl")
+    ns.RunCommand("levelroute überspringen"); ns.RunCommand("levelroute rückgängig")
+    assert(ns.RunCommand("levelroute reset") == true and GuildPrideDB.routeStep == nil or GuildPrideDB.routeStep.scale == 1, "zurücksetzen")
+    ns.RouteUI.SetArrow(false); ns.RouteUI.Open(false)
+    S.Open(false)
+    assert(not win:IsShown(), "schließt")
+end)
+guard("Levelroute: Zielflugpunkt wird auf der Flugkarte markiert (neue Karte und altes TaxiFrame), nie automatisch geflogen", function()
+    local X = ns.RouteTaxi
+    assert(X, "Modul geladen")
+    local pin1 = CreateFrame("Frame"); pin1.taxiNodeData = { slotIndex = 7, nodeID = 5 }
+    local pin2 = CreateFrame("Frame"); pin2.taxiNodeData = { slotIndex = 3, nodeID = 2 }
+    local oldFM, oldTarget, oldFlight = FlightMapFrame, X.Target, ns.Flight
+    local took = false
+    local oldTake = TakeTaxiNode
+    TakeTaxiNode = function() took = true end
+    FlightMapFrame = { EnumeratePinsByTemplate = function()
+        local list, i = { pin1, pin2 }, 0
+        return function() i = i + 1; return list[i] end
+    end }
+    ns.Flight = { SlotIDs = function() return { [3] = 2, [7] = 5 } end, ShortName = function(n) return n end }
+    X.Target = function() return 5, "Orgrimmar" end
+    local ok, err = pcall(function()
+        assert(X.Apply(true) == true, "markiert")
+        W.Fire("TAXIMAP_OPENED"); W.Fire("TAXIMAP_CLOSED")
+        X.Target = function() return 99, "Nirgendwo" end
+        assert(not X.Apply(true), "nicht erreichbar: keine Markierung")
+        X.Target = function() return nil end
+        X.Apply(true)
+        assert(took == false, "es wird nie automatisch geflogen")
+    end)
+    FlightMapFrame, X.Target, ns.Flight, TakeTaxiNode = oldFM, oldTarget, oldFlight, oldTake
+    assert(ok, err)
+end)
 guard("Einstellungen: nach der Suche ist nichts mehr ausgegraut, auch zugeklappte Zeilen nicht", function()
     local box = ns.SettingsSearchBox
     assert(box and box.scripts.OnTextChanged, "Suchfeld fehlt")
