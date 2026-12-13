@@ -19,7 +19,6 @@
 - **Scales:** Item rating like Pawn · Upgrade arrows · Character simulation
 - **Discord & DKP:** Discord sync · DKP
 
-**Privacy:** Guild data stays inside your guild. Error reports, usage counters and testing only with your yes. Ship times, rare sightings and auction prices are shared server-wide without guild names.
 
 *All commands: `/gp help` in game. Full description: https://github.com/Rottgar85/GuildPride-Forever*
 
