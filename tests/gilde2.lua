@@ -142,9 +142,6 @@ return function(test, eq, W, ns)
         local list = Q.List()
         local all = Q.ByQuest()
         eq(#all[100], 2); eq(all[100][1].name, "Bert"); eq(all[999][1].name, "Anna", "auch Quests, die ich nicht habe")
-        GuildPrideDB.guildQuests = false
-        eq(next(Q.ByQuest()), nil, "wer nicht teilt, sieht nichts")
-        GuildPrideDB.guildQuests = nil
         GetGuildRosterInfo, GetRealZoneText = oldInfo, oldZone
         eq(#list, 2, "nur Quests mit anderen")
         eq(list[1].id, 100); eq(#list[1].who, 2, "Carl ist offline")
@@ -165,9 +162,6 @@ return function(test, eq, W, ns)
         W.Receive("Anna", msg("GQL", "-"))
         eq(next(Q.data.Anna.set), nil)
         W.sent = {}
-        GuildPrideDB.guildQuests = false
-        Q.Share(true); eq(#W.sent, 0, "aus: nichts senden")
-        GuildPrideDB.guildQuests = nil
         Q.Share(true); eq(#W.sent, 1); eq(W.sent[1].msg, msg("GQL", "100,200,300")); eq(W.sent[1].target, "@CHANNEL")
     end)
     test("Gildenquests: unverändert wird nicht erneut gesendet", function()

@@ -25,21 +25,21 @@ P.INFO = {
 }
 P.PROFILES = {
     leveler = { on = { "levelInfo", "levelBar", "levelRoute", "travelTime", "flightTimes", "flightUI", "transitUI", "restReminder",
-                       "dungeonCheck", "supplyWarn", "bagWarn", "bagClean", "upgradeFinder", "hearthInfo", "repTrack", "guildQuests",
+                       "dungeonCheck", "supplyWarn", "bagWarn", "bagClean", "upgradeFinder", "hearthInfo", "repTrack",
                        "dungeonMapAuto", "mapNotes" },
-                off = { "readyWindow", "bossNotes", "cooldownShare", "profBar" } },
+                off = { "readyWindow", "bossNotes", "profBar" } },
     crafter = { on = { "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips", "craftTrade", "craftNodes",
                        "craftFish", "craftSell", "profBar", "gatherBar", "ahTooltip", "ahPriceHints", "ahSellHint", "ahMailSummary" },
                 off = { "levelBar", "restReminder", "readyWindow", "bossNotes" } },
-    raider = { on = { "raidReady", "readyWindow", "bossNotes", "cooldownShare", "wishTooltip", "wishDropHint", "buffFood",
+    raider = { on = { "raidReady", "readyWindow", "bossNotes", "wishTooltip", "wishDropHint", "buffFood",
                       "buffFoodReady", "roleCheck", "dungeonCheck", "supplyWarn", "weeklyGoals" },
                off = { "levelBar", "levelRoute", "restReminder", "gatherBar", "profBar" } },
-    leader = { on = { "memberAlerts", "popup", "shareMilestones", "welcomePack", "weeklyGoals", "guildDashboard", "yearReview",
+    leader = { on = { "memberAlerts", "popup", "welcomePack", "weeklyGoals", "guildDashboard", "yearReview",
                       "dayPlanner", "roleCheck", "raidReady", "whisperEnabled" },
                off = { "levelBar", "gatherBar" } },
 }
--- Nie von einem Profil geschaltet (Zustimmung oder Teilen mit Fremden)
-P.NEVER = { errorShare = true, questShare = true, usageShare = true, discordBridge = true, discordLinked = true, craftAskServer = true,
+-- Nie von einem Profil geschaltet
+P.NEVER = { errorShare = true, usageShare = true, discordBridge = true, discordLinked = true, craftAskServer = true,
     craftAskServerAlways = true, publicLFG = true, mapNotesPublic = true, testFeatures = true }
 
 local ALIAS = { leveler = "leveler", leveln = "leveler", level = "leveler", lvl = "leveler",

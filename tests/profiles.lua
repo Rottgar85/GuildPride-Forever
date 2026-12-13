@@ -44,11 +44,9 @@ return function(test, eq, W, ns)
             GuildPrideDB.preset, GuildPrideDB.tierOff = "max", nil
             for k in pairs(KEYS) do GuildPrideDB[k] = ns.DEFAULTS[k] end
             GuildPrideDB.bossNotes = false             -- selbst ausgeschaltet
-            GuildPrideDB.cooldownShare = nil           -- nie gesetzt: wirkt wie ab Werk (an)
             local pv = P.Preview("raider")
             eq(GuildPrideDB.bossNotes, false, "Vorschau ändert nichts")
             local e = find(pv.on, "bossNotes"); eq(e ~= nil, true); eq(e.wasOff, true, "ausdrücklich markiert")
-            eq(find(pv.on, "cooldownShare"), nil, "schon an (ab Werk)")
             e = find(pv.on, "buffFood"); eq(e ~= nil, true); eq(e.wasOff, false, "ab Werk aus: nicht als „hattest du aus“")
             eq(find(pv.off, "levelBar") ~= nil, true)
             eq(find(pv.off, "profBar"), nil, "schon aus")

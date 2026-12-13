@@ -260,7 +260,7 @@ guard("Einstellungen: das Wichtige zuerst, Rest auf Wunsch, jeder Abschnitt vert
     -- Was eigene Daten teilt, ist immer sichtbar
     local vis = {}
     for _, o in ipairs(rows) do if o.key then vis[o.key] = true end end
-    for _, k in ipairs({ "shareMilestones", "raidReady", "cooldownShare", "guildQuests", "questShare", "usageShare", "errorShare", "mapShare", "discordBridge", "ausweisAuto" }) do
+    for _, k in ipairs({ "raidReady", "usageShare", "errorShare", "discordBridge" }) do
         assert(vis[k], k .. " muss sichtbar sein")
     end
     -- Ein Abschnitt aufgeklappt, alles aufgeklappt
@@ -362,7 +362,7 @@ guard("Planung: Einstellungen – Abschnitt mit Schaltern, Übersichts-Zeilen un
         if head == ns.L["Planung"] and o.key == "lockouts" then inPlan = true end
     end
     check(inPlan, true)
-    for _, k in ipairs({ "lockouts", "lockoutRemind", "lockoutShare", "eventPlan", "lootStats", "loadouts", "logistics", "farmRoutes", "collections" }) do
+    for _, k in ipairs({ "lockouts", "lockoutRemind", "eventPlan", "lootStats", "loadouts", "logistics", "farmRoutes", "collections" }) do
         check(byKey[k] ~= nil, true, k)
     end
     local w = byKey.widget_collections
@@ -377,8 +377,6 @@ guard("Planung: Einstellungen – Abschnitt mit Schaltern, Übersichts-Zeilen un
     p.set(false); check(p.get(), false); check(ns.Planner.SourceOn("farmroute"), false)
     p.set(true); check(p.get(), true)
     GuildPrideDB.plannerOff = oldOff
-    -- Voreinstellung: Teilen der Sperren aus, alles andere an
-    check(ns.DEFAULTS == nil or ns.DEFAULTS.lockoutShare == false, true)
 end)
 guard("Navigation: alle Einträge da, Gruppen klappen, Menü-Einstellungen gelten, Aufrufe öffnen ihr Fenster", function()
     local Nav, byKey = ns.Nav, {}

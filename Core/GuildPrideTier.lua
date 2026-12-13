@@ -41,8 +41,8 @@ end
 ---------------------------------------------------------------------
 -- Schalter je Stufe
 ---------------------------------------------------------------------
-local GUILD = { "memberAlerts", "popup", "shareMilestones", "welcomePack", "mapShow", "guildQuests",
-    "raidReady", "readyWindow", "bossNotes", "cooldownShare", "wishTooltip", "wishDropHint", "plateColors", "whisperWindow", "whisperEnabled", "dayPlanner",
+local GUILD = { "memberAlerts", "popup", "welcomePack", "mapShow",
+    "raidReady", "readyWindow", "bossNotes", "wishTooltip", "wishDropHint", "plateColors", "whisperWindow", "whisperEnabled", "dayPlanner",
     "weeklyGoals", "roleCheck", "roleCheckAuto", "yearReview", "guildDashboard", "attendanceStats",
     "lockouts", "lockoutRemind", "eventPlan", "lootStats", "intel", "guildTasks" }
 local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "profBar", "gatherBar", "repTrack", "supplyWarn", "bagWarn", "dungeonCheck", "bagClean",

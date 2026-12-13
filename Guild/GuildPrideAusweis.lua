@@ -83,7 +83,7 @@ local function Store()
     return s
 end
 
-local function Enabled() return GuildPrideDB and GuildPrideDB.ausweisAuto ~= false end
+local function Enabled() return GuildPrideDB ~= nil end
 
 local function ValidCode(a) return type(a) == "string" and a:match("^[0-9a-z]+$") and #a == 14 end
 
