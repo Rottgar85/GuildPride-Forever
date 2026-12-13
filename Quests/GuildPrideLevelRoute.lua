@@ -231,7 +231,8 @@ end
 
 function R.Open()
     local B = Book()
-    if B and B.ShowView then B.ShowView("route") else R.ShowNext() end
+    if ns.RouteUI and ns.RouteUI.Open then ns.RouteUI.Open(true)   -- Pfad-Fenster (GuildPrideRouteUI.lua)
+    elseif B and B.ShowView then B.ShowView("route") else R.ShowNext() end
 end
 
 ns.Command({ "route", "levelroute", "lvlroute" }, function(rest)

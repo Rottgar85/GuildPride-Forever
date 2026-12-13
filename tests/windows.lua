@@ -323,6 +323,25 @@ guard("Handwerk: Fenster „Rezepte für Händlergunst“ geht auf, wechselt den
     F.Open()
     assert(not win:IsShown(), "zweiter Klick schließt")
 end)
+guard("Levelroute: Fenster baut den Pfad, Knoten, Automatik-Schalter, Aktualisierung bei Ereignissen", function()
+    local U = ns.RouteUI
+    assert(U and ns.RouteGuide, "Module geladen")
+    U.Open(true)
+    local win = U.Window()
+    assert(win and win:IsShown(), "Fenster offen")
+    local f = win.nodes[1]
+    if f then f.scripts.OnEnter(f); f.scripts.OnLeave(f) end
+    win.auto:SetChecked(true); win.auto.scripts.OnClick(win.auto)
+    assert(ns.RouteGuide.AutoOn() == true, "Schalter an")
+    win.auto:SetChecked(false); win.auto.scripts.OnClick(win.auto)
+    assert(ns.RouteGuide.AutoOn() == false, "Schalter aus")
+    W.Fire("PLAYER_LEVEL_UP", 12); W.Fire("QUEST_TURNED_IN", 1); W.Fire("QUEST_LOG_UPDATE")
+    win.way.scripts.OnClick(win.way); win.book.scripts.OnClick(win.book)
+    U.Open(false)
+    assert(not win:IsShown(), "schließt")
+    assert(ns.RunCommand("levelroute") == true and win:IsShown(), "/gp levelroute öffnet das Fenster")
+    U.Open(false)
+end)
 guard("Einstellungen: nach der Suche ist nichts mehr ausgegraut, auch zugeklappte Zeilen nicht", function()
     local box = ns.SettingsSearchBox
     assert(box and box.scripts.OnTextChanged, "Suchfeld fehlt")

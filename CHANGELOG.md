@@ -1,5 +1,21 @@
 # GuildPride Changelog
 
+## 2.70.0
+
+**Deutsch**
+- Neu: **Levelroute** als eigenes Fenster (`/gp levelroute`, Kachel auf der Seite Planung, Knopf „Im Questbuch“ bleibt): dein Weg durch die Quests als senkrechter Pfad aus Knoten mit Verbindungslinien. Erledigt = grüner Haken, aktiv oder fertig = Gold, gesperrt = grau; die nächste Quest steht groß in der Mitte und pulsiert
+- Oben deine Stufe groß, der Erfahrungsbalken bis zur nächsten Stufe und der Fortschritt im aktuellen Gebiet in Prozent. Aufleuchten beim Abschluss einer Quest (grün) und wenn eine Quest frei wird (gold)
+- Jede Karte zeigt Questname, Quest-Nr., empfohlene Stufe, Status, Voraussetzung (zum Beispiel „erst: Vorquest“ oder „ab Stufe 18“), Questgeber, Fortschritt der Ziele und die bekannte Belohnung (Erfahrung, Gold). Klick setzt den Wegpunkt zum Questgeber
+- Die Reihenfolge richtet sich nach den echten Voraussetzungen aus den Questdaten (Ketten, Vorquests, Stufe, Fraktion, Volk, Klasse, Erledigtes) und nach dem Weg, nicht nach der Quest-Nummer. Beim Levelaufstieg prüft die Route neu und sagt, wie viele Quests jetzt passen
+- Neu, ab Werk aus: **Automatik** (Schalter im Fenster und unter Einstellungen › Komfort). Sie nimmt beim Ansprechen des Questgebers nur Quests an, die die Route vorsieht, und gibt fertige ab. Bei mehreren Belohnungen wird die beste laut Upgrade-Finder oder Händlerpreis genommen, sonst wählst du. Umschalt halten: nichts automatisch. Fortschritt gilt je Charakter; Abschluss und Belohnung macht wie immer der Spielserver
+
+**English**
+- New: **Level route** as its own window (`/gp levelroute`, tile on the Planning page, the "In quest book" button stays): your path through the quests as a vertical track of nodes joined by lines. Done = green check, active or ready = gold, locked = grey; the next quest sits large in the middle and pulses
+- At the top your level in big numbers, the experience bar to the next level and the progress in the current zone in percent. A flash when a quest is completed (green) and when a quest unlocks (gold)
+- Every card shows quest name, quest no., recommended level, status, requirement (for example "first: previous quest" or "from level 18"), quest giver, objective progress and the known reward (experience, gold). A click sets the waypoint to the quest giver
+- The order follows the real prerequisites from the quest data (chains, previous quests, level, faction, race, class, completed quests) and the walking distance, not the quest number. On a level up the route is re-checked and tells you how many quests fit now
+- New, off by default: **automation** (switch in the window and under Settings › Comfort). When you talk to a quest giver it accepts only quests the route plans and hands in finished ones. With several rewards it picks the best by upgrade finder or vendor price, otherwise you choose. Hold Shift: nothing automatic. Progress is kept per character; completion and reward are always done by the game server
+
 ## 2.69.0
 
 **Deutsch**
