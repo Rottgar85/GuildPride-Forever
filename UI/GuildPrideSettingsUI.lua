@@ -253,6 +253,7 @@ local options = {
     { key = "routeAutoAccept", label = L["… Quests annehmen"] },
     { key = "routeAutoTurnin", label = L["… fertige Quests abgeben"] },
     { key = "routeAutoReward", label = L["… bei mehreren Belohnungen die beste wählen (Upgrade-Finder oder Händlerpreis)"] },
+    { key = "routeTaxi",     label = L["Levelroute: Zielflugpunkt auf der Flugkarte markieren (geflogen wird nie automatisch)"] },
     { key = "questNear",     label = L["Questbuch: Hinweis, wenn ein Questgeber von deiner To-Do-Liste in der Nähe steht"] },
     { key = "questReward",   label = L["Questfenster: beste Belohnung markieren (Pfeil: Verbesserung, Münze: bester Verkaufspreis)"] },
     { key = "nextLevel",     label = L["Beim Stufenaufstieg zeigen, was die Stufe bringt (/gp aufstieg)"] },

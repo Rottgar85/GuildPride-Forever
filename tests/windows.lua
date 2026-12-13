@@ -379,6 +379,33 @@ guard("Levelroute: Schrittfenster zeigt Station, Fortschritt, Weg; Größe, Brei
     S.Open(false)
     assert(not win:IsShown(), "schließt")
 end)
+guard("Levelroute: Zielflugpunkt wird auf der Flugkarte markiert (neue Karte und altes TaxiFrame), nie automatisch geflogen", function()
+    local X = ns.RouteTaxi
+    assert(X, "Modul geladen")
+    local pin1 = CreateFrame("Frame"); pin1.taxiNodeData = { slotIndex = 7, nodeID = 5 }
+    local pin2 = CreateFrame("Frame"); pin2.taxiNodeData = { slotIndex = 3, nodeID = 2 }
+    local oldFM, oldTarget, oldFlight = FlightMapFrame, X.Target, ns.Flight
+    local took = false
+    local oldTake = TakeTaxiNode
+    TakeTaxiNode = function() took = true end
+    FlightMapFrame = { EnumeratePinsByTemplate = function()
+        local list, i = { pin1, pin2 }, 0
+        return function() i = i + 1; return list[i] end
+    end }
+    ns.Flight = { SlotIDs = function() return { [3] = 2, [7] = 5 } end, ShortName = function(n) return n end }
+    X.Target = function() return 5, "Orgrimmar" end
+    local ok, err = pcall(function()
+        assert(X.Apply(true) == true, "markiert")
+        W.Fire("TAXIMAP_OPENED"); W.Fire("TAXIMAP_CLOSED")
+        X.Target = function() return 99, "Nirgendwo" end
+        assert(not X.Apply(true), "nicht erreichbar: keine Markierung")
+        X.Target = function() return nil end
+        X.Apply(true)
+        assert(took == false, "es wird nie automatisch geflogen")
+    end)
+    FlightMapFrame, X.Target, ns.Flight, TakeTaxiNode = oldFM, oldTarget, oldFlight, oldTake
+    assert(ok, err)
+end)
 guard("Einstellungen: nach der Suche ist nichts mehr ausgegraut, auch zugeklappte Zeilen nicht", function()
     local box = ns.SettingsSearchBox
     assert(box and box.scripts.OnTextChanged, "Suchfeld fehlt")

@@ -151,6 +151,7 @@ Quests\GuildPrideQuestHelp.lua
 Quests\GuildPrideRouteGuide.lua
 Quests\GuildPrideRouteUI.lua
 Quests\GuildPrideRouteStep.lua
+Quests\GuildPrideRouteTaxi.lua
 Quests\GuildPrideQuestShare.lua
 UI\GuildPrideSearch.lua
 UI\GuildPrideDashboard.lua

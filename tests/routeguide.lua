@@ -291,4 +291,28 @@ return function(test, eq, W, ns)
         G.Forget()
         eq(type(lines), "string")
     end)
+
+    gtest("Levelroute-Flugkarte: Zielflugpunkt aus dem Reiseweg, Platz auf der Flugkarte", function()
+        W.Load("GuildPrideRouteTaxi.lua")
+        local X = ns.RouteTaxi
+        local old, oldFlight = ns.Travel, ns.Flight
+        local fm = { kind = "flight", id = 5, name = "Orgrimmar", c = 1, x = 10, y = 20 }
+        local dest = { kind = "dest", name = "Anna", c = 1, x = 50, y = 60, map = 100, mx = 0.5, my = 0.5 }
+        local plan = { legs = { { kind = "walk", to = { kind = "flight", id = 2, name = "Sturmwind", c = 0, x = 1, y = 1 }, secs = 30 },
+                                { kind = "fly", to = fm, secs = 300 }, { kind = "walk", to = dest, secs = 60 } }, total = 400 }
+        ns.Travel = { Wanted = function() return true end, Start = function() return { c = 0, x = 0, y = 0 } end,
+            ToWorld = function(_, x, y) return 1, x * 100, y * 100 end, Options = function() return {} end,
+            Compare = function() return { plan } end, LegText = function(leg) return leg.kind end,
+            Summary = function() return "x" end, PlaceName = function(p) return p.name end, Minutes = function() return "" end }
+        ns.Flight = { SlotIDs = function() return { [3] = 2, [7] = 5 } end, ShortName = function(n) return n end }
+        local ok, err = pcall(function()
+            local id, name = X.Target()
+            eq(id, 5); eq(name, "Orgrimmar", "erster Flug der Route")
+            eq(X.Slot(5), 7); eq(X.Slot(99), nil, "nicht erreichbar")
+            plan.legs = { { kind = "walk", to = dest, secs = 60 } }
+            eq(X.Target(), nil, "kein Flug: keine Markierung")
+        end)
+        ns.Travel, ns.Flight = old, oldFlight
+        if not ok then error(err, 0) end
+    end)
 end

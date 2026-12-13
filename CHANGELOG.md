@@ -15,6 +15,7 @@
 - Der Richtungspfeil zeigt jetzt auch die geschätzte Restzeit
 - Levelroute: **Dungeon-Quests sind „optional“ markiert** und werden von der Automatik nicht angenommen. Neuer Knopf **Erledigt** im Schrittfenster für Quests, die das Spiel nicht erkennt (Rückgängig nimmt es zurück). Das Schrittfenster **blendet sich im Kampf aus** (`/gp levelroute kampf` schaltet das ab)
 - Die Automatik hat einen Hauptschalter und drei Einzelschalter (annehmen, abgeben, beste Belohnung wählen) unter Einstellungen › Komfort
+- Levelroute: Führt der schnellste Weg per Flug, wird auf der **Flugkarte des Flugmeisters der Zielflugpunkt mit einem goldenen Ring und „Dein Ziel“ markiert**, dazu ein Hinweis im Chat. Geflogen wird nie automatisch. Schalter unter Einstellungen › Komfort
 
 **English**
 - New: **Level route** as its own window (`/gp levelroute`, tile on the Planning page, the "In quest book" button stays): your path through the quests as a vertical track of nodes joined by lines. Done = green check, active or ready = gold, locked = grey; the next quest sits large in the middle and pulses
@@ -29,6 +30,7 @@
 - The direction arrow now also shows the estimated time left
 - Level route: **dungeon quests are marked "optional"** and are not accepted by the automation. New **Done** button in the step window for quests the game does not detect (Undo takes it back). The step window **fades out in combat** (`/gp levelroute kampf` turns that off)
 - The automation has a master switch and three single switches (accept, hand in, pick best reward) under Settings › Comfort
+- Level route: when the fastest way is by flight, the **destination flight point is marked on the flight master's flight map with a golden ring and "Your destination"**, plus a chat hint. It never flies automatically. Switch under Settings › Comfort
 
 ## 2.69.0
 

@@ -2516,6 +2516,10 @@ local enUS = not ns.IS_GERMAN and {
     ["… Quests annehmen"] = "… accept quests",
     ["… fertige Quests abgeben"] = "… hand in finished quests",
     ["… bei mehreren Belohnungen die beste wählen (Upgrade-Finder oder Händlerpreis)"] = "… with several rewards pick the best (upgrade finder or vendor price)",
+    ["Dein Ziel"] = "Your destination",
+    ["Levelroute: %s ist von diesem Flugmeister aus nicht zu erreichen."] = "Level route: %s cannot be reached from this flight master.",
+    ["Levelroute: Wähle auf der Flugkarte %s (goldener Ring)."] = "Level route: pick %s on the flight map (golden ring).",
+    ["Levelroute: Zielflugpunkt auf der Flugkarte markieren (geflogen wird nie automatisch)"] = "Level route: mark the destination flight point on the flight map (it never flies automatically)",
     -- Reisezeit-Rechner (Travel/GuildPrideTravelTime.lua)
     ["Reisezeit-Rechner"] = "Travel time calculator",
     ["Reisezeit-Rechner: schnellster Weg mit Flug, Schiff, Ruhestein oder zu Fuß (/gp reise)"] = "Travel time calculator: fastest way by flight, ship, hearthstone or on foot (/gp reise)",
