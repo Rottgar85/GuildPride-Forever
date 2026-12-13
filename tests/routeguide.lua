@@ -212,4 +212,47 @@ return function(test, eq, W, ns)
         ns.Travel = old
         if not ok then error(err, 0) end
     end)
+
+    gtest("Levelroute: Stationen je Questgeber, Brief mit Zählern, Überspringen und Rückgängig", function()
+        local info = G.Build(me, AWAY)
+        local stops = G.Stops(info.nodes)
+        eq(#stops >= 2, true); eq(stops[1].kind, "accept")
+        eq(stops[1].name, "Anna", "Anna: Quest 2"); eq(stops[1].nodes[1].id, 2)
+        G.ResetStops()
+        local k, n = G.StopNumber(stops)
+        eq(k, 1); eq(n, #stops)
+        G.StopNumber({ stops[2], stops[1] }); local k2 = G.StopNumber({ stops[2] })
+        eq(k2, 2, "erste Station gewechselt: eine besucht")
+        G.ResetStops()
+        local oldLog = C_QuestLog.GetQuestObjectives
+        C_QuestLog.GetQuestObjectives = function() return { { text = "Wolf: 3/8", numFulfilled = 3, numRequired = 8, finished = false },
+            { text = "Fell: 1/1", numFulfilled = 1, numRequired = 1, finished = true } } end
+        local lines = G.Brief(info)
+        local text = table.concat(lines, "\n")
+        eq(text:find("Wolf: 3/8", 1, true) ~= nil, true, "Zähler der Aufgaben im Log")
+        eq(text:find(L["Im Questlog"], 1, true) ~= nil, true); eq(text:find("Anna", 1, true) ~= nil, true)
+        eq(text:find((L["Danach: %s – %s"]):format("Bert", "Vier"), 1, true) ~= nil, true, "übernächste Station")
+        C_QuestLog.GetQuestObjectives = oldLog
+        -- überspringen
+        eq(G.CanUnskip(), false)
+        eq(G.Skip({ 2 }), true); eq(G.Skip({ 2 }), false, "zweimal gibt es nicht")
+        eq(G.IsSkipped(2), true)
+        local ids = {}
+        for _, nd in ipairs(G.Build(me, AWAY).nodes) do ids[nd.id] = true end
+        eq(ids[2], nil, "übersprungene Quest fehlt im Pfad")
+        eq(G.RouteSet(me)[2], nil, "und in der Automatik")
+        eq(G.CanUnskip(), true); eq(G.Unskip(), 1); eq(G.IsSkipped(2), false)
+        eq(G.Unskip(), 0, "nichts mehr zurückzunehmen")
+        ids = {}
+        for _, nd in ipairs(G.Build(me, AWAY).nodes) do ids[nd.id] = true end
+        eq(ids[2], true, "wieder da")
+    end)
+
+    test("Levelroute: Erfahrung pro Stunde und Zeit bis zur nächsten Stufe", function()
+        eq(G.Rate(0, 600), nil); eq(G.Rate(500, 30), nil, "zu kurz gemessen")
+        eq(G.Rate(500, 600), 3000)
+        eq(G.Eta(1500, 3000), 1800); eq(G.Eta(0, 3000), nil); eq(G.Eta(100, nil), nil)
+        eq(G.Duration(30), L["unter 1 Min."]); eq(G.Duration(1800), (L["ca. %d Min."]):format(30))
+        eq(G.Duration(5400), (L["ca. %d Std. %d Min."]):format(1, 30)); eq(G.Duration(nil), nil)
+    end)
 end

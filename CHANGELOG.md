@@ -10,6 +10,9 @@
 - Neu, ab Werk aus: **Automatik** (Schalter im Fenster und unter Einstellungen › Komfort). Sie nimmt beim Ansprechen des Questgebers nur Quests an, die die Route vorsieht, und gibt fertige ab. Bei mehreren Belohnungen wird die beste laut Upgrade-Finder oder Händlerpreis genommen, sonst wählst du. Umschalt halten: nichts automatisch. Fortschritt gilt je Charakter; Abschluss und Belohnung macht wie immer der Spielserver
 - Neu in der Levelroute: **Richtungspfeil** (Knopf im Fenster oder `/gp levelroute pfeil`): kleines verschiebbares Fenster mit Pfeil, Entfernung und Anweisung zur nächsten Station. Der Pfeil zeigt zum Questgeber, bei fertigen Quests zum Abgabeort
 - **Weg dorthin**: Ist der Reiseweg per Flug, Schiff, Zeppelin oder Ruhestein schneller (Reisezeit-Rechner), zeigt die Levelroute die Schritte, und der Pfeil führt erst zum Flugmeister oder Anleger, danach zum Ziel
+- Neu: **Schrittfenster** der Levelroute (`/gp levelroute`, die große Pfadansicht ist jetzt `/gp levelroute pfad` oder der Knopf **Pfad**): klein, immer nur die nächste Station. Oben die Anweisung mit Entfernung, darunter bei welchem Questgeber du wie viele Quests annimmst oder abgibst („Person 2 von 8“), die Aufgaben der Quests im Log mit Zählern und „Danach:“ die übernächste Station
+- Im Schrittfenster: Fortschrittsbalken des Gebiets, **Erfahrung pro Stunde** und Zeit bis zur nächsten Stufe, **Überspringen** mit **Rückgängig** (übersprungene Quests nimmt auch die Automatik nicht), Größe (Knöpfe − und +), Breite (unten rechts ziehen), Deckkraft (Strg + Mausrad) und **Transparent** (nur Text mit Umriss, Bedienung unter der Maus). Befehle: `/gp levelroute größe 1.2`, `breite 340`, `deckkraft 0.7`, `transparent`, `überspringen`, `rückgängig`
+- Der Richtungspfeil zeigt jetzt auch die geschätzte Restzeit
 
 **English**
 - New: **Level route** as its own window (`/gp levelroute`, tile on the Planning page, the "In quest book" button stays): your path through the quests as a vertical track of nodes joined by lines. Done = green check, active or ready = gold, locked = grey; the next quest sits large in the middle and pulses
@@ -19,6 +22,9 @@
 - New, off by default: **automation** (switch in the window and under Settings › Comfort). When you talk to a quest giver it accepts only quests the route plans and hands in finished ones. With several rewards it picks the best by upgrade finder or vendor price, otherwise you choose. Hold Shift: nothing automatic. Progress is kept per character; completion and reward are always done by the game server
 - New in the level route: **direction arrow** (button in the window or `/gp levelroute pfeil`): a small movable window with an arrow, distance and instruction to the next stop. It points to the quest giver, or to the hand-in place for finished quests
 - **Way there**: when travel by flight, ship, zeppelin or hearthstone is faster (travel time calculator), the level route lists the steps and the arrow first leads to the flight master or dock, then to the destination
+- New: **step window** for the level route (`/gp levelroute`; the large path view is now `/gp levelroute pfad` or the **Path** button): small, always just the next stop. At the top the instruction with distance, below it which quest giver you accept or hand in how many quests at ("person 2 of 8"), the objectives of your logged quests with counters and "Then:" the stop after next
+- In the step window: progress bar for the zone, **experience per hour** and time to the next level, **Skip** with **Undo** (skipped quests are not accepted by the automation either), size (buttons - and +), width (drag bottom right), opacity (Ctrl + mouse wheel) and **Transparent** (text with outline only, controls under the mouse). Commands: `/gp levelroute größe 1.2`, `breite 340`, `deckkraft 0.7`, `transparent`, `überspringen`, `rückgängig`
+- The direction arrow now also shows the estimated time left
 
 ## 2.69.0
 

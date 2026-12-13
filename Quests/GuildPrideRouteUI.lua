@@ -337,6 +337,8 @@ local function Build()
     win.book:SetPoint("LEFT", win.way, "RIGHT", 8, 0)
     win.arrowBtn = ns.Kit.Button(win, L["Richtungspfeil"], 130, function() U.ToggleArrow() end)
     win.arrowBtn:SetPoint("LEFT", win.book, "RIGHT", 8, 0)
+    win.stepBtn = ns.Kit.Button(win, L["Schrittfenster"], 130, function() if ns.RouteStep then ns.RouteStep.Open(true) end end)
+    win.stepBtn:SetPoint("LEFT", win.arrowBtn, "RIGHT", 8, 0)
     win.auto = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
     win.auto:SetSize(24, 24)
     win.auto:SetPoint("TOPLEFT", 16, -162)
@@ -428,7 +430,12 @@ local function UpdateArrow(self)
         if self.arrow.SetRotation then self.arrow:SetRotation(angle) end
         local c = P(arrived and "goodText" or "goldLight")
         if c then self.arrow:SetVertexColor(c[1], c[2], c[3]) end
-        self.dist:SetText(arrived and L["Da!"] or (L["%d Meter"]):format(math.floor(dist + 0.5)))
+        local TT = ns.Travel
+        local speed = TT and TT.Speed and TT.Speed() or 0
+        if arrived then self.dist:SetText(L["Da!"])
+        elseif type(speed) == "number" and speed > 0 and dist > 30 then
+            self.dist:SetText((L["%d Meter · ca. %s"]):format(math.floor(dist + 0.5), G.Duration(dist / speed)))
+        else self.dist:SetText((L["%d Meter"]):format(math.floor(dist + 0.5))) end
     else
         self.arrow:Hide()
         self.dist:SetText(dist == "far" and L["Anderes Gebiet – folge der Wegbeschreibung"]

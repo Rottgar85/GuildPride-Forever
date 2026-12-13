@@ -24,6 +24,7 @@ local MAX_ACC = 150
 local AUTO_ZONES = 2    -- die Automatik nimmt Quests der obersten Gebiete der Route
 local ABOVE = 3
 
+local Notify
 local function Rt() return ns.LevelRoute end
 local function Bk() return ns.QuestBook end
 local function Data()
@@ -224,7 +225,7 @@ end
 
 -- Einzelheiten für die Karte des Knotens: { objectives = { Text }, got, need (Ziele gesamt) }
 function G.Details(id)
-    local out = { objectives = {}, got = 0, need = 0 }
+    local out = { objectives = {}, items = {}, got = 0, need = 0 }
     local api = C_QuestLog and C_QuestLog.GetQuestObjectives
     if not api then return out end
     local ok, list = pcall(api, id)
@@ -232,6 +233,7 @@ function G.Details(id)
     for _, o in ipairs(list) do
         if type(o) == "table" and type(o.text) == "string" and not ns.IsSecret(o.text) then
             out.objectives[#out.objectives + 1] = o.text
+            out.items[#out.items + 1] = { text = o.text, done = o.finished == true }
             local have, need = o.numFulfilled, o.numRequired
             if ns.IsSecret(have) or ns.IsSecret(need) then have, need = nil, nil end
             if have and need and need > 0 then
@@ -241,6 +243,172 @@ function G.Details(id)
         end
     end
     return out
+end
+
+---------------------------------------------------------------------
+-- Überspringen (mit Rückgängig)
+-- Eine übersprungene Quest nimmt die Route nicht mehr auf, auch die Automatik nicht. Gilt je Charakter.
+---------------------------------------------------------------------
+local function Skips()
+    local e = Mine()
+    if type(e.skip) ~= "table" then e.skip = {} end
+    if type(e.skipLog) ~= "table" then e.skipLog = {} end
+    return e.skip, e.skipLog
+end
+function G.IsSkipped(id)
+    if type(GuildPrideDB) ~= "table" then return false end
+    local e = Mine()
+    return type(e.skip) == "table" and e.skip[id] == true
+end
+-- ids = Quests einer Station; true, wenn etwas übersprungen wurde
+function G.Skip(ids)
+    local skip, log = Skips()
+    local batch = {}
+    for _, id in ipairs(ids or {}) do
+        if type(id) == "number" and not skip[id] then skip[id] = true; batch[#batch + 1] = id end
+    end
+    if #batch == 0 then return false end
+    log[#log + 1] = batch
+    while #log > 20 do table.remove(log, 1) end
+    G.Forget()
+    Notify("refresh")
+    return true
+end
+-- Letztes Überspringen zurücknehmen → Zahl der Quests oder 0
+function G.Unskip()
+    local skip, log = Skips()
+    local batch = table.remove(log)
+    if not batch then return 0 end
+    for _, id in ipairs(batch) do skip[id] = nil end
+    G.Forget()
+    Notify("refresh")
+    return #batch
+end
+function G.CanUnskip()
+    if type(GuildPrideDB) ~= "table" then return false end
+    local e = Mine()
+    return type(e.skipLog) == "table" and #e.skipLog > 0
+end
+
+---------------------------------------------------------------------
+-- Stationen: Quests beim selben Questgeber zusammen („Person 2 von 8“)
+---------------------------------------------------------------------
+-- nodes (aus G.Build) → { { key, kind = "turnin"|"accept", name, map, x, y, nodes = { … } } }, Abgaben zuerst
+function G.Stops(nodes)
+    local B = Bk()
+    local stops, by = {}, {}
+    local function Add(n, kind)
+        local p
+        if kind == "turnin" then p = B and B.End and B.End(n.id) else p = { name = n.giver, map = n.map, x = n.x, y = n.y } end
+        local name = p and p.name or L["Questgeber unbekannt"]
+        local key = kind .. ":" .. tostring(name) .. ":" .. tostring(p and p.map)
+        local st = by[key]
+        if not st then
+            st = { key = key, kind = kind, name = name, map = p and p.map, x = p and p.x, y = p and p.y, nodes = {} }
+            by[key] = st
+            stops[#stops + 1] = st
+        end
+        st.nodes[#st.nodes + 1] = n
+    end
+    for _, n in ipairs(nodes or {}) do if n.state == "turnin" then Add(n, "turnin") end end
+    for _, n in ipairs(nodes or {}) do if n.state == "next" then Add(n, "accept") end end
+    return stops
+end
+
+-- Wie viele Stationen schon erledigt sind (nur diese Sitzung); wechselt die erste Station, zählt die vorige als besucht
+local visited, lastStop = 0, nil
+function G.StopNumber(stops)
+    local first = stops and stops[1]
+    if first and lastStop and lastStop ~= first.key then visited = visited + 1 end
+    lastStop = first and first.key or lastStop
+    return visited + 1, visited + (stops and #stops or 0)
+end
+function G.ResetStops() visited, lastStop = 0, nil end
+
+-- Text der Schrittansicht ohne die Zeile „jetzt“: Station, Quests, Log mit Zählern, danach
+function G.Brief(info)
+    local lines = {}
+    local stops = G.Stops(info.nodes)
+    local st = stops[1]
+    if st then
+        local k, n = G.StopNumber(stops)
+        local head = st.kind == "turnin" and (L["Abgeben bei %s"]):format(st.name) or (L["Person %d von %d: %s"]):format(k, n, st.name)
+        lines[#lines + 1] = "|cffe2c98d" .. head .. "|r"
+        for _, q in ipairs(st.nodes) do
+            local extra = ""
+            if (q.xp or 0) > 0 then extra = "  |cff92969d" .. (L["%d Erfahrung"]):format(q.xp) .. "|r" end
+            lines[#lines + 1] = ("  - %s |cff92969d(%s)|r%s"):format(q.name or ("#" .. q.id), (L["Stufe %d"]):format(q.lvl or 0), extra)
+        end
+    end
+    local logN = 0
+    for _, n in ipairs(info.nodes) do
+        if n.state == "active" and logN < 4 then
+            if logN == 0 then lines[#lines + 1] = ""; lines[#lines + 1] = "|cffe2c98d" .. L["Im Questlog"] .. "|r" end
+            logN = logN + 1
+            lines[#lines + 1] = "  " .. (n.name or ("#" .. n.id))
+            local d = G.Details(n.id)
+            for i, it in ipairs(d.items) do
+                if i > 4 then break end
+                lines[#lines + 1] = "    " .. (it.done and "|cff8fc2a1" or "|cffd7c8a5") .. it.text .. "|r"
+            end
+        end
+    end
+    local nxt = stops[2]
+    if nxt then
+        local names = {}
+        for i, q in ipairs(nxt.nodes) do if i <= 2 then names[#names + 1] = q.name or ("#" .. q.id) end end
+        lines[#lines + 1] = ""
+        lines[#lines + 1] = "|cff92969d" .. (L["Danach: %s – %s"]):format(nxt.name, table.concat(names, ", ")) .. "|r"
+    end
+    return lines, stops
+end
+
+---------------------------------------------------------------------
+-- Erfahrung pro Stunde und Zeit bis zur nächsten Stufe (seit dem Einloggen, nur lokal im Speicher)
+---------------------------------------------------------------------
+function G.Rate(gained, secs)
+    gained, secs = tonumber(gained) or 0, tonumber(secs) or 0
+    if gained <= 0 or secs < 60 then return nil end
+    return gained / secs * 3600
+end
+function G.Eta(remaining, rate)
+    remaining = tonumber(remaining) or 0
+    if not rate or rate <= 0 or remaining <= 0 then return nil end
+    return remaining / rate * 3600
+end
+function G.Duration(secs)
+    if not secs then return nil end
+    if secs < 60 then return L["unter 1 Min."] end
+    local m = math.floor(secs / 60 + 0.5)
+    if m < 60 then return (L["ca. %d Min."]):format(m) end
+    return (L["ca. %d Std. %d Min."]):format(math.floor(m / 60), m % 60)
+end
+
+local xp = { t0 = nil, gained = 0, last = nil, max = nil }
+local function ReadXP()
+    local c, m = UnitXP and UnitXP("player"), UnitXPMax and UnitXPMax("player")
+    if type(c) ~= "number" or type(m) ~= "number" or ns.IsSecret(c) or ns.IsSecret(m) or m <= 0 then return nil end
+    return c, m
+end
+function G.XPUpdate()
+    local c, m = ReadXP()
+    if not c then return end
+    if not xp.t0 then xp.t0 = GetTime() end
+    if xp.last then
+        if c >= xp.last then xp.gained = xp.gained + (c - xp.last)
+        else xp.gained = xp.gained + math.max(0, (xp.max or m) - xp.last) + c end   -- Stufenaufstieg
+    end
+    xp.last, xp.max = c, m
+end
+function G.XPReset() xp = { t0 = nil, gained = 0, last = nil, max = nil }; G.XPUpdate() end
+-- → Text oder nil
+function G.XPText()
+    local c, m = ReadXP()
+    if not c then return nil end
+    local rate = G.Rate(xp.gained, xp.t0 and GetTime() - xp.t0 or 0)
+    if not rate then return L["Erfahrung pro Stunde: wird nach ein paar Minuten gezeigt"] end
+    local eta = G.Eta(m - c, rate)
+    return (L["Erfahrung pro Stunde: %d · bis zur nächsten Stufe %s"]):format(math.floor(rate + 0.5), G.Duration(eta) or "?")
 end
 
 ---------------------------------------------------------------------
@@ -511,7 +679,7 @@ end
 ---------------------------------------------------------------------
 local listeners = {}
 function G.OnChange(fn) listeners[#listeners + 1] = fn end
-local function Notify(kind, id)
+function Notify(kind, id)
     for _, fn in ipairs(listeners) do ns.Try(fn, kind, id) end
 end
 G.Notify = Notify
@@ -545,7 +713,8 @@ end
 
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE", "GOSSIP_SHOW", "QUEST_GREETING",
-    "QUEST_ACCEPTED", "QUEST_LOG_UPDATE", "QUEST_TURNED_IN", "PLAYER_LEVEL_UP", "ZONE_CHANGED_NEW_AREA")
+    "QUEST_ACCEPTED", "QUEST_LOG_UPDATE", "QUEST_TURNED_IN", "PLAYER_LEVEL_UP", "ZONE_CHANGED_NEW_AREA",
+    "PLAYER_XP_UPDATE", "PLAYER_ENTERING_WORLD")
 ev:SetScript("OnEvent", function(_, event, a)
     if event == "QUEST_DETAIL" then ns.Try(Detail)
     elseif event == "QUEST_PROGRESS" then ns.Try(Progress)
@@ -553,7 +722,9 @@ ev:SetScript("OnEvent", function(_, event, a)
     elseif event == "GOSSIP_SHOW" then ns.Try(Gossip)
     elseif event == "QUEST_GREETING" then ns.Try(Greeting)
     elseif event == "QUEST_TURNED_IN" then ns.Try(Turned, a)
-    elseif event == "PLAYER_LEVEL_UP" then ns.Try(LevelUp, a)
+    elseif event == "PLAYER_LEVEL_UP" then ns.Try(G.XPUpdate); ns.Try(LevelUp, a)
+    elseif event == "PLAYER_XP_UPDATE" then ns.Try(G.XPUpdate)
+    elseif event == "PLAYER_ENTERING_WORLD" then ns.Try(G.XPUpdate)
     else
         if event ~= "QUEST_LOG_UPDATE" then G.Forget() end
         ns.Debounce("routeGuide", 0.5, function() Notify("refresh") end)
