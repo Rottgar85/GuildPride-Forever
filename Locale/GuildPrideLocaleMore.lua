@@ -5,7 +5,7 @@
 -- sollten die Texte gegenlesen. Platzhalter (%s, %d) müssen gleich bleiben (tests/gilde2.lua prüft es).
 local ADDON, ns = ...
 
-local ASK = "In GuildPride ist ein Fehler aufgetreten. Dürfen solche Fehler automatisch im Spiel an den Entwickler von GuildPride gehen? Dann werden sie schneller behoben.\n\nGesendet werden nur Fehlertext (kann selten einen Spielernamen enthalten), Stelle im Code, Versionen von GuildPride und WoW, die Spielsprache und die Umstände (Kampf, Instanzart, offene GuildPride-Fenster). Deinen Charakternamen speichert er nicht, nur einen daraus berechneten Zählcode.\n\nDu kannst das jederzeit ändern: Einstellungen › Datenschutz."
+local ASK = "In GuildPride ist ein Fehler aufgetreten. Dürfen solche Fehler automatisch im Spiel an den Entwickler von GuildPride gehen? Dann werden sie schneller behoben.\n\nGesendet werden nur Fehlertext (kann selten einen Spielernamen enthalten), Stelle im Code, Versionen von GuildPride und WoW, die Spielsprache und die Umstände (Kampf, Instanzart, offene GuildPride-Fenster). Deinen Charakternamen speichert er nicht, nur einen daraus berechneten Zählcode.\n\nDu kannst das jederzeit ändern: Einstellungen › Kommunikation."
 
 local M = {}
 ns.MORE_LOCALES = M
@@ -115,8 +115,6 @@ M.frFR = {
     ["Questgeber in der Nähe"] = "Donneurs de quêtes à proximité",
     ["Nächste Stufe"] = "Niveau suivant",
     ["Quest abbrechen"] = "Abandonner",
-    ["Questbelohnungen mit allen GuildPride-Spielern teilen (nur Questnummer, Erfahrung, Gold und Gegenstände)"] = "Partager les récompenses de quête avec tous les joueurs GuildPride (seulement numéro, expérience, or et objets)",
-    ["Questbelohnungen mit allen GuildPride-Spielern teilen?\n\nDann sehen alle schneller, was eine Quest bringt. Gesendet werden nur Questnummer, Erfahrung, Gold und Gegenstände; andere sehen dabei deinen Charakternamen als Absender. Jederzeit änderbar unter Einstellungen › Datenschutz."] = "Partager les récompenses de quête avec tous les joueurs GuildPride ?\n\nAinsi, tous voient plus vite ce que rapporte une quête. Seuls le numéro de quête, l'expérience, l'or et les objets sont envoyés ; les autres voient le nom de votre personnage comme expéditeur. Modifiable à tout moment dans Options › Confidentialité.",
     ["Günstigste Route"] = "Itinéraire le moins cher",
     ["Route: günstigste"] = "Itinéraire : éco",
     ["Route: Standard"] = "Itinéraire : standard",
@@ -759,8 +757,6 @@ M.esES = {
     ["Questgeber in der Nähe"] = "PNJ de misión cercanos",
     ["Nächste Stufe"] = "Nivel siguiente",
     ["Quest abbrechen"] = "Abandonar",
-    ["Questbelohnungen mit allen GuildPride-Spielern teilen (nur Questnummer, Erfahrung, Gold und Gegenstände)"] = "Compartir las recompensas de misión con todos los jugadores de GuildPride (solo número, experiencia, oro y objetos)",
-    ["Questbelohnungen mit allen GuildPride-Spielern teilen?\n\nDann sehen alle schneller, was eine Quest bringt. Gesendet werden nur Questnummer, Erfahrung, Gold und Gegenstände; andere sehen dabei deinen Charakternamen als Absender. Jederzeit änderbar unter Einstellungen › Datenschutz."] = "¿Compartir las recompensas de misión con todos los jugadores de GuildPride?\n\nAsí todos ven antes lo que da una misión. Solo se envían el número de misión, la experiencia, el oro y los objetos; los demás ven el nombre de tu personaje como remitente. Puedes cambiarlo cuando quieras en Ajustes › Privacidad.",
     ["Günstigste Route"] = "Ruta más barata",
     ["Route: günstigste"] = "Ruta: más barata",
     ["Route: Standard"] = "Ruta: estándar",
@@ -1403,8 +1399,6 @@ M.ruRU = {
     ["Questgeber in der Nähe"] = "Персонажи с заданиями рядом",
     ["Nächste Stufe"] = "Следующий уровень",
     ["Quest abbrechen"] = "Отменить задание",
-    ["Questbelohnungen mit allen GuildPride-Spielern teilen (nur Questnummer, Erfahrung, Gold und Gegenstände)"] = "Делиться наградами за задания со всеми игроками GuildPride (только номер, опыт, золото и предметы)",
-    ["Questbelohnungen mit allen GuildPride-Spielern teilen?\n\nDann sehen alle schneller, was eine Quest bringt. Gesendet werden nur Questnummer, Erfahrung, Gold und Gegenstände; andere sehen dabei deinen Charakternamen als Absender. Jederzeit änderbar unter Einstellungen › Datenschutz."] = "Делиться наградами за задания со всеми игроками GuildPride?\n\nТогда все быстрее увидят, что даёт задание. Отправляются только номер задания, опыт, золото и предметы; другие видят имя вашего персонажа как отправителя. Можно изменить в любой момент: Настройки › Конфиденциальность.",
     ["Günstigste Route"] = "Самый дешёвый путь",
     ["Route: günstigste"] = "Путь: дешёвый",
     ["Route: Standard"] = "Путь: обычный",

@@ -26,7 +26,7 @@ local MAX_LEFT = 31 * 86400   -- länger gilt keine Sperre
 local function Opt(key) return type(GuildPrideDB) == "table" and GuildPrideDB[key] ~= false end
 local function OptOn(key) return type(GuildPrideDB) == "table" and GuildPrideDB[key] == true end
 function Lk.Wanted() return Opt("lockouts") end
-function Lk.Sharing() return Lk.Wanted() and OptOn("lockoutShare") end
+function Lk.Sharing() return Lk.Wanted() end
 local Secret = function(v) return ns.IsSecret and ns.IsSecret(v) end
 local Num = ns.Bounded
 

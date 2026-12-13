@@ -20,7 +20,7 @@ local askers = {}       -- [Name] = bis wann er Positionen haben will
 local lastMsg, lastSentAt = nil, -999
 
 local Secret = ns.IsSecret
-local function Sharing() return GuildPrideDB and GuildPrideDB.mapShare ~= false end
+local function Sharing() return true end
 local function Showing() return GuildPrideDB and GuildPrideDB.mapShow ~= false end
 
 ---------------------------------------------------------------------

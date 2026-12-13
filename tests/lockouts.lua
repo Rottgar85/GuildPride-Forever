@@ -251,14 +251,12 @@ return function(test, eq, W, ns)
         GuildPrideDB.lockoutDataOff = nil
     end)
 
-    lockouts("Instanz-IDs: Gilde – nur mit Zustimmung, nur Charaktere dieser Gilde, Rückzug löscht", function()
+    lockouts("Instanz-IDs: Gilde – nur Charaktere dieser Gilde, Rückzug löscht", function()
         local now = math.floor(GetServerTime())
         Lk.Save(now)
         GuildPrideDB.lockoutData.chars.Fremd = { t = now, level = 60, class = "MAGE", guild = "Andere@Realm", list = {}, manual = {} }
         W.sent = {}
         Lk.Send()
-        eq(last("LKO"), nil, "ohne Zustimmung nichts")
-        GuildPrideDB.lockoutShare = true
         Lk.Send()
         local m = last("LKO")
         eq(m ~= nil, true)
@@ -280,7 +278,6 @@ return function(test, eq, W, ns)
         -- Rückzug
         W.Receive("Anna", msg("LKO", "1", tostring(GetServerTime() + 5)))
         eq(ns.GuildTable("lockouts").Anna, nil)
-        GuildPrideDB.lockoutShare = false
         W.sent = {}
         Lk.Send(nil, true)
         eq(last("LKO").msg, msg("LKO", "1", tostring(select(2, strsplit(SEP, last("LKO").msg:sub(5))))))
@@ -313,19 +310,17 @@ return function(test, eq, W, ns)
         eq(W.swallowed[1], nil, "kein Fehler beim Empfang: " .. tostring(W.swallowed[1]))
     end)
 
-    lockouts("Instanz-IDs: Anfrage – nur wer teilt, antwortet", function()
+    lockouts("Instanz-IDs: Anfrage – jeder antwortet", function()
         Lk.Save(GetServerTime())
         W.sent = {}
         W.Receive("Anna", msg("LKQ", "1"))
-        eq(last("LKO"), nil)
-        GuildPrideDB.lockoutShare = true
         W.Receive("Anna", msg("LKQ", "1"))
         eq(last("LKO") ~= nil, true)
     end)
 
     lockouts("Instanz-IDs: abgeschaltet – kein Fenster, kein Widget, keine Planer-Zeile, kein Senden", function(said)
         Lk.Save(GetServerTime())
-        GuildPrideDB.lockoutShare, GuildPrideDB.lockoutRemind = true, true
+        GuildPrideDB.lockoutRemind = true
         GuildPrideDB.lockouts = false
         W.sent = {}
         Lk.Send()

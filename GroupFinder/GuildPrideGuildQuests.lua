@@ -13,7 +13,7 @@ Q.data = {}                 -- [Name] = { set = { [questID] = true } }
 local MAX_QUESTS, MAX_ID, GAP = 25, 999999, 30
 
 local function Me() return ns.Me() end
-function Q.Enabled() return not (type(GuildPrideDB) == "table" and GuildPrideDB.guildQuests == false) end
+function Q.Enabled() return true end
 local function Log() return ns.QuestLogList and ns.QuestLogList() or {} end
 
 ---------------------------------------------------------------------

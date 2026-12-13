@@ -57,10 +57,6 @@ def news(lang):
 
 v_en, new_en = news("English")
 v_de, new_de = news("Deutsch")
-SAFE_EN = ("Guild data stays inside your guild. Error reports, usage counters and testing only with your yes. "
-           "Ship times, rare sightings and auction prices are shared server-wide without guild names.")
-SAFE_DE = ("Gildendaten bleiben in deiner Gilde. Fehlerberichte, Nutzungszähler und Testen nur mit deinem Ja. "
-           "Abfahrten, Rare-Sichtungen und Auktionspreise werden serverweit geteilt, ohne Gildennamen.")
 LINK = "https://github.com/Rottgar85/GuildPride-Forever"
 DE_INTRO = ("**Deine Gilde im Mittelpunkt.** Ein eigenes Gildenfenster und alles, was WoW Forever fehlt: Abfahrten von "
             "Schiffen, Zeppelinen und Tiefenbahn, Rare-Scanner, Auktionshaus, Handwerk, Raid-Werkzeuge, Discord und DKP. "
@@ -71,12 +67,10 @@ out = [
     "## 🇬🇧 English", "",
     "**New in %s:** %s" % (v_en, new_en), "",
     areas(en), "",
-    "**Privacy:** " + SAFE_EN, "",
     "*All commands: `/gp help` in game. Full description: %s*" % LINK, "", "---", "",
     "## 🇩🇪 Deutsch", "", DE_INTRO, "",
     "**Neu in %s:** %s" % (v_de, new_de), "",
     areas(de), "",
-    "**Datenschutz:** " + SAFE_DE, "",
     "*Alle Befehle: `/gp hilfe` im Spiel. Ausführlich: %s*" % LINK, "", "---", "",
     "*Ship timetables based on Polestar and Shortest Path Forever (GPL-3.0). Rare spawn points from ForeverMapNotes / QuestieDB Forever and CMaNGOS classic-db (GPL-3.0). Fonts: DejaVu, Inter (SIL OFL 1.1). Artwork created for GuildPride.*",
 ]

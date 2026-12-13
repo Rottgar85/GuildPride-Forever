@@ -249,10 +249,10 @@ local MILESTONES = { [10]=true, [20]=true, [30]=true, [40]=true, [50]=true,
 local FALLBACK_ICON = "Interface\\Icons\\INV_Misc_Tournaments_banner_Human"
 
 local defaults = { sound = true, popup = true, useCustomLogo = false,
-                   replaceGuildFrame = true, memberAlerts = true, helpAlerts = true, shareMilestones = true,
+                   replaceGuildFrame = true, memberAlerts = true, helpAlerts = true,
                    minimap = true, chatFont = 12, scale = 1, alpha = 1, welcome = false,
                    publicLFG = true, publicAlerts = false, lfgPublic = false, lfgScope = "all",
-                   mapShow = true, mapShare = true, ausweisAuto = true, groupAlts = true,
+                   mapShow = true, groupAlts = true,
                    guildTab = true, wishTooltip = true, wishDropHint = true,
                    remindMin = 15,
                    ahTab = true, ahTooltip = true, ahShare = true, ahReadAuctionator = true,
@@ -260,7 +260,7 @@ local defaults = { sound = true, popup = true, useCustomLogo = false,
                    ahTipVendor = true, ahTipCraft = true, ahSellHint = true, ahMailSummary = true, transitUI = true, transitShare = true,
                    flightTimes = true, flightUI = true, showItemID = false, tipDetails = false, bagMarks = false,
                    plateColors = true, plateColorBar = false, welcomePack = true,
-                   raidReady = true, readyWindow = true, guildQuests = true, bossNotes = true, cooldownShare = true,
+                   raidReady = true, readyWindow = true, bossNotes = true,
                    albumShot = false, easyRead = false, colorSafe = false,
                    buffFood = false, buffFoodGroupOnly = false, buffFoodReady = true, restReminder = false,
                    dungeonMapAuto = true, dungeonLivePos = true, levelInfo = true, levelBar = true, profBar = false, gatherBar = false, repTrack = true, supplyWarn = true, bagWarn = true,
@@ -269,7 +269,7 @@ local defaults = { sound = true, popup = true, useCustomLogo = false,
                    craftAskServer = false, craftAskServerAlways = false,
                    upgradeFinder = true, ahPriceHints = true, perfWarn = true, repPlanner = true, attendanceStats = true,
                    autoRepair = false, autoRepairGuild = false,
-                   lockouts = true, lockoutRemind = false, lockoutShare = false, loadouts = true, eventPlan = true,
+                   lockouts = true, lockoutRemind = false, loadouts = true, eventPlan = true,
                    logistics = true, farmRoutes = true, collections = true, lootStats = true, intel = true, tradeBook = true, guildTasks = true,
                    sellJunk = false, autoQuest = false, acceptInvites = false, declineDuels = false, duelAllowKnown = true,
                    hearthInfo = true, chatLinks = true, mapNotes = true, mapNotesPublic = true, mapNotesMinimap = true, craftCard = true, craftHints = true, craftTooltip = true, craftBank = true, craftNPCMap = true, craftTips = true, craftTrade = true, craftNodes = true, craftFish = true, craftSell = true,
@@ -1167,7 +1167,6 @@ ns.RegisterEvents(f, "ACHIEVEMENT_EARNED", "ENCOUNTER_END", "CHALLENGE_MODE_COMP
 
 -- Eigene weitere Meilensteine melden (abschaltbar in den Einstellungen)
 local function Share(kind, value)
-    if GuildPrideDB.shareMilestones == false then return end
     Broadcast(kind, value)
 end
 

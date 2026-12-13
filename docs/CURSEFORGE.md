@@ -2,13 +2,13 @@
 
 **Your guild, front and center.** GuildPride replaces the default guild window with a fully styled guild hub – and adds what WoW Forever is missing: ship, zeppelin and Deeprun Tram timers, a rare scanner, a full auction house, a crafting window, raid tools, Discord sync and DKP. Works for any guild and is made **only for WoW Forever**. For Retail and Classic, use the regular GuildPride addon.
 
-*Version 2.62.0 · Deutsch weiter unten.*
+*Version 2.69.0 · Deutsch weiter unten.*
 
 ---
 
 ## 🇬🇧 English
 
-**New in 2.62.0:** Restart the game once after updating
+**New in 2.69.0:** 
 
 - **Guild window:** New guild window · Overview · Milestones with badges · Guild goals · Notice board · Guild & Chat · Member list · Alts detected automatically · Applications, even without the addon · Guild on the world map · Christmas decoration
 - **Plan:** Event planner · Group finder & quest help · Server-wide group finder · Polls · Wishlist
@@ -19,8 +19,6 @@
 - **Scales:** Item rating like Pawn · Upgrade arrows · Character simulation
 - **Discord & DKP:** Discord sync · DKP
 
-**Privacy:** Guild data stays inside your guild. Error reports, usage counters and testing only with your yes. Ship times, rare sightings and auction prices are shared server-wide without guild names.
-
 *All commands: `/gp help` in game. Full description: https://github.com/Rottgar85/GuildPride-Forever*
 
 ---
@@ -29,7 +27,7 @@
 
 **Deine Gilde im Mittelpunkt.** Ein eigenes Gildenfenster und alles, was WoW Forever fehlt: Abfahrten von Schiffen, Zeppelinen und Tiefenbahn, Rare-Scanner, Auktionshaus, Handwerk, Raid-Werkzeuge, Discord und DKP. Nur für WoW Forever.
 
-**Neu in 2.62.0:** Nach dem Update das Spiel einmal neu starten
+**Neu in 2.69.0:** 
 
 - **Gildenfenster:** Neues Gildenfenster · Übersicht · Meilensteine mit Abzeichen · Gildenziele · Schwarzes Brett · Gilde & Chat · Mitgliederliste · Twinks automatisch erkannt · Bewerbungen, auch ohne Addon · Gilde auf der Weltkarte · Weihnachtsschmuck
 - **Planen:** Event-Planer · Gruppensuche & Quest-Hilfe · Serverweite Gruppensuche · Umfragen · Wunschliste
@@ -39,8 +37,6 @@
 - **Reisen, Zettel, Buffs & Rares:** Notizzettel auf der Karte · Buff-Erinnerung · Abfahrten · Rare-Scanner & Weltbosse
 - **Scales:** Item-Bewertung wie Pawn · Upgrade-Pfeile · Charakter-Simulation
 - **Discord & DKP:** Discord-Anbindung · DKP
-
-**Datenschutz:** Gildendaten bleiben in deiner Gilde. Fehlerberichte, Nutzungszähler und Testen nur mit deinem Ja. Abfahrten, Rare-Sichtungen und Auktionspreise werden serverweit geteilt, ohne Gildennamen.
 
 *Alle Befehle: `/gp hilfe` im Spiel. Ausführlich: https://github.com/Rottgar85/GuildPride-Forever*
 

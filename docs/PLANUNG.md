@@ -7,7 +7,7 @@ nie in einer Dauerschleife.
 
 | Werkzeug | Befehl | Datei | Schalter | Stufe |
 |---|---|---|---|---|
-| Instanz-IDs und Resets | `/gp ids` | `Dungeons/GuildPrideLockouts.lua` | `lockouts`, `lockoutRemind`, `lockoutShare` | Gilde |
+| Instanz-IDs und Resets | `/gp ids` | `Dungeons/GuildPrideLockouts.lua` | `lockouts`, `lockoutRemind` | Gilde |
 | Berufs-Abklingzeiten | `/gp cds` | `Crafting/GuildPrideCraftCooldowns.lua` (+ `GuildPrideCraftMini.lua`) | – | Medium |
 | Ausrüstungssets je Rolle | `/gp sets` | `Comfort/GuildPrideLoadouts.lua` | `loadouts` | Medium |
 | Terminvorschläge (Offiziere) | `/gp termine` | `Events/GuildPrideEventPlan.lua` | `eventPlan` | Gilde |
@@ -34,7 +34,7 @@ eigene Version (Rückkehr zu einer älteren GuildPride-Version), bleibt die Tabe
 | `collectionData` (v1) | Ziele `{ id, kind, ref, target, name, char, have, last, lastT, doneAt }` |
 | `craftChars[Name].cdm` | Manuelle Berufs-Abklingzeiten |
 | `dashWidgets`, `plannerOff`, `plannerDone` | Ausgeblendete Übersichts-Zeilen, abgeschaltete Planer-Quellen, heute Abgehaktes |
-| Gildentabelle `lockouts` | Freigegebene Sperren anderer Mitglieder (nur mit `lockoutShare`, 8 Tage) |
+| Gildentabelle `lockouts` | Sperren anderer Mitglieder (8 Tage) |
 
 Die Schalter-Namen und die Daten-Namen sind absichtlich verschieden (`lockouts`/`lockoutData`, `logistics`/`logisticsData`),
 damit ein Schalter nie Daten überschreibt. Bestehende Tabellen wurden nicht umgebaut; es gibt keine nicht rückwärtskompatible
@@ -42,7 +42,7 @@ damit ein Schalter nie Daten überschreibt. Bestehende Tabellen wurden nicht umg
 
 ## Grenzen (bewusst)
 
-- **Instanz-IDs**: Sperren anderer Charaktere sind der Stand vom letzten Einloggen. Ohne `lockoutShare` wird nichts gesendet.
+- **Instanz-IDs**: Sperren anderer Charaktere sind der Stand vom letzten Einloggen. 
 - **Abklingzeiten**: Nur die drei Arten, die das Spiel verrät (Transmutieren, Mondstoff, Salzstreuer); alles andere von Hand.
 - **Sets**: Anlegen nur außerhalb des Kampfs über `C_Item.EquipItemByName`; Teile in der Bank werden nur als „in der Bank“ gemeldet.
 - **Terminvorschläge**: Schätzung aus erfasster Anwesenheit, geglättet; ändert keine Events, legt nur auf Klick einen Dialog vor.

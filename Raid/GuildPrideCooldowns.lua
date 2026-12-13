@@ -31,7 +31,7 @@ C.SPELLS = {
     [20707] = 1800,   -- Seelenstein
 }
 
-local function Enabled() return not (type(GuildPrideDB) == "table" and GuildPrideDB.cooldownShare == false) end
+local function Enabled() return true end
 local function SpellName(id)
     if C_Spell and C_Spell.GetSpellName then return C_Spell.GetSpellName(id) end
     return GetSpellInfo and (GetSpellInfo(id)) or nil

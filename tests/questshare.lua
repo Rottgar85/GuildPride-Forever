@@ -63,13 +63,9 @@ return function(test, eq, W, ns)
         B.LearnReward(2, { xp = 120, full = true }); eq(B.Reward(2, 10), 120, "selbst gesehen")
     end)
 
-    test("Questbelohnungen teilen: senden nur nach dem Ja", function()
+    test("Questbelohnungen teilen: senden ohne Nachfrage", function()
         fresh()
         B.LearnReward(2, { xp = 100, money = 5, it = { 8, 5 }, full = true })
-        eq(S.Send(), false, "noch nicht gefragt"); eq(#W.sent, 0)
-        GuildPrideDB.questShare = false
-        eq(S.Send(), false, "nein"); eq(#W.sent, 0)
-        GuildPrideDB.questShare = true
         eq(S.Send(), true); eq(#W.sent, 1); eq(W.sent[1].target, "@PUBLIC")
         eq(W.sent[1].msg, "QRS:" .. ns.CLIENT_TAG .. SEP .. "2:100:5:5.8::o")
         eq(S.Send(), false, "nicht gleich noch einmal")
@@ -106,19 +102,6 @@ return function(test, eq, W, ns)
         for i, m in ipairs(msgs) do ns.OnQuestSharePublic(m, "Sender" .. i) end
         for id = 100, 180 do local r = S.Get(id); if r and r.xp == 12345 and #r.ch == 4 then got = got + 1 end end
         eq(got, 81)
-    end)
-
-    test("Questbelohnungen teilen: gefragt wird einmal, und erst wenn es etwas gibt", function()
-        fresh()
-        local old, shown, oldTier = StaticPopup_Show, 0, ns.TierAllows
-        StaticPopup_Show = function(name) if name == "GUILDPRIDE_QUEST_SHARE" then shown = shown + 1 end end
-        ns.TierAllows = function() return true end
-        eq(S.Ask(), false, "nichts zu teilen")
-        B.LearnReward(2, { xp = 100, full = true })
-        eq(S.Ask(), true); eq(S.Ask(), false); eq(shown, 1)
-        StaticPopupDialogs.GUILDPRIDE_QUEST_SHARE.OnCancel(nil, nil, "timeout"); eq(GuildPrideDB.questShare, nil, "Escape ist kein Nein")
-        StaticPopupDialogs.GUILDPRIDE_QUEST_SHARE.OnCancel(nil, nil, "clicked"); eq(GuildPrideDB.questShare, false)
-        StaticPopup_Show, ns.TierAllows = old, oldTier
     end)
 
     GuildPrideDB.questShared, GuildPrideDB.questRewards, GuildPrideDB.questShare = nil, nil, nil

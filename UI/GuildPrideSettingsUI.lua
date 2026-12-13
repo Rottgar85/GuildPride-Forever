@@ -148,22 +148,11 @@ local options = {
     { key = "discordLinked", label = L["Mein Discord ist mit WoW verknüpft (Optionen > Soziales)"] },
     { key = "discordViaGuild", label = L["Discord-Zeilen immer in den Gildenchat (sonst eigener Discord-Kanal der Gilde)"] },
     { key = "discordShowRaw", label = L["Discord-Zeilen im Chat anzeigen"] },
-    { header = L["Datenschutz"] },
-    { key = "shareMilestones", label = L["Eigene Erfolge, Bosse, M+ und Reittiere mit der Gilde teilen"] },
-    { key = "questShare",    label = L["Questbelohnungen mit allen GuildPride-Spielern teilen (nur Questnummer, Erfahrung, Gold und Gegenstände)"] },
-    { key = "cooldownShare", label = L["Abklingzeiten: eigene wichtige Zauber mit der Gilde teilen (nur in einer Gruppe)"] },
-    { key = "guildQuests",   label = L["Quests der Gilde: eigene Quests (nur die Nummern) mit der Gilde teilen"],
-      changed = function() if ns.GuildQuests then ns.GuildQuests.Changed() end end },
-    { key = "mapShare",      label = L["Eigene Position auf der Weltkarte mit der Gilde teilen"],
-      changed = function() if ns.MapShareChanged then ns.MapShareChanged() end end },
-    { key = "publicLFG",     label = L["Serverweite Gruppensuche (Schiffe, Rares und Auktionshaus teilen immer)"], public = true,
+    { key = "publicLFG",     label = L["Serverweite Gruppensuche"], public = true,
       changed = function() if ns.PublicLFGChanged then ns.PublicLFGChanged() end end },
-    { key = "ausweisAuto",   label = L["Meine Charaktere automatisch verknüpfen (BattleTag bleibt privat)"] },
     { key = "usageShare",    label = L["Dem Entwickler mitteilen, welche Funktionen ich benutze (nur Zähler, keine Inhalte)"],
       changed = function() if ns.Usage then ns.Usage.Changed() end end },
     { key = "errorShare",    label = L["GuildPride-Fehler automatisch an den Entwickler senden (Fehlertext, Versionen, Sprache, Umstände)"] },
-    { key = "lockoutShare",  label = L["Instanz-IDs: eigene Raid-Sperren mit der Gilde teilen (nur Charaktere in dieser Gilde, für die Raidplanung der Offiziere)"],
-      show = function() return not GuildPrideDB or GuildPrideDB.lockouts ~= false end },
     { header = L["Planung"] },
     { key = "lockouts",      label = L["Instanz-IDs: Raid-Sperren aller Charaktere, Resets und eigene Einträge (/gp ids)"] },
     { key = "lockoutRemind", label = L["… beim Einloggen an Sperren erinnern, die bald ablaufen"],
@@ -341,9 +330,9 @@ end
 -- Kurzansicht: je Abschnitt nur das, was die meisten brauchen, und alles, was eigene Daten teilt.
 -- Der Rest steht hinter „… weitere“ am Abschnitt oder „Alle Einstellungen zeigen“.
 local TOP = {}
-for key in ([[replaceGuildFrame easyRead minimap popup helpAlerts shareMilestones raidReady cooldownShare guildQuests questShare
-    usageShare errorShare testFeatures mapShow mapShare publicLFG ahTooltip bagMarks craftCard craftSell transitUI mapNotes buffFood restReminder levelInfo autoRepair scalesTooltip
-    plateColors whisperEnabled discordBridge ausweisAuto weeklyGoals roleCheck lockoutShare lockouts]]):gmatch("%a+") do TOP[key] = true end
+for key in ([[replaceGuildFrame easyRead minimap popup helpAlerts raidReady
+    usageShare errorShare testFeatures mapShow publicLFG ahTooltip bagMarks craftCard craftSell transitUI mapNotes buffFood restReminder levelInfo autoRepair scalesTooltip
+    plateColors whisperEnabled discordBridge weeklyGoals roleCheck lockouts]]):gmatch("%a+") do TOP[key] = true end
 -- → sichtbare Zeilen in Reihenfolge, verborgene je Überschrift, verborgene insgesamt
 function ns.SettingsRows(list, all, open)
     local rows, more, hidden, head = {}, {}, 0, nil
@@ -513,6 +502,11 @@ settingsSearch:SetAutoFocus(false)
 local settingsSearchHint = settingsSearch:CreateFontString(nil, "OVERLAY", "GPFont_Muted")
 settingsSearchHint:SetPoint("LEFT", 4, 0)
 settingsSearchHint:SetText(L["Einstellung suchen …"])
+do   -- kleiner Hinweis rechts neben der Suche
+    local note = settingsPage:CreateFontString(nil, "OVERLAY", "GPFont_Muted")
+    note:SetPoint("TOPRIGHT", -32, -6); note:SetWidth(250); note:SetJustifyH("RIGHT")
+    note:SetText(L["Alles wird mit anderen GuildPride-Spielern geteilt."])
+end
 settingsSearch:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
 settingsSearch:SetScript("OnEnterPressed", settingsSearch.ClearFocus)
 ns.SettingsSearchBox = settingsSearch   -- für Tests

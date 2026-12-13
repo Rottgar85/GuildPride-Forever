@@ -1,6 +1,6 @@
--- GuildPride: Questbelohnungen mit allen teilen (Schalter questShare; nil = noch nicht gefragt)
+-- GuildPride: Questbelohnungen mit allen teilen 
 -- Was in den Daten fehlt und du im Spiel siehst (B.LearnReward), geht in den offenen GuildPride-Kanal
--- (Net/GuildPrideChannel.lua, Ziel "@PUBLIC"). Gesendet wird nur nach deinem Ja; empfangen wird immer.
+-- (Net/GuildPrideChannel.lua, Ziel "@PUBLIC"). 
 -- Inhalt: Questnummer, Erfahrung, Kupfer, Gegenstandsnummern – sonst nichts.
 --   QRS  F · id:ep:kupfer:feste:wahl:o;…   Belohnungen („o“ = selbst gesehen, sonst nur weitergegeben)
 --   QRQ  F                                 Bitte nach dem Einloggen: schickt etwas
@@ -22,7 +22,7 @@ local MAX_ITEMS, MAX_VALUES = 8, 4        -- Gegenstände je Liste; verschiedene
 local ROUND, QUIET = 300, 1800            -- s: eigener Takt fürs Weitergeben; so lange gilt Gehörtes als verteilt
 local PER_SENDER, SPAN = 30, 600          -- höchstens so viele Nachrichten je Absender in so vielen Sekunden
 
-function S.On() return type(GuildPrideDB) == "table" and GuildPrideDB.questShare == true end
+function S.On() return type(GuildPrideDB) == "table" end
 local function ChannelOk()
     return ns.PublicDataOn and ns.PublicDataOn() and ns.PublicChannelId and ns.PublicChannelId() and true or false
 end
@@ -244,11 +244,9 @@ answerSoon = function()
 end
 
 -- Neue eigene Angabe (von B.LearnReward)
-local wantAsk, asked = false, false
 function S.Own(id)
     if not Quest(id) then return end
     pending[id] = true
-    if type(GuildPrideDB) == "table" and GuildPrideDB.questShare == nil then wantAsk = true end
 end
 
 C_Timer.NewTicker(20, function()
@@ -257,39 +255,14 @@ C_Timer.NewTicker(20, function()
     elseif GetTime() - lastRound > ROUND + math.random() * 120 then Round() end
 end)
 
----------------------------------------------------------------------
--- Zustimmung: einmal fragen, wenn es das erste Mal etwas zu teilen gibt
----------------------------------------------------------------------
-StaticPopupDialogs["GUILDPRIDE_QUEST_SHARE"] = {
-    text = L["Questbelohnungen mit allen GuildPride-Spielern teilen?\n\nDann sehen alle schneller, was eine Quest bringt. Gesendet werden nur Questnummer, Erfahrung, Gold und Gegenstände; andere sehen dabei deinen Charakternamen als Absender. Jederzeit änderbar unter Einstellungen › Datenschutz."],
-    button1 = YES, button2 = NO,
-    OnAccept = function()
-        GuildPrideDB.questShare = true
-        -- Einstellungen offen? Haken nachziehen
-        if ns.RefreshUI then ns.RefreshUI() end
-    end,
-    -- nur ein echtes „Nein“ gilt; mit Escape wird in der nächsten Sitzung noch einmal gefragt
-    OnCancel = function(_, _, reason) if reason == "clicked" then GuildPrideDB.questShare = false end end,
-    timeout = 0, whileDead = true, hideOnEscape = true,
-}
-function S.Ask()
-    if asked or not wantAsk or type(GuildPrideDB) ~= "table" or GuildPrideDB.questShare ~= nil then return false end
-    if InCombatLockdown() or not ChannelOk() or (ns.TierAllows and not ns.TierAllows("solo")) then return false end
-    asked = true
-    ns.Popup("GUILDPRIDE_QUEST_SHARE")
-    return true
-end
-
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, "PLAYER_LOGIN", "QUEST_FINISHED")
 ev:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
         lastRound = GetTime()
         C_Timer.After(60 + math.random() * 60, function()
-            -- auch die Bitte selbst geht nur nach deinem Ja hinaus
             if S.On() and ChannelOk() then ns.Queue("QRQ", "@PUBLIC", ns.CLIENT_TAG) end
         end)
         return
     end
-    C_Timer.After(3, function() ns.Try(S.Ask) end)
 end)
