@@ -1,5 +1,17 @@
 # GuildPride Changelog
 
+## 2.69.0
+
+**Deutsch**
+- Alles, was GuildPride mit anderen Spielern teilt, geht jetzt immer und ohne Nachfrage hinaus: Erfolge und Bosse, Questbelohnungen, Abklingzeiten, Gildenquests, Kartenposition, Instanz-IDs und die Charakter-Verknüpfung. Die dazugehörigen Schalter und der Abfrage-Dialog sind weg, ein kleiner Hinweis neben der Suche in den Einstellungen sagt es
+- Der Abschnitt „Datenschutz“ in den Einstellungen ist entfernt; Fehlerberichte und Nutzungszähler an den Entwickler stehen jetzt unter Kommunikation
+- Der Weihnachts-Tannenbaum im Hauptfenster steht etwas weiter rechts
+
+**English**
+- Everything GuildPride shares with other players is now always sent, without asking: achievements and bosses, quest rewards, cooldowns, guild quests, map position, instance IDs and the character link. The matching switches and the question dialog are gone; a small note next to the search in the settings says so
+- The "Privacy" section in the settings is removed; error reports and usage counters for the developer are now under Communication
+- The Christmas tree in the main window sits a little further to the right
+
 ## 2.68.0
 
 **Deutsch**
