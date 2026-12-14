@@ -4,10 +4,12 @@
 
 **Deutsch**
 - Neu: **Namen über den Köpfen von Gildenmitgliedern selbst anpassen** (`/gp plaketten`, nur für dich, wird mit niemandem geteilt). Zusätzlich zu den Farben: den **Gildenrang hinter den Namen** setzen („Anna <Offizier>“), die **Schriftgröße** (8–24) einstellen, die Schrift mit **Kontur** darstellen und je Person einen eigenen **Anzeigenamen** festlegen (Knopf „Name …“, leer = Originalname)
+- Neu: **Nur Name zeigen**: Die Plakette von Gildenmitgliedern wird ohne Lebensbalken und Zauberleiste gezeigt und sieht aus wie ein normaler Name über dem Kopf. Freundliche Namensplaketten müssen eingeschaltet sein (meist Umschalt+V)
 - Alles gilt nur für Gildenmitglieder; andere Spieler und Gegner bleiben unverändert. Geschützte Namen (Instanzen) werden nicht angefasst. Bestehende Farbeinstellungen bleiben erhalten
 
 **English**
 - New: **customise the names above guild members' heads yourself** (`/gp plaketten`, only for you, shared with nobody). On top of the colours: append the **guild rank** to the name ("Anna <Officer>"), set the **font size** (8–24), draw the text with an **outline** and give each person a custom **display name** ("Name …" button, empty = original name)
+- New: **name only**: the nameplate of guild members is shown without health bar and cast bar and looks like a normal name above the head. Friendly nameplates must be switched on (usually Shift+V)
 - Everything applies to guild members only; other players and enemies stay untouched. Protected names (instances) are never touched. Existing colour settings are kept
 
 ## 2.72.0

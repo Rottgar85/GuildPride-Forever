@@ -10,6 +10,7 @@
 --   GuildPrideDB.plateGuildRank = true      Rang hinter den Namen setzen
 --   GuildPrideDB.plateGuildSize = 8..24     eigene Schriftgröße (nil = Standard)
 --   GuildPrideDB.plateGuildOutline = true   Schrift mit Kontur
+--   GuildPrideDB.plateGuildNameOnly = true Plakette als schlichter Name (ohne Balken)
 --   GuildPrideDB.plateNickMap[key] = "Text" eigener Anzeigename je Person
 -- Blizzards Plaketten werden nur nachträglich eingefärbt (hooksecurefunc),
 -- gesperrte Plaketten (z. B. befreundete in Instanzen) werden nicht angefasst.
@@ -99,14 +100,36 @@ local function ApplyGuildStyle(frame, key)
     if text then pcall(fs.SetText, fs, text) end
 end
 
+-- Balken und Zauberleiste ausblenden: die Plakette sieht aus wie ein normaler Name
+local function BarParts(frame)
+    return frame.HealthBarsContainer or frame.healthBar, frame.castBar or frame.CastBar
+end
+local function SetNameOnly(frame, on)
+    local a, b = BarParts(frame)
+    local alpha = on and 0 or 1
+    if a and a.SetAlpha then pcall(a.SetAlpha, a, alpha) end
+    if b and b.SetAlpha then pcall(b.SetAlpha, b, alpha) end
+    frame.gpNameOnly = on or nil
+end
+
 local function PaintName(frame)
     if not IsPlate(frame) or not frame.name then return end
-    if not On() then RestoreFont(frame.name) return end
+    if not On() then
+        RestoreFont(frame.name)
+        if frame.gpNameOnly then SetNameOnly(frame, false) end
+        return
+    end
     local key = UnitKey(frame.unit)
     local c = ColorFor(key)
     if c then frame.name:SetTextColor(c[1], c[2], c[3]) end
-    if key and ns.IsGuildMember(key) then ApplyGuildStyle(frame, key)
-    else RestoreFont(frame.name) end
+    if key and ns.IsGuildMember(key) then
+        ApplyGuildStyle(frame, key)
+        local only = GuildPrideDB.plateGuildNameOnly and true or false
+        if only or frame.gpNameOnly then SetNameOnly(frame, only) end
+    else
+        RestoreFont(frame.name)
+        if frame.gpNameOnly then SetNameOnly(frame, false) end
+    end
 end
 
 local function PaintBar(frame)
@@ -252,7 +275,7 @@ end
 
 local function Build()
     win = CreateFrame("Frame", "GuildPridePlatesFrame", UIParent, "BasicFrameTemplateWithInset")
-    win:SetSize(440, 560); win:SetPoint("CENTER", 0, 40); win:SetFrameStrata("DIALOG")
+    win:SetSize(440, 586); win:SetPoint("CENTER", 0, 40); win:SetFrameStrata("DIALOG")
     win:SetMovable(true); win:EnableMouse(true); win:RegisterForDrag("LeftButton")
     win:SetScript("OnDragStart", win.StartMoving); ns.Kit.KeepPosition(win, "GuildPridePlatesFrame")
     win:SetClampedToScreen(true)
@@ -329,8 +352,17 @@ local function Build()
         GuildPrideDB.plateGuildSize = nil; Plates.RefreshAll(); Plates.RefreshWindow()
     end)
 
+    win.onlyCb = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
+    win.onlyCb:SetSize(24, 24); win.onlyCb:SetPoint("TOPLEFT", 12, -194)
+    local nl = win:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+    nl:SetPoint("LEFT", win.onlyCb, "RIGHT", 2, 0); nl:SetText(L["Gildenmitglieder: nur Name zeigen, ohne Lebensbalken (wie ein normaler Name)"])
+    win.onlyCb:SetScript("OnClick", function(self)
+        GuildPrideDB.plateGuildNameOnly = self:GetChecked() and true or nil
+        Plates.RefreshAll()
+    end)
+
     -- Ziel einfärben
-    local tb = Btn(win, L["Mein Ziel einfärben …"], 180); tb:SetPoint("TOPLEFT", 16, -202)
+    local tb = Btn(win, L["Mein Ziel einfärben …"], 180); tb:SetPoint("TOPLEFT", 16, -228)
     tb:SetScript("OnClick", function()
         local key = UnitKey("target")
         if not key then ns.Print(L["Bitte erst einen Spieler ins Ziel nehmen."]) return end
@@ -339,7 +371,7 @@ local function Build()
 
     -- Suche
     local sl = win:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
-    sl:SetPoint("TOPLEFT", 16, -236); sl:SetText(L["Gildenmitglied suchen:"])
+    sl:SetPoint("TOPLEFT", 16, -262); sl:SetText(L["Gildenmitglied suchen:"])
     win.search = CreateFrame("EditBox", nil, win, "InputBoxTemplate")
     win.search:SetSize(200, 22); win.search:SetPoint("LEFT", sl, "RIGHT", 10, 0)
     win.search:SetAutoFocus(false)
@@ -351,7 +383,7 @@ local function Build()
     win.rows = {}
     for i = 1, ROWS do
         local r = CreateFrame("Frame", nil, win)
-        r:SetSize(404, ROW_H); r:SetPoint("TOPLEFT", 16, -262 - (i - 1) * ROW_H)
+        r:SetSize(404, ROW_H); r:SetPoint("TOPLEFT", 16, -288 - (i - 1) * ROW_H)
         r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints()
         r.bg:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.04 or 0)
         r.sw = Swatch(r); r.sw:SetPoint("LEFT", 4, 0)
@@ -374,7 +406,7 @@ local function Build()
         win.offset = math.max(0, win.offset - d * 3); Plates.RefreshWindow()
     end)
     win.empty = win:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
-    win.empty:SetPoint("TOPLEFT", 20, -268); win.empty:SetWidth(400); win.empty:SetJustifyH("LEFT")
+    win.empty:SetPoint("TOPLEFT", 20, -294); win.empty:SetWidth(400); win.empty:SetJustifyH("LEFT")
     win.empty:SetText(L["Noch keine eigenen Farben. Nimm einen Spieler ins Ziel oder such oben ein Gildenmitglied."])
     if ns.SkinWindow then ns.Try(ns.SkinWindow, win) end
 end
@@ -385,6 +417,7 @@ function Plates.RefreshWindow()
     win.guildSw:SetColor(GuildPrideDB.plateGuildColor)
     win.barCb:SetChecked(GuildPrideDB.plateColorBar and true or false)
     win.rankCb:SetChecked(GuildPrideDB.plateGuildRank and true or false)
+    win.onlyCb:SetChecked(GuildPrideDB.plateGuildNameOnly and true or false)
     win.outCb:SetChecked(GuildPrideDB.plateGuildOutline and true or false)
     win.sizeVal:SetText(GuildPrideDB.plateGuildSize and tostring(GuildPrideDB.plateGuildSize) or L["Standard"])
     local list = Entries(win.search:GetText())
