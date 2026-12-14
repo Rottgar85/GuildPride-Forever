@@ -452,6 +452,43 @@ return function(test, eq, W, ns)
         if not ok then error(err, 0) end
     end)
 
+    test("Namensansicht: schaltet die Spieleinstellungen, hängt den Gildennamen nur einmal an und stellt wieder her", function()
+        local old = { C_CVar, InCombatLockdown, UnitIsPlayer, UnitFullName, UnitIsFriend, GetGuildInfo,
+            CompactUnitFrame_UpdateName, hooksecurefunc, ns.Plates, GuildPrideDB.plateGuildNameOnly }
+        local cvars = { nameplateShowFriendlyPlayers = "0", nameplateShowOnlyNameForFriendlyPlayerUnits = "0" }
+        C_CVar = { GetCVar = function(n) return cvars[n] end, SetCVar = function(n, v) cvars[n] = v end }
+        local combat = false
+        InCombatLockdown = function() return combat end
+        UnitIsPlayer = function() return true end
+        UnitFullName = function() return "Fremder", "" end
+        UnitIsFriend = function() return true end
+        GetGuildInfo = function() return "Lux Noctis", "Offizier" end
+        local paint
+        CompactUnitFrame_UpdateName = function() end
+        hooksecurefunc = function(n, f) if n == "CompactUnitFrame_UpdateName" then paint = f end end
+        W.Load("GuildPrideNameplates.lua")
+        local ok, err = pcall(function()
+            combat = true
+            eq(ns.Plates.SetNameView(true), false); eq(cvars.nameplateShowFriendlyPlayers, "0")
+            combat = false
+            eq(ns.Plates.SetNameView(true), true)
+            eq(cvars.nameplateShowFriendlyPlayers, "1"); eq(cvars.nameplateShowOnlyNameForFriendlyPlayerUnits, "1")
+            local text = "Fremder"
+            local fs = { GetText = function() return text end, SetText = function(_, t) text = t end,
+                SetTextColor = function() end }
+            local frame = { unit = "nameplate1", name = fs, IsForbidden = function() return false end }
+            paint(frame); paint(frame)
+            eq(text, "Fremder\n<Lux Noctis>")
+            eq(ns.Plates.SetNameView(false), true)
+            eq(cvars.nameplateShowFriendlyPlayers, "0"); eq(cvars.nameplateShowOnlyNameForFriendlyPlayerUnits, "0")
+            paint(frame)
+            eq(text, "Fremder")
+        end)
+        C_CVar, InCombatLockdown, UnitIsPlayer, UnitFullName, UnitIsFriend, GetGuildInfo,
+            CompactUnitFrame_UpdateName, hooksecurefunc, ns.Plates, GuildPrideDB.plateGuildNameOnly = unpack(old, 1, 10)
+        if not ok then error(err, 0) end
+    end)
+
     test("Nachrichten kürzen: gemeinsame Regel für Gildenchat, Begrüßung und Flüstern", function()
         local head, rest = ns.CutMessage(("ü"):rep(200))
         eq(#head <= 255, true); eq(head .. rest, ("ü"):rep(200))

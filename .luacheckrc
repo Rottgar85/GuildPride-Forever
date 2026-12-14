@@ -105,7 +105,7 @@ read_globals = {
     "UIErrorsFrame", "UIParent", "UNKNOWN", "UNKNOWNOBJECT", "UiMapPoint", "UnitArmor", "UnitAttackPower",
     "UnitAttackSpeed", "UnitBuff", "UnitChannelInfo", "UnitClassification", "UnitDamage", "UnitHealthMax",
     "UnitInParty", "UnitInRaid", "UnitIsDead", "UnitIsDeadOrGhost", "UnitIsGroupAssistant",
-    "UnitIsGroupLeader", "UnitIsPlayer", "UnitOnTaxi", "UnitSex", "UnitStat", "UnitXP", "UnitXPMax",
+    "UnitIsFriend", "UnitIsGroupLeader", "UnitIsPlayer", "UnitOnTaxi", "UnitSex", "UnitStat", "UnitXP", "UnitXPMax",
     "UpdateAddOnMemoryUsage", "UseContainerItem", "WOW_PROJECT_CAMELOT", "WOW_PROJECT_CLASSIC",
     "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "WorldFrame", "WorldMapFrame", "YES", "debugprofilestop",
     "issecretvalue",

@@ -10,7 +10,8 @@
 --   GuildPrideDB.plateGuildRank = true      Rang hinter den Namen setzen
 --   GuildPrideDB.plateGuildSize = 8..24     eigene Schriftgröße (nil = Standard)
 --   GuildPrideDB.plateGuildOutline = true   Schrift mit Kontur
---   GuildPrideDB.plateGuildNameOnly = true Plakette als schlichter Name (ohne Balken)
+--   GuildPrideDB.plateGuildNameOnly = true Namensansicht (siehe SetNameView)
+--   GuildPrideDB.plateCVarOld[cvar] = "0"  Spieleinstellung vor der Namensansicht
 --   GuildPrideDB.plateNickMap[key] = "Text" eigener Anzeigename je Person
 -- Blizzards Plaketten werden nur nachträglich eingefärbt (hooksecurefunc),
 -- gesperrte Plaketten (z. B. befreundete in Instanzen) werden nicht angefasst.
@@ -68,7 +69,47 @@ local function RestoreFont(fs)
     end
 end
 
-local function ApplyGuildStyle(frame, key)
+local function GuildInfo(unit)
+    local ok, guild, rank = pcall(GetGuildInfo, unit)
+    if not ok then return nil end
+    if ns.IsSecret(guild) or type(guild) ~= "string" or guild == "" then guild = nil end
+    if ns.IsSecret(rank) or type(rank) ~= "string" or rank == "" then rank = nil end
+    return guild, rank
+end
+
+local function IsFriendly(unit)
+    local ok, friend = pcall(UnitIsFriend, "player", unit)
+    return ok and not ns.IsSecret(friend) and friend and true or false
+end
+
+-- Text der Plakette: Anzeigename und Rang (Gildenmitglieder), in der Namensansicht
+-- darunter der Gildenname wie beim normalen Namen. fs.gpSuffix merkt, was wir
+-- angehängt haben (Paint läuft mehrfach ohne Blizzard-Update).
+local function ApplyText(frame, key, member)
+    local fs = frame.name
+    local suffix = ""
+    local view = GuildPrideDB.plateGuildNameOnly and IsFriendly(frame.unit)
+    local guild, rank = GuildInfo(frame.unit)
+    if member and GuildPrideDB.plateGuildRank and rank then suffix = " <" .. rank .. ">" end
+    if view and guild then suffix = suffix .. "\n<" .. guild .. ">" end
+    local nick = member and NickDB()[key]
+    local text
+    if nick and nick ~= "" then
+        text = nick
+    elseif suffix ~= "" or fs.gpSuffix then
+        local cur = fs:GetText()
+        if type(cur) == "string" and not ns.IsSecret(cur) then
+            local old = fs.gpSuffix
+            if old and cur:sub(-#old) == old then cur = cur:sub(1, #cur - #old) end
+            text = cur
+        end
+    end
+    if not text then return end
+    pcall(fs.SetText, fs, text .. suffix)
+    fs.gpSuffix = suffix ~= "" and suffix or nil
+end
+
+local function ApplyGuildStyle(frame)
     local fs = frame.name
     local size, outline = GuildPrideDB.plateGuildSize, GuildPrideDB.plateGuildOutline
     if size or outline then
@@ -83,31 +124,6 @@ local function ApplyGuildStyle(frame, key)
     else
         RestoreFont(fs)
     end
-    local nick = NickDB()[key]
-    local text
-    if nick and nick ~= "" then
-        text = nick
-    else
-        local cur = fs:GetText()
-        if type(cur) == "string" and not ns.IsSecret(cur) then
-            -- schon von uns ergänzten Rang wieder abziehen (Paint läuft mehrfach ohne Blizzard-Update)
-            local suf = fs.gpSuffix
-            if suf and cur:sub(-#suf) == suf then cur = cur:sub(1, #cur - #suf) end
-            text = cur
-        end
-    end
-    if text and GuildPrideDB.plateGuildRank then
-        local ok, _, rank = pcall(GetGuildInfo, frame.unit)
-        if ok and type(rank) == "string" and not ns.IsSecret(rank) and rank ~= "" then
-            fs.gpSuffix = " <" .. rank .. ">"
-            text = text .. fs.gpSuffix
-        else
-            fs.gpSuffix = nil
-        end
-    else
-        fs.gpSuffix = nil
-    end
-    if text then pcall(fs.SetText, fs, text) end
 end
 
 -- Balken und Zauberleiste ausblenden: die Plakette sieht aus wie ein normaler Name
@@ -133,12 +149,14 @@ local function PaintName(frame)
     local c = ColorFor(key)
     if c then frame.name:SetTextColor(c[1], c[2], c[3]) end
     if key and ns.IsGuildMember(key) then
-        ApplyGuildStyle(frame, key)
+        ApplyGuildStyle(frame)
+        ApplyText(frame, key, true)
         local only = GuildPrideDB.plateGuildNameOnly and true or false
         if only or frame.gpNameOnly then SetNameOnly(frame, only) end
     else
         RestoreFont(frame.name)
         if frame.gpNameOnly then SetNameOnly(frame, false) end
+        if key then ApplyText(frame, key, false) end
     end
 end
 
@@ -173,6 +191,37 @@ ev:SetScript("OnEvent", function(_, _, unit)
     local plate = C_NamePlate.GetNamePlateForUnit(unit)
     if plate and plate.UnitFrame then Paint(plate.UnitFrame) end
 end)
+
+---------------------------------------------------------------------
+-- Namensansicht
+---------------------------------------------------------------------
+-- Die schwebenden Namen zeichnet das Spiel selbst, ein Addon kann sie nicht
+-- ändern. Freundliche Plaketten im Spielmodus "nur Name" treten an ihre Stelle
+-- und lassen sich anpassen. Beim Ausschalten gilt wieder die alte Einstellung.
+local NAME_CVARS = { "nameplateShowFriendlyPlayers", "nameplateShowOnlyNameForFriendlyPlayerUnits" }
+
+function Plates.SetNameView(on)
+    if InCombatLockdown() then
+        ns.Print(L["Im Kampf nicht möglich. Bitte nach dem Kampf noch einmal anklicken."])
+        return false
+    end
+    local old = GuildPrideDB.plateCVarOld or {}
+    for _, name in ipairs(NAME_CVARS) do
+        if on then
+            local cur = C_CVar.GetCVar(name)
+            if cur ~= nil then
+                if old[name] == nil then old[name] = cur end
+                pcall(C_CVar.SetCVar, name, "1")
+            end
+        elseif old[name] ~= nil then
+            pcall(C_CVar.SetCVar, name, old[name])
+        end
+    end
+    GuildPrideDB.plateCVarOld = on and old or nil
+    GuildPrideDB.plateGuildNameOnly = on and true or nil
+    Plates.RefreshAll()
+    return true
+end
 
 ---------------------------------------------------------------------
 -- Farbe setzen / entfernen
@@ -365,10 +414,10 @@ local function Build()
     win.onlyCb = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
     win.onlyCb:SetSize(24, 24); win.onlyCb:SetPoint("TOPLEFT", 12, -194)
     local nl = win:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
-    nl:SetPoint("LEFT", win.onlyCb, "RIGHT", 2, 0); nl:SetText(L["Gildenmitglieder: nur Name zeigen, ohne Lebensbalken (wie ein normaler Name)"])
+    nl:SetPoint("LEFT", win.onlyCb, "RIGHT", 2, 0); nl:SetWidth(385); nl:SetJustifyH("LEFT")
+    nl:SetText(L["Die normalen Namen über den Köpfen anpassbar machen"])
     win.onlyCb:SetScript("OnClick", function(self)
-        GuildPrideDB.plateGuildNameOnly = self:GetChecked() and true or nil
-        Plates.RefreshAll()
+        if not Plates.SetNameView(self:GetChecked() and true or false) then Plates.RefreshWindow() end
     end)
 
     -- Ziel einfärben
