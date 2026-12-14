@@ -295,7 +295,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
         if not (cur and cur.unit and UnitExists(cur.unit) and UnitGUID(cur.unit) == arg1) then return end
         local items, n = ReadItems(cur.unit)
         if n > 0 then cur.live = { items = items, t = GetServerTime() } end
-        if ClearInspectPlayer then pcall(ClearInspectPlayer) end
+        -- kein ClearInspectPlayer: sonst verliert das normale Betrachten-Fenster seine Ausrüstung
         G.Refresh()
     elseif event == "GET_ITEM_INFO_RECEIVED" then
         if win and win:IsShown() and not refreshSoon then
