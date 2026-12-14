@@ -3496,6 +3496,7 @@ local enUS = not ns.IS_GERMAN and {
     ["Zuletzt"] = "Last seen",
     -- Ausrüstung ansehen (Guild/GuildPrideGear.lua, 2.74)
     ["Ausrüstung ansehen"] = "View equipment",
+    ["Figur nur in Sichtweite."] = "Model only within sight.",
     ["Schulter"] = "Shoulders",
     ["Ring 1"] = "Ring 1", ["Ring 2"] = "Ring 2", ["Schmuck 1"] = "Trinket 1", ["Schmuck 2"] = "Trinket 2",
     ["Haupthand"] = "Main hand", ["Nebenhand"] = "Off hand", ["Fernkampf"] = "Ranged",

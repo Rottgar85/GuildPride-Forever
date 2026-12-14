@@ -16,11 +16,16 @@ local SEP = ns.SEP
 local G = {}
 ns.Gear = G
 
--- Plätze (Classic-Zählung); Hemd (4) und Wappenrock (19) zählen nicht zur Ausrüstung
+-- Plätze (Classic-Zählung); Hemd (4) und Wappenrock (19) zählen nicht zur Ausrüstung.
+-- { Platz, Name, Platzname des Spiels (leeres Symbol), Seite im Fenster: L links, R rechts, B unten }
 G.SLOTS = {
-    { 1, "Kopf" }, { 2, "Hals" }, { 3, "Schulter" }, { 15, "Rücken" }, { 5, "Brust" }, { 9, "Handgelenke" },
-    { 10, "Hände" }, { 6, "Taille" }, { 7, "Beine" }, { 8, "Füße" }, { 11, "Ring 1" }, { 12, "Ring 2" },
-    { 13, "Schmuck 1" }, { 14, "Schmuck 2" }, { 16, "Haupthand" }, { 17, "Nebenhand" }, { 18, "Fernkampf" },
+    { 1, "Kopf", "HeadSlot", "L" }, { 2, "Hals", "NeckSlot", "L" }, { 3, "Schulter", "ShoulderSlot", "L" },
+    { 15, "Rücken", "BackSlot", "L" }, { 5, "Brust", "ChestSlot", "L" }, { 9, "Handgelenke", "WristSlot", "L" },
+    { 10, "Hände", "HandsSlot", "R" }, { 6, "Taille", "WaistSlot", "R" }, { 7, "Beine", "LegsSlot", "R" },
+    { 8, "Füße", "FeetSlot", "R" }, { 11, "Ring 1", "Finger0Slot", "R" }, { 12, "Ring 2", "Finger1Slot", "R" },
+    { 13, "Schmuck 1", "Trinket0Slot", "R" }, { 14, "Schmuck 2", "Trinket1Slot", "R" },
+    { 16, "Haupthand", "MainHandSlot", "B" }, { 17, "Nebenhand", "SecondaryHandSlot", "B" },
+    { 18, "Fernkampf", "RangedSlot", "B" },
 }
 local VALID = {}
 for _, s in ipairs(G.SLOTS) do VALID[s[1]] = true end
@@ -191,11 +196,6 @@ local function ItemInfo(id)
     return name, quality
 end
 
-local function QualityColor(q)
-    local c = ITEM_QUALITY_COLORS and q and ITEM_QUALITY_COLORS[q]
-    return c and type(c.hex) == "string" and c.hex or "|cffffffff"
-end
-
 -- Was gezeigt wird: live (Inspektion) vor gemerktem Stand
 function G.Source(full)
     if cur and cur.name == full and cur.live then return cur.live.items, cur.live.t, true end
@@ -203,25 +203,23 @@ function G.Source(full)
     if e then return e.i, e.t, false, e end
 end
 
-function G.Lines(full)
-    local items, t, live, e = G.Source(full)
-    local lines, rows = {}, {}
-    if not items then return lines, rows end
-    for _, s in ipairs(G.SLOTS) do
+-- Je Platz (Reihenfolge G.SLOTS): { id, ench, link, quality }, leerer Platz = {}; nil ohne Daten
+function G.Slots(full)
+    local items = G.Source(full)
+    if not items then return nil end
+    local out = {}
+    for i, s in ipairs(G.SLOTS) do
         local it = items[s[1]]
-        local text
         if it then
-            local name, q = ItemInfo(it[1])
-            text = ("|cff999999%s|r  %s%s|r%s"):format(L[s[2]], QualityColor(q), name or (L["Gegenstand %d"]):format(it[1]),
-                (it[2] or 0) > 0 and ("  |cff40ff40" .. L["verzaubert"] .. "|r") or "")
-            rows[#rows + 1] = { link = "item:" .. it[1] }
+            local _, q = ItemInfo(it[1])
+            local ench = it[2] or 0
+            out[i] = { id = it[1], ench = ench, quality = q,
+                       link = ench > 0 and ("item:%d:%d"):format(it[1], ench) or ("item:%d"):format(it[1]) }
         else
-            text = ("|cff999999%s|r  |cff666666–|r"):format(L[s[2]])
-            rows[#rows + 1] = {}
+            out[i] = {}
         end
-        lines[#lines + 1] = text
     end
-    return lines, rows
+    return out
 end
 
 local function Status(full)
@@ -234,11 +232,69 @@ local function Status(full)
     return L["Noch keine Daten – ich frage die Gilde. Der Charakter muss GuildPride haben und online sein."]
 end
 
+---------------------------------------------------------------------
+-- Fenster wie beim Betrachten: Plätze links und rechts, Waffen unten, Figur in der Mitte
+---------------------------------------------------------------------
+local WIDTH, SIZE, STEP, TOP = 380, 36, 40, -60
+
+local function ItemIcon(id)
+    local f = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
+    return f and f(id) or "Interface\\Icons\\INV_Misc_QuestionMark"
+end
+
+local function EmptyIcon(slotName)
+    local ok, _, tex = pcall(GetInventorySlotInfo, slotName)
+    return ok and tex or "Interface\\PaperDoll\\UI-Backpack-EmptySlot"
+end
+
+local function SlotButton(parent, s)
+    local b = CreateFrame("Button", nil, parent)
+    b:SetSize(SIZE, SIZE)
+    b.border = b:CreateTexture(nil, "BACKGROUND")
+    b.border:SetAllPoints()
+    b.icon = b:CreateTexture(nil, "ARTWORK")
+    b.icon:SetPoint("TOPLEFT", 2, -2); b.icon:SetPoint("BOTTOMRIGHT", -2, 2)
+    -- kleines grünes Quadrat: verzaubert
+    b.ench = b:CreateTexture(nil, "OVERLAY")
+    b.ench:SetSize(7, 7); b.ench:SetPoint("BOTTOMRIGHT", -3, 3)
+    b.ench:SetColorTexture(0.25, 1, 0.25)
+    b.empty = EmptyIcon(s[3])
+    b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        if self.link then GameTooltip:SetHyperlink(self.link) else GameTooltip:SetText(L[s[2]]) end
+        GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return b
+end
+
+local function PaintSlot(b, it)
+    b.link = it and it.link or nil
+    local c = it and it.quality and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[it.quality]
+    if type(c) == "table" and type(c.r) == "number" then
+        b.border:SetColorTexture(c.r, c.g, c.b, 1)
+    else
+        b.border:SetColorTexture(0.3, 0.3, 0.3, 1)
+    end
+    b.icon:SetTexture(it and it.id and ItemIcon(it.id) or b.empty)
+    b.ench:SetShown(it ~= nil and (it.ench or 0) > 0)
+end
+
+-- Figur nur, wenn das Spiel den Charakter gerade sieht
+local function PaintModel()
+    local unit = cur.name == ns.Me() and "player" or cur.unit
+    local shown = false
+    if unit and UnitExists and UnitExists(unit) and (not UnitIsVisible or UnitIsVisible(unit)) then
+        shown = pcall(win.model.SetUnit, win.model, unit)
+    end
+    win.model:SetShown(shown)
+    win.noModel:SetShown(not shown)
+end
+
 function G.Refresh()
     if not (win and win:IsShown() and cur) then return end
-    local lines, rows = G.Lines(cur.name)
-    win.list = rows
-    win:SetLines(lines)
+    local slots = G.Slots(cur.name)
+    for i = 1, #G.SLOTS do PaintSlot(win.slots[i], slots and slots[i]) end
     local e = Store()[cur.name]
     local classFile = (e and e.c) ~= "" and e and e.c or nil
     local color = classFile and RAID_CLASS_COLORS and RAID_CLASS_COLORS[classFile]
@@ -246,15 +302,46 @@ function G.Refresh()
     win.title:SetText(color and ("|c" .. (type(color.colorStr) == "string" and color.colorStr or "ffffffff") .. nm .. "|r") or nm)
     local lvl = e and e.l and e.l > 0 and (" · " .. (L["Stufe %d"]):format(e.l)) or ""
     win.sub:SetText(Status(cur.name) .. lvl)
+    PaintModel()
 end
 
 local function Build()
-    win = ns.ListWindow({ name = "GuildPrideGear", title = L["Ausrüstung"], rows = #G.SLOTS, width = 420, extra = 44,
-        sub = "", empty = L["Noch keine Daten – ich frage die Gilde. Der Charakter muss GuildPride haben und online sein."] })
-    win.again = ns.WinButton(win, L["Aktualisieren"], 130)
+    local height = -TOP + 8 * STEP + STEP + 42
+    win = ns.Kit.Window({ name = "GuildPrideGear", title = L["Ausrüstung"], width = WIDTH, height = height })
+    win.slots = {}
+    local nL, nR, nB = 0, 0, 0
+    for i, s in ipairs(G.SLOTS) do
+        local b = SlotButton(win, s)
+        if s[4] == "L" then
+            b:SetPoint("TOPLEFT", 16, TOP - nL * STEP); nL = nL + 1
+        elseif s[4] == "R" then
+            b:SetPoint("TOPRIGHT", -16, TOP - nR * STEP); nR = nR + 1
+        else
+            b:SetPoint("TOP", (nB - 1) * STEP, TOP - 8 * STEP); nB = nB + 1
+        end
+        win.slots[i] = b
+    end
+    win.model = CreateFrame("DressUpModel", nil, win)
+    win.model:SetPoint("TOPLEFT", 60, TOP)
+    win.model:SetPoint("BOTTOMRIGHT", win, "TOPRIGHT", -60, TOP - 8 * STEP + 4)
+    win.noModel = win:CreateFontString(nil, "OVERLAY", "GPFont_Muted")
+    win.noModel:SetPoint("LEFT", win, "TOPLEFT", 66, TOP - 4 * STEP)
+    win.noModel:SetPoint("RIGHT", win, "TOPRIGHT", -66, TOP - 4 * STEP)
+    win.noModel:SetText(L["Figur nur in Sichtweite."])
+    win.again = ns.WinButton(win, L["Aktualisieren"], 130, nil, 16, TOP - 9 * STEP - 6)
     win.again:SetScript("OnClick", function() if cur then G.Show(cur.name, cur.unit, true) end end)
-    ns.ClickableRows(win, function() return win.list end)
-    win:SetScript("OnShow", function() win.offset = 0; G.Refresh() end)
+    win:SetScript("OnShow", function() G.Refresh() end)
+end
+
+-- Ist der Charakter gerade als Einheit greifbar (Ziel, Fokus, Gruppe, Raid …)?
+function G.FindUnit(full)
+    if not UnitExists then return nil end
+    local units = { "target", "focus", "mouseover" }
+    for i = 1, 4 do units[#units + 1] = "party" .. i end
+    for i = 1, 40 do units[#units + 1] = "raid" .. i end
+    for _, u in ipairs(units) do
+        if UnitExists(u) == true and UnitIsPlayer(u) == true and G.ContextName({ unit = u }) == full then return u end
+    end
 end
 
 -- Live-Inspektion: nur wenn die Einheit noch da und in Reichweite ist
@@ -262,12 +349,17 @@ local function TryInspect(unit)
     if not unit or not UnitExists or not UnitExists(unit) or not UnitIsPlayer(unit) then return false end
     if not (CanInspect and CanInspect(unit)) then return false end
     if CheckInteractDistance and not CheckInteractDistance(unit, 1) then return false end
+    -- Blizzards Betrachten-Fenster zeigt jemand anderen: dessen Daten nicht wegnehmen
+    local blizz = InspectFrame
+    if blizz and blizz:IsShown() == true and blizz.unit and UnitGUID(blizz.unit) ~= UnitGUID(unit) then return false end
     return pcall(NotifyInspect, unit)
 end
 
 function G.Show(full, unit, refresh)
     full = ns.Normalize(full or "")
     if not full or full == "" then return end
+    if unit and not (UnitExists(unit) and G.ContextName({ unit = unit }) == full) then unit = nil end
+    unit = unit or G.FindUnit(full)
     cur = { name = full, unit = unit }
     if full == ns.Me() then G.Snapshot() end
     if not win then Build() end
@@ -295,7 +387,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
         if not (cur and cur.unit and UnitExists(cur.unit) and UnitGUID(cur.unit) == arg1) then return end
         local items, n = ReadItems(cur.unit)
         if n > 0 then cur.live = { items = items, t = GetServerTime() } end
-        if ClearInspectPlayer then pcall(ClearInspectPlayer) end
+        -- kein ClearInspectPlayer: sonst verliert das normale Betrachten-Fenster seine Ausrüstung
         G.Refresh()
     elseif event == "GET_ITEM_INFO_RECEIVED" then
         if win and win:IsShown() and not refreshSoon then

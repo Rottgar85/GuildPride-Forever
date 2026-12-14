@@ -381,6 +381,9 @@ function ns.MemberMenu(owner, m)
                 end
             end
         end
+        if m.full and ns.Gear then
+            root:CreateButton(L["Ausrüstung ansehen"], function() ns.Gear.Show(m.full) end)
+        end
         if m.full then
             root:CreateButton(L["Namen in den Chat einfügen"], function()
                 if ChatFrame_OpenChat then ChatFrame_OpenChat(Ambiguate(m.full, "none")) end

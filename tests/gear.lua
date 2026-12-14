@@ -66,16 +66,22 @@ return function(test, eq, W, ns)
         eq(G.Source(ns.Normalize("Ohne")), nil, "leere Ausrüstung wird verworfen")
     end)
 
-    test("Ausrüstung: Menüeintrag nur für Spieler, Fenster zeigt Zeilen", function()
+    test("Ausrüstung: Menüeintrag nur für Spieler, Fenster zeigt Plätze", function()
         local ctx = G.ContextName({ name = "Anna", server = "Realm" })
         eq(ctx, ns.Normalize("Anna-Realm"))
         eq(G.ContextName({}), nil); eq(G.ContextName(nil), nil)
         reset()
         local anna = ns.Normalize("Anna")
         W.Receive("Anna", msg("GEAR", anna, "MAGE", 60, GetServerTime(), "1=10.0,5=20.7"))
-        local lines, rows = G.Lines(anna)
-        eq(#lines, #G.SLOTS); eq(rows[1].link, "item:10")
+        local slots = G.Slots(anna)
+        eq(#slots, #G.SLOTS); eq(slots[1].link, "item:10"); eq(slots[5].link, "item:20:7", "Verzauberung im Tooltip")
+        eq(slots[2].id, nil, "leerer Platz")
+        -- die Oberfläche (Theme, Skins) lädt der Testlauf nicht
+        ns.Space = ns.Space or { window = 14 }
+        local dialog, close, paint = ns.SkinDialog, ns.SkinClose, ns.Paint
+        ns.SkinDialog, ns.SkinClose, ns.Paint = dialog or function() end, close or function() end, paint or function(r) return r end
         G.Show(anna)
+        ns.SkinDialog, ns.SkinClose, ns.Paint = dialog, close, paint
         local asked
         for _, m in ipairs(W.sent) do if m.kind == "GEARQ" then asked = true end end
         eq(asked, true, "außer Reichweite: Nachfrage an die Gilde, auch bei altem Stand")
