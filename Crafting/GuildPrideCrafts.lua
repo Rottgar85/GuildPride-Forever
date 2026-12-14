@@ -299,6 +299,50 @@ function Crafts.Search(text)
     return rows
 end
 
+-- Attributsuche („Stärke“): alle Rezepte, deren Ergebnis den Wert hat, nach Berufen gruppiert.
+-- → { { prof, icon, recipes = { { id, name, item, who = { Namen } } } }, … }, Anzahl unbekannter Rezepte, Anzeigename
+-- Unbekannt = das Spiel verrät das Ergebnis des Rezepts nicht oder das Item ist noch nicht geladen.
+function Crafts.StatTree(text)
+    local CS = ns.CraftStats
+    if not CS then return nil end
+    local key, label = CS.Query(text)
+    if not key then return nil end
+    local groups, unknown = {}, {}
+    for name, e in pairs(DB()) do
+        if ns.IsGuildMember(name) and type(e.profs) == "table" then
+            for _, p in ipairs(e.profs) do
+                for _, id in ipairs(e.rec[p.n] or {}) do
+                    local has, item = CS.RecipeHas(id, key)
+                    if has == true then
+                        local g = groups[p.n]
+                        if not g then g = { prof = p.n, icon = p, recipes = {}, byId = {} }; groups[p.n] = g end
+                        local r = g.byId[id]
+                        if not r then
+                            r = { id = id, name = RecipeName(id) or ("#" .. id), item = item, who = {} }
+                            g.byId[id] = r
+                            g.recipes[#g.recipes + 1] = r
+                        end
+                        r.who[#r.who + 1] = name
+                    elseif has == nil then
+                        unknown[id] = true
+                    end
+                end
+            end
+        end
+    end
+    local out = {}
+    for _, g in pairs(groups) do
+        table.sort(g.recipes, function(a, b) return a.name < b.name end)
+        for _, r in ipairs(g.recipes) do table.sort(r.who) end
+        g.byId = nil
+        out[#out + 1] = g
+    end
+    table.sort(out, function(a, b) return a.prof < b.prof end)
+    local n = 0
+    for _ in pairs(unknown) do n = n + 1 end
+    return out, n, label
+end
+
 -- Wer in der Gilde kann ein Rezept (Zauber-ID)? { Name, … } ohne dich, sortiert.
 -- Verzeichnis Rezept → Namen, höchstens alle 10 s neu gebaut (Tooltips fragen oft).
 local whoIndex, whoBuilt = nil, -100
@@ -581,6 +625,7 @@ ph:SetPoint("LEFT", 4, 0); ph:SetText(L["Name, Beruf oder Rezept suchen …"])
 search:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
     GameTooltip:SetText(L["Name, Beruf oder Rezept suchen …"])
+    GameTooltip:AddLine(L["Auch Attribute: „Stärke“, „Ausdauer“, „Zaubermacht“ … zeigt alle Rezepte mit diesem Wert, nach Berufen."], 0.4, 0.8, 1, true)
     GameTooltip:AddLine(L["Klick auf einen Namen zeigt die Berufe. Mit GuildPride: Klick auf einen Beruf zeigt die Rezepte. Ohne GuildPride: Klick fragt per Flüstern nach einem Link."], 1, 1, 1, true)
     GameTooltip:Show()
 end)
@@ -649,9 +694,69 @@ local function Row(i, indent)
     return row
 end
 
+local statRetry = 0
 function page:Refresh()
     local text = search:GetText() or ""
     ph:SetShown(text == "" and not search:HasFocus())
+    local groups, unknown, label = Crafts.StatTree(text)
+    if groups then
+        local n = 0
+        for _, g in ipairs(groups) do
+            n = n + 1
+            local hrow = Row(n, CHAR_INDENT)
+            hrow.left:SetText(("%s |cffffd100%s|r"):format(Crafts.Icon(g.icon, 18), g.prof))
+            hrow.mid:SetText("")
+            hrow.right:SetText("|cff999999" .. (L["%d Rezepte"]):format(#g.recipes) .. "|r")
+            hrow:SetScript("OnMouseUp", nil)
+            for _, r in ipairs(g.recipes) do
+                n = n + 1
+                local rrow = Row(n, PROF_INDENT)
+                rrow.left:SetText("|cffe6e0da" .. r.name .. "|r")
+                rrow.mid:SetText("")
+                local who = {}
+                for i, w in ipairs(r.who) do if i <= 3 then who[i] = Ambiguate(w, "guild") end end
+                rrow.right:SetText("|cffbbbbbb" .. table.concat(who, ", ") .. (#r.who > 3 and (" +" .. (#r.who - 3)) or "") .. "|r")
+                rrow:SetScript("OnEnter", function(self)
+                    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+                    if r.item and GameTooltip.SetItemByID then GameTooltip:SetItemByID(r.item)
+                    elseif GameTooltip.SetSpellByID then GameTooltip:SetSpellByID(r.id)
+                    else GameTooltip:SetText(r.name) end
+                    GameTooltip:AddLine(" ")
+                    GameTooltip:AddLine(L["Kann herstellen:"], 1, 0.82, 0)
+                    for _, w in ipairs(r.who) do GameTooltip:AddLine(Ambiguate(w, "guild"), 1, 1, 1) end
+                    GameTooltip:Show()
+                end)
+                rrow:SetScript("OnLeave", GameTooltip_Hide)
+                rrow:SetScript("OnMouseUp", function()
+                    if not IsShiftKeyDown() then return end
+                    local link = (C_Spell and C_Spell.GetSpellLink and C_Spell.GetSpellLink(r.id))
+                        or (GetSpellLink and GetSpellLink(r.id))
+                    if link and ChatEdit_InsertLink then ChatEdit_InsertLink(link) end
+                end)
+            end
+        end
+        if unknown > 0 then
+            n = n + 1
+            local urow = Row(n, CHAR_INDENT)
+            urow.left:SetText("|cff999999" .. (L["%d Rezepte nicht prüfbar (Item noch nicht geladen oder Ergebnis unbekannt)"]):format(unknown) .. "|r")
+            urow.mid:SetText(""); urow.right:SetText("")
+            urow:SetScript("OnEnter", nil); urow:SetScript("OnLeave", nil); urow:SetScript("OnMouseUp", nil)
+            -- Item-Daten kommen vom Spiel nach: ein paar Mal neu lesen
+            statRetry = statRetry + 1
+            if statRetry <= 6 and C_Timer and C_Timer.After then
+                C_Timer.After(2, function()
+                    if page:IsShown() and search:GetText() == text then page:Refresh() end
+                end)
+            end
+        else
+            statRetry = 0
+        end
+        list:Finish(n)
+        empty:SetShown(n == 0)
+        empty:SetText((L["Kein Rezept mit %s gefunden."]):format(label or text))
+        return
+    end
+    statRetry = 0
     local chars = Crafts.Tree(text)
     local online = OnlineMap()
     table.sort(chars, function(a, b)
