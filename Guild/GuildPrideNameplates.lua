@@ -94,7 +94,9 @@ local function ApplyGuildStyle(frame, key)
     if text and GuildPrideDB.plateGuildRank then
         local ok, _, rank = pcall(GetGuildInfo, frame.unit)
         if ok and type(rank) == "string" and not ns.IsSecret(rank) and rank ~= "" then
-            text = text .. " <" .. rank .. ">"
+            -- die Plakette wird mehrmals gezeichnet: Rang nur einmal anhängen
+            local suffix = " <" .. rank .. ">"
+            if text:sub(-#suffix) ~= suffix then text = text .. suffix end
         end
     end
     if text then pcall(fs.SetText, fs, text) end
