@@ -1,5 +1,51 @@
 # GuildPride Changelog
 
+## 2.76.0
+
+**Deutsch**
+- Neu: **Attributsuche im Handwerk**. Im Suchfeld des Reiters Handwerk findet „Stärke“, „Ausdauer“, „Beweglichkeit“, „Intelligenz“, „Willenskraft“, „Rüstung“, „Angriffskraft“, „Zaubermacht“ (auch englisch und als Kürzel, z. B. `str`, `sta`, `sp`) alle Rezepte der Gilde, deren Ergebnis diesen Wert hat – gruppiert nach Berufen, mit den Handwerkern dahinter. Gelesen wird der echte Wert des Items (GetItemStats); nichts wird geraten. Ist ein Item noch nicht geladen oder verrät das Spiel das Ergebnis eines Rezepts nicht, steht am Ende, wie viele Rezepte nicht prüfbar waren; geladene Items kommen nach wenigen Sekunden automatisch dazu. Nur das ganze Wort zählt als Attribut, normale Rezeptsuchen bleiben unverändert. Verzauberungen zählen über ihren Namen („Armschiene verzaubern - Stärke“). Essen und Elixiere zählen über ihre „Benutzen:“-Zeile (z. B. Kochkunst mit Ausdauer). Die Suche in der Rezeptliste von `/gp handwerk` kann das auch.
+- Neu: **Gold aller Charaktere am Mauszeiger**. Zeigst du im Rucksack auf dein Gold, steht im Tooltip das Gold jedes Charakters (nach Höhe sortiert, Klassenfarbe, Stufe) und das Gesamtgold. Die Zahlen kommen aus der Twink-Übersicht (`/gp twinks`, Stand vom letzten Einloggen), dein eigenes Gold ist live. Keine neuen gespeicherten Daten.
+
+**English**
+- New: **Stat search in crafting**. In the search box of the Crafting tab, "Strength", "Stamina", "Agility", "Intellect", "Spirit", "Armor", "Attack power", "Spell power" (German or English, also short forms like `str`, `sta`, `sp`) finds every guild recipe whose result has that stat – grouped by profession, with the crafters next to each recipe. The real item stat is read (GetItemStats); nothing is guessed. If an item is not loaded yet or the game does not reveal a recipe's result, the end of the list says how many recipes could not be checked; loaded items are added automatically after a few seconds. Only the whole word counts as a stat, ordinary recipe searches are unchanged. Enchants count by their name ("Enchant Bracer - Strength"). Food and elixirs count by their "Use:" line (for example cooking with Stamina). The search in the recipe list of `/gp handwerk` does this too.
+- New: **Gold of all characters on mouseover**. Hover your gold in the backpack and the tooltip lists every character's gold (sorted by amount, class colour, level) and the total. The numbers come from the characters overview (`/gp twinks`, as of each last login); your own gold is live. No new saved data.
+
+## 2.75.0
+
+**Deutsch**
+- Neu: **Namen über den Köpfen von Gildenmitgliedern selbst anpassen** (`/gp plaketten`, nur für dich, wird mit niemandem geteilt). Zusätzlich zu den Farben: den **Gildenrang hinter den Namen** setzen („Anna <Offizier>“), die **Schriftgröße** (8–24) einstellen, die Schrift mit **Kontur** darstellen und je Person einen eigenen **Anzeigenamen** festlegen (Knopf „Name …“, leer = Originalname)
+- Neu: **Die normalen Namen über den Köpfen anpassen**: Ein Haken im Fenster schaltet freundliche Namensplaketten im Modus „nur Name“ ein (Gildenname bleibt darunter). Sie ersetzen die normalen Namen, und Farbe, Rang, Schrift und Anzeigename wirken darauf. Beim Abschalten gilt wieder deine alte Spieleinstellung. Nur in Plaketten-Reichweite, nicht in Instanzen
+- Alles gilt nur für Gildenmitglieder; andere Spieler und Gegner bleiben unverändert. Geschützte Namen (Instanzen) werden nicht angefasst. Bestehende Farbeinstellungen bleiben erhalten
+
+**English**
+- New: **customise the names above guild members' heads yourself** (`/gp plaketten`, only for you, shared with nobody). On top of the colours: append the **guild rank** to the name ("Anna <Officer>"), set the **font size** (8–24), draw the text with an **outline** and give each person a custom **display name** ("Name …" button, empty = original name)
+- New: **customise the normal names above heads**: one checkbox in the window switches friendly nameplates on in "name only" mode (the guild name stays below). They replace the normal names, and colour, rank, font and display name apply to them. Switching it off restores your previous game setting. Only within nameplate range, not in instances
+- Everything applies to guild members only; other players and enemies stay untouched. Protected names (instances) are never touched. Existing colour settings are kept
+
+## 2.74.0
+
+**Deutsch**
+- Neu: **Ausrüstung ansehen** im Rechtsklick-Menü eines Spielers (Gildenliste, Chatname, Gruppe, Ziel, Freunde, Gemeinschaften) und per `/gp ausruestung [Name]` (ohne Namen: dein Ziel, sonst du selbst). Der Eintrag steht auch im Rechtsklick-Menü der GuildPride-Mitgliederliste. Das Fenster zeigt die aktuell getragene Ausrüstung dieses Charakters wie beim Betrachten: Plätze mit Symbolen rund um die Figur (Figur nur in Sichtweite), Gegenstands-Tooltip beim Darüberfahren; verzauberte Teile sind markiert.
+- In Reichweite wird live inspiziert (nichts gespeichert, nichts gesendet). Sonst zeigt GuildPride den geteilten Stand mit Datum: jeder GuildPride-Spieler meldet seine getragene Ausrüstung beim Einloggen und nach Änderungen automatisch, auch für jeden Twink. Unbekannte Charaktere werden bei der Gilde nachgefragt (der Besitzer antwortet mit dem letzten Stand seines Charakters).
+- Der Eintrag wird über die Menü-Schnittstelle des Spiels angehängt, nicht durch Eingriff in das Original-Menü: kein Taint. Neue Nachrichtenarten `GEAR` und `GEARQ` (Stand nur für sich selbst oder verknüpfte Twinks, Anfragen gedrosselt). Fremde Stände werden höchstens 60 Tage und für höchstens 300 Charaktere gemerkt.
+
+**English**
+- New: **View equipment** in a player's right-click menu (guild list, chat name, party, target, friends, communities) and with `/gp gear [name]` (no name: your target, otherwise yourself). The entry is also in the right-click menu of GuildPride's member list. The window shows the currently worn equipment of that character like the inspect window: slot icons around the character model (model only within sight), item tooltip on hover; enchanted pieces are marked.
+- In range the character is inspected live (nothing stored, nothing sent). Otherwise GuildPride shows the shared state with its date: every GuildPride player reports their worn equipment automatically on login and after changes, for every alt too. Unknown characters are asked about in the guild (the owner answers with the last state of that character).
+- The entry is added through the game's menu API instead of patching the original menu: no taint. New message types `GEAR` and `GEARQ` (state only for oneself or linked alts, requests throttled). Other players' states are kept for at most 60 days and for at most 300 characters.
+
+## 2.73.0
+
+**Deutsch**
+- Handwerksanfragen: **jeder** Handwerker, der das Item herstellen kann, bekommt die Anfrage jetzt persönlich per Messenger – die Obergrenze von 8 Handwerkern je Gegenstand ist weg (Sicherung erst bei 60). Wer schon 3 offene Anfragen von dir hat, wird weiter geschont
+- Scales bewertet jetzt nach den **tatsächlich gesetzten Talentpunkten**: Bei Punkten in mehreren Bäumen (zum Beispiel 31/20) wird eine Mischung der Werte beider Bäume nach Punkten verwendet, nicht nur der größte Baum. Bäume mit weniger als einem Fünftel der Punkte und Builds unter 10 Punkten zählen nicht; von Hand gewählte Spezialisierung (`/scales spec`) hat Vorrang. Das gilt auch für die Handwerksanfragen, den Upgrade-Finder, Taschenpfeile und Tooltips. Schalter unter Einstellungen › Komfort oder `/scales blend`
+- Scales rechnet auch bei `PLAYER_TALENT_UPDATE` neu, wenn Talente geändert werden
+
+**English**
+- Crafting requests: **every** crafter who can make the item now gets the request personally through the messenger – the limit of 8 crafters per item is gone (safety cap at 60). Crafters who already hold 3 open requests from you are still spared
+- Scales now rates by the **talent points actually spent**: with points in several trees (for example 31/20) a mix of both trees' weights by points is used, not only the biggest tree. Trees with less than a fifth of the points and builds under 10 points do not count; a manually chosen spec (`/scales spec`) takes precedence. This also applies to crafting requests, the upgrade finder, bag arrows and tooltips. Switch under Settings › Comfort or `/scales blend`
+- Scales also recalculates on `PLAYER_TALENT_UPDATE` when talents change
+
 ## 2.72.0
 
 **Deutsch**

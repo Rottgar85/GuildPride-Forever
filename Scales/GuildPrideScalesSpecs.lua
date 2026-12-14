@@ -83,6 +83,45 @@ end
 
 function Sp.Invalidate() cache = nil end
 
+-- Bewertung nach den tatsächlich gesetzten Talentpunkten (Classic und WoW Forever): Wer 31 Punkte in einem
+-- und 20 im zweiten Baum hat, wird nach einer Mischung beider Werte bewertet, nicht nur nach dem größeren Baum.
+-- Bäume mit weniger als einem Fünftel der Punkte zählen nicht (ein paar Punkte in einem Hilfsbaum), ebenso unter
+-- 10 Punkten insgesamt. Nicht gemischt wird bei von Hand gewählter Spezialisierung (/scales spec) oder wenn
+-- ScalesDB.talentBlend aus ist. Rückgabe: Gewichte, Schlüssel des größten Baums – oder nil (dann gilt der größte Baum).
+Sp.BLEND_MIN_SHARE, Sp.BLEND_MIN_POINTS = 0.2, 10
+function Sp.Blend(class)
+  if not C.isClassic or type(class) ~= "string" then return nil end
+  if type(ScalesDB) == "table" and ScalesDB.talentBlend == false then return nil end
+  if ScalesCharDB and ScalesCharDB.specOverride then return nil end
+  local trees = GP.TalentTrees and GP.TalentTrees()
+  if type(trees) ~= "table" then return nil end
+  local count = Sp.Count()
+  local total = 0
+  for i = 1, math.min(#trees, count) do total = total + (tonumber(trees[i].points) or 0) end
+  if total < Sp.BLEND_MIN_POINTS then return nil end
+  local used, sum, top = {}, 0, nil
+  for i = 1, math.min(#trees, count) do
+    local pts = tonumber(trees[i].points) or 0
+    if pts >= total * Sp.BLEND_MIN_SHARE then
+      used[#used + 1] = { i = i, pts = pts }
+      sum = sum + pts
+      if not top or pts > top.pts then top = used[#used] end
+    end
+  end
+  if #used < 2 or not top then return nil end
+  local out, topWeights, topKey = {}, ns.Weights.Get(class, top.i)
+  for _, u in ipairs(used) do
+    local w = ns.Weights.Get(class, u.i)
+    local share = u.pts / sum
+    for k, v in pairs(w) do
+      if type(v) == "number" then out[k] = (out[k] or 0) + v * share end
+    end
+  end
+  -- Wörter (Rolle, Hauptwert) kommen vom größten Baum
+  for k, v in pairs(topWeights) do if type(v) ~= "number" then out[k] = v end end
+  return out, topKey
+end
+
 -- Specs ticked for the tooltip (per character, default: all).
 function Sp.InTooltip(i)
   local t = ScalesCharDB and ScalesCharDB.tooltipSpecs

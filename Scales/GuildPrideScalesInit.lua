@@ -18,6 +18,10 @@ function ns.UpdateWeights()
   local _, class = UnitClass("player")
   ns.Specs.Invalidate()
   ns.weights, ns.archetype = ns.Weights.Get(class, ns.Specs.ActiveIndex())
+  -- gesetzte Talentpunkte über mehrere Bäume: gemischte Wertung (Scales/GuildPrideScalesSpecs.lua)
+  local blended = ns.Specs.Blend and ns.Specs.Blend(class)
+  ns.blended = blended ~= nil
+  if blended then ns.weights = blended end
 end
 
 -- Re-simulates automatically whenever gear, stats, spec or level change (throttled).
@@ -53,6 +57,7 @@ if C_EventUtils == nil or C_EventUtils.IsEventValid("PLAYER_SPECIALIZATION_CHANG
 end
 pcall(ev.RegisterEvent, ev, "CHARACTER_POINTS_CHANGED")
 pcall(ev.RegisterEvent, ev, "TRAIT_CONFIG_UPDATED")
+pcall(ev.RegisterEvent, ev, "PLAYER_TALENT_UPDATE")
 
 ev:SetScript("OnEvent", function(_, event, arg1)
   if event == "ADDON_LOADED" and arg1 == ADDON then
@@ -92,6 +97,10 @@ SlashCmdList.SCALES = function(msg)
     ScalesCharDB.specOverride = n
     Resim()
     print("|cff33ccffScales|r: " .. L.SPEC .. " = " .. tostring(L["ARCH_" .. tostring(ns.archetype)]))
+  elseif cmd == "blend" or cmd == "mix" then
+    ScalesDB.talentBlend = ScalesDB.talentBlend == false
+    Resim()
+    print("|cff33ccffScales|r: " .. (ScalesDB.talentBlend == false and "Talentmischung aus (nur der größte Baum zählt)" or "Talentmischung an (gesetzte Punkte aller Bäume zählen)"))
   elseif cmd == "arrows" then
     ScalesDB.bagArrows = not ScalesDB.bagArrows
     ScalesDB.bagDown = ScalesDB.bagArrows

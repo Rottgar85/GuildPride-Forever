@@ -239,6 +239,8 @@ local function ItemTooltipLines(id)
     return ScanTipLines()
 end
 
+Buffs.ItemTooltipLines = ItemTooltipLines   -- auch die Attributsuche im Handwerk liest hier
+
 local function TooltipLines(bag, slot)
     if C_TooltipInfo and C_TooltipInfo.GetBagItem then
         return DataLines(C_TooltipInfo.GetBagItem(bag, slot))

@@ -165,9 +165,14 @@ function W.CodexLines(line, text, missing)
     for _, st in ipairs(G.STEPS[line] or {}) do if not seen[st[3]] then seen[st[3]] = true; ids[#ids + 1] = st[3] end end
     text = strtrim(text or ""):lower()
     local me, out = Craft.Me(), {}
+    local CS = ns.CraftStats
+    local stat = CS and CS.Query(text)   -- „Ausdauer“ …: nach dem Wert filtern statt nach dem Namen
     for _, id in ipairs(ids) do
         local name = Craft.RecipeName(id)
-        if text == "" or name:lower():find(text, 1, true) then
+        local hit
+        if stat then hit = CS.RecipeHas(id, stat) == true
+        else hit = text == "" or name:lower():find(text, 1, true) ~= nil end
+        if hit then
             local who = {}
             for char, e in pairs(Craft.Chars()) do
                 if type(e) == "table" and e.known and e.known[line] and e.known[line][id] then

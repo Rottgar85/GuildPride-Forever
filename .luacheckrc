@@ -26,6 +26,7 @@ globals = {
 
 -- Von Blizzard bereitgestellt (WoW Forever, Retail, Classic) und ausgewertet von Addons
 read_globals = {
+    "CanInspect", "GetInventorySlotInfo", "InspectFrame", "UnitIsVisible", "CheckInteractDistance", "NotifyInspect", "GetUnitName",
     "ATTACHMENTS_MAX_SEND", "AUCTION_EXPIRED_MAIL_SUBJECT", "AUCTION_OUTBID_MAIL_SUBJECT",
     "AUCTION_REMOVED_MAIL_SUBJECT", "AcceptGroup", "AcceptQuest", "AuctionCategories", "AuctionFrame",
     "AuctionFrameAuctions", "AuctionFrameBid", "AuctionFrameBrowse", "AuctionHouseFrame", "Auctionator",
@@ -104,7 +105,7 @@ read_globals = {
     "UIErrorsFrame", "UIParent", "UNKNOWN", "UNKNOWNOBJECT", "UiMapPoint", "UnitArmor", "UnitAttackPower",
     "UnitAttackSpeed", "UnitBuff", "UnitChannelInfo", "UnitClassification", "UnitDamage", "UnitHealthMax",
     "UnitInParty", "UnitInRaid", "UnitIsDead", "UnitIsDeadOrGhost", "UnitIsGroupAssistant",
-    "UnitIsGroupLeader", "UnitIsPlayer", "UnitOnTaxi", "UnitSex", "UnitStat", "UnitXP", "UnitXPMax",
+    "UnitIsFriend", "UnitIsGroupLeader", "UnitIsPlayer", "UnitOnTaxi", "UnitSex", "UnitStat", "UnitXP", "UnitXPMax",
     "UpdateAddOnMemoryUsage", "UseContainerItem", "WOW_PROJECT_CAMELOT", "WOW_PROJECT_CLASSIC",
     "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "WorldFrame", "WorldMapFrame", "YES", "debugprofilestop",
     "issecretvalue",

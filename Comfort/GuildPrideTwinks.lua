@@ -161,10 +161,99 @@ if ns.Today and ns.Today.EXTRA then
     table.insert(ns.Today.EXTRA, function(add) T.TodayRows(add, time()) end)
 end
 
+---------------------------------------------------------------------
+-- Tooltip am eigenen Gold: Gold jedes Charakters und die Summe (aus dem Stand der Twink-Übersicht)
+---------------------------------------------------------------------
+local function Coins(c)
+    local fn = (C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString) or GetCoinTextureString
+    if fn then
+        local ok, text = pcall(fn, c)
+        if ok and type(text) == "string" then return text end
+    end
+    return Money(c)
+end
+
+-- Zeilen anhängen; tt = GameTooltip (oder ein Test-Ersatz)
+function T.AddGoldLines(tt)
+    local list = T.List()
+    local me, live = ns.Me(), Number(GetMoney and GetMoney())
+    local rows, total = {}, 0
+    for _, c in ipairs(list) do
+        local m = tonumber(c.e.money) or 0
+        if c.key == me and live then m = live end
+        total = total + m
+        rows[#rows + 1] = { key = c.key, e = c.e, m = m }
+    end
+    if #rows == 0 or (#rows == 1 and rows[1].key == me) then
+        if #rows == 1 then
+            tt:AddLine(" ")
+            tt:AddLine(L["Gold deiner Charaktere"], 1, 0.82, 0)
+            tt:AddLine(L["Noch keine anderen Charaktere erfasst – einmal einloggen genügt."], 0.7, 0.7, 0.7, true)
+        end
+        return false
+    end
+    table.sort(rows, function(a, b)
+        if a.m ~= b.m then return a.m > b.m end
+        return a.key < b.key
+    end)
+    tt:AddLine(" ")
+    tt:AddLine(L["Gold deiner Charaktere"], 1, 0.82, 0)
+    for _, r in ipairs(rows) do
+        local color = RAID_CLASS_COLORS and type(r.e.class) == "string" and RAID_CLASS_COLORS[r.e.class]
+        local hex = type(color) == "table" and type(color.colorStr) == "string" and color.colorStr or "ffffffff"
+        tt:AddDoubleLine(("|c%s%s|r (%d)"):format(hex, Short(r.key), tonumber(r.e.level) or 0), Coins(r.m), 1, 1, 1, 1, 1, 1)
+    end
+    tt:AddDoubleLine(L["Zusammen"], Coins(total), 1, 0.82, 0, 1, 1, 1)
+    tt:AddLine(L["Stand vom letzten Einloggen"], 0.5, 0.5, 0.5)
+    return true
+end
+
+local hooked = {}
+function T.HookMoney(frame)
+    if type(frame) ~= "table" or hooked[frame] or not frame.HookScript then return end
+    hooked[frame] = true
+    local function Enter(self)
+        if not (GameTooltip and GameTooltip.SetOwner) then return end
+        local owner = frame
+        if not GameTooltip:IsOwned(owner) and not GameTooltip:IsOwned(self) then GameTooltip:SetOwner(owner, "ANCHOR_TOPRIGHT") end
+        ns.Try(T.AddGoldLines, GameTooltip)
+        GameTooltip:Show()
+    end
+    local function Leave() if GameTooltip and GameTooltip.Hide and GameTooltip:IsOwned(frame) then GameTooltip:Hide() end end
+    frame:HookScript("OnEnter", Enter)
+    frame:HookScript("OnLeave", Leave)
+    if frame.EnableMouse then frame:EnableMouse(true) end
+    for _, part in ipairs({ "GoldButton", "SilverButton", "CopperButton" }) do
+        local b = frame[part] or _G[(frame.GetName and frame:GetName() or "") .. part]
+        if type(b) == "table" and b.HookScript and not hooked[b] then
+            hooked[b] = true
+            b:HookScript("OnEnter", Enter)
+            b:HookScript("OnLeave", Leave)
+        end
+    end
+end
+
+-- Geldanzeigen von Rucksack und Taschen (Blizzard; je nach Version unterschiedlich benannt)
+function T.HookAllMoney()
+    for _, name in ipairs({ "ContainerFrame1MoneyFrame", "BackpackMoneyFrame", "ContainerFrameCombinedBags" }) do
+        local f = _G[name]
+        if type(f) == "table" then
+            if name == "ContainerFrameCombinedBags" then f = f.MoneyFrame end
+            T.HookMoney(f)
+        end
+    end
+end
+
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, "PLAYER_LOGIN", "PLAYER_MONEY", "PLAYER_LEVEL_UP", "PLAYER_LOGOUT", "MAIL_INBOX_UPDATE")
 ev:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGOUT" then T.Save(); return end
+    if event == "PLAYER_LOGIN" then
+        ns.Try(T.HookAllMoney)
+        for _, fn in ipairs({ "OpenBackpack", "ToggleBackpack", "OpenAllBags", "ToggleAllBags", "ToggleBag" }) do
+            if _G[fn] then hooksecurefunc(fn, function() ns.Try(T.HookAllMoney) end) end
+        end
+    end
     if event == "MAIL_INBOX_UPDATE" then ns.Debounce("twinkMail", 1, function() ns.Try(T.ReadMail) end); return end
     ns.Debounce("twinkSave", 6, function() ns.Try(T.Save); ns.Try(T.Refresh) end)
 end)
