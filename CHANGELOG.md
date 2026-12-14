@@ -1,5 +1,17 @@
 # GuildPride Changelog
 
+## 2.73.0
+
+**Deutsch**
+- Handwerksanfragen: **jeder** Handwerker, der das Item herstellen kann, bekommt die Anfrage jetzt persönlich per Messenger – die Obergrenze von 8 Handwerkern je Gegenstand ist weg (Sicherung erst bei 60). Wer schon 3 offene Anfragen von dir hat, wird weiter geschont
+- Scales bewertet jetzt nach den **tatsächlich gesetzten Talentpunkten**: Bei Punkten in mehreren Bäumen (zum Beispiel 31/20) wird eine Mischung der Werte beider Bäume nach Punkten verwendet, nicht nur der größte Baum. Bäume mit weniger als einem Fünftel der Punkte und Builds unter 10 Punkten zählen nicht; von Hand gewählte Spezialisierung (`/scales spec`) hat Vorrang. Das gilt auch für die Handwerksanfragen, den Upgrade-Finder, Taschenpfeile und Tooltips. Schalter unter Einstellungen › Komfort oder `/scales blend`
+- Scales rechnet auch bei `PLAYER_TALENT_UPDATE` neu, wenn Talente geändert werden
+
+**English**
+- Crafting requests: **every** crafter who can make the item now gets the request personally through the messenger – the limit of 8 crafters per item is gone (safety cap at 60). Crafters who already hold 3 open requests from you are still spared
+- Scales now rates by the **talent points actually spent**: with points in several trees (for example 31/20) a mix of both trees' weights by points is used, not only the biggest tree. Trees with less than a fifth of the points and builds under 10 points do not count; a manually chosen spec (`/scales spec`) takes precedence. This also applies to crafting requests, the upgrade finder, bag arrows and tooltips. Switch under Settings › Comfort or `/scales blend`
+- Scales also recalculates on `PLAYER_TALENT_UPDATE` when talents change
+
 ## 2.72.0
 
 **Deutsch**

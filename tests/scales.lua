@@ -129,6 +129,43 @@ return function(test, eq, W, ns)
         worn[16] = nil
     end)
 
+    test("Scales: gesetzte Talentpunkte mehrerer Bäume werden gemischt bewertet", function()
+        local oldTrees = ns.TalentTrees
+        local function Trees(a, b, c) ns.TalentTrees = function() return { { points = a }, { points = b }, { points = c } }, "traits" end end
+        local ok, err = pcall(function()
+            me.class = "PALADIN"; S.Specs.Invalidate()
+            local heal, prot, ret = S.Weights.Get("PALADIN", 1), S.Weights.Get("PALADIN", 2), S.Weights.Get("PALADIN", 3)
+            -- reiner Baum: keine Mischung
+            Trees(0, 0, 41); eq(S.Specs.Blend("PALADIN"), nil, "ein Baum: normal")
+            -- 31/20: beide zählen nach ihren Punkten, Rolle und Hauptwert vom größeren Baum
+            Trees(0, 20, 31)
+            local w, key = S.Specs.Blend("PALADIN")
+            eq(w ~= nil, true); eq(key, "STR_DPS"); eq(w.role, "DAMAGER"); eq(w.primary, "STR")
+            local share = 31 / 51
+            eq(math.abs(w.STR - (ret.STR * share + prot.STR * (1 - share))) < 1e-9, true, "Stärke nach Punkten gemischt")
+            eq((w.DEF or 0) > 0 and (w.DEF or 0) < prot.DEF, true, "Tank-Werte nur anteilig")
+            eq((w.HEAL or 0), 0, "Heilbaum ohne Punkte zählt nicht")
+            -- ein paar Punkte in einem Hilfsbaum (unter 20 %) werden ignoriert
+            Trees(5, 0, 41); eq(S.Specs.Blend("PALADIN"), nil, "5 von 46 Punkten zählen nicht")
+            -- zu wenig Punkte insgesamt
+            Trees(3, 3, 3); eq(S.Specs.Blend("PALADIN"), nil, "unter 10 Punkten")
+            -- Schalter und von Hand gewählte Spezialisierung
+            Trees(0, 20, 31)
+            ScalesDB.talentBlend = false; eq(S.Specs.Blend("PALADIN"), nil, "Schalter aus")
+            ScalesDB.talentBlend = nil
+            ScalesCharDB.specOverride = 1; eq(S.Specs.Blend("PALADIN"), nil, "von Hand gewählt")
+            ScalesCharDB.specOverride = nil
+            eq(heal ~= nil, true)
+            -- Wirkung auf die Wertung: ein Tank-Item ist mit gemischten Punkten mehr wert als mit reinem Vergelter
+            local tankItem = Item("INVTYPE_CHEST", { ITEM_MOD_DEFENSE_SKILL_RATING_SHORT = 10, ITEM_MOD_DODGE_RATING_SHORT = 10 }, 4, 4)
+            local pure = S.Compare.ItemScore(tankItem, ret)
+            local mixed = S.Compare.ItemScore(tankItem, w)
+            eq(mixed >= pure, true, "Mischung nie schlechter für Tank-Werte als reiner Vergelter")
+        end)
+        ns.TalentTrees = oldTrees
+        eq(ok, true, tostring(err))
+    end)
+
     -- aufräumen
     C_Item = oldItem
     ns.Scales = oldScales

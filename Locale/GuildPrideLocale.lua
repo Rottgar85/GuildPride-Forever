@@ -3681,6 +3681,7 @@ local enUS = not ns.IS_GERMAN and {
     ["Buff-Food: %s"] = "Buff food: %s",
     ["ohne Zusage von dir"] = "you have not signed up",
     ["Kein Raid oder Dungeon-Event in den nächsten 7 Tagen – so sieht deine Bereitschaft aus."] = "No raid or dungeon event in the next 7 days – this is your current readiness.",
+    ["… Bewertung nach den gesetzten Talentpunkten aller Bäume mischen (aus = nur der Baum mit den meisten Punkten)"] = "... mix the rating by the talent points spent in all trees (off = only the tree with the most points counts)",
 } or {}
 
 -- Weitere Sprachen (GuildPrideLocaleMore.lua) -> Englisch -> deutscher Text als Rückfall

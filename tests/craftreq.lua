@@ -125,6 +125,30 @@ return function(test, eq, W, ns)
         eq(ok, true, tostring(err))
     end)
 
+    test("Handwerksanfragen: jeder Handwerker mit dem Rezept bekommt die Anfrage persönlich (nicht nur acht)", function()
+        fresh(); setup()
+        local ok, err = pcall(function()
+            local names = {}
+            for i = 1, 14 do names[i] = "Hand" .. i end
+            local roster = { { "Tester", 3 } }
+            for _, n in ipairs(names) do roster[#roster + 1] = { n, 3 } end
+            W.roster = roster; W.Advance(61); W.Fire("GUILD_ROSTER_UPDATE")
+            local crafters = {}
+            for _, n in ipairs(names) do
+                Crafter(n, "Schmiedekunst", 300, { RECIPE_BREAST })
+                crafters[#crafters + 1] = { name = N(n), main = ns.MainOf(N(n)), prof = "Schmiedekunst", level = 300, recipe = RECIPE_BREAST }
+            end
+            W.sent = {}
+            local order = R.Create({ item = 5001, hit = { slot = 5 }, crafters = crafters }, 40)
+            eq(order ~= nil, true)
+            local n = 0
+            for _, m in ipairs(messages()) do if m.kind == "NMS" and (markOf(m.text) or ""):find("^Q:") then n = n + 1 end end
+            eq(n, 14, "alle 14 persönlich angeschrieben")
+        end)
+        restore()
+        eq(ok, true, tostring(err))
+    end)
+
     test("Handwerksanfragen: Schalter, Stufen-Takt und Ausschluss eigener Twinks", function()
         fresh(); setup()
         local ok, err = pcall(function()
