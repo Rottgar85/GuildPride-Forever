@@ -270,7 +270,7 @@ local defaults = { sound = true, popup = true, useCustomLogo = false,
                    upgradeFinder = true, ahPriceHints = true, perfWarn = true, repPlanner = true, attendanceStats = true,
                    autoRepair = false, autoRepairGuild = false,
                    lockouts = true, lockoutRemind = false, loadouts = true, eventPlan = true,
-                   logistics = true, farmRoutes = true, collections = true, lootStats = true, intel = true, tradeBook = true, guildTasks = true,
+                   logistics = true, farmRoutes = true, collections = true, lootStats = true, intel = true, tradeBook = true, guildTasks = true, craftReqAuto = true, craftReqUpgrades = true, craftReqReceive = true, craftReqSound = true, craftReqTellDecline = true,
                    sellJunk = false, autoQuest = false, acceptInvites = false, declineDuels = false, duelAllowKnown = true,
                    hearthInfo = true, chatLinks = true, mapNotes = true, mapNotesPublic = true, mapNotesMinimap = true, craftCard = true, craftHints = true, craftTooltip = true, craftBank = true, craftNPCMap = true, craftTips = true, craftTrade = true, craftNodes = true, craftFish = true, craftSell = true,
                    whisperEnabled = true, whisperWindow = true, whisperCombat = true, whisperKnownOnly = false, whisperOutgoing = true }

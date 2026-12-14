@@ -239,6 +239,17 @@ function U.Invalidate()
     if U.onChange then ns.Debounce("upgradesChanged", 1, function() ns.Try(U.onChange) end) end
 end
 
+-- Einzelprüfung ohne Schalter „Upgrade-Finder“ (für Handwerksanfragen, Crafting/GuildPrideCraftReq.lua):
+-- Treffer oder nil, dazu: lädt das Spiel den Gegenstand noch? (dann später noch einmal fragen)
+function U.Check(id, minPct)
+    local ctx = U.Context()
+    if not ctx then return nil, false end
+    local out = { pending = 0, requested = 0 }
+    local thresh = math.max(U.MIN_PCT, tonumber(minPct) or tonumber(ctx.minPct) or 0)
+    local hit = Judge(id, ctx, ctx.level, thresh, out)
+    return hit or nil, out.pending > 0
+end
+
 function U.Hit(id) return U.Wanted() and U.Result().byItem[id] or nil end
 -- Ein beliebiger Gegenstand (z. B. Questbelohnung): Treffer oder nil. Lädt ihn das Spiel noch, später noch einmal fragen.
 function U.Item(id)

@@ -71,7 +71,8 @@ function AH.Orders(now)
                 if now - (o.t or 0) <= KEEP then
                     local tk = takes[TakeKey(owner, o.id)]
                     out[#out + 1] = { owner = owner, id = o.id, item = o.i, qty = o.q, t = o.t,
-                                      by = tk and tk.by or nil, mine = owner == me }
+                                      by = tk and tk.by or nil, mine = owner == me,
+                                      req = owner == me and GP.CraftReq and GP.CraftReq.StatusOf and GP.CraftReq.StatusOf(o.id) or nil }
                 end
             end
         end
@@ -117,10 +118,18 @@ function AH.RemoveOrder(id)
             e.v = math.max((e.v or 0) + 1, Now())
             Send(nil)
             Changed()
+            if GP.CraftReq and GP.CraftReq.OrderRemoved then GP.CraftReq.OrderRemoved(id) end
             return true
         end
     end
     return false
+end
+
+-- Eigenen Auftrag: Hersteller eintragen (by = Charaktername) oder frei geben (nil) – für automatische Handwerksanfragen
+function AH.SetOrderTaker(id, by)
+    local key = TakeKey(Me(), id)
+    if by then Takes()[key] = { by = by, t = Now() } else Takes()[key] = nil end
+    Changed()
 end
 
 -- Auftrag eines anderen übernehmen (on = true) oder wieder abgeben
@@ -200,9 +209,13 @@ GP.On("ORA", function(payload, sender)
                 if o.id == id then name = AH.ItemName(o.i) or ("#" .. o.i) end
             end
             AH.Print((L["Gildenauftrag: %s übernimmt deinen Auftrag „%s“."]):format(sender, name))
+            if GP.CraftReq and GP.CraftReq.OrderTaken then GP.CraftReq.OrderTaken(id, sender) end
         end
     elseif flag == "0" then
-        if cur and cur.by == sender then takes[key] = nil end
+        if cur and cur.by == sender then
+            takes[key] = nil
+            if owner == Me() and GP.CraftReq and GP.CraftReq.OrderReleased then GP.CraftReq.OrderReleased(id, sender) end
+        end
     end
     Changed()
 end)
