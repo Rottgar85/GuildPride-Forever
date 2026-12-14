@@ -269,7 +269,10 @@ I.RegisterRule({ id = "raid.prep", module = "ready", area = "raid", base = 25, s
                            fp = table.concat(miss, ","),
                            title = (L["Vorbereiten für %s"]):format(ns.Clean(e.title, 40)),
                            desc = table.concat(miss, " · "), reasons = { (L["Zusage für %s"]):format(ns.FormatDate(e.t, "short")) },
-                           open = function() if ns.Ready and ns.Ready.Open then ns.Ready.Open(true) end end })
+                           open = function()
+                               if ns.Prep and ns.Prep.Open then ns.Prep.Open()
+                               elseif ns.Ready and ns.Ready.Open then ns.Ready.Open(true) end
+                           end })
                 end
                 break   -- nur das nächste Event
             end

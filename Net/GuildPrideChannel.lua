@@ -591,6 +591,18 @@ function ns.SendPublicNow(to, kind, ...)
     return false
 end
 
+-- Die Warteschlange darf nicht unbegrenzt wachsen (Chat-Sperre, Drosselung oder ein Modul, das zu viel
+-- schickt): ab MAX_QUEUE fliegt die älteste Einzelnachricht raus. Teile großer Nachrichten (MP:) bleiben,
+-- sonst käme beim Empfänger nur ein Bruchstück an.
+local MAX_QUEUE = 600
+local function TrimQueue()
+    local i = 1
+    while #queue > MAX_QUEUE and i <= #queue do
+        local it = queue[i]
+        if it.msg and it.msg:sub(1, 3) ~= "MP:" then table.remove(queue, i) else i = i + 1 end
+    end
+end
+
 local function Queue(kind, target, ...)
     local parts = { ... }
     for i = 1, select("#", ...) do parts[i] = tostring(parts[i] == nil and "" or parts[i]) end
@@ -601,6 +613,7 @@ local function Queue(kind, target, ...)
     end
     if #msg <= MAX_LEN then
         table.insert(queue, { msg = msg, target = target })
+        if #queue > MAX_QUEUE then TrimQueue() end
         return
     end
     multiId = multiId % 999 + 1
