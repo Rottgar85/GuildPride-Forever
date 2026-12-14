@@ -75,6 +75,11 @@ local function GetStats(itemID)
         itemStats[itemID] = stats
         return stats
     end
+    -- geladenes Item ohne Werte (Trank, Barren …): es hat den Wert nicht, ist aber nicht unbekannt
+    if C_Item and C_Item.IsItemDataCachedByID and C_Item.IsItemDataCachedByID(itemID) == true then
+        itemStats[itemID] = {}
+        return itemStats[itemID]
+    end
     -- Item (noch) nicht im Cache: einmal nachladen lassen, dann später erneut fragen
     local now = GetTime and GetTime() or 0
     if not asked[itemID] or now - asked[itemID] > 20 then
@@ -100,16 +105,33 @@ function S.ItemHas(itemID, key)
     return false
 end
 
+---------------------------------------------------------------------
+-- Verzauberungen haben kein Ergebnis-Item: hier sagt der Rezeptname den Wert („… - Stärke“)
+---------------------------------------------------------------------
+local function EnchantHas(recipeID, key)
+    local name = ns.Crafts and ns.Crafts.RecipeName and ns.Crafts.RecipeName(recipeID)
+    if not name then return nil end
+    local t = Norm(name)
+    if not (t:find("verzaubern", 1, true) or t:find("^enchant ")) then return nil end
+    local suffix = t:gsub("–", "-"):match(".* %- (.+)$")
+    if not suffix then return nil end
+    if S.Query(suffix) == key then return true end
+    for word in suffix:gmatch("%S+") do
+        if #word >= 4 and S.Query(word) == key then return true end
+    end
+    return false
+end
+
 -- Hat das Ergebnis des Rezepts den Wert? true / false / nil (unbekannt), dazu itemID
 function S.RecipeHas(recipeID, key)
     local Craft = ns.Craft
     if not (Craft and Craft.OutputItem) then return nil end
     local now = GetTime and GetTime() or 0
-    if noOutput[recipeID] and now < noOutput[recipeID] then return nil end
+    if noOutput[recipeID] and now < noOutput[recipeID] then return EnchantHas(recipeID, key) end
     local ok, out = pcall(Craft.OutputItem, recipeID)
     if not ok or not out then
         noOutput[recipeID] = now + 30
-        return nil
+        return EnchantHas(recipeID, key)
     end
     return S.ItemHas(out, key), out
 end

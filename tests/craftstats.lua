@@ -53,6 +53,35 @@ return function(test, eq, W, ns)
         S.Reset()
     end)
 
+    test("Attributsuche: geladenes Item ohne Werte ist kein unbekanntes", function()
+        local oldItem = C_Item
+        C_Item = { GetItemStats = function(link) if link == "item:201" then return {} end end,
+                   IsItemDataCachedByID = function(id) return id == 201 or id == 202 end,
+                   RequestLoadItemDataByID = function() end }
+        S.Reset()
+        eq(S.ItemHas(201, "str"), false, "leere Werteliste (Trank)")
+        eq(S.ItemHas(202, "str"), false, "geladen, Spiel liefert gar nichts")
+        eq(S.ItemHas(203, "str"), nil, "noch nicht geladen")
+        C_Item = oldItem
+        S.Reset()
+    end)
+
+    test("Attributsuche: Verzauberungen zählen über den Rezeptnamen", function()
+        local oldCraft, oldSpell = ns.Craft, C_Spell
+        local names = { [11] = "Armschiene verzaubern - Stärke", [12] = "Umhang verzaubern – Beweglichkeit",
+                        [13] = "Enchant Bracer - Strength", [14] = "Trank der Stärke" }
+        C_Spell = { GetSpellName = function(id) return names[id] end }
+        ns.Craft = { OutputItem = function() return nil end }
+        S.Reset()
+        eq(S.RecipeHas(11, "str"), true)
+        eq(S.RecipeHas(12, "str"), false)
+        eq(S.RecipeHas(12, "agi"), true, "auch mit langem Gedankenstrich")
+        eq(S.RecipeHas(13, "str"), true, "englischer Client")
+        eq(S.RecipeHas(14, "str"), nil, "keine Verzauberung: bleibt unbekannt")
+        ns.Craft, C_Spell = oldCraft, oldSpell
+        S.Reset()
+    end)
+
     test("Gold-Tooltip: alle Charaktere und die Summe, eigenes Gold live", function()
         local oldDB, oldMe, oldMoney = GuildPrideDB, ns.Me, GetMoney
         GuildPrideDB = { twinkInfo = {
