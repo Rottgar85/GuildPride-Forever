@@ -26,6 +26,7 @@ globals = {
 
 -- Von Blizzard bereitgestellt (WoW Forever, Retail, Classic) und ausgewertet von Addons
 read_globals = {
+    "CanInspect", "CheckInteractDistance", "NotifyInspect", "ClearInspectPlayer", "GetUnitName",
     "ATTACHMENTS_MAX_SEND", "AUCTION_EXPIRED_MAIL_SUBJECT", "AUCTION_OUTBID_MAIL_SUBJECT",
     "AUCTION_REMOVED_MAIL_SUBJECT", "AcceptGroup", "AcceptQuest", "AuctionCategories", "AuctionFrame",
     "AuctionFrameAuctions", "AuctionFrameBid", "AuctionFrameBrowse", "AuctionHouseFrame", "Auctionator",
