@@ -770,6 +770,25 @@ guard("Talentplaner: Fenster mit Daten – Punkte setzen, zurücknehmen, speiche
     rawset(_G, "UnitClass", oldUC)
     if not ok then error(err, 0) end
 end)
+guard("Handwerksanfragen: Hinweis, Fenster und alle Knöpfe", function()
+    local R = ns.CraftReq
+    local jobs, own = R.Jobs(), R.Own()
+    jobs["Anna\030w1"] = { owner = "Anna", who = "Anna", oid = "w1", item = 5001, recipe = 111, lvl = 40, prof = "Schmiedekunst", t = W.server, st = "new" }
+    jobs["Bert\030w2"] = { owner = "Bert", who = "Bert", oid = "w2", item = 5002, recipe = 222, lvl = 30, prof = "Schneiderei", t = W.server, st = "working" }
+    own.w3 = { item = 5003, lvl = 40, t = W.server, st = "open", sent = { Anna = "open" } }
+    R.ShowPopup("Anna\030w1", jobs["Anna\030w1"])
+    local pop = _G.GuildPrideCraftReqPopup
+    if pop then pop.later:GetScript("OnClick")(); R.ShowPopup("Anna\030w1", jobs["Anna\030w1"]); pop.no:GetScript("OnClick")() end
+    R.Open(true); R.Refresh()
+    local win = R.Window()
+    for i = 1, 3 do
+        win.rows[i]:GetScript("OnMouseUp")()
+        for _, b in ipairs({ win.accept, win.decline, win.working, win.done, win.give, win.cancel }) do R.Refresh() end
+    end
+    win.rows[1]:GetScript("OnMouseUp")(); win.decline:GetScript("OnClick")(); win.cancel:GetScript("OnClick")()
+    R.Open(false)
+    wipe(jobs); wipe(own)
+end)
 call("Tasks.Open", true); call("Tasks.Refresh"); call("Tasks.Open", false); call("BossNotes.Open", "r:ony"); call("BossNotes.OpenChecklist", "r:ony"); call("BossNotes.RefreshChecklist")
 W.canMotd = true; call("LootStats.Open", true); call("LootStats.Refresh"); call("LootStats.Open", false)
 call("CraftGaps.Open"); call("CraftGaps.Refresh"); ns.IsDev = function() return true end

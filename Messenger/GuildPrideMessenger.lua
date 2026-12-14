@@ -129,6 +129,19 @@ end
 
 local function Changed() if M.Refresh then M.Refresh() end end
 
+-- Andere Module (z. B. Handwerksanfragen) hängen sich an den Empfang: fn(text, author, fromMain, t, id).
+-- Gibt fn true zurück, ist die Nachricht „still“: zugestellt und quittiert, aber nicht im Verlauf.
+M.filters = {}
+function M.AddFilter(fn) M.filters[#M.filters + 1] = fn end
+-- Anzeigetext einer Nachricht (ein Modul kann Steuerzeichen ausblenden oder übersetzen): fn(text, author) → Text
+function M.Shown(text, author)
+    if M.Display then
+        local ok, r = pcall(M.Display, text, author)
+        if ok and type(r) == "string" and r ~= "" then return r end
+    end
+    return text
+end
+
 ---------------------------------------------------------------------
 -- Senden
 ---------------------------------------------------------------------
@@ -141,7 +154,7 @@ local function Store(id, o)
 end
 
 -- Nachricht an einen Main (oder Charakter). Gibt id zurück oder nil, Grund.
--- opts.q = Kennung einer Frage an die Offiziere (GuildPrideQuestions.lua)
+-- opts.q = Kennung einer Frage an die Offiziere (GuildPrideQuestions.lua); opts.silent = nicht im eigenen Verlauf zeigen
 function M.Send(to, text, opts)
     if not IsInGuild() then return nil, "gilde" end
     local main = type(to) == "string" and to ~= "" and (M.Resolve(to) or MainOf(ns.Normalize(to))) or nil
@@ -154,7 +167,7 @@ function M.Send(to, text, opts)
     local db = DB()
     db.outbox[id] = { to = main, text = text, t = t, q = q }
     db.seen[id] = t
-    AddToConv(main, { id = id, out = true, text = text, t = t, state = "sent", q = q })
+    if not (opts and opts.silent) then AddToConv(main, { id = id, out = true, text = text, t = t, state = "sent", q = q }) end
     local chars = M.OnlineChars(main)
     if #chars > 0 then
         for _, c in ipairs(chars) do ns.Queue("NMS", c, id, main, t, text, q or "") end
@@ -203,6 +216,7 @@ local function Notify(fromMain, text, via, q)
         notifyAt = GetTime()
         if GuildPrideDB.sound and PlaySound and SOUNDKIT and SOUNDKIT.TELL_MESSAGE then PlaySound(SOUNDKIT.TELL_MESSAGE) end
     end
+    text = M.Shown(text, fromMain)
     local short = #text > 60 and (text:sub(1, 60) .. " …") or text
     local fmt = q and L["|cffffd100Frage eines Mitglieds von %s:|r %s  |cff888888(/gp nachrichten)|r"]
         or L["|cffd4af37Nachricht von %s:|r %s  |cff888888(/gp nachrichten)|r"]
@@ -225,6 +239,10 @@ function M.Receive(id, author, to, t, text, via, q)
     t = math.min(ns.Stamp(t), Now())
     if t == 0 then t = Now() end
     q = ValidId(q) and q or nil
+    for _, f in ipairs(M.filters) do
+        local ok, silent = pcall(f, text, author, from, t, id)
+        if ok and silent == true then return true end
+    end
     AddToConv(from, { id = id, out = false, text = text, t = t, author = author, via = via, q = q })
     if not (M.IsOpenOn and M.IsOpenOn(from)) then db.unread[from] = (db.unread[from] or 0) + 1 end
     if q and ns.Questions and ns.Questions.Record then ns.Try(ns.Questions.Record, q, author, text, t) end

@@ -52,9 +52,10 @@ function M.LineText(e, now, partner)
         return ("|cff999999%s|r  %s: %s"):format(M.TimeText(e.t or 0, now), who, e.text or "")
     end
     local who = e.out and ("|cffd4af37" .. L["Du"] .. "|r") or ("|cff8cc8ff" .. Short(e.author or "") .. "|r")
+    local text = M.Shown(e.text or "", e.author)
     if e.q then who = "|cffffd100[" .. L["Frage"] .. "]|r " .. who end
     local tail = e.out and ("  " .. StateText(e.state)) or (e.via and ("  |cff777777" .. L["(später zugestellt)"] .. "|r") or "")
-    return ("|cff999999%s|r  %s: %s%s"):format(M.TimeText(e.t or 0, now), who, e.text or "", tail)
+    return ("|cff999999%s|r  %s: %s%s"):format(M.TimeText(e.t or 0, now), who, text, tail)
 end
 
 function M.IsOpenOn(main) return win and win:IsShown() and current == main end

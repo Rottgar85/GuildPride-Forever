@@ -1,5 +1,22 @@
 # GuildPride Changelog
 
+## 2.72.0
+
+**Deutsch**
+- Neu: **Automatische Handwerksanfragen beim Levelaufstieg** (`/gp handwerksanfragen`, Einstellungen › Handwerk). Bei jeder 5. Stufe (ab Stufe 10) sucht GuildPride Gegenstände, die ein Gildenmitglied laut Handwerker-Verzeichnis herstellen kann und die dich laut Scales (Item-Vergleich des Upgrade-Finders) um mindestens 10 % verbessern. Es sind höchstens 3 Gegenstände je Stufe, je Ausrüstungsplatz der beste; nichts wird geraten – was ein Rezept herstellt, verrät nur das Spiel
+- Jeder Handwerker, der das Rezept wirklich kann (und den Beruf noch hat), bekommt eine persönliche Nachricht über den **Messenger**, auch wenn er offline ist (Zustellung wie bei jeder Messenger-Nachricht). Ein Hinweisfenster zeigt Item, Spieler, Stufe, Beruf, Rezept und Material mit **Annehmen** und **Ablehnen**; die Liste steht im neuen Fenster `/gp handwerksanfragen`
+- Jede Anfrage erscheint als Auftrag in den **Gildenaufträgen** (Statusspalte: Offen, Angenommen, In Bearbeitung, Fertiggestellt, Abgelehnt, Abgebrochen, dazu der Hersteller und das Alter). Der Auftraggeber vergibt jeden Auftrag nur einmal: nimmt ein zweiter Handwerker an, erfährt er „schon vergeben“. Lehnen alle ab, bleibt der Gildenauftrag für jeden Hersteller offen
+- Der Handwerker meldet **In Bearbeitung**, **Fertig** oder **Abgeben** selbst. GuildPride bewegt nie Gegenstände, Gold oder Material
+- Einstellungen (Handwerk): Hauptschalter, nur echte Verbesserungen, Anfragen empfangen, Ton, Chatzeile bei Ablehnung; Befehle `/gp handwerksanfragen stufen 1–20` und `tage 0–30` (offene Anfragen schließen sich nach 3 Tagen, 0 = nie). `/gp handwerksanfragen suche` sucht sofort
+- Keine neuen Nachrichtenarten im Gildenprotokoll: alles läuft über den Messenger und die Gildenaufträge. Mitglieder mit älterer Version sehen die Anfrage als gewöhnliche Nachricht
+
+**English**
+- New: **Automatic crafting requests on level up** (`/gp handwerksanfragen`, Settings › Crafting). Every 5th level (from level 10) GuildPride looks for items a guild member can craft according to the crafter directory and that improve you by at least 10 % according to Scales (the upgrade finder's item comparison). At most 3 items per level, the best one per equipment slot; nothing is guessed – only the game tells what a recipe makes
+- Every crafter who really knows the recipe (and still has the profession) gets a personal message through the **messenger**, even when offline (delivered like any messenger message). A notice window shows item, player, level, profession, recipe and materials with **Accept** and **Decline**; the list is in the new window `/gp handwerksanfragen`
+- Every request shows up as an order in the **guild orders** (status column: Open, Accepted, In progress, Completed, Declined, Cancelled, plus the crafter and the age). The requester assigns each order only once: if a second crafter accepts, they are told "already taken". If everybody declines, the guild order stays open for any crafter
+- The crafter reports **In progress**, **Done** or **Give up** themselves. GuildPride never moves items, gold or materials
+- Settings (Crafting): master switch, real upgrades only, receive requests, sound, chat line on decline; commands `/gp handwerksanfragen stufen 1–20` and `tage 0–30` (open requests close after 3 days, 0 = never). `/gp handwerksanfragen suche` searches right away
+- No new message types in the guild protocol: everything runs through the messenger and the guild orders. Members with an older version see the request as an ordinary message
 ## 2.71.0
 
 **Deutsch**

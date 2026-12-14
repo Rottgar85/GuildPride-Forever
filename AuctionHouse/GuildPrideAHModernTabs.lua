@@ -37,7 +37,10 @@ function U.FillOrder(row, o)
     row.qty:SetText(tostring(o.qty))
     row.owner:SetText(o.mine and ("|cff66ccff" .. L["du"] .. "|r") or o.owner)
     row.age:SetText(Age(o.t))
-    if o.by == me then row.status:SetText(GP.Hex.goodText .. L["du stellst es her"] .. "|r")
+    if o.mine and o.req then
+        -- automatische Handwerksanfrage: Zustand und Hersteller (Crafting/GuildPrideCraftReq.lua)
+        row.status:SetText(o.req.text .. (o.req.by and (" · " .. o.req.by) or ""))
+    elseif o.by == me then row.status:SetText(GP.Hex.goodText .. L["du stellst es her"] .. "|r")
     elseif o.by then row.status:SetText(GP.Hex.goodText .. (L["übernommen von %s"]):format(o.by) .. "|r")
     else row.status:SetText(L["offen"]) end
     if o.mine then row.action:SetText(L["Löschen"]); row.action:Show()

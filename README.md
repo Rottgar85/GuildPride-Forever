@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.70.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.72.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -10,8 +10,12 @@ World of Warcraft addon for WoW Forever only · Version 2.70.0 · Author: Rottga
 
 **Your guild, front and center.** GuildPride replaces the default guild window with a fully styled guild hub – and adds what WoW Forever is missing: ship, zeppelin and Deeprun Tram timers, a rare scanner, a full auction house, a crafting window, raid tools, Discord sync and DKP. Works for any guild and is made **only for WoW Forever**. For Retail and Classic, use the regular GuildPride addon.
 
-### NEW in 2.63 to 2.68
+### NEW in 2.63 to 2.72
 
+- **Crafting requests on level up** (`/gp handwerksanfragen`) – at every 5th level GuildPride looks for gear a guild member can craft and that really improves you (Scales). Every crafter who knows the recipe gets a personal message (also offline) and can accept or decline; the request appears in the guild orders with its status. GuildPride never moves items or gold. Bind-on-pickup items are never requested.
+- **Level route** (`/gp levelroute`) – your quest path as a window with step view, direction arrow and optional automation (off by default).
+- **Raid preparation** (`/gp vorbereitung`) – who still lacks flasks, food or potions, with crafters from the directory.
+- **Sharing without asking** – everything GuildPride shares goes out automatically; a small note in the settings says so.
 - **Planning page and "My progress"** – instance IDs of all characters (`/gp ids`), profession cooldowns (`/gp cds`), equipment sets per role (`/gp sets`), alt logistics (`/gp logistik`), farm routes (`/gp farm`), collection goals (`/gp sammlung`); for officers event time suggestions (`/gp termine`) and a loot analysis (`/gp lootanalyse`, hints only – GuildPride never hands out loot).
 - **GuildPride Intelligence** (`/gp intel`) – one list across all modules with levels (must do today, recommended, can wait, optional), a reason and the data source for every entry, a click opens the right tool. Examples: mail expiring on an alt, raid preparation before a sign-up, role gaps, schedule conflicts, material the guild needs and your alts have, quest chains almost done, craft instead of buy. Right-click to tick off. Everything stays on your PC.
 - **Character hub** (`/gp zentrale`) – all your characters side by side: level, gold, rested XP, talent points per tree, quest progress and what is open, sortable.
@@ -221,10 +225,14 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.70.0*
+*Version 2.72.0*
 
-### NEU in 2.63 bis 2.68
+### NEU in 2.63 bis 2.72
 
+- **Handwerksanfragen beim Levelaufstieg** (`/gp handwerksanfragen`) – bei jeder 5. Stufe sucht GuildPride Ausrüstung, die ein Gildenmitglied herstellen kann und die dich wirklich verbessert (Scales). Jeder Handwerker mit dem Rezept bekommt eine persönliche Nachricht (auch offline) und kann annehmen oder ablehnen; die Anfrage steht mit Status in den Gildenaufträgen. GuildPride bewegt nie Gegenstände oder Gold. Beim Aufheben gebundene Items werden nie angefragt.
+- **Levelroute** (`/gp levelroute`) – dein Questweg als Fenster mit Schrittansicht, Richtungspfeil und optionaler Automatik (ab Werk aus).
+- **Raid-Vorbereitung** (`/gp vorbereitung`) – wer noch Fläschchen, Essen oder Tränke braucht, mit Handwerkern aus dem Verzeichnis.
+- **Teilen ohne Nachfrage** – alles, was GuildPride teilt, geht automatisch hinaus; ein kleiner Hinweis in den Einstellungen sagt es.
 - **Seite Planung und „Mein Fortschritt“** – Instanz-IDs aller Charaktere (`/gp ids`), Berufs-Abklingzeiten (`/gp cds`), Ausrüstungssets je Rolle (`/gp sets`), Twink-Logistik (`/gp logistik`), Farmrouten (`/gp farm`), Sammelziele (`/gp sammlung`); für Offiziere Terminvorschläge (`/gp termine`) und eine Loot-Analyse (`/gp lootanalyse`, nur Hinweise – GuildPride vergibt nie Beute).
 - **GuildPride Intelligence** (`/gp intel`) – eine Liste über alle Module mit Stufen (Muss heute, Empfehlenswert, Kann warten, Optional), zu jedem Eintrag Grund und Datenquelle, ein Klick öffnet das passende Werkzeug. Zum Beispiel: Post läuft auf einem Twink ab, Raid-Vorbereitung vor einer Zusage, Rollenlücken, Terminkonflikte, Material, das die Gilde sucht und deine Twinks haben, fast fertige Questketten, selbst herstellen statt kaufen. Rechtsklick hakt ab. Alles bleibt auf deinem PC.
 - **Charakter-Zentrale** (`/gp zentrale`) – alle deine Charaktere nebeneinander: Stufe, Gold, Ruhebonus, Talentpunkte je Baum, Questbuch-Stand und was offen ist, sortierbar.
