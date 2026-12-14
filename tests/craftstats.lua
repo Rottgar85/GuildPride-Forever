@@ -1,0 +1,80 @@
+-- Tests: Attributsuche im Handwerk (Crafting/GuildPrideCraftStats.lua) und Gold-Tooltip (Comfort/GuildPrideTwinks.lua)
+return function(test, eq, W, ns)
+    W.Load("GuildPrideCraftStats.lua")
+    if not ns.Twinks then W.Load("GuildPrideTwinks.lua") end
+    local S, T = ns.CraftStats, ns.Twinks
+
+    test("Attributsuche: deutsche und englische Wörter, nur ganze Wörter", function()
+        eq(S.Query("Stärke"), "str")
+        eq(S.Query("STÄRKE"), "str")
+        eq(S.Query("  strength "), "str")
+        eq(S.Query("Ausdauer"), "sta")
+        eq(S.Query("Zaubermacht"), "sp")
+        eq(S.Query("Stärketrank"), nil, "Teilwort ist kein Attribut")
+        eq(S.Query("in"), nil)
+        eq(S.Query(""), nil)
+    end)
+
+    test("Attributsuche: Rezepte nach Beruf, Unbekanntes ehrlich gezählt", function()
+        local oldItem, oldCraft, oldDB = C_Item, ns.Craft, ns.GuildTable("crafts")
+        local made = { [1] = 101, [2] = 102, [3] = 103 }   -- Rezept 4: Ergebnis unbekannt
+        local statsOf = { [101] = { ITEM_MOD_STRENGTH_SHORT = 5, ITEM_MOD_STAMINA_SHORT = 3 },
+                          [102] = { ITEM_MOD_INTELLECT_SHORT = 7 } }   -- 103 nicht im Cache
+        C_Item = { GetItemStats = function(link) return statsOf[tonumber(link:match("item:(%d+)"))] end,
+                   RequestLoadItemDataByID = function() end }
+        ns.Craft = { OutputItem = function(id) return made[id] end }
+        S.Reset()
+        local crafts = ns.GuildTable("crafts")
+        local backup = {}
+        for k, v in pairs(crafts) do backup[k] = v; crafts[k] = nil end
+        local oldMember = ns.IsGuildMember
+        ns.IsGuildMember = function() return true end
+        crafts["Anna"] = { profs = { { n = "Schmiedekunst", l = 100, m = 150 }, { n = "Lederverarbeitung", l = 50, m = 150 } },
+                           rec = { Schmiedekunst = { 1, 2, 4 }, Lederverarbeitung = { 3 } } }
+        crafts["Bert"] = { profs = { { n = "Schmiedekunst", l = 10, m = 75 } }, rec = { Schmiedekunst = { 1 } } }
+        local groups, unknown, label = ns.Crafts.StatTree("Stärke")
+        eq(#groups, 1, "nur Schmiedekunst hat Stärke")
+        eq(groups[1].prof, "Schmiedekunst")
+        eq(#groups[1].recipes, 1)
+        eq(#groups[1].recipes[1].who, 2, "beide Handwerker")
+        eq(unknown, 2, "Rezept 3 (Item nicht geladen) und 4 (Ergebnis unbekannt)")
+        eq(label, "Stärke")
+        local g2 = ns.Crafts.StatTree("Intelligenz")
+        eq(g2[1].recipes[1].id, 2)
+        eq(ns.Crafts.StatTree("Schmied"), nil, "normale Suche bleibt unberührt")
+        -- Item wird nachgeladen
+        statsOf[103] = { ITEM_MOD_STRENGTH_SHORT = 1 }
+        local g3, unk3 = ns.Crafts.StatTree("Stärke")
+        eq(#g3, 2); eq(unk3, 1, "nur Rezept 4 bleibt unbekannt (Wartezeit)")
+        for k in pairs(crafts) do crafts[k] = nil end
+        for k, v in pairs(backup) do crafts[k] = v end
+        ns.IsGuildMember = oldMember
+        C_Item, ns.Craft = oldItem, oldCraft
+        S.Reset()
+    end)
+
+    test("Gold-Tooltip: alle Charaktere und die Summe, eigenes Gold live", function()
+        local oldDB, oldMe, oldMoney = GuildPrideDB, ns.Me, GetMoney
+        GuildPrideDB = { twinkInfo = {
+            ["Main-R"] = { class = "WARRIOR", level = 60, money = 10000 },
+            ["Twink-R"] = { class = "MAGE", level = 30, money = 250000 },
+            ["Alt-R"] = { level = 12, money = 5000 },
+        } }
+        ns.Me = function() return "Main-R" end
+        GetMoney = function() return 30000 end
+        local lines = {}
+        local tt = { AddLine = function(_, t) lines[#lines + 1] = t end,
+                     AddDoubleLine = function(_, l, r) lines[#lines + 1] = l .. "|" .. tostring(r) end }
+        eq(T.AddGoldLines(tt), true)
+        local all = table.concat(lines, "\n")
+        eq(all:find("Twink", 1, true) ~= nil, true)
+        eq(all:find("Alt", 1, true) ~= nil, true)
+        eq(all:find("Zusammen", 1, true) ~= nil, true)
+        eq(lines[#lines - 1]:find("285000", 1, true) ~= nil or lines[#lines - 1]:find("28", 1, true) ~= nil, true, "Summe 28g 50s")
+        -- nur der eigene Charakter: Hinweis statt Liste
+        GuildPrideDB.twinkInfo = { ["Main-R"] = { level = 60, money = 1 } }
+        lines = {}
+        eq(T.AddGoldLines(tt), false)
+        GuildPrideDB, ns.Me, GetMoney = oldDB, oldMe, oldMoney
+    end)
+end
