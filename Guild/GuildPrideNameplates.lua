@@ -6,6 +6,11 @@
 --   * optional auch den Lebensbalken färben
 -- Gespeichert in GuildPrideDB.plateColorMap["Name-Realm"] = { r, g, b }
 -- und GuildPrideDB.plateGuildColor = { r, g, b } (nil = aus).
+-- Nur für Gildenmitglieder (alle nur lokal):
+--   GuildPrideDB.plateGuildRank = true      Rang hinter den Namen setzen
+--   GuildPrideDB.plateGuildSize = 8..24     eigene Schriftgröße (nil = Standard)
+--   GuildPrideDB.plateGuildOutline = true   Schrift mit Kontur
+--   GuildPrideDB.plateNickMap[key] = "Text" eigener Anzeigename je Person
 -- Blizzards Plaketten werden nur nachträglich eingefärbt (hooksecurefunc),
 -- gesperrte Plaketten (z. B. befreundete in Instanzen) werden nicht angefasst.
 local ADDON, ns = ...
@@ -17,6 +22,10 @@ ns.Plates = Plates
 local function DB()
     GuildPrideDB.plateColorMap = GuildPrideDB.plateColorMap or {}
     return GuildPrideDB.plateColorMap
+end
+local function NickDB()
+    GuildPrideDB.plateNickMap = GuildPrideDB.plateNickMap or {}
+    return GuildPrideDB.plateNickMap
 end
 local function On() return GuildPrideDB and GuildPrideDB.plateColors ~= false end
 
@@ -49,10 +58,55 @@ local function IsPlate(frame)
     return frame.unit:find("^nameplate") ~= nil
 end
 
+-- Ursprüngliche Schrift merken und wiederherstellen (Plaketten werden wiederverwendet)
+local function RestoreFont(fs)
+    local o = fs.gpOrigFont
+    if o then
+        pcall(fs.SetFont, fs, o[1], o[2], o[3])
+        fs.gpOrigFont = nil
+    end
+end
+
+local function ApplyGuildStyle(frame, key)
+    local fs = frame.name
+    local size, outline = GuildPrideDB.plateGuildSize, GuildPrideDB.plateGuildOutline
+    if size or outline then
+        if not fs.gpOrigFont then
+            local f, sz, fl = fs:GetFont()
+            if f then fs.gpOrigFont = { f, sz, fl } end
+        end
+        local o = fs.gpOrigFont
+        if o then
+            pcall(fs.SetFont, fs, o[1], size or o[2], outline and "OUTLINE" or o[3])
+        end
+    else
+        RestoreFont(fs)
+    end
+    local nick = NickDB()[key]
+    local text
+    if nick and nick ~= "" then
+        text = nick
+    else
+        local cur = fs:GetText()
+        if type(cur) == "string" and not ns.IsSecret(cur) then text = cur end
+    end
+    if text and GuildPrideDB.plateGuildRank then
+        local ok, _, rank = pcall(GetGuildInfo, frame.unit)
+        if ok and type(rank) == "string" and not ns.IsSecret(rank) and rank ~= "" then
+            text = text .. " <" .. rank .. ">"
+        end
+    end
+    if text then pcall(fs.SetText, fs, text) end
+end
+
 local function PaintName(frame)
-    if not On() or not IsPlate(frame) or not frame.name then return end
-    local c = ColorFor(UnitKey(frame.unit))
+    if not IsPlate(frame) or not frame.name then return end
+    if not On() then RestoreFont(frame.name) return end
+    local key = UnitKey(frame.unit)
+    local c = ColorFor(key)
     if c then frame.name:SetTextColor(c[1], c[2], c[3]) end
+    if key and ns.IsGuildMember(key) then ApplyGuildStyle(frame, key)
+    else RestoreFont(frame.name) end
 end
 
 local function PaintBar(frame)
@@ -119,6 +173,26 @@ local function PickColor(start, onPick)
 end
 Plates.PickColor = PickColor
 
+-- Eigener Anzeigename je Person (leer = Originalname)
+StaticPopupDialogs["GUILDPRIDE_PLATE_NICK"] = {
+    text = "%s", button1 = _G.ACCEPT, button2 = _G.CANCEL, hasEditBox = true, maxLetters = 24,
+    timeout = 0, whileDead = true, hideOnEscape = true,
+    OnShow = function(self, key)
+        local eb = self.editBox or self.EditBox
+        if eb then eb:SetText(NickDB()[key] or ""); eb:HighlightText() end
+    end,
+    OnAccept = function(self, key)
+        local eb = self.editBox or self.EditBox
+        local t = eb and strtrim(eb:GetText() or "") or ""
+        NickDB()[key] = t ~= "" and t or nil
+        Plates.RefreshAll(); if Plates.RefreshWindow then Plates.RefreshWindow() end
+    end,
+}
+function Plates.AskNick(key)
+    if not key then return end
+    StaticPopup_Show("GUILDPRIDE_PLATE_NICK", L["Anzeigename über dem Kopf von %s (leer = Originalname):"]:format(Ambiguate(key, "guild")), nil, key)
+end
+
 function Plates.PickFor(key)
     if not key then return end
     PickColor(DB()[key] or GuildPrideDB.plateGuildColor, function(r, g, b) Plates.Set(key, r, g, b) end)
@@ -151,9 +225,11 @@ end
 local function Entries(filter)
     local seen, out = {}, {}
     filter = (filter or ""):lower()
-    for key in pairs(DB()) do
-        if filter == "" or key:lower():find(filter, 1, true) then
-            seen[key] = true; out[#out + 1] = key
+    for _, map in ipairs({ DB(), NickDB() }) do
+        for key in pairs(map) do
+            if not seen[key] and (filter == "" or key:lower():find(filter, 1, true)) then
+                seen[key] = true; out[#out + 1] = key
+            end
         end
     end
     if filter ~= "" and IsInGuild() then
@@ -167,7 +243,7 @@ local function Entries(filter)
         end
     end
     table.sort(out, function(a, b)
-        local ca, cb = DB()[a] ~= nil, DB()[b] ~= nil
+        local ca, cb = (DB()[a] or NickDB()[a]) ~= nil, (DB()[b] or NickDB()[b]) ~= nil
         if ca ~= cb then return ca end
         return a < b
     end)
@@ -176,7 +252,7 @@ end
 
 local function Build()
     win = CreateFrame("Frame", "GuildPridePlatesFrame", UIParent, "BasicFrameTemplateWithInset")
-    win:SetSize(440, 470); win:SetPoint("CENTER", 0, 40); win:SetFrameStrata("DIALOG")
+    win:SetSize(440, 560); win:SetPoint("CENTER", 0, 40); win:SetFrameStrata("DIALOG")
     win:SetMovable(true); win:EnableMouse(true); win:RegisterForDrag("LeftButton")
     win:SetScript("OnDragStart", win.StartMoving); ns.Kit.KeepPosition(win, "GuildPridePlatesFrame")
     win:SetClampedToScreen(true)
@@ -216,8 +292,45 @@ local function Build()
         Plates.RefreshAll()
     end)
 
+    -- Nur Gildenmitglieder: Rang, Kontur, Schriftgröße
+    win.rankCb = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
+    win.rankCb:SetSize(24, 24); win.rankCb:SetPoint("TOPLEFT", 12, -114)
+    local rl = win:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+    rl:SetPoint("LEFT", win.rankCb, "RIGHT", 2, 0); rl:SetText(L["Gildenmitglieder: Rang hinter den Namen setzen"])
+    win.rankCb:SetScript("OnClick", function(self)
+        GuildPrideDB.plateGuildRank = self:GetChecked() and true or nil
+        Plates.RefreshAll()
+    end)
+    win.outCb = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
+    win.outCb:SetSize(24, 24); win.outCb:SetPoint("TOPLEFT", 12, -140)
+    local ol = win:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+    ol:SetPoint("LEFT", win.outCb, "RIGHT", 2, 0); ol:SetText(L["Gildenmitglieder: Schrift mit Kontur"])
+    win.outCb:SetScript("OnClick", function(self)
+        GuildPrideDB.plateGuildOutline = self:GetChecked() and true or nil
+        Plates.RefreshAll()
+    end)
+    local zl = win:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+    zl:SetPoint("TOPLEFT", 16, -172); zl:SetText(L["Gildenmitglieder: Schriftgröße"])
+    win.sizeVal = win:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+    local minus, plus = Btn(win, "-", 26), Btn(win, "+", 26)
+    minus:SetPoint("LEFT", zl, "RIGHT", 12, 0)
+    win.sizeVal:SetPoint("LEFT", minus, "RIGHT", 8, 0); win.sizeVal:SetWidth(70)
+    plus:SetPoint("LEFT", win.sizeVal, "RIGHT", 4, 0)
+    local reset = Btn(win, L["Standard"], 70); reset:SetPoint("LEFT", plus, "RIGHT", 8, 0)
+    local function step(d)
+        local cur = GuildPrideDB.plateGuildSize
+        cur = cur or 12
+        GuildPrideDB.plateGuildSize = math.max(8, math.min(24, cur + d))
+        Plates.RefreshAll(); Plates.RefreshWindow()
+    end
+    minus:SetScript("OnClick", function() step(-1) end)
+    plus:SetScript("OnClick", function() step(1) end)
+    reset:SetScript("OnClick", function()
+        GuildPrideDB.plateGuildSize = nil; Plates.RefreshAll(); Plates.RefreshWindow()
+    end)
+
     -- Ziel einfärben
-    local tb = Btn(win, L["Mein Ziel einfärben …"], 180); tb:SetPoint("TOPLEFT", 16, -120)
+    local tb = Btn(win, L["Mein Ziel einfärben …"], 180); tb:SetPoint("TOPLEFT", 16, -202)
     tb:SetScript("OnClick", function()
         local key = UnitKey("target")
         if not key then ns.Print(L["Bitte erst einen Spieler ins Ziel nehmen."]) return end
@@ -226,7 +339,7 @@ local function Build()
 
     -- Suche
     local sl = win:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
-    sl:SetPoint("TOPLEFT", 16, -154); sl:SetText(L["Gildenmitglied suchen:"])
+    sl:SetPoint("TOPLEFT", 16, -236); sl:SetText(L["Gildenmitglied suchen:"])
     win.search = CreateFrame("EditBox", nil, win, "InputBoxTemplate")
     win.search:SetSize(200, 22); win.search:SetPoint("LEFT", sl, "RIGHT", 10, 0)
     win.search:SetAutoFocus(false)
@@ -238,17 +351,22 @@ local function Build()
     win.rows = {}
     for i = 1, ROWS do
         local r = CreateFrame("Frame", nil, win)
-        r:SetSize(404, ROW_H); r:SetPoint("TOPLEFT", 16, -180 - (i - 1) * ROW_H)
+        r:SetSize(404, ROW_H); r:SetPoint("TOPLEFT", 16, -262 - (i - 1) * ROW_H)
         r.bg = r:CreateTexture(nil, "BACKGROUND"); r.bg:SetAllPoints()
         r.bg:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.04 or 0)
         r.sw = Swatch(r); r.sw:SetPoint("LEFT", 4, 0)
         r.name = r:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
-        r.name:SetPoint("LEFT", r.sw, "RIGHT", 8, 0); r.name:SetWidth(220); r.name:SetJustifyH("LEFT")
-        r.pick = Btn(r, L["Farbe …"], 70); r.pick:SetPoint("RIGHT", -84, 0)
-        r.reset = Btn(r, L["Zurücksetzen"], 80); r.reset:SetPoint("RIGHT", -2, 0)
+        r.name:SetPoint("LEFT", r.sw, "RIGHT", 8, 0); r.name:SetWidth(150); r.name:SetJustifyH("LEFT")
+        r.pick = Btn(r, L["Farbe …"], 60); r.pick:SetPoint("RIGHT", -148, 0)
+        r.nick = Btn(r, L["Name …"], 60); r.nick:SetPoint("RIGHT", -86, 0)
+        r.reset = Btn(r, L["Zurücksetzen"], 84); r.reset:SetPoint("RIGHT", -2, 0)
+        r.nick:SetScript("OnClick", function() Plates.AskNick(r.key) end)
         r.sw:SetScript("OnClick", function() Plates.PickFor(r.key) end)
         r.pick:SetScript("OnClick", function() Plates.PickFor(r.key) end)
-        r.reset:SetScript("OnClick", function() Plates.Set(r.key, nil) end)
+        r.reset:SetScript("OnClick", function()
+            if r.key then NickDB()[r.key] = nil end
+            Plates.Set(r.key, nil)
+        end)
         win.rows[i] = r
     end
     win:EnableMouseWheel(true)
@@ -256,7 +374,7 @@ local function Build()
         win.offset = math.max(0, win.offset - d * 3); Plates.RefreshWindow()
     end)
     win.empty = win:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
-    win.empty:SetPoint("TOPLEFT", 20, -186); win.empty:SetWidth(400); win.empty:SetJustifyH("LEFT")
+    win.empty:SetPoint("TOPLEFT", 20, -268); win.empty:SetWidth(400); win.empty:SetJustifyH("LEFT")
     win.empty:SetText(L["Noch keine eigenen Farben. Nimm einen Spieler ins Ziel oder such oben ein Gildenmitglied."])
     if ns.SkinWindow then ns.Try(ns.SkinWindow, win) end
 end
@@ -266,6 +384,9 @@ function Plates.RefreshWindow()
     win.guildCb:SetChecked(GuildPrideDB.plateGuildColor ~= nil)
     win.guildSw:SetColor(GuildPrideDB.plateGuildColor)
     win.barCb:SetChecked(GuildPrideDB.plateColorBar and true or false)
+    win.rankCb:SetChecked(GuildPrideDB.plateGuildRank and true or false)
+    win.outCb:SetChecked(GuildPrideDB.plateGuildOutline and true or false)
+    win.sizeVal:SetText(GuildPrideDB.plateGuildSize and tostring(GuildPrideDB.plateGuildSize) or L["Standard"])
     local list = Entries(win.search:GetText())
     win.offset = math.min(win.offset, math.max(0, #list - ROWS))
     for i, r in ipairs(win.rows) do
@@ -274,9 +395,10 @@ function Plates.RefreshWindow()
         if key then
             local c = DB()[key]
             r.sw:SetColor(c or ColorFor(key))
-            r.name:SetText(Ambiguate(key, "guild"))
+            local nick = NickDB()[key]
+            r.name:SetText(Ambiguate(key, "guild") .. (nick and (" › " .. nick) or ""))
             if c then r.name:SetTextColor(c[1], c[2], c[3]) else r.name:SetTextColor(0.8, 0.8, 0.8) end
-            r.reset:SetShown(c ~= nil)
+            r.reset:SetShown(c ~= nil or NickDB()[key] ~= nil)
             r:Show()
         else
             r:Hide()
