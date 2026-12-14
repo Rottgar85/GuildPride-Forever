@@ -105,6 +105,26 @@ return function(test, eq, W, ns)
         eq(ok, true, tostring(err))
     end)
 
+    test("Handwerksanfragen: Gegenstände, die beim Aufheben gebunden sind, werden nie angefragt", function()
+        fresh(); setup()
+        local ok, err = pcall(function()
+            C_Item = W.Item({ GetItemInfoInstant = function(id) return id, "Armor", "Plate", "INVTYPE_CHEST" end,
+                GetItemInfo = function(id)
+                    local bind = id == 5001 and 1 or 2   -- Brustplatte BoP, Helm BoE
+                    return "Item" .. id, "|Hitem:" .. id .. "|h[Item" .. id .. "]|h", 2, 40, 1, "", "", 1, "", 0, 0, 0, 0, bind
+                end })
+            eq(R.IsSoulbound(5001), true); eq(R.IsSoulbound(5002), false)
+            Crafter("Anna", "Schmiedekunst", 300, { RECIPE_BREAST, RECIPE_HELM })
+            GuildPrideDB.craftReqEvery = 5
+            R.OnLevelUp(40)
+            local own = R.OwnList()
+            eq(#own, 1, "nur der Helm")
+            eq(own[1].rec.item, 5002)
+        end)
+        restore()
+        eq(ok, true, tostring(err))
+    end)
+
     test("Handwerksanfragen: Schalter, Stufen-Takt und Ausschluss eigener Twinks", function()
         fresh(); setup()
         local ok, err = pcall(function()

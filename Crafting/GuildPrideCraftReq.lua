@@ -205,6 +205,16 @@ local function Chunked(list, per, fn, done)
     Step()
 end
 
+-- Beim Aufheben gebunden (oder Questgegenstand): lässt sich nicht für andere herstellen und übergeben
+local BIND_PICKUP, BIND_QUEST = 1, 4
+function R.IsSoulbound(id)
+    local I = C_Item
+    if not (I and I.GetItemInfo) then return false end
+    local ok, r = pcall(function() return select(14, I.GetItemInfo(id)) end)
+    local bind = ok and tonumber(r)
+    return bind == BIND_PICKUP or bind == BIND_QUEST
+end
+
 local running = false
 function R.Running() return running end
 
@@ -262,7 +272,7 @@ function R.Find(minPct, done)
                 local still = {}
                 Chunked(list, 40, function(it)
                     local hit, wait = U.Check(it.item, minPct)
-                    if hit and not hit.soon then it.hit = hit; hits[#hits + 1] = it
+                    if hit and not hit.soon and not R.IsSoulbound(it.item) then it.hit = hit; hits[#hits + 1] = it
                     elseif wait then still[#still + 1] = it end
                 end, function() nextFn(still) end)
             end
