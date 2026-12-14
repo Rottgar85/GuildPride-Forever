@@ -108,6 +108,28 @@ return function(test, eq, W, ns)
         S.Reset()
     end)
 
+    test("Attributsuche: auch in der Rezeptliste des Berufs (/gp handwerk, Rezepte)", function()
+        local CW = ns.CraftWindow
+        local old, oldDB, oldName = S.RecipeHas, GuildPrideDB, ns.Craft.RecipeName
+        GuildPrideDB = { craftAll = { [999] = { [21] = true, [22] = true } } }
+        ns.Craft.RecipeName = function(id) return id == 21 and "Kräuterei" or "Ausdauerbrot" end
+        S.RecipeHas = function(id, key) return id == 21 and key == "sta" end
+        local out = CW.CodexLines(999, "Ausdauer")
+        eq(#out, 1); eq(out[1].recipe, 21, "der Wert zählt, nicht der Name")
+        eq(#CW.CodexLines(999, "brot"), 1, "normale Suche bleibt")
+        S.RecipeHas, GuildPrideDB, ns.Craft.RecipeName = old, oldDB, oldName
+    end)
+
+    test("Attributsuche: farbige „Benutzen:“-Zeile zählt auch", function()
+        local oldItem, oldBuffs = C_Item, ns.Buffs
+        C_Item = { GetItemInfoInstant = function(id) return id, nil, nil, nil, nil, 0 end }
+        ns.Buffs = { ItemTooltipLines = function() return { "|cff00ff00Benutzen: Erhöht Ausdauer um 4.|r" } end }
+        S.Reset()
+        eq(S.ItemHas(401, "sta"), true)
+        C_Item, ns.Buffs = oldItem, oldBuffs
+        S.Reset()
+    end)
+
     test("Gold-Tooltip: alle Charaktere und die Summe, eigenes Gold live", function()
         local oldDB, oldMe, oldMoney = GuildPrideDB, ns.Me, GetMoney
         GuildPrideDB = { twinkInfo = {

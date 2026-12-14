@@ -118,7 +118,7 @@ local function UseHas(itemID, key)
     local lines = ns.Buffs and ns.Buffs.ItemTooltipLines and ns.Buffs.ItemTooltipLines(itemID)
     if type(lines) ~= "table" or #lines == 0 then return nil end   -- noch nicht geladen
     for _, line in ipairs(lines) do
-        local t = type(line) == "string" and Norm(line) or ""
+        local t = type(line) == "string" and Norm((line:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))) or ""
         if t:find("^benutzen:") or t:find("^use:") then return TextHas(t, key) end
     end
     -- keine „Benutzen:“-Zeile: hat das Item einen Effekt, ist sie nur noch nicht da
