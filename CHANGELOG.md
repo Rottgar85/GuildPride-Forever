@@ -17,6 +17,17 @@
 - The crafter reports **In progress**, **Done** or **Give up** themselves. GuildPride never moves items, gold or materials
 - Settings (Crafting): master switch, real upgrades only, receive requests, sound, chat line on decline; commands `/gp handwerksanfragen stufen 1–20` and `tage 0–30` (open requests close after 3 days, 0 = never). `/gp handwerksanfragen suche` searches right away
 - No new message types in the guild protocol: everything runs through the messenger and the guild orders. Members with an older version see the request as an ordinary message
+## 2.71.0
+
+**Deutsch**
+- Neu: **Raid-Vorbereitung** (`/gp vorbereitung`): eine Liste für dein nächstes Raid- oder Dungeon-Event der kommenden 7 Tage (ein Event mit deiner Zusage hat Vorrang). Sie verbindet vorhandene Module: Haltbarkeit, Tränke, Elixiere und Buff-Food (Raid-Bereitschaft), leere Ausrüstungsplätze, offener Materialbedarf (Twink-Logistik und Materialliste der Gilde) und, wenn Tränke oder Essen fehlen, welche Gildenmitglieder Alchemie oder Kochen können (wer online ist, steht vorn). Nichts wird gesendet oder gespeichert. Die Empfehlung „Vorbereiten für …“ auf der Intelligence-Seite öffnet jetzt diese Liste.
+- Stabilität: Die Sendewarteschlange der Gilde ist auf 600 Nachrichten begrenzt (bei Chat-Sperre oder Drosselung wuchs sie bisher unbegrenzt). Teile großer Nachrichten bleiben immer ganz.
+- Intern: zwei versehentlich globale Variablen in der Routenführung behoben; die Code-Prüfung (luacheck) erkennt globale Variablen und Tippfehler wieder, dazu eine Prüfung der Ladeliste und der Versionsnummern.
+
+**English**
+- New: **Raid preparation** (`/gp vorbereitung`, or `/gp prep`): one list for your next raid or dungeon event in the coming 7 days (an event you signed up for comes first). It joins existing modules: durability, potions, elixirs and buff food (raid readiness), empty equipment slots, open material needs (twink logistics and the guild material list) and, when potions or food are missing, which guild members have Alchemy or Cooking (online ones first). Nothing is sent or saved. The "Prepare for …" recommendation on the Intelligence page now opens this list.
+- Stability: the guild send queue is capped at 600 messages (it used to grow without limit during a chat lockdown or throttling). Parts of large messages are always kept whole.
+- Internal: fixed two accidental global variables in the route guide; the code check (luacheck) catches global variables and typos again, plus a check of the load list and version numbers.
 
 ## 2.70.0
 

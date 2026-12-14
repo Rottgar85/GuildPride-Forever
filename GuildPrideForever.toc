@@ -237,6 +237,7 @@ Talents\GuildPrideTalentData.lua
 Talents\GuildPrideTalentBuilds.lua
 Talents\GuildPrideTalentMarks.lua
 Talents\GuildPrideTalentPlanner.lua
+Raid\GuildPridePrep.lua
 Core\GuildPrideIntelRules.lua
 Core\GuildPrideIntelMore.lua
 Talents\GuildPrideTalentIntel.lua

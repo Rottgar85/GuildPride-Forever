@@ -3666,6 +3666,21 @@ local enUS = not ns.IS_GERMAN and {
     ["Handwerksanfragen von Gildenmitgliedern erhalten, wenn du das Rezept kannst"] = "Receive crafting requests from guild members when you know the recipe",
     ["… Ton bei einer Handwerksanfrage und bei Antworten"] = "... sound on a crafting request and on replies",
     ["… Chatzeile, wenn ein Handwerker deine Anfrage ablehnt"] = "... chat line when a crafter declines your request",
+    ["Verbrauchsgüter und Reparatur"] = "Consumables and repair",
+    ["Ausrüstung"] = "Equipment",
+    ["Materialien"] = "Materials",
+    ["Handwerker in der Gilde"] = "Crafters in the guild",
+    ["%d Ausrüstungsplätze leer"] = "%d equipment slots empty",
+    ["Ausrüstung vollständig"] = "Equipment complete",
+    ["%d Buff-Food"] = "%d buff food",
+    ["%s: %d von %d"] = "%s: %d of %d",
+    ["Gilde sucht: %s (noch %d offen)"] = "Guild needs: %s (%d still open)",
+    ["Kein offener Materialbedarf"] = "No open material needs",
+    ["niemand in der Gilde bekannt"] = "nobody known in the guild",
+    ["Tränke und Elixiere: %s"] = "Potions and elixirs: %s",
+    ["Buff-Food: %s"] = "Buff food: %s",
+    ["ohne Zusage von dir"] = "you have not signed up",
+    ["Kein Raid oder Dungeon-Event in den nächsten 7 Tagen – so sieht deine Bereitschaft aus."] = "No raid or dungeon event in the next 7 days – this is your current readiness.",
 } or {}
 
 -- Weitere Sprachen (GuildPrideLocaleMore.lua) -> Englisch -> deutscher Text als Rückfall

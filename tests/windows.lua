@@ -715,7 +715,7 @@ call("ToggleApps"); call("ShowCreateDialog"); call("ShowPollDialog")
 call("Players.Toggle"); call("Transit.UpdateWindow")
 call("Zettel.OpenWriter"); call("Zettel.UpdateMinimap")
 call("QuestHelp.OpenLog"); call("QuestHelp.OpenTurnIn"); call("QuestHelp.PaintReward"); call("NextLevel.Open", 20); call("Twinks.Open")
-call("Ready.Open"); call("GuildQuests.Open"); call("BossNotes.Open"); call("Stock.Open"); call("EventStats.Open")
+call("Ready.Open"); call("Prep.Open"); call("GuildQuests.Open"); call("BossNotes.Open"); call("Stock.Open"); call("EventStats.Open")
 call("Loot.Open"); call("Album.Open"); call("Cooldowns.Open"); call("Mentor.Open"); call("Quiz.Open"); call("Search.Open", "hand")
 for _, p in ipairs({ "guild", "raid", "all", "light", "medium", "max" }) do call("ApplyPreset", p) end
 call("ApplyReadable")

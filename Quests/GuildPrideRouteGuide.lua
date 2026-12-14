@@ -673,10 +673,12 @@ local function Basis(aim)
     local c2, x2, y2 = TT.ToWorld(map, u, math.min(1, v + d))
     if not (c0 and c0 == c1 and c0 == c2) then return nil end
     if x1 == x0 and y1 == y0 then
+        local _
         _, x1, y1 = TT.ToWorld(map, math.max(0, u - d), v)
         x1, y1 = x0 - (x1 - x0), y0 - (y1 - y0)
     end
     if x2 == x0 and y2 == y0 then
+        local _
         _, x2, y2 = TT.ToWorld(map, u, math.max(0, v - d))
         x2, y2 = x0 - (x2 - x0), y0 - (y2 - y0)
     end
