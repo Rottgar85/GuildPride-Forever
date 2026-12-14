@@ -365,7 +365,7 @@ local function Build()
     win.onlyCb = CreateFrame("CheckButton", nil, win, "UICheckButtonTemplate")
     win.onlyCb:SetSize(24, 24); win.onlyCb:SetPoint("TOPLEFT", 12, -194)
     local nl = win:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
-    nl:SetPoint("LEFT", win.onlyCb, "RIGHT", 2, 0); nl:SetText(L["Gildenmitglieder: nur Name zeigen, ohne Lebensbalken (wie ein normaler Name)"])
+    nl:SetPoint("LEFT", win.onlyCb, "RIGHT", 2, 0); nl:SetText(L["Gildenmitglieder: nur Name zeigen, ohne Balken"])
     win.onlyCb:SetScript("OnClick", function(self)
         GuildPrideDB.plateGuildNameOnly = self:GetChecked() and true or nil
         Plates.RefreshAll()

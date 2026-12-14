@@ -760,7 +760,7 @@ local enUS = not ns.IS_GERMAN and {
     ["Gildenmitglieder: Schrift mit Kontur"] = "Guild members: outlined text",
     ["Gildenmitglieder: Schriftgröße"] = "Guild members: font size",
     ["Standard"] = "Default",
-    ["Gildenmitglieder: nur Name zeigen, ohne Lebensbalken (wie ein normaler Name)"] = "Guild members: show the name only, no health bar (like a normal name)",
+    ["Gildenmitglieder: nur Name zeigen, ohne Balken"] = "Guild members: name only, no bar",
     ["Anzeigename über dem Kopf von %s (leer = Originalname):"] = "Display name above the head of %s (empty = original name):",
     ["Eigene Farben auf den Namensplaketten (nur für dich)"] = "Own colours on nameplates (only for you)",
     ["Farben …"] = "Colours …",
