@@ -6,3 +6,4 @@ Thumbs.db
 .tools/
 # Lua-Compiler-Ausgabe
 *.out
+__pycache__/
