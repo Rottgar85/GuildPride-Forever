@@ -89,13 +89,23 @@ local function ApplyGuildStyle(frame, key)
         text = nick
     else
         local cur = fs:GetText()
-        if type(cur) == "string" and not ns.IsSecret(cur) then text = cur end
+        if type(cur) == "string" and not ns.IsSecret(cur) then
+            -- schon von uns ergänzten Rang wieder abziehen (Paint läuft mehrfach ohne Blizzard-Update)
+            local suf = fs.gpSuffix
+            if suf and cur:sub(-#suf) == suf then cur = cur:sub(1, #cur - #suf) end
+            text = cur
+        end
     end
     if text and GuildPrideDB.plateGuildRank then
         local ok, _, rank = pcall(GetGuildInfo, frame.unit)
         if ok and type(rank) == "string" and not ns.IsSecret(rank) and rank ~= "" then
-            text = text .. " <" .. rank .. ">"
+            fs.gpSuffix = " <" .. rank .. ">"
+            text = text .. fs.gpSuffix
+        else
+            fs.gpSuffix = nil
         end
+    else
+        fs.gpSuffix = nil
     end
     if text then pcall(fs.SetText, fs, text) end
 end
