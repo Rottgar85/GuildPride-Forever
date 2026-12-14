@@ -94,9 +94,43 @@ local function KeyMatches(statKey, parts)
     return false
 end
 
+---------------------------------------------------------------------
+-- Essen, Elixiere … haben keine Item-Werte: der Wert steht in der „Benutzen:“-Zeile
+---------------------------------------------------------------------
+local function IsConsumable(itemID)
+    local fn = (C_Item and C_Item.GetItemInfoInstant) or GetItemInfoInstant
+    if not fn then return false end
+    local _, _, _, _, _, classID = fn(itemID)
+    return classID == 0
+end
+
+local function TextHas(text, key)
+    -- ganze Wörter (Umlaute gehören zum Wort)
+    for word in text:gmatch("[%a\128-\255]+") do
+        if #word >= 4 and S.Query(word) == key then return true end
+    end
+    return text:find("attack power", 1, true) ~= nil and key == "ap"
+        or text:find("spell power", 1, true) ~= nil and key == "sp"
+        or key == "crit" and (text:find("kritisch", 1, true) ~= nil or text:find("critical", 1, true) ~= nil)
+end
+
+local function UseHas(itemID, key)
+    local lines = ns.Buffs and ns.Buffs.ItemTooltipLines and ns.Buffs.ItemTooltipLines(itemID)
+    if type(lines) ~= "table" or #lines == 0 then return nil end   -- noch nicht geladen
+    for _, line in ipairs(lines) do
+        local t = type(line) == "string" and Norm(line) or ""
+        if t:find("^benutzen:") or t:find("^use:") then return TextHas(t, key) end
+    end
+    -- keine „Benutzen:“-Zeile: hat das Item einen Effekt, ist sie nur noch nicht da
+    local spell = (C_Item and C_Item.GetItemSpell) or GetItemSpell
+    if spell and spell(itemID) then return nil end
+    return false
+end
+
 -- Hat das Item den Wert? true / false, nil = unbekannt (Item nicht geladen)
 function S.ItemHas(itemID, key)
     local def = STATS[key]
+    if def and IsConsumable(itemID) then return UseHas(itemID, key) end
     local stats = def and GetStats(itemID)
     if not stats then return nil end
     for statKey, v in pairs(stats) do

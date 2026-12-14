@@ -82,6 +82,32 @@ return function(test, eq, W, ns)
         S.Reset()
     end)
 
+    test("Attributsuche: Essen und Elixiere zählen über ihre „Benutzen:“-Zeile", function()
+        local oldItem, oldBuffs = C_Item, ns.Buffs
+        local tips = {
+            [301] = { "Gewürzter Wolfsbraten", "Benutzen: Stellt 552 Gesundheit über 24 Sek. her. Wenn Ihr mindestens 10 Sek. esst, werdet Ihr satt und erhaltet 15 Min. lang +6 Ausdauer und Willenskraft." },
+            [302] = { "Elixier des Riesen", "Benutzen: Erhöht Eure Stärke 1 Std. lang um 8." },
+            [303] = { "Stärketrank", "Benutzen: Stellt 500 Gesundheit wieder her." },
+            [304] = {},                      -- Tooltip noch nicht da
+            [305] = { "Monster Omelet", "Use: Restores 874 health. If you eat for at least 10 seconds you will become well fed and gain 12 Stamina and Spirit." },
+        }
+        C_Item = { GetItemInfoInstant = function(id) return id, nil, nil, nil, nil, 0 end,
+                   GetItemStats = function() return {} end,
+                   IsItemDataCachedByID = function() return true end,
+                   RequestLoadItemDataByID = function() end }
+        ns.Buffs = { ItemTooltipLines = function(id) return tips[id] end }
+        S.Reset()
+        eq(S.ItemHas(301, "sta"), true)
+        eq(S.ItemHas(301, "spi"), true)
+        eq(S.ItemHas(301, "str"), false)
+        eq(S.ItemHas(302, "str"), true)
+        eq(S.ItemHas(303, "str"), false, "nur der Name enthält das Wort")
+        eq(S.ItemHas(304, "sta"), nil)
+        eq(S.ItemHas(305, "sta"), true, "englischer Client")
+        C_Item, ns.Buffs = oldItem, oldBuffs
+        S.Reset()
+    end)
+
     test("Gold-Tooltip: alle Charaktere und die Summe, eigenes Gold live", function()
         local oldDB, oldMe, oldMoney = GuildPrideDB, ns.Me, GetMoney
         GuildPrideDB = { twinkInfo = {
