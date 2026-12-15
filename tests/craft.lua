@@ -534,8 +534,35 @@ return function(test, eq, W, ns)
         for _, line in ipairs(G.ORDER) do eq(#(NPC.TRAINERS[line] or {}) > 0, true, G.Name(line) .. " hat Lehrer") end
     end)
 
+    W.Load("GuildPrideCraftRepData.lua")
     W.Load("GuildPrideCraftSources.lua")
     local Src = ns.CraftSource
+
+    test("Handwerk: Rufanforderung je Rezept (Daten aus Polestar Codex)", function()
+        local D = ns.CraftRepData
+        eq(type(D.recipes), "table")
+        local n = 0
+        for spell, r in pairs(D.recipes) do
+            n = n + 1
+            eq(type(spell), "number"); eq(#r >= 1, true)
+            for _, o in ipairs(r) do
+                eq(#o, 5)
+                eq(D.factions[o[2]] ~= nil, true, "Fraktion " .. o[2] .. " hat einen Namen")
+                eq(o[3] >= 4 and o[3] <= 8, true, "Stufe 4–8")
+            end
+        end
+        eq(n > 150, true, "über 150 Rezepte mit Ruf")
+        -- Weisheit der Holzschlundfeste (Schneiderei): Holzschlundfeste, Ehrfürchtig
+        local r = Src.Rep(23662)[1]
+        eq(r.faction, 576); eq(r.standing, 6); eq(r.item, 19215)
+        -- Forever: zwei Items lehren dasselbe Rezept (Argentumdämmerung ODER Thoriumbruderschaft)
+        local two = Src.Rep(25081)
+        eq(#two, 2); eq(two[1].standing <= two[2].standing, true, "leichteste Stufe zuerst")
+        eq(Src.RepText(25081):find(" / ", 1, true) ~= nil, true)
+        eq(Src.Rep(2660), nil, "Rezept ohne Ruf")
+        eq(Src.RepText(2660), nil)
+        eq(Src.RepText(23662):find(r.name, 1, true) ~= nil, true)
+    end)
 
     test("Handwerk: Bezugsquelle je Schritt – Lehrer, Händler nach Fraktion, gelernter Ort, Drop", function()
         local v = Src.VendorNames("Ulthir (A) / Algernon (H)")

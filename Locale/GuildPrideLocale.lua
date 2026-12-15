@@ -2219,6 +2219,7 @@ local enUS = not ns.IS_GERMAN and {
     ["im Log"] = "in log",
     ["Einzelne Quests"] = "Single quests",
     ["Ruf"] = "Reputation",
+    ["Ruf nötig: %s – %s"] = "Requires reputation: %s – %s",
     ["Charakter: %s"] = "Character: %s",
     ["%s: %d von %d Quests erledigt"] = "%s: %d of %d quests done",
     ["Für diesen Charakter gibt es noch keinen Stand. Öffne das Questbuch einmal mit ihm."] = "No progress saved for this character yet. Open the quest book once with it.",

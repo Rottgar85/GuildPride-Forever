@@ -118,6 +118,36 @@ function S.For(line, step, faction)
     return out
 end
 
+-- Ruf, den das Rezept braucht (Daten: Crafting/GuildPrideCraftRepData.lua). Lehren zwei Items dasselbe Rezept
+-- (Forever), gibt es mehrere Wege: Liste { { faction, name, standing, label, item }, … }, leichteste Stufe zuerst; nil ohne Ruf
+local STANDING_EN = { [4] = "Neutral", [5] = "Friendly", [6] = "Honored", [7] = "Revered", [8] = "Exalted" }
+function S.Rep(spell)
+    local D = ns.CraftRepData
+    local opts = D and D.recipes and D.recipes[spell]
+    if not opts then return nil end
+    local out = {}
+    for _, r in ipairs(opts) do
+        local name
+        if GetFactionInfoByID then name = GetFactionInfoByID(r[2]) end
+        if type(name) ~= "string" or name == "" or (ns.IsSecret and ns.IsSecret(name)) then name = D.factions[r[2]] or ("#" .. r[2]) end
+        local label = _G["FACTION_STANDING_LABEL" .. r[3]]
+        if type(label) ~= "string" then label = STANDING_EN[r[3]] or tostring(r[3]) end
+        out[#out + 1] = { faction = r[2], name = name, standing = r[3], label = label, item = r[1] }
+    end
+    return out
+end
+
+function S.RepText(spell)
+    local list = S.Rep(spell)
+    if not list then return nil end
+    local parts, seen = {}, {}
+    for _, r in ipairs(list) do
+        local t = (L["Ruf nötig: %s – %s"]):format(r.name, r.label)
+        if not seen[t] then seen[t] = true; parts[#parts + 1] = t end
+    end
+    return table.concat(parts, " / ")
+end
+
 -- Kurztext für eine Quelle: „Händler: Pexmit (Tanaris)“
 function S.Text(src)
     local where = src.map and (" (" .. N.ZoneName(src.map) .. ")") or (src.place and (" (" .. src.place .. ")") or "")
@@ -187,6 +217,8 @@ function S.Show(line, step)
     end
     local recipe = step.spell and ns.Craft and ns.Craft.RecipeName(step.spell) or nil
     S.focus = { line = line, list = list, recipe = recipe }
+    local repText = S.RepText(step.spell)
+    if repText then ns.Print((recipe and (recipe .. " – ") or "") .. repText) end
     local placed, first = 0, nil
     for _, src in ipairs(list) do
         ns.Print((recipe and (recipe .. " – ") or "") .. S.Text(src)

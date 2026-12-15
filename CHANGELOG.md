@@ -1,5 +1,15 @@
 # GuildPride Changelog
 
+## 2.78.0
+
+**Deutsch**
+- Neu: **Rufanforderung bei Rezepten**. Braucht ein Rezept aus der Handwerks-Route Ruf (z. B. „Weisheit der Holzschlundfeste“ – Holzschlundfeste, Wohlgesinnt), steht jetzt „Ruf nötig: Fraktion – Stufe“ hinter der Bauplan-Quelle im Guide und im Chat, wenn du die Quelle auf der Karte zeigst. Die Daten (204 Rezepte, 9 Fraktionen, auch die neuen Forever-Rezepte der Nachtkralle-Druiden und des Zirkels des Cenarius) stammen aus Polestar Codex, Fraktionsnamen kommen in deiner Spielsprache aus dem Spiel.
+- Aktualisiert: **Questbuch-Daten**. Neu erzeugt aus BtWQuests Classic v20.0 und der aktuellen Polestar-Questdatenbank. Neu: **Ashenvale (Eschental)** mit den Forever-Questketten (34 Ketten, vorher nur als einfache Liste); korrigierte Ketten in Darkshore, Redridge, Durotar, Mulgore, Teldrassil und Brachland; Namen in allen sechs Sprachen nachgezogen.
+
+**English**
+- New: **Reputation requirement for recipes**. If a recipe in the crafting route needs reputation (e.g. "Wisdom of the Timbermaw" – Timbermaw Hold, Honored), "Requires reputation: faction – standing" now appears after the pattern source in the guide and in chat when you show the source on the map. The data (204 recipes, 9 factions, including the new Forever recipes of the Nightclaw Druids and the Cenarion Circle) comes from Polestar Codex; faction names are read from the game in your language.
+- Updated: **quest book data**. Rebuilt from BtWQuests Classic v20.0 and the current Polestar quest database. New: **Ashenvale** with the Forever quest chains (34 chains, previously only a plain list); corrected chains in Darkshore, Redridge, Durotar, Mulgore, Teldrassil and The Barrens; names refreshed in all six languages.
+
 ## 2.76.0
 
 **Deutsch**

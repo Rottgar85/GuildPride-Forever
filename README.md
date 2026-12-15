@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.76.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.78.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -10,8 +10,9 @@ World of Warcraft addon for WoW Forever only · Version 2.76.0 · Author: Rottga
 
 **Your guild, front and center.** GuildPride replaces the default guild window with a fully styled guild hub – and adds what WoW Forever is missing: ship, zeppelin and Deeprun Tram timers, a rare scanner, a full auction house, a crafting window, raid tools, Discord sync and DKP. Works for any guild and is made **only for WoW Forever**. For Retail and Classic, use the regular GuildPride addon.
 
-### NEW in 2.63 to 2.76
+### NEW in 2.63 to 2.78
 
+- **Reputation for recipes** – the crafting guide shows "Requires reputation: faction – standing" for recipes that need it; quest book data updated (Ashenvale added).
 - **Scales by talents** – rating mixes the talent points spent in several trees (31/20 builds), `/scales blend`.
 - **View equipment** (`/gp gear`) – right-click menu entry for guild members, live in range, otherwise the shared state with its date.
 - **Names above heads** (`/gp plaketten`) – guild rank behind the name, font size, outline and display name, only for you.
@@ -229,10 +230,11 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.76.0*
+*Version 2.78.0*
 
-### NEU in 2.63 bis 2.76
+### NEU in 2.63 bis 2.78
 
+- **Ruf bei Rezepten** – der Handwerks-Guide zeigt „Ruf nötig: Fraktion – Stufe“ bei Rezepten, die Ruf brauchen; Questbuch-Daten aktualisiert (Ashenvale neu).
 - **Scales nach Talenten** – die Wertung mischt die gesetzten Talentpunkte mehrerer Bäume (31/20-Builds), `/scales blend`.
 - **Ausrüstung ansehen** (`/gp ausruestung`) – Eintrag im Rechtsklick-Menü bei Gildenmitgliedern, live in Reichweite, sonst der geteilte Stand mit Datum.
 - **Namen über den Köpfen** (`/gp plaketten`) – Gildenrang hinter dem Namen, Schriftgröße, Umriss und Anzeigename, nur für dich.

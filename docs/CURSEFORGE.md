@@ -2,13 +2,13 @@
 
 **Your guild, front and center.** GuildPride replaces the default guild window with a fully styled guild hub – and adds what WoW Forever is missing: ship, zeppelin and Deeprun Tram timers, a rare scanner, a full auction house, a crafting window, raid tools, Discord sync and DKP. Works for any guild and is made **only for WoW Forever**. For Retail and Classic, use the regular GuildPride addon.
 
-*Version 2.76.0 · Deutsch weiter unten.*
+*Version 2.78.0 · Deutsch weiter unten.*
 
 ---
 
 ## 🇬🇧 English
 
-**New in 2.76.0:** crafting requests on level up (`/gp handwerksanfragen`), Scales by talents, view equipment, names above heads, stat search in crafting, gold of all characters, level route, raid preparation.
+**New in 2.78.0:** reputation requirements for recipes, quest data updated (Ashenvale), crafting requests on level up (`/gp handwerksanfragen`), Scales by talents, view equipment, names above heads, stat search in crafting, gold of all characters, level route, raid preparation.
 
 - **Guild window:** New guild window · Overview · Milestones with badges · Guild goals · Notice board · Guild & Chat · Member list · Alts detected automatically · Applications, even without the addon · Guild on the world map · Christmas decoration
 - **Plan:** Event planner · Group finder & quest help · Server-wide group finder · Polls · Wishlist
@@ -27,7 +27,7 @@
 
 **Deine Gilde im Mittelpunkt.** Ein eigenes Gildenfenster und alles, was WoW Forever fehlt: Abfahrten von Schiffen, Zeppelinen und Tiefenbahn, Rare-Scanner, Auktionshaus, Handwerk, Raid-Werkzeuge, Discord und DKP. Nur für WoW Forever.
 
-**Neu in 2.76.0:** Handwerksanfragen beim Levelaufstieg (`/gp handwerksanfragen`), Scales nach Talenten, Ausrüstung ansehen, Namen über den Köpfen, Attributsuche im Handwerk, Gold aller Charaktere, Levelroute, Raid-Vorbereitung.
+**Neu in 2.78.0:** Ruf-Anforderung bei Rezepten, Questdaten aktualisiert (Ashenvale), Handwerksanfragen beim Levelaufstieg (`/gp handwerksanfragen`), Scales nach Talenten, Ausrüstung ansehen, Namen über den Köpfen, Attributsuche im Handwerk, Gold aller Charaktere, Levelroute, Raid-Vorbereitung.
 
 - **Gildenfenster:** Neues Gildenfenster · Übersicht · Meilensteine mit Abzeichen · Gildenziele · Schwarzes Brett · Gilde & Chat · Mitgliederliste · Twinks automatisch erkannt · Bewerbungen, auch ohne Addon · Gilde auf der Weltkarte · Weihnachtsschmuck
 - **Planen:** Event-Planer · Gruppensuche & Quest-Hilfe · Serverweite Gruppensuche · Umfragen · Wunschliste
