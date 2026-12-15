@@ -391,6 +391,24 @@ return function(test, eq, W, ns)
         eq(ok, true, tostring(err))
     end)
 
+    test("Handwerksanfragen: privater Auftrag wird nie an die Gilde gesendet, bleibt aber in der eigenen Liste", function()
+        local o = AH.AddOrder("2870", 1, true)
+        W.sent = {}
+        AH.AddOrder("2871", 1)
+        local ord
+        for _, m in ipairs(W.sent) do if m.kind == "ORD" then ord = m end end
+        eq(ord ~= nil, true, "Sendung")
+        local txt = table.concat(ord, "|") .. tostring(ord.payload or "")
+        eq(txt:find(o.id, 1, true) == nil, true, "privater Auftrag nicht gesendet")
+        local seen = false
+        for _, x in ipairs(AH.Orders()) do if x.id == o.id then seen = true end end
+        eq(seen, true, "für mich sichtbar")
+        W.sent = {}
+        eq(AH.SetOrderPrivate(o.id, false), true)
+        eq(AH.SetOrderPrivate(o.id, false), false)
+        AH.RemoveOrder(o.id)
+    end)
+
     test("Handwerksanfragen: Befehle stufen und tage", function()
         fresh()
         local said = {}
