@@ -24,7 +24,7 @@ local function TakeKey(owner, id) return owner .. "\030" .. id end
 
 local function Encode(list)
     local parts = {}
-    for _, o in ipairs(list) do parts[#parts + 1] = ("%s:%d:%d:%d"):format(o.id, o.i, o.q, o.t) end
+    for _, o in ipairs(list) do if not o.p then parts[#parts + 1] = ("%s:%d:%d:%d"):format(o.id, o.i, o.q, o.t) end end
     return table.concat(parts, ",")
 end
 
@@ -85,7 +85,8 @@ function AH.Orders(now)
 end
 
 -- Neuen eigenen Auftrag einstellen: Item (ID, Link oder Text mit ID), Menge 1–999
-function AH.AddOrder(item, qty)
+-- private = true: nur für dich sichtbar, wird nie an die Gilde gesendet (persönliche Handwerksanfragen)
+function AH.AddOrder(item, qty, private)
     local id = AH.ParseItemIDs(item)[1]
     if not id then return nil, L["Keine gültige Item-ID gefunden."] end
     local e = Mine()
@@ -101,12 +102,28 @@ function AH.AddOrder(item, qty)
         local used = false
         for _, o in ipairs(e.o) do if o.id == oid then used = true end end
     until not used
-    local o = { id = oid, i = id, q = qty, t = t }
+    local o = { id = oid, i = id, q = qty, t = t, p = private and true or nil }
     e.o[#e.o + 1] = o
     e.v = math.max((e.v or 0) + 1, t)
     Send(nil)
     Changed()
     return { owner = Me(), id = oid, item = id, qty = qty, t = t, mine = true }
+end
+
+-- Vorhandenen eigenen Auftrag privat machen (nicht mehr senden) oder wieder öffentlich
+function AH.SetOrderPrivate(id, on)
+    local e = Mine()
+    for _, o in ipairs(e.o) do
+        if o.id == id then
+            if (o.p and true or false) == (on and true or false) then return false end
+            o.p = on and true or nil
+            e.v = math.max((e.v or 0) + 1, Now())
+            Send(nil)
+            Changed()
+            return true
+        end
+    end
+    return false
 end
 
 function AH.RemoveOrder(id)

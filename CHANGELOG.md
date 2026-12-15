@@ -1,5 +1,13 @@
 # GuildPride Changelog
 
+## 2.79.0
+
+**Deutsch**
+- Geändert: **Persönliche Handwerksanfragen sind nicht mehr als Gildenauftrag für alle sichtbar.** Der Auftrag erscheint nur noch bei dir (mit Status) und wird nicht mehr an die Gilde gesendet; die Handwerker bekommen die persönliche Nachricht wie bisher. Niemand erreichbar: Dann wird der Auftrag öffentlich. Alte Aufträge aus 2.72 bis 2.76 werden beim Start ebenfalls privat.
+
+**English**
+- Changed: **Personal crafting requests no longer show up as a guild order for everyone.** The order is visible only to you (with its status) and is no longer sent to the guild; crafters still get the personal message. If nobody can be reached the order becomes public. Older orders from 2.72 to 2.76 turn private at startup too.
+
 ## 2.78.0
 
 **Deutsch**

@@ -336,7 +336,7 @@ function R.Create(entry, level)
         if OpenWith(c.main) < R.MAX_PER_CRAFTER then picked[#picked + 1] = c end
     end
     if #picked == 0 then return nil, "busy" end
-    local order, why = AH.AddOrder(tostring(entry.item), 1)
+    local order, why = AH.AddOrder(tostring(entry.item), 1, true)
     if not order then return nil, why or "order" end
     local rec = { item = entry.item, lvl = level, t = now, st = "open", sent = {}, chars = {}, slot = entry.hit and entry.hit.slot }
     Own()[order.id] = rec
@@ -347,8 +347,9 @@ function R.Create(entry, level)
         end
     end
     if next(rec.sent) == nil then
-        -- niemand erreichbar: Auftrag bleibt für alle sichtbar, ohne Anfrage
+        -- niemand erreichbar: Auftrag wird öffentlich, damit ihn die Gilde sehen kann
         rec.st = "declined"
+        if AH.SetOrderPrivate then AH.SetOrderPrivate(order.id, false) end
     end
     R.Changed()
     return order, rec
@@ -527,6 +528,14 @@ function R.Cancel(oid)
 end
 
 -- Nach der Frist (ab Werk 3 Tage) schließen sich offene Anfragen von selbst
+-- Aufträge aus älteren Versionen (2.72 bis 2.76) waren für die Gilde sichtbar: jetzt privat machen
+function R.HidePublic()
+    if not (ns.AH and ns.AH.SetOrderPrivate) then return end
+    for oid, rec in pairs(Own()) do
+        if rec.st ~= "declined" then ns.AH.SetOrderPrivate(oid, true) end
+    end
+end
+
 function R.Expire(now)
     now = now or Now()
     local days = R.Days()
@@ -728,7 +737,7 @@ ev:SetScript("OnEvent", function(_, event, level)
         ns.Try(R.OnLevelUp, level)
     elseif not swept then
         swept = true
-        C_Timer.After(45, function() if IsInGuild() then ns.Try(R.Expire) end end)
+        C_Timer.After(45, function() if IsInGuild() then ns.Try(R.HidePublic); ns.Try(R.Expire) end end)
     end
 end)
 
