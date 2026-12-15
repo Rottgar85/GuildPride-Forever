@@ -52,10 +52,11 @@ end
 function W.SourceNote(line, s)
     local Src = ns.CraftSource
     local list = Src and Src.For(line, s) or {}
-    if #list == 0 then return (L["Bauplan beim Händler: %s"]):format(s.vendor or "?") end
+    local rep = Src and s.spell and Src.RepText and Src.RepText(s.spell)
+    if #list == 0 then return (L["Bauplan beim Händler: %s"]):format(s.vendor or "?") .. (rep and (" · " .. rep) or "") end
     local parts = {}
     for i = 1, math.min(2, #list) do parts[#parts + 1] = Src.Text(list[i]) end
-    return (L["Bauplan – %s"]):format(table.concat(parts, " · ")) .. (#list > 2 and (" (+" .. (#list - 2) .. ")") or "")
+    return (L["Bauplan – %s"]):format(table.concat(parts, " · ")) .. (#list > 2 and (" (+" .. (#list - 2) .. ")") or "") .. (rep and (" · " .. rep) or "")
 end
 
 -- Zeilen des Guides: { step, current, done, text }
