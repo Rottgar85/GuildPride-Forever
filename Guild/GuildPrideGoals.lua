@@ -302,15 +302,11 @@ end)
 if not ns.AddTab then return end
 local page = ns.AddTab(L["Ziele"], 65)
 
--- Leiste für alle: eigener Beitrag zur Woche, Jahresrückblick
+-- Leiste für alle: eigener Beitrag zur Woche
 local bar = CreateFrame("Frame", nil, page)
 bar:SetPoint("TOPLEFT", 0, 0); bar:SetPoint("TOPRIGHT", 0, 0); bar:SetHeight(26)
 local weekText = bar:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
 weekText:SetPoint("LEFT", 8, 0); weekText:SetWidth(460); weekText:SetJustifyH("LEFT"); weekText:SetWordWrap(false)
-local bReview = CreateFrame("Button", nil, bar, "UIPanelButtonTemplate")
-bReview:SetSize(130, 22); bReview:SetPoint("RIGHT", -26, 0); bReview:SetText(L["Jahresrückblick"])
-bReview:SetScript("OnClick", function() if ns.Review then ns.Review.Open() end end)
-if ns.SkinButton then ns.Try(ns.SkinButton, bReview) end
 
 -- Anlegen (nur Offiziere)
 local form = CreateFrame("Frame", nil, page)
@@ -476,7 +472,6 @@ function page:Refresh()
     local officer = CanManage()
     form:SetShown(officer)
     weekText:SetText(WeeklyOn() and ns.Weekly.MineText() or L["Wochenziele sind aus (Einstellungen › Gilde)."])
-    bReview:SetShown(ns.Review ~= nil and ns.Review.Wanted())
     scroll:ClearAllPoints()
     scroll:SetPoint("TOPLEFT", 0, officer and -114 or -30)
     scroll:SetPoint("BOTTOMRIGHT", -26, 0)

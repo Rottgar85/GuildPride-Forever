@@ -39,7 +39,7 @@ local ALL_PAGES = {
     { since = 4, update = true, title = L["Neu: Reisen, Buffs und Fehler melden"],
       text = L["• Reisen: Abfahrten von Schiffen, Zeppelinen und der Tiefenbahn, Flugzeiten am Flugmeister.\n\n• Buffs: Erinnerung an Buff-Food, Schlafsack und Lagerfeuer – ein Klick benutzt es.\n\n• Fehler: Hat GuildPride einen Fehler, wirst du einmal gefragt, ob er automatisch an den Entwickler gehen darf. Ohne dein Ja wird nichts gesendet."] },
     { since = 5, update = true, title = L["Neu: Werkzeuge, Suche und Pakete"],
-      text = L["• Werkzeuge (links im Menü): Raid-Bereitschaft, Quests der Gilde, Boss-Notizen, Materialliste, Loot-Verlauf, Paten, Quiz und mehr.\n\n• Suche über alles: die Lupe oben im Gildenfenster oder /gp suche.\n\n• Pakete: /gp paket gilde, raid oder alles schaltet nur an, was du brauchst.\n\n• Besser lesbar: größere Schrift und Farben für Farbenblinde unter Einstellungen > Allgemein."] },
+      text = L["• Werkzeuge (links im Menü): Raid-Bereitschaft, Quests der Gilde, Rezept-Lücken und Suche.\n\n• Suche über alles: die Lupe oben im Gildenfenster oder /gp suche.\n\n• Pakete: /gp paket gilde, raid oder alles schaltet nur an, was du brauchst.\n\n• Besser lesbar: größere Schrift und Farben für Farbenblinde unter Einstellungen > Allgemein."] },
     { since = 6, update = true, title = L["Neu: Buff-Food-Erinnerung"],
       text = L["• Vorwarnung: 2 Minuten bevor „Satt“ ausläuft, kommt das Fenster schon.\n\n• Kein Essen dabei? Es zeigt, was du kochen kannst und welche deiner Twinks Buff-Food haben.\n\n• Beim Bereitschaftscheck erinnert es, wenn „Satt“ fehlt oder bald ausläuft.\n\n• Auf Wunsch nur in Instanzen und Gruppen (Zahnrad am Buff-Fenster)."] },
     { consent = true, since = 5, title = L["Hilfst du mit, GuildPride zu verbessern?"],
@@ -92,7 +92,6 @@ local function Show(i)
     win.discord:SetShown(p.discord == true)
     win.setup:SetShown(p.setup == true)
     win.preset:SetShown(p.preset == true)
-    if win.profiles then win.profiles:SetShown(p.preset == true) end
     win.consent:SetShown(p.consent == true)
     if p.consent then
         sawConsent = true
@@ -198,19 +197,6 @@ local function Build()
         for _, p in ipairs(presetBtns) do p.b:SetEnabled(p.key ~= cur) end
         local name = (ns.TIER_NAMES and ns.TIER_NAMES[cur]) or cur
         win.presetMsg:SetText(cur and ("|cff6cc04a" .. (L["%s ist aktiv – %s"]):format(name, PRESET_DONE[cur] or "") .. "|r") or "")
-    end
-
-    -- Zusätzlich: Profile nach Spielstil (UI/GuildPrideProfiles.lua) – öffnen erst die Vorschau
-    win.profiles = CreateFrame("Frame", nil, win)
-    win.profiles:SetPoint("BOTTOMLEFT", 20, 82); win.profiles:SetSize(400, 42)
-    local profLabel = win.profiles:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    profLabel:SetPoint("TOPLEFT", 0, 0); profLabel:SetWidth(400); profLabel:SetJustifyH("LEFT")
-    profLabel:SetText(L["Oder nach Spielstil einrichten (mit Vorschau, rückgängig machbar):"])
-    for i, key in ipairs({ "leveler", "crafter", "raider", "leader" }) do
-        local b = CreateFrame("Button", nil, win.profiles, "UIPanelButtonTemplate")
-        b:SetSize(96, 22); b:SetPoint("TOPLEFT", (i - 1) * 101, -16)
-        b:SetText(ns.Profiles and ns.Profiles.NAMES[key] or key)
-        b:SetScript("OnClick", function() if ns.Profiles then ns.Profiles.Confirm(key) end end)
     end
 
     win.step = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")

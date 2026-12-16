@@ -747,12 +747,11 @@ ev:SetScript("OnEvent", function(_, event)
         return
     end
     if event == "QUEST_TURNED_IN" or event == "PLAYER_LEVEL_UP" then
-        -- auch ohne offene Seite: Stand für Twinks und Intelligence (gebündelt, nie im Kampf)
+        -- auch ohne offene Seite: Stand für Twinks (gebündelt, nie im Kampf)
         ns.Debounce("questbookSave", 20, function()
             if InCombatLockdown() then return end
             B.Invalidate()
             ns.Try(B.Save)
-            if ns.Intel and ns.Intel.Touch then ns.Intel.Touch() end
         end)
     end
     if not page:IsShown() then return end

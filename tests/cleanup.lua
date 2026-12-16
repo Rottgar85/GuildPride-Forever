@@ -16,7 +16,7 @@ return function(test, eq, W, ns)
         eq(C.PackRecipe({ made = 1.5, r = { { 5, 6 } } }), nil); eq(C.PackRecipe({ made = 1, r = { { "x", 6 } } }), nil)
     end)
 
-    test("Rezepte packen: Bestand wird einmal umgestellt, Auktionshaus und Materialliste rechnen gleich", function()
+    test("Rezepte packen: Bestand wird einmal umgestellt, Auktionshaus rechnet gleich", function()
         local old = GuildPrideDB.ahCraft
         GuildPrideDB.ahCraft = { [41021] = { made = 1, r = { { 41020, 2 } } }, [41022] = { made = 1, r = { { "x", 2 } } }, [41023] = "1|41020:4" }
         eq(C.PackRecipes(), 1); eq(GuildPrideDB.ahCraft[41021], "1|41020:2")
@@ -24,11 +24,6 @@ return function(test, eq, W, ns)
         eq(C.PackRecipes(), 0)
         ns.AH.RecordOwn("41020", 40, 1, math.floor(W.server))
         eq(ns.AH.CraftInfo(41021).cost, 80); eq(ns.AH.CraftInfo(41023).cost, 160)
-        local oldItem, oldBags, oldCont = C_Item, NUM_BAG_SLOTS, C_Container
-        NUM_BAG_SLOTS, C_Container = 0, { GetContainerNumSlots = function() return 0 end }
-        C_Item = { GetItemInfo = function(x) if tonumber(x) == 41020 then return "Prüfstoff", "|Hitem:41020::|h[x]|h" end end }
-        eq(ns.Stock.Resolve("prüfstoff"), 41020)
-        C_Item, NUM_BAG_SLOTS, C_Container = oldItem, oldBags, oldCont
         GuildPrideDB.ahCraft = old
     end)
 

@@ -20,10 +20,10 @@ Nav.GROUPS = {
     { key = "fav",    label = L["Favoriten"],     open = true, items = {} },   -- GuildPrideDB.uiFavorites
     { key = "gilde",  label = L["Gilde"],         open = true, items = { "10", "members", "apps", "80", "70", "60", "65", "24" } },
     { key = "komm",   label = L["Kommunikation"], open = true, items = { "20", "messenger", "22" } },
-    { key = "aktiv",  label = L["Aktivitäten"],   open = true, items = { "30", "56", "57", "46", "47", "48", "45", "40" } },
+    { key = "aktiv",  label = L["Aktivitäten"],   open = true, items = { "30", "56", "57", "45", "40" } },
     { key = "handel", label = L["Handel"],        items = { "55", "orders", "ah" } },
     { key = "welt",   label = L["Welt"],          items = { "54", "travel", "rares" } },
-    { key = "werk",   label = L["Werkzeuge"],     items = { "dkp", "84", "50", "85", "58" } },
+    { key = "werk",   label = L["Werkzeuge"],     items = { "dkp", "50", "85", "58" } },
 }
 local byGroup = {}
 for _, g in ipairs(Nav.GROUPS) do byGroup[g.key] = g end

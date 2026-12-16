@@ -3,7 +3,7 @@ CurseForge: Projekt / project 1788777
 
 DEUTSCH
 Eigenes Gildenfenster mit Chat, Events, Mitgliedern, Meilensteinen, Gruppensuche und Umfragen. Dazu Werkzeuge für
-Gilde und Raid (Bereitschaft, Boss-Notizen, Materialliste, Loot-Verlauf, Quests der Gilde), Handwerk von 1 bis 300,
+Gilde und Raid (Bereitschaft, Quests der Gilde), Handwerk von 1 bis 300,
 Auktionshaus mit Preisverlauf, Abfahrten von Schiffen und Zeppelinen, Rare-Scanner, Notizzettel auf der Karte,
 Messenger, DKP und Discord-Anbindung. Fast alles lässt sich einzeln abschalten.
 
@@ -12,10 +12,9 @@ Installation: Ordner "GuildPrideForever" nach World of Warcraft/_forever_/Interf
 Wichtige Befehle (alle mit Erklärung: /gp hilfe)
   /gp                  Gildenfenster    /gp suche         Suche über alles
   /gp bereit           Raid-Bereitschaft  /gp quests      Quests der Gilde
-  /gp boss             Boss-Notizen     /gp material      Materialliste
   /gp handwerk         Handwerk         /gp tracker       Tracker
   /gp dungeons         Dungeons          /gp dkarte       Dungeonkarte
-  /gp loot             Loot-Verlauf     /gp dkp           DKP
+  /gp dkp              DKP
   /gp zettel           Notizzettel      /gp nachrichten   Messenger
   /gp stufe light | medium | max        nur Gilde, dazu Solo, oder alles
   /gp blizzard         Blizzards Gildenfenster an/aus
@@ -23,7 +22,7 @@ Wichtige Befehle (alle mit Erklärung: /gp hilfe)
 
 ENGLISH
 Own guild window with chat, events, members, milestones, group finder and polls. Plus tools for guild and raid
-(readiness, boss notes, material list, loot history, guild quests), crafting from 1 to 300, auction house with price
+(readiness, guild quests), crafting from 1 to 300, auction house with price
 history, departures of ships and zeppelins, rare scanner, notes on the map, messenger, DKP and Discord link.
 Nearly everything can be turned off one by one.
 
@@ -32,9 +31,8 @@ Installation: copy the "GuildPrideForever" folder to World of Warcraft/_forever_
 Important commands (all with explanations: /gp help)
   /gp                  guild window     /gp search        search everything
   /gp ready            raid readiness   /gp quests        guild quests
-  /gp boss             boss notes       /gp mats          material list
   /gp handwerk         crafting         /gp tracker       tracker
-  /gp loot             loot history     /gp dkp           DKP
+  /gp dkp              DKP
   /gp zettel           notes on the map /gp messages      messenger
   /gp tier light | medium | max         guild only, plus solo, or everything
   /gp blizzard         Blizzard guild window on/off

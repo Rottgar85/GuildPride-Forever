@@ -42,13 +42,11 @@ end
 -- Schalter je Stufe
 ---------------------------------------------------------------------
 local GUILD = { "memberAlerts", "popup", "welcomePack", "mapShow",
-    "raidReady", "readyWindow", "bossNotes", "wishTooltip", "wishDropHint", "plateColors", "whisperWindow", "whisperEnabled", "dayPlanner",
-    "weeklyGoals", "roleCheck", "roleCheckAuto", "yearReview", "guildDashboard", "attendanceStats",
-    "lockouts", "lockoutRemind", "eventPlan", "lootStats", "intel", "guildTasks" }
-local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "profBar", "gatherBar", "repTrack", "supplyWarn", "bagWarn", "dungeonCheck", "bagClean",
+    "raidReady", "readyWindow", "wishTooltip", "wishDropHint", "plateColors", "whisperWindow", "whisperEnabled", "dayPlanner",
+    "weeklyGoals", "roleCheck", "roleCheckAuto", "guildDashboard" }
+local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "profBar", "gatherBar", "repTrack", "supplyWarn", "bagWarn", "dungeonCheck",
     "hearthInfo", "dungeonMapAuto", "dungeonLivePos", "chatLinks", "mapNotes", "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips",
-    "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI", "levelRoute", "questNear", "questReward", "nextLevel", "travelTime", "upgradeFinder", "repPlanner",
-    "loadouts", "logistics", "farmRoutes", "collections", "tradeBook" }
+    "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI", "levelRoute", "questNear", "questReward", "nextLevel", "travelTime", "upgradeFinder" }
 local MAX = { "ahTab", "ahTooltip", "ahSellHint", "ahMailSummary", "craftTrade", "craftSell", "ahPriceHints" }
 local GROUPS = { light = { GUILD }, medium = { GUILD, SOLO }, max = { GUILD, SOLO, MAX } }
 ns.TIER_KEYS = { guild = GUILD, solo = SOLO, max = MAX }
@@ -126,9 +124,8 @@ end
 local CMDS = {}
 for w in ([[handwerk crafting guide track tracker luecken lücken gaps comfort komfort qol ep xp level leveln link links
     buff essen food lagerfeuer rast rest schlafsack rares scales zettel gunst favor berufsleiste profbar sammelleiste gatherbar
-    vorrat supplies dungeoncheck aufraeumen aufräumen taschen bags bagclean route levelroute lvlroute reise reisezeit travel
-    upgrades upgrade verbesserungen ruf reputation rep sets loadouts ausruestung ausrüstung logistik logistics
-    cds berufscds handwerkcds transmute farm farmroute farmrouten sammlung sammlungen collections handelsbuch tradebook ledger]]):gmatch("%S+") do CMDS[w] = "solo" end
+    vorrat supplies dungeoncheck route levelroute lvlroute reise reisezeit travel
+    upgrades upgrade verbesserungen]]):gmatch("%S+") do CMDS[w] = "solo" end
 CMDS.ah = "max"
 ns.TIER_CMDS = CMDS
 

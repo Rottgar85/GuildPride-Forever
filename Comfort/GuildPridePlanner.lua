@@ -5,7 +5,6 @@
 --   Questbuch: nächster Schritt gemerkter Ketten, dann die Levelroute (ohne sie: Ketten im aktuellen Gebiet)
 --   Dungeons zur Stufe mit Dungeon-Quests · Berufe: nächster Guide-Schritt, fehlendes Rezept, Rang-Limit
 --   Gildenziele · Rares im Gebiet (frische Sichtungen, bekannte Fundorte zur Stufe)
---   Ruf: verfolgte Fraktionen aus dem Ruf-Planer (/gp ruf) mit dem Rest bis zur nächsten Stufe
 -- Klick auf eine Zeile setzt einen Wegpunkt oder öffnet die passende Seite.
 -- Ab Light: Events, Ziele, „Heute“; ab Medium dazu Quests, Dungeons, Berufe und Rares.
 -- Schalter: dayPlanner (Knopf auf der Übersicht).
@@ -270,8 +269,6 @@ P.SOURCES = {
     { "upgrades", function(add, ctx) if ns.Upgrades and ns.Upgrades.PlannerRows then ns.Upgrades.PlannerRows(add, ctx) end end, "solo" },
     -- Abgabe-Runde (Quests/GuildPrideQuestHelp.lua): fertige Quests
     { "turnin", function(add, ctx) if ns.QuestHelp then ns.QuestHelp.PlannerRows(add, ctx) end end, "solo" },
-    -- Ruf-Planer (Comfort/GuildPrideReputation.lua): nur verfolgte Fraktionen, Rest bis zur nächsten Stufe
-    { "rep", function(add, ctx) if ns.Rep and ns.Rep.PlannerRows then ns.Rep.PlannerRows(add, ctx) end end, "solo" },
 }
 
 -- Abgeschaltete Quellen (GuildPrideDB.plannerOff[Schlüssel] = true) und heute Erledigtes
@@ -291,13 +288,7 @@ function P.MarkDone(id)
     for k, d in pairs(done) do if d ~= today then done[k] = nil end end   -- Vortage räumen
     done[id] = today
 end
--- Alle Quellen: die eigenen und die der Planungs-Module (Core/GuildPrideModules.lua)
-function P.AllSources()
-    local list = {}
-    for _, s in ipairs(P.SOURCES) do list[#list + 1] = s end
-    for _, s in ipairs(ns.PLANNER_EXTRA or {}) do list[#list + 1] = s end
-    return list
-end
+function P.AllSources() return P.SOURCES end
 -- Filter nach Charakter: nil = alle, sonst nur Zeilen ohne char oder mit diesem char
 P.charFilter = nil
 

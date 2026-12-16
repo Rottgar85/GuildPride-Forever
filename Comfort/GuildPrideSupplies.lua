@@ -261,7 +261,6 @@ local function CheckBags()
         for _, it in ipairs(S.Suggest(BagItems())) do names[#names + 1] = it.name end
         local text = (L["Nur noch %d Taschenplätze frei."]):format(free)
         if #names > 0 then text = text .. " " .. (L["Am ehesten verzichtbar: %s"]):format(table.concat(names, ", ")) end
-        if Opt("bagClean") and ns.BagClean then text = text .. " " .. L["Mehr Vorschläge: /gp aufraeumen"] end
         ns.Print(text)
     end
     lastFree = free

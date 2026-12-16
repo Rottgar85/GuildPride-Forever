@@ -260,17 +260,16 @@ local defaults = { sound = true, popup = true, useCustomLogo = false,
                    ahTipVendor = true, ahTipCraft = true, ahSellHint = true, ahMailSummary = true, transitUI = true, transitShare = true,
                    flightTimes = true, flightUI = true, showItemID = false, tipDetails = false, bagMarks = false,
                    plateColors = true, plateColorBar = false, welcomePack = true,
-                   raidReady = true, readyWindow = true, bossNotes = true,
-                   albumShot = false, easyRead = false, colorSafe = false,
+                   raidReady = true, readyWindow = true,
+                   easyRead = false, colorSafe = false,
                    buffFood = false, buffFoodGroupOnly = false, buffFoodReady = true, restReminder = false,
                    dungeonMapAuto = true, dungeonLivePos = true, levelInfo = true, levelBar = true, profBar = false, gatherBar = false, repTrack = true, supplyWarn = true, bagWarn = true,
-                   dayPlanner = true, dungeonCheck = true, bagClean = true, levelRoute = true, routeAuto = false, routeAutoAccept = true, routeAutoTurnin = true, routeAutoReward = true, routeTaxi = true, questNear = true, questReward = true, nextLevel = true, travelTime = true,
-                   weeklyGoals = true, roleCheck = true, roleCheckAuto = true, yearReview = true, guildDashboard = true,
+                   dayPlanner = true, dungeonCheck = true, levelRoute = true, routeAuto = false, routeAutoAccept = true, routeAutoTurnin = true, routeAutoReward = true, routeTaxi = true, questNear = true, questReward = true, nextLevel = true, travelTime = true,
+                   weeklyGoals = true, roleCheck = true, roleCheckAuto = true, guildDashboard = true,
                    craftAskServer = false, craftAskServerAlways = false,
-                   upgradeFinder = true, ahPriceHints = true, perfWarn = true, repPlanner = true, attendanceStats = true,
+                   upgradeFinder = true, ahPriceHints = true, perfWarn = true,
                    autoRepair = false, autoRepairGuild = false,
-                   lockouts = true, lockoutRemind = false, loadouts = true, eventPlan = true,
-                   logistics = true, farmRoutes = true, collections = true, lootStats = true, intel = true, tradeBook = true, guildTasks = true, craftReqAuto = true, craftReqUpgrades = true, craftReqReceive = true, craftReqSound = true, craftReqTellDecline = true,
+                   craftReqAuto = true, craftReqUpgrades = true, craftReqReceive = true, craftReqSound = true, craftReqTellDecline = true,
                    sellJunk = false, autoQuest = false, acceptInvites = false, declineDuels = false, duelAllowKnown = true,
                    hearthInfo = true, chatLinks = true, mapNotes = true, mapNotesPublic = true, mapNotesMinimap = true, craftCard = true, craftHints = true, craftTooltip = true, craftBank = true, craftNPCMap = true, craftTips = true, craftTrade = true, craftNodes = true, craftFish = true, craftSell = true,
                    whisperEnabled = true, whisperWindow = true, whisperCombat = true, whisperKnownOnly = false, whisperOutgoing = true }
@@ -524,10 +523,7 @@ function ns.Confirmed(key, sender)
     return false
 end
 
--- Abgleich von Listen, die Offiziere pflegen (Boss-Notizen, Materialliste), ohne dass alle
--- gleichzeitig alles schicken: gleicher Prüfwert = keine Antwort; Offiziere antworten zuerst,
--- andere später und nur, wenn noch kein Offizier und keine zwei Mitglieder geantwortet haben
--- (ihre Meldungen zählen erst bei zwei gleichen, siehe ns.Confirmed).
+-- Prüfwert einer Liste mit Versionen: gleicher Wert = gleicher Stand, es muss nichts geschickt werden
 function ns.SyncHash(db)
     local n, sum = 0, 0
     for _, e in pairs(db) do n = n + 1; sum = (sum + (tonumber(e.ver) or 0)) % 1000000007 end
@@ -583,26 +579,6 @@ function ns.RunCommand(arg)
     local fn = commands[cmd:lower()]
     if not fn then return false end
     return fn(rest) ~= ns.UNKNOWN
-end
-
-local syncHeard = {}   -- [Art] = { [Absender] = GetTime() }
-function ns.SyncHeard(kind, sender)
-    syncHeard[kind] = syncHeard[kind] or {}
-    syncHeard[kind][sender] = GetTime()
-end
-function ns.SyncAnswer(kind, send)
-    local asked = GetTime()
-    local officer = ns.IsOfficerName(ns.Me())
-    C_Timer.After(officer and (1 + math.random() * 4) or (8 + math.random() * 8), function()
-        local n = 0
-        for who, t in pairs(syncHeard[kind] or {}) do
-            if t >= asked then
-                if ns.IsOfficerName(who) then return end
-                n = n + 1
-            end
-        end
-        if n < 2 then send() end
-    end)
 end
 
 -- Rangnummer eines Gildenmitglieds (0 = Gildenleitung), nil wenn unbekannt
@@ -1052,9 +1028,9 @@ local multipart = {}   -- ["Sender:id"] = { n, got, parts, t }
 local NO_RELAY = { DKP = true, DRW = true, ALT = true, AUS = true, AUSX = true, AUSL = true,
                    AUC = true, AUH = true, AUE = true, CKY = true, DEL = true, JHL = true, LAY = true, RCP = true, APK = true,
                    CRF = true, CRR = true, GOL = true, BRD = true, LFJ = true, LFJA = true, WSH = true, GPS = true,
-                   ORD = true, ORA = true, TRS = true, RDQ = true, RDY = true, GQL = true, MGC = true,
-                   CDN = true, PAT = true, QZQ = true, QZA = true, QZR = true, HNT = true, HNX = true, HNF = true, LTL = true, QPL = true, RLN = true,
-                   GWC = true, GRL = true, LKO = true, TKC = true }
+                   ORD = true, ORA = true, TRS = true, RDQ = true, RDY = true, GQL = true,
+                   RLN = true,
+                   GWC = true, GRL = true }
 local recent, recentSweep = {}, 0   -- zuletzt empfangene Nachrichten (gegen Doppelte)
 local forwarded = {}   -- ["Name:id"] = Zeit, gegen doppelte Weiterleitungen
 local MP_MAX = 100
@@ -1062,8 +1038,8 @@ local MP_MAX = 100
 -- Anfragen, auf die alle antworten: pro Absender höchstens eine alle 10 s,
 -- sonst könnte einer mit Dauer-Anfragen die Addon-Nachrichten der Gilde lahmlegen
 local ASKS = { REQ = true, EVQ = true, PLQ = true, LFGQ = true, KEYQ = true, MSQ = true, MHQ = true, MHO = true, BLQ = true, CKQ = true, AUSQ = true, JHQ = true, RCPQ = true,
-               CRQ = true, CRRQ = true, GOQ = true, BRQ = true, WSQ = true, LYGQ = true, ORQ = true, TRQ = true, DNQ = true, RDQ = true, GQQ = true, BOQ = true, MGQ = true, PAQ = true, LTQ = true, QPQ = true, NMQ = true, GLQ = true, FQQ = true, RLQ = true,
-               GWQ = true, GRQ = true, LKQ = true, TKQ = true, GEARQ = true }
+               CRQ = true, CRRQ = true, GOQ = true, BRQ = true, WSQ = true, LYGQ = true, ORQ = true, TRQ = true, DNQ = true, RDQ = true, GQQ = true, NMQ = true, GLQ = true, FQQ = true, RLQ = true,
+               GWQ = true, GRQ = true, GEARQ = true }
 local askedAt, askSweep = {}, 0
 local function TooManyAsks(kind, sender)
     local now, key = GetTime(), kind .. ":" .. sender

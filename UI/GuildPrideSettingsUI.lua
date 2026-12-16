@@ -65,17 +65,6 @@ local function ScalesChanged()
     if S and S.Minimap and S.Minimap.Apply then ns.Try(S.Minimap.Apply) end
 end
 
--- Planung: Übersichts-Zeilen (ns.Widgets) und Tagesplaner-Quellen haben eigene Daten
-local function Solo() return not ns.TierAllows or ns.TierAllows("solo") end
-local function Widget(k) return function() return ns.Widgets and ns.Widgets.Enabled(k) or false end end
-local function SetWidget(k) return function(v) if ns.Widgets then ns.Widgets.SetEnabled(k, v) end end end
-local function PlanSrc(k) return function() return ns.Planner == nil or ns.Planner.SourceOn(k) end end
-local function SetPlanSrc(k) return function(v) if ns.Planner then ns.Planner.SetSourceOn(k, v) end end end
-local function Changed() if ns.RefreshUI then ns.RefreshUI() end end
-local function IntelOn() return not GuildPrideDB or GuildPrideDB.intel ~= false end
-local function IntelRule(id) return function() return ns.Intel == nil or ns.Intel.RuleOn(id) end end
-local function SetIntelRule(id) return function(v) if ns.Intel then ns.Intel.SetRuleOn(id, v) end end end
-
 local OPT_Y = -4   -- Style- und Layout-Auswahl gibt es seit 2.14 nicht mehr
 local options = {
     { header = L["Allgemein"] },
@@ -115,22 +104,15 @@ local options = {
     { key = "memberAlerts",  label = L["Warnung bei Beitritt / Austritt"] },
     { key = "helpAlerts",    label = L["Hinweis, wenn jemand Gruppe / Quest-Hilfe sucht"] },
     { key = "publicAlerts",  label = L["Hinweis auch bei Einträgen vom Server"], public = true },
-    { key = "albumShot",     label = L["Gildenalbum: beim ersten Sieg über einen Boss einen Screenshot machen"] },
     { key = "wishTooltip",   label = L["Im Item-Tooltip zeigen, wer in der Gilde das Item sucht"] },
     { key = "wishDropHint",  label = L["Bei einem Drop zeigen, wer in der Gruppe ihn sich wünscht"] },
-    { key = "bossNotes",     label = L["Boss-Notizen beim Betreten einer Instanz zeigen"] },
     { header = L["Gilde"] },
-    { key = "guildTasks",    label = L["Aufgabenbrett: Offiziere stellen Aufgaben ein, Mitglieder übernehmen sie (/gp aufgaben)"] },
     { key = "weeklyGoals",   label = L["Gilden-Wochenziele: eigene Dungeonläufe und besiegte Bosse der Woche zählen und mit der Gilde teilen"],
       changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
     { key = "roleCheck",     label = L["Rollenabgleich: fehlende Rollen der Gruppe und passende Gildenmitglieder zeigen, eigene Rolle mit der Gilde teilen (/gp rollen)"],
       changed = function() if ns.RoleCheck and ns.RoleCheck.Button then ns.RoleCheck.Button:SetShown(GuildPrideDB.roleCheck) end end },
     { key = "roleCheckAuto", label = L["… beim Anmelden in der Gruppensuche mit Dungeon öffnen, wenn Rollen fehlen"],
       show = function() return not GuildPrideDB or GuildPrideDB.roleCheck ~= false end },
-    { key = "yearReview",    label = L["Jahresrückblick der Gilde: Statistik des Jahres (/gp rueckblick, Knopf im Reiter Ziele)"],
-      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
-    { key = "attendanceStats", label = L["Raid-Anwesenheit: Teilnahme, Pünktlichkeit und Absagen je Mitglied und Monat erfassen und auswerten (nur Offiziere, /gp auswertung)"],
-      changed = function() if ns.EventStats and ns.EventStats.Refresh then ns.EventStats.Refresh() end end },
     { key = "raidReady",     label = L["Raid-Bereitschaft: Leitern und Assistenten deiner Gruppe Haltbarkeit, Buff-Food und Tränke melden"] },
     { key = "readyWindow",   label = L["Raid-Bereitschaft öffnen, wenn ich einen Bereitschaftscheck starte"] },
     { key = "mapShow",       label = L["Gildenmitglieder mit GuildPride auf der Weltkarte zeigen"],
@@ -153,59 +135,6 @@ local options = {
     { key = "usageShare",    label = L["Dem Entwickler mitteilen, welche Funktionen ich benutze (nur Zähler, keine Inhalte)"],
       changed = function() if ns.Usage then ns.Usage.Changed() end end },
     { key = "errorShare",    label = L["GuildPride-Fehler automatisch an den Entwickler senden (Fehlertext, Versionen, Sprache, Umstände)"] },
-    { header = L["Planung"] },
-    { key = "lockouts",      label = L["Instanz-IDs: Raid-Sperren aller Charaktere, Resets und eigene Einträge (/gp ids)"] },
-    { key = "lockoutRemind", label = L["… beim Einloggen an Sperren erinnern, die bald ablaufen"],
-      show = function() return not GuildPrideDB or GuildPrideDB.lockouts ~= false end },
-    { key = "eventPlan",     label = L["Terminvorschläge aus der Anwesenheit – nur Vorschläge, Events bleiben unverändert (Offiziere, /gp termine)"] },
-    { key = "lootStats",     label = L["Raid-Loot-Analyse: Verteilung, DKP und Hinweise – nur Auswertung (Offiziere, /gp lootanalyse)"] },
-    { key = "loadouts",      label = L["Ausrüstungssets je Rolle mit fehlenden Teilen und Scales-Wertung (/gp sets)"], show = Solo },
-    { key = "logistics",     label = L["Twink-Logistik: Material- und Goldbedarf, Transferempfehlungen, offene Lieferungen (/gp logistik)"], show = Solo },
-    { key = "farmRoutes",    label = L["Farmrouten aus deinen eigenen Sammelpunkten (/gp farm)"], show = Solo },
-    { key = "collections",   label = L["Sammelziele: Reittiere, Haustiere, Ruf, Gegenstände und eigene Ziele (/gp sammlung)"], show = Solo },
-    { key = "tradeBook",     label = L["Handelsbuch: Auktionsverkäufe und -käufe aus dem Briefkasten und eigene Buchungen (/gp handelsbuch)"], show = Solo },
-    { key = "widget_lockouts", label = L["Übersicht „Mein Fortschritt“: Instanz-IDs"], get = Widget("lockouts"), set = SetWidget("lockouts"), changed = Changed },
-    { key = "widget_craftcd", label = L["Übersicht „Mein Fortschritt“: Berufs-Abklingzeiten"], get = Widget("craftcd"), set = SetWidget("craftcd"), changed = Changed, show = Solo },
-    { key = "widget_loadouts", label = L["Übersicht „Mein Fortschritt“: Ausrüstungssets"], get = Widget("loadouts"), set = SetWidget("loadouts"), changed = Changed, show = Solo },
-    { key = "widget_logistics", label = L["Übersicht „Mein Fortschritt“: offene Materialtransfers"], get = Widget("logistics"), set = SetWidget("logistics"), changed = Changed, show = Solo },
-    { key = "widget_collections", label = L["Übersicht „Mein Fortschritt“: Sammelziele"], get = Widget("collections"), set = SetWidget("collections"), changed = Changed, show = Solo },
-    { key = "widget_tradebook", label = L["Übersicht „Mein Fortschritt“: Handelsbuch (7 Tage)"], get = Widget("tradebook"), set = SetWidget("tradebook"), changed = Changed, show = Solo },
-    { key = "widget_tasks",  label = L["Übersicht „Mein Fortschritt“: Aufgabenbrett"], get = Widget("tasks"), set = SetWidget("tasks"), changed = Changed },
-    { key = "widget_eventplan", label = L["Übersicht „Mein Fortschritt“: Terminvorschlag (Offiziere)"], get = Widget("eventplan"), set = SetWidget("eventplan"), changed = Changed },
-    { key = "widget_lootstats", label = L["Übersicht „Mein Fortschritt“: Loot-Hinweise (Offiziere)"], get = Widget("lootstats"), set = SetWidget("lootstats"), changed = Changed },
-    { key = "plan_lockouts", label = L["Tagesplaner: Instanz-IDs"], get = PlanSrc("lockouts"), set = SetPlanSrc("lockouts") },
-    { key = "plan_craftcd",  label = L["Tagesplaner: Berufs-Abklingzeiten"], get = PlanSrc("craftcd"), set = SetPlanSrc("craftcd"), show = Solo },
-    { key = "plan_loadouts", label = L["Tagesplaner: fehlende Set-Teile"], get = PlanSrc("loadouts"), set = SetPlanSrc("loadouts"), show = Solo },
-    { key = "plan_logistics", label = L["Tagesplaner: Materialtransfers"], get = PlanSrc("logistics"), set = SetPlanSrc("logistics"), show = Solo },
-    { key = "plan_farmroute", label = L["Tagesplaner: gebrauchtes Sammelgut farmen"], get = PlanSrc("farmroute"), set = SetPlanSrc("farmroute"), show = Solo },
-    { key = "plan_collections", label = L["Tagesplaner: Sammelziele"], get = PlanSrc("collections"), set = SetPlanSrc("collections"), show = Solo },
-    { key = "intel",         label = L["GuildPride Intelligence: Empfehlungen mit Begründung aus allen Modulen (Seite „Intelligence“, /gp intel) – nur lokal"],
-      changed = function() if ns.Intel then ns.Intel.Touch() end end },
-    { key = "widget_intel",  label = L["Übersicht „Mein Fortschritt“: Zahl der Empfehlungen"], get = Widget("intel"), set = SetWidget("intel"), changed = Changed, show = IntelOn },
-    { key = "plan_intel",    label = L["Tagesplaner: Empfehlungen von Intelligence"], get = PlanSrc("intel"), set = SetPlanSrc("intel"), show = IntelOn },
-    { key = "rule_mail",     label = L["Regel: Post läuft ab (alle Charaktere)"], get = IntelRule("mail.expiring"), set = SetIntelRule("mail.expiring"), show = IntelOn },
-    { key = "rule_rankcap",  label = L["Regel: Beruf eines Twinks am Rang-Limit"], get = IntelRule("craft.rankcap"), set = SetIntelRule("craft.rankcap"), show = IntelOn },
-    { key = "rule_rest",     label = L["Regel: Ruhebonus eines Twinks ist voll"], get = IntelRule("rest.full"), set = SetIntelRule("rest.full"), show = IntelOn },
-    { key = "rule_stale",    label = L["Regel: Warnung bei veralteten Charakterdaten"], get = IntelRule("data.stale"), set = SetIntelRule("data.stale"), show = IntelOn },
-    { key = "rule_prep",     label = L["Regel: Raid-Vorbereitung (Reparatur, Tränke, Buff-Food vor einer Zusage)"], get = IntelRule("raid.prep"), set = SetIntelRule("raid.prep"), show = IntelOn },
-    { key = "rule_roles",    label = L["Regel: Rollenlücken bei Events (Offiziere und Ersteller)"], get = IntelRule("raid.roles"), set = SetIntelRule("raid.roles"), show = IntelOn },
-    { key = "rule_lockout",  label = L["Regel: Zusage für einen Raid, für den du schon gespeichert bist"], get = IntelRule("raid.lockout"), set = SetIntelRule("raid.lockout"), show = IntelOn },
-    { key = "rule_notes",    label = L["Regel: Boss-Notizen fehlen für einen geplanten Raid (Offiziere)"], get = IntelRule("raid.bossnotes"), set = SetIntelRule("raid.bossnotes"), show = IntelOn },
-    { key = "rule_stock",    label = L["Regel: Material für die Gilde bei deinen Charakteren"], get = IntelRule("guild.stock"), set = SetIntelRule("guild.stock"), show = IntelOn },
-    { key = "rule_orders",   label = L["Regel: Gildenaufträge, die du herstellen kannst"], get = IntelRule("guild.orders"), set = SetIntelRule("guild.orders"), show = IntelOn },
-    { key = "rule_transfer", label = L["Regel: Material von Twinks nutzen"], get = IntelRule("economy.transfer"), set = SetIntelRule("economy.transfer"), show = IntelOn },
-    { key = "rule_surplus",  label = L["Regel: Überschuss verkaufen (Preis ohne Gewähr)"], get = IntelRule("economy.surplus"), set = SetIntelRule("economy.surplus"), show = IntelOn },
-    { key = "rule_collect",  label = L["Regel: Sammelziel fast geschafft"], get = IntelRule("world.collect"), set = SetIntelRule("world.collect"), show = IntelOn },
-    { key = "rule_qalmost",  label = L["Regel: Questkette fast fertig"], get = IntelRule("quest.almost"), set = SetIntelRule("quest.almost"), show = IntelOn },
-    { key = "rule_qtwinks",  label = L["Regel: Questgebiete für Twinks"], get = IntelRule("quest.twinks"), set = SetIntelRule("quest.twinks"), show = IntelOn },
-    { key = "rule_taskmine", label = L["Regel: übernommene Aufgaben vom Aufgabenbrett"], get = IntelRule("guild.task.mine"), set = SetIntelRule("guild.task.mine"), show = IntelOn },
-    { key = "rule_taskhelp", label = L["Regel: Aufgabe sucht Helfer"], get = IntelRule("guild.task.help"), set = SetIntelRule("guild.task.help"), show = IntelOn },
-    { key = "rule_taskdone", label = L["Regel: fertig gemeldete Aufgaben abhaken (Offiziere)"], get = IntelRule("guild.task.review"), set = SetIntelRule("guild.task.review"), show = IntelOn },
-    { key = "rule_checklist", label = L["Regel: Checkliste der Boss-Strategien vor dem Raid"], get = IntelRule("raid.checklist"), set = SetIntelRule("raid.checklist"), show = IntelOn },
-    { key = "rule_conflict", label = L["Regel: Terminkonflikt zwischen zwei Zusagen"], get = IntelRule("events.conflict"), set = SetIntelRule("events.conflict"), show = IntelOn },
-    { key = "rule_lootflags", label = L["Regel: Hinweise der Loot-Analyse (Offiziere)"], get = IntelRule("raid.lootflags"), set = SetIntelRule("raid.lootflags"), show = IntelOn },
-    { key = "rule_craft",    label = L["Regel: Selbst herstellen statt kaufen (Preis ohne Gewähr)"], get = IntelRule("economy.craft"), set = SetIntelRule("economy.craft"), show = IntelOn },
-    { key = "rule_bridge",   label = L["Regel: Zeilen des Tagesplaners übernehmen"], get = IntelRule("planner.bridge"), set = SetIntelRule("planner.bridge"), show = IntelOn },
     { header = L["Komfort"], tier = "solo" },
     { key = "dungeonMapAuto", label = L["Dungeonkarte beim Betreten eines Dungeons öffnen (/gp dkarte)"] },
     { key = "dungeonLivePos", label = L["Dungeonkarte: deine Live-Position (verfolgt dafür kurz Flugmeister, solange die Karte offen ist)"],
@@ -218,12 +147,9 @@ local options = {
     { key = "gatherBar",     label = L["Sammelleiste: eigene Leiste für Kräuterkunde, Bergbau, Kürschnerei und Angeln"],
       changed = function() if ns.ProfBar then ns.ProfBar.Refresh(true) end end },
     { key = "repTrack",      label = L["Ruf: Rufleiste springt zur Fraktion, bei der du gerade Ruf bekommst"] },
-    { key = "repPlanner",    label = L["Ruf-Planer: Stand und Rest bis zur nächsten Stufe, Quests mit Ruf; verfolgte Fraktionen im Tagesplaner (/gp ruf)"],
-      changed = function() if ns.Rep and not ns.Rep.Wanted() and ns.Rep.Window() then ns.Rep.Window():Hide() end end },
     { key = "supplyWarn",    label = L["Vorrat: Hinweis, wenn Reagenzien oder Munition deiner Klasse knapp werden"] },
     { key = "bagWarn",       label = L["Taschen: Hinweis, wenn nur noch wenige Plätze frei sind, mit Vorschlägen"] },
     { key = "dungeonCheck",  label = L["Dungeon-Check: beim Betreten warnen, wenn Reparatur, Taschenplatz, Tränke, Essen oder Reagenzien fehlen (/gp vorrat)"] },
-    { key = "bagClean",      label = L["Taschen aufräumen: Knopf am Händler mit Vorschlägen zum Verkaufen, Entzaubern und Einlagern (/gp aufraeumen)"] },
     { key = "autoRepair",    label = L["Beim Händler automatisch reparieren"] },
     { key = "autoRepairGuild", label = L["… aus der Gildenbank, wenn dein Rang das darf"] },
     { key = "sellJunk",      label = L["Beim Händler Graues automatisch verkaufen"] },
@@ -347,7 +273,7 @@ end
 local TOP = {}
 for key in ([[replaceGuildFrame easyRead minimap popup helpAlerts raidReady
     usageShare errorShare testFeatures mapShow publicLFG ahTooltip bagMarks craftCard craftSell transitUI mapNotes buffFood restReminder levelInfo autoRepair scalesTooltip
-    plateColors whisperEnabled discordBridge weeklyGoals roleCheck lockouts]]):gmatch("%a+") do TOP[key] = true end
+    plateColors whisperEnabled discordBridge weeklyGoals roleCheck]]):gmatch("%a+") do TOP[key] = true end
 -- → sichtbare Zeilen in Reihenfolge, verborgene je Überschrift, verborgene insgesamt
 function ns.SettingsRows(list, all, open)
     local rows, more, hidden, head = {}, {}, 0, nil
@@ -593,12 +519,6 @@ if ns.SkinButton then ns.SkinButton(view.tierBtn) end
 view.tierBtn:SetSize(140, 22); view.tierBtn:SetPoint("TOPLEFT", 240, -2)
 view.tierBtn:SetText("Max")
 view.tierBtn:SetScript("OnClick", function() if ns.ShowTierChoice then ns.ShowTierChoice() end end)
--- Profile nach Spielstil (UI/GuildPrideProfiles.lua): Vorschau, dann übernehmen oder zurücknehmen
-view.profileBtn = CreateFrame("Button", nil, settingsPage, "UIPanelButtonTemplate")
-if ns.SkinButton then ns.SkinButton(view.profileBtn) end
-view.profileBtn:SetSize(140, 22); view.profileBtn:SetPoint("LEFT", view.tierBtn, "RIGHT", 6, 0)
-view.profileBtn:SetText(L["Spielstil …"])
-view.profileBtn:SetScript("OnClick", function() if ns.Profiles then ns.Profiles.Confirm() end end)
 end
 
 local blizzBtn = CreateFrame("Button", nil, foot, "UIPanelButtonTemplate")

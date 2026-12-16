@@ -19,26 +19,19 @@ World of Warcraft addon for WoW Forever only · Version 2.79.1 · Author: Rottga
 - **Stat search in crafting** – "Strength", "Stamina", "Spell power" … finds guild recipes with that stat; gold of all characters in the backpack tooltip.
 - **Crafting requests on level up** (`/gp handwerksanfragen`) – at every 5th level GuildPride looks for gear a guild member can craft and that really improves you (Scales). Every crafter who knows the recipe gets a personal message (also offline) and can accept or decline; the request appears in the guild orders with its status. GuildPride never moves items or gold. Bind-on-pickup items are never requested.
 - **Level route** (`/gp levelroute`) – your quest path as a window with step view, direction arrow and optional automation (off by default).
-- **Raid preparation** (`/gp vorbereitung`) – who still lacks flasks, food or potions, with crafters from the directory.
 - **Sharing without asking** – everything GuildPride shares goes out automatically; a small note in the settings says so.
-- **Planning page and "My progress"** – instance IDs of all characters (`/gp ids`), profession cooldowns (`/gp cds`), equipment sets per role (`/gp sets`), alt logistics (`/gp logistik`), farm routes (`/gp farm`), collection goals (`/gp sammlung`); for officers event time suggestions (`/gp termine`) and a loot analysis (`/gp lootanalyse`, hints only – GuildPride never hands out loot).
-- **GuildPride Intelligence** (`/gp intel`) – one list across all modules with levels (must do today, recommended, can wait, optional), a reason and the data source for every entry, a click opens the right tool. Examples: mail expiring on an alt, raid preparation before a sign-up, role gaps, schedule conflicts, material the guild needs and your alts have, quest chains almost done, craft instead of buy. Right-click to tick off. Everything stays on your PC.
-- **Character hub** (`/gp zentrale`) – all your characters side by side: level, gold, rested XP, talent points per tree, quest progress and what is open, sortable.
 - **Talent planner** (`/gp talente`) – save several talent builds per character (Leveling, PvE DPS, Tank, PvP, Raid …) and pick one as target. When you open the talent window, GuildPride marks every talent: green = as planned, yellow = points still missing, red = spent differently. Beside it: progress and the next sensible point. The talent data comes straight from your WoW Forever client; GuildPride never spends talent points for you.
-- **Trade book** (`/gp handelsbuch`) – auction sales and purchases from your mailbox plus your own entries, totals for 7 and 30 days.
-- **Guild task board** (`/gp aufgaben`) – officers post tasks, members take them and report them done. Nothing happens automatically.
-- **Boss strategies** – boss notes with phases, roles and a checklist before the pull (`/gp boss`).
 
 ### NEW in 2.60
 
 - **What should I do today?** (`/gp heute`) – a list for your character, most urgent first: events, mail, next quest book step, dungeons, profession guide, guild goals and rares. A click sets a waypoint.
-- **Dungeon check, bag tidy-up** – a warning on entering a dungeon about broken gear, full bags and missing potions, food or reagents; `/gp aufraeumen` shows what to sell, disenchant or bank. Selling only on click.
+- **Dungeon check** – a warning on entering a dungeon about broken gear, full bags and missing potions, food or reagents.
 - **Level route and travel time** – the quest book suggests the best zones for your level (`/gp route`); `/gp reise` compares flight, ship, zeppelin, tram, hearthstone and walking.
 - **Upgrade finder** (`/gp upgrades`) – which dungeon boss drops real upgrades for you, rated with Scales.
 - **Price history** in the auction house – 14 days with a median mark, hints for unusually cheap offers.
-- **Weekly goals, role check, year review** – guild goals per week with progress bars (Goals tab), `/gp rollen` shows missing roles and fitting guild members online, `/gp rueckblick` gives guild statistics for a year.
+- **Weekly goals, role check** – guild goals per week with progress bars (Goals tab), `/gp rollen` shows missing roles and fitting guild members online.
 - **Self test and performance monitor** – `/gp selbsttest` checks in-game what the client provides, `/gp leistung` shows the most expensive calculations.
-- **Crafting request to the server** (off by default), **play style profiles** (`/gp profil`), **guild dashboard**, **dungeon entrances** in the travel time calculator, **reputation planner** (`/gp ruf`) and **raid attendance** (`/gp anwesenheit`, officers).
+- **Crafting request to the server** (off by default), **guild dashboard** and **dungeon entrances** in the travel time calculator.
 
 ### NEW in 2.53
 
@@ -67,9 +60,8 @@ World of Warcraft addon for WoW Forever only · Version 2.79.1 · Author: Rottga
 
 ### NEW in 2.42 and 2.43
 
-- **2.43:** tools as tiles, `/gp help` with all commands, jump bar in the settings, multi-line boss notes, material list by name with guild bank stock, fewer messages at login.
-- **Tools page** under *More*: raid readiness, guild quests, boss notes, material list, loot history, group cooldowns, mentors, quiz, album and event statistics – see *Tools* below.
-- **Search everything** – magnifier at the top of the guild window or `/gp search`: members, events, settings, commands, boss notes and recipes.
+- **2.43:** tools as tiles, `/gp help` with all commands, jump bar in the settings, fewer messages at login.
+- **Search everything** – magnifier at the top of the guild window or `/gp search`: members, events, settings, commands and recipes.
 - **Tiers** – `/gp tier light`, `medium` or `max` turns on only what you need. Plus a larger font and colours for colour blindness.
 - **Error reports only with your yes**, an error report that only counts GuildPride errors, and much less memory for auction prices.
 
@@ -108,14 +100,7 @@ World of Warcraft addon for WoW Forever only · Version 2.79.1 · Author: Rottga
 
 - **Raid readiness** (`/gp ready`) – leader and assistants see durability, well fed, potions and elixirs of the group, problems first. On a ready check everyone with GuildPride answers by itself.
 - **Guild quests** (`/gp quests`) – who is online and has the same quest, your zone first; a click invites up to four.
-- **Boss notes** (`/gp boss`) – officers write short tactics per boss; the window opens once when you enter the instance.
-- **Material list** (`/gp mats`) – officers set what is needed (by name, link or ID), everyone pledges a share, the guild bank counts too; right click puts the rest into your tracker.
-- **Loot history** (`/gp loot`) – who got what in dungeons and raids (rare or better), with a filter; opening the window fetches newer entries from officers.
-- **Group cooldowns** (`/gp cooldowns`) – Rebirth, Shield Wall and other important spells of guild members in your group.
-- **Event statistics** (`/gp stats`, officers) – reliability, streaks, weekdays and months from the recorded attendance.
-- **Mentors** (`/gp mentor`) – members who like to help new ones; a click whispers them.
-- **Guild quiz** (`/gp quiz`) and **treasure hunt** (`/gp hunt`) – officers ask questions or hide stations, with a leaderboard.
-- **Guild album** (`/gp album`) – your first boss kills with date, with a screenshot if you like. **Anniversaries** show on the overview.
+- **Anniversaries** of members show on the overview.
 
 ### Crafting & auction house
 
@@ -157,7 +142,7 @@ World of Warcraft addon for WoW Forever only · Version 2.79.1 · Author: Rottga
 - **Guild data** (milestones, events, polls, DKP, chat, alts) is only exchanged with members of **your** guild, over a hidden channel protected by a random key of the guild leadership. A new key is created when someone leaves.
 - **Shared with everyone on the server using GuildPride, always:** ship timetables, rare sightings and auction house prices – no guild names, own faction only.
 - **Only with the server-wide group finder switched on:** group finder listings.
-- **Can be turned off:** guild quests share only the numbers of your quests with your guild; raid readiness (durability, well fed, number of potions) goes only to the leader and assistants of your own group who are in your guild; cooldowns share when you used an important spell in a group, only with your guild (Settings › General).
+- **Can be turned off:** guild quests share only the numbers of your quests with your guild; raid readiness (durability, well fed, number of potions) goes only to the leader and assistants of your own group who are in your guild (Settings › General).
 - **Error reports only with your yes:** if GuildPride runs into a Lua error, you are asked once whether such errors may go to the developer inside the game. Sent are only the error text (may rarely contain a player name), the place in the code, versions, game language and circumstances (combat, instance type, open GuildPride windows) – never chat, notes, gold or your addon list. The developer does not store character names, only a counting code. Without a yes nothing is sent; you can change it at any time under Settings › General.
 - **Testers only with their yes:** the developer can invite players to see new features earlier. After your yes your GuildPride tells the developer, when they are online, that you are testing, your version and the name of the character you are playing; only the invited name is stored, and your error reports (if allowed) are marked “tester”. `/gp tester off` or Settings › General ends it.
 - **Usage counters only with your yes:** you are asked once whether the developer may learn which features you use. Counted are only opened tabs, GuildPride windows and /gp commands plus changed switches – never contents, chat, gold or names. At most once a day; only a counting code is stored. Without a yes nothing is counted; you can change it at any time under Settings › General.
@@ -178,22 +163,16 @@ World of Warcraft addon for WoW Forever only · Version 2.79.1 · Author: Rottga
 | `/gp ah` | auction house (`on`/`off`, `status`, `scan`, `window`) |
 | `/gp dkp` | DKP window with log |
 | `/gp wish` | wishlist |
-| `/gp search [text]` | search members, events, settings, commands, boss notes and recipes |
+| `/gp search [text]` | search members, events, settings, commands and recipes |
 | `/gp preset guild` · `raid` · `all` | turn on only what you need |
-| `/gp ready` · `/gp cooldowns` | raid readiness · group cooldowns |
-| `/gp quests` · `/gp boss` · `/gp mats` | guild quests · boss notes · material list |
+| `/gp ready` | raid readiness |
+| `/gp quests` | guild quests |
 | `/gp dungeons` · `/gp dkarte` | dungeons with bosses and loot · dungeon map |
-| `/gp intel` · `/gp zentrale` | GuildPride Intelligence · character hub |
 | `/gp talente` · `/gp talente diagnose` | talent planner · what the client provides for it |
-| `/gp ids` · `/gp cds` · `/gp sets` · `/gp logistik` | instance IDs · profession cooldowns · equipment sets · alt logistics |
-| `/gp handelsbuch` · `/gp aufgaben` | trade book · guild task board |
-| `/gp heute` · `/gp vorrat` · `/gp aufraeumen` | what to do today · dungeon check · bag tidy-up |
+| `/gp heute` · `/gp vorrat` | what to do today · dungeon check |
 | `/gp route` · `/gp reise` · `/gp upgrades` | level route · travel time · upgrade finder |
-| `/gp rollen` · `/gp rueckblick` | role check · guild year review |
+| `/gp rollen` | role check |
 | `/gp selbsttest` · `/gp leistung` | in-game self test · performance monitor |
-| `/gp profil` · `/gp ruf` · `/gp anwesenheit` | play style profiles · reputation planner · raid attendance (officers) |
-| `/gp loot` · `/gp stats` | loot history · event statistics (officers) |
-| `/gp mentor` · `/gp quiz` · `/gp hunt` · `/gp album` | mentors · guild quiz · treasure hunt · guild album |
 | `/gp board` | show the notice board |
 | `/gp discord` | Discord link (`info`, `test`, `linked`) |
 | `/gp server` | server-wide group finder on/off (`status`, `unblock`) |
@@ -241,26 +220,19 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 - **Attributsuche im Handwerk** – „Stärke“, „Ausdauer“, „Zaubermacht“ … findet Gildenrezepte mit dem Wert; Gold aller Charaktere im Rucksack-Tooltip.
 - **Handwerksanfragen beim Levelaufstieg** (`/gp handwerksanfragen`) – bei jeder 5. Stufe sucht GuildPride Ausrüstung, die ein Gildenmitglied herstellen kann und die dich wirklich verbessert (Scales). Jeder Handwerker mit dem Rezept bekommt eine persönliche Nachricht (auch offline) und kann annehmen oder ablehnen; die Anfrage steht mit Status in den Gildenaufträgen. GuildPride bewegt nie Gegenstände oder Gold. Beim Aufheben gebundene Items werden nie angefragt.
 - **Levelroute** (`/gp levelroute`) – dein Questweg als Fenster mit Schrittansicht, Richtungspfeil und optionaler Automatik (ab Werk aus).
-- **Raid-Vorbereitung** (`/gp vorbereitung`) – wer noch Fläschchen, Essen oder Tränke braucht, mit Handwerkern aus dem Verzeichnis.
 - **Teilen ohne Nachfrage** – alles, was GuildPride teilt, geht automatisch hinaus; ein kleiner Hinweis in den Einstellungen sagt es.
-- **Seite Planung und „Mein Fortschritt“** – Instanz-IDs aller Charaktere (`/gp ids`), Berufs-Abklingzeiten (`/gp cds`), Ausrüstungssets je Rolle (`/gp sets`), Twink-Logistik (`/gp logistik`), Farmrouten (`/gp farm`), Sammelziele (`/gp sammlung`); für Offiziere Terminvorschläge (`/gp termine`) und eine Loot-Analyse (`/gp lootanalyse`, nur Hinweise – GuildPride vergibt nie Beute).
-- **GuildPride Intelligence** (`/gp intel`) – eine Liste über alle Module mit Stufen (Muss heute, Empfehlenswert, Kann warten, Optional), zu jedem Eintrag Grund und Datenquelle, ein Klick öffnet das passende Werkzeug. Zum Beispiel: Post läuft auf einem Twink ab, Raid-Vorbereitung vor einer Zusage, Rollenlücken, Terminkonflikte, Material, das die Gilde sucht und deine Twinks haben, fast fertige Questketten, selbst herstellen statt kaufen. Rechtsklick hakt ab. Alles bleibt auf deinem PC.
-- **Charakter-Zentrale** (`/gp zentrale`) – alle deine Charaktere nebeneinander: Stufe, Gold, Ruhebonus, Talentpunkte je Baum, Questbuch-Stand und was offen ist, sortierbar.
 - **Talentplaner** (`/gp talente`) – mehrere Talentbuilds je Charakter speichern (Leveling, PvE DPS, Tank, PvP, Raid …) und einen als Ziel festlegen. Öffnest du das Talentfenster, markiert GuildPride jedes Talent: grün = wie geplant, gelb = es fehlen noch Punkte, rot = anders verteilt. Daneben Fortschritt und der nächste sinnvolle Punkt. Die Talentdaten kommen direkt aus deinem WoW-Forever-Client; GuildPride verteilt nie selbst Talentpunkte.
-- **Handelsbuch** (`/gp handelsbuch`) – Auktionsverkäufe und -käufe aus dem Briefkasten und eigene Buchungen, Summen für 7 und 30 Tage.
-- **Aufgabenbrett der Gilde** (`/gp aufgaben`) – Offiziere stellen Aufgaben ein, Mitglieder übernehmen sie und melden sie fertig. Nichts passiert von selbst.
-- **Boss-Strategien** – Boss-Notizen mit Phasen, Rollen und einer Checkliste vor dem Pull (`/gp boss`).
 
 ### NEU in 2.60
 
 - **Was mache ich heute?** (`/gp heute`) – eine Liste für deinen Charakter, das Dringendste zuerst: Events, Post, nächster Questbuch-Schritt, Dungeons, Berufs-Guide, Gildenziele und Rares. Ein Klick setzt einen Wegpunkt.
-- **Dungeon-Check, Taschen-Aufräumer** – Warnung beim Betreten eines Dungeons bei kaputter Ausrüstung, vollen Taschen und fehlenden Tränken, Essen oder Reagenzien; `/gp aufraeumen` zeigt, was du verkaufen, entzaubern oder einlagern kannst. Verkauft wird nur per Klick.
+- **Dungeon-Check** – Warnung beim Betreten eines Dungeons bei kaputter Ausrüstung, vollen Taschen und fehlenden Tränken, Essen oder Reagenzien.
 - **Levelroute und Reisezeit** – das Questbuch schlägt zur Stufe die passendsten Gebiete vor (`/gp route`); `/gp reise` vergleicht Flug, Schiff, Zeppelin, Tiefenbahn, Ruhestein und zu Fuß.
 - **Upgrade-Finder** (`/gp upgrades`) – welcher Dungeon-Boss echte Verbesserungen für dich droppt, bewertet mit Scales.
 - **Preisverlauf** im Auktionshaus – 14 Tage mit Median-Strich, Hinweise bei ungewöhnlich billigen Angeboten.
-- **Wochenziele, Rollenabgleich, Jahresrückblick** – Gildenziele pro Woche mit Fortschrittsbalken (Reiter Ziele), `/gp rollen` zeigt fehlende Rollen und passende Gildenmitglieder online, `/gp rueckblick` die Gildenstatistik eines Jahres.
+- **Wochenziele, Rollenabgleich** – Gildenziele pro Woche mit Fortschrittsbalken (Reiter Ziele), `/gp rollen` zeigt fehlende Rollen und passende Gildenmitglieder online.
 - **Selbsttest und Leistungs-Monitor** – `/gp selbsttest` prüft im Spiel, was der Client liefert, `/gp leistung` zeigt die teuersten Rechnungen.
-- **Handwerksanfrage an den Server** (ab Werk aus), **Profile nach Spielstil** (`/gp profil`), **Gilden-Dashboard**, **Dungeon-Eingänge** im Reisezeit-Rechner, **Ruf-Planer** (`/gp ruf`) und **Raid-Anwesenheit** (`/gp anwesenheit`, Offiziere).
+- **Handwerksanfrage an den Server** (ab Werk aus), **Gilden-Dashboard** und **Dungeon-Eingänge** im Reisezeit-Rechner.
 
 ### NEU in 2.53
 
@@ -288,9 +260,8 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 ### NEU in 2.42 und 2.43
 
-- **2.43:** Werkzeuge als Kacheln, `/gp hilfe` mit allen Befehlen, Sprungleiste in den Einstellungen, mehrzeilige Boss-Notizen, Materialliste nach Namen mit Bestand der Gildenbank, weniger Nachrichten beim Einloggen.
-- **Seite „Werkzeuge“** unter *Mehr*: Raid-Bereitschaft, Quests der Gilde, Boss-Notizen, Materialliste, Loot-Verlauf, Abklingzeiten, Paten, Quiz, Album und Event-Auswertung – siehe *Werkzeuge* weiter unten.
-- **Suche über alles** – Lupe oben im Gildenfenster oder `/gp suche`: Mitglieder, Events, Einstellungen, Befehle, Boss-Notizen und Rezepte.
+- **2.43:** Werkzeuge als Kacheln, `/gp hilfe` mit allen Befehlen, Sprungleiste in den Einstellungen, weniger Nachrichten beim Einloggen.
+- **Suche über alles** – Lupe oben im Gildenfenster oder `/gp suche`: Mitglieder, Events, Einstellungen, Befehle und Rezepte.
 - **Stufen** – `/gp stufe light`, `medium` oder `max` schaltet nur an, was du brauchst. Dazu größere Schrift und Farben für Farbenblinde.
 - **Fehlerberichte nur mit deinem Ja**, ein Fehlerbericht, der nur noch GuildPride-Fehler zählt, und viel weniger Speicher für Auktionspreise.
 
@@ -328,14 +299,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 - **Raid-Bereitschaft** (`/gp bereit`) – Leiter und Assistenten sehen Haltbarkeit, „Satt“, Tränke und Elixiere der Gruppe, Probleme zuerst. Beim Bereitschaftscheck antworten alle mit GuildPride von selbst.
 - **Quests der Gilde** (`/gp quests`) – wer online ist und dieselbe Quest hat, deine Zone zuerst; ein Klick lädt bis zu vier ein.
-- **Boss-Notizen** (`/gp boss`) – Offiziere schreiben je Boss eine kurze Taktik; das Fenster geht beim Betreten der Instanz einmal auf.
-- **Materialliste** (`/gp material`) – Offiziere legen fest, was gebraucht wird (Name, Link oder ID), jeder sagt seinen Anteil zu, die Gildenbank zählt mit; Rechtsklick legt den Rest in deinen Tracker.
-- **Loot-Verlauf** (`/gp loot`) – wer in Dungeons und Raids was bekommen hat (ab selten), mit Filter; beim Öffnen kommen neuere Einträge von Offizieren dazu.
-- **Abklingzeiten der Gruppe** (`/gp abklingzeiten`) – Wiedergeburt, Schildwall und andere wichtige Zauber der Gildenmitglieder in deiner Gruppe.
-- **Event-Auswertung** (`/gp auswertung`, Offiziere) – Verlässlichkeit, Serien, Wochentage und Monate aus der erfassten Anwesenheit.
-- **Paten** (`/gp paten`) – Mitglieder, die Neuen gern helfen; ein Klick flüstert sie an.
-- **Gildenquiz** (`/gp quiz`) und **Schnitzeljagd** (`/gp jagd`) – Offiziere stellen Fragen oder verstecken Stationen, mit Rangliste.
-- **Gildenalbum** (`/gp album`) – eure ersten Bosskills mit Datum, auf Wunsch mit Screenshot. **Jubiläen** stehen in der Übersicht.
+- **Jubiläen** der Mitglieder stehen in der Übersicht.
 
 ### Handwerk & Auktionshaus
 
@@ -377,7 +341,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 - **Gildendaten** (Meilensteine, Events, Umfragen, DKP, Chat, Twinks) gehen nur an Mitglieder **eurer** Gilde, über einen versteckten Kanal, geschützt durch einen zufälligen Schlüssel der Gildenleitung. Verlässt jemand die Gilde, wird ein neuer Schlüssel erzeugt.
 - **Serverweit, für alle GuildPride-Spieler:** Schiffs-Fahrpläne, Rare-Sichtungen und Auktionshauspreise – ohne Gildennamen, nur eigene Fraktion.
 - **Nur mit eingeschalteter serverweiter Gruppensuche:** Gruppensuche-Einträge.
-- **Gilde und Gruppe:** „Quests der Gilde“ nutzt nur die Nummern deiner Quests; die Raid-Bereitschaft (Haltbarkeit, satt, Zahl der Tränke) geht nur an Leiter und Assistenten deiner eigenen Gruppe, die in deiner Gilde sind; Abklingzeiten wichtiger Zauber gehen in einer Gruppe nur an die Gilde.
+- **Gilde und Gruppe:** „Quests der Gilde“ nutzt nur die Nummern deiner Quests; die Raid-Bereitschaft (Haltbarkeit, satt, Zahl der Tränke) geht nur an Leiter und Assistenten deiner eigenen Gruppe, die in deiner Gilde sind.
 - **Fehlerberichte nur mit deinem Ja:** Hat GuildPride einen Lua-Fehler, wirst du einmal gefragt, ob solche Fehler im Spiel an den Entwickler gehen dürfen. Gesendet werden nur Fehlertext (kann selten einen Spielernamen enthalten), Stelle im Code, Versionen, Spielsprache und Umstände (Kampf, Instanzart, offene GuildPride-Fenster) – nie Chat, Notizen, Gold oder deine Addon-Liste. Der Entwickler speichert keine Charakternamen, nur einen Zählcode. Ohne Ja wird nichts gesendet; ändern kannst du das jederzeit unter Einstellungen › Allgemein.
 - **Tester nur mit ihrem Ja:** Der Entwickler kann Spieler einladen, neue Funktionen früher zu sehen. Nach deinem Ja meldet dein GuildPride dem Entwickler, wenn er online ist, dass du mittestest, deine Version und den Namen des Charakters, der gerade spielt; gespeichert wird nur der eingeladene Name, und deine Fehlerberichte (falls erlaubt) bekommen den Vermerk „Tester“. `/gp tester aus` oder Einstellungen › Allgemein beendet es.
 - **Nutzungszähler nur mit deinem Ja:** du wirst einmal gefragt, ob der Entwickler erfahren darf, welche Funktionen du benutzt. Gezählt werden nur geöffnete Reiter, GuildPride-Fenster und /gp-Befehle sowie geänderte Schalter – nie Inhalte, Chat, Gold oder Namen. Höchstens einmal am Tag; gespeichert wird nur ein Zählcode. Ohne Ja wird nichts gezählt; ändern kannst du das jederzeit unter Einstellungen › Allgemein.
@@ -398,22 +362,16 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 | `/gp ah` | Auktionshaus (`an`/`aus`, `status`, `scan`, `fenster`) |
 | `/gp dkp` | DKP-Fenster mit Protokoll |
 | `/gp wunsch` | Wunschliste |
-| `/gp suche [Text]` | Mitglieder, Events, Einstellungen, Befehle, Boss-Notizen und Rezepte suchen |
+| `/gp suche [Text]` | Mitglieder, Events, Einstellungen, Befehle und Rezepte suchen |
 | `/gp paket gilde` · `raid` · `alles` | nur anschalten, was du brauchst |
-| `/gp bereit` · `/gp abklingzeiten` | Raid-Bereitschaft · Abklingzeiten der Gruppe |
-| `/gp quests` · `/gp boss` · `/gp material` | Quests der Gilde · Boss-Notizen · Materialliste |
+| `/gp bereit` | Raid-Bereitschaft |
+| `/gp quests` | Quests der Gilde |
 | `/gp dungeons` · `/gp dkarte` | Dungeons mit Bossen und Beute · Dungeonkarte |
-| `/gp intel` · `/gp zentrale` | GuildPride Intelligence · Charakter-Zentrale |
 | `/gp talente` · `/gp talente diagnose` | Talentplaner · was der Client dafür liefert |
-| `/gp ids` · `/gp cds` · `/gp sets` · `/gp logistik` | Instanz-IDs · Berufs-Abklingzeiten · Ausrüstungssets · Twink-Logistik |
-| `/gp handelsbuch` · `/gp aufgaben` | Handelsbuch · Aufgabenbrett der Gilde |
-| `/gp heute` · `/gp vorrat` · `/gp aufraeumen` | Was mache ich heute? · Dungeon-Check · Taschen-Aufräumer |
+| `/gp heute` · `/gp vorrat` | Was mache ich heute? · Dungeon-Check |
 | `/gp route` · `/gp reise` · `/gp upgrades` | Levelroute · Reisezeit · Upgrade-Finder |
-| `/gp rollen` · `/gp rueckblick` | Rollenabgleich · Jahresrückblick der Gilde |
+| `/gp rollen` | Rollenabgleich |
 | `/gp selbsttest` · `/gp leistung` | Selbsttest im Spiel · Leistungs-Monitor |
-| `/gp profil` · `/gp ruf` · `/gp anwesenheit` | Profile nach Spielstil · Ruf-Planer · Raid-Anwesenheit (Offiziere) |
-| `/gp loot` · `/gp auswertung` | Loot-Verlauf · Event-Auswertung (Offiziere) |
-| `/gp paten` · `/gp quiz` · `/gp jagd` · `/gp album` | Paten · Gildenquiz · Schnitzeljagd · Gildenalbum |
 | `/gp brett` | Schwarzes Brett zeigen |
 | `/gp discord` | Discord-Anbindung (`info`, `test`, `verknuepft`) |
 | `/gp server` | serverweite Gruppensuche an/aus (`status`, `entsperren`) |

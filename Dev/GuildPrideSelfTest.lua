@@ -437,27 +437,13 @@ end
 -- (Wanted) aus, steht „aus“ dabei
 ST.MODULES = {
     { "Planner", "Planner", { "Toggle", "Collect", "Context" }, function(m) return type(m.Context()) == "table" end },
-    { "BagClean", "BagClean", { "Toggle", "Scan", "Classify" }, function(m) return type(m.Classify({}, {})) == "table" end },
     { "LevelRoute", "LevelRoute", { "Next", "Plan", "Here" }, function(m) local h = m.Here(); return h == nil or type(h) == "table" end },
     { "Travel", "Travel", { "Toggle", "Compare", "Plan" }, function(m) return type(m.Colors()) == "table" end },
     { "Upgrades", "Upgrades", { "Result", "Compute", "PrintList" }, function(m) local c = m.Context(); return c == nil or type(c) == "table" end },
     { "AH-Verlauf", "AH", { "HistoryStats", "HistoryChart", "OfferHint", "SellHint" }, function(m) return type(m.HistoryChart(nil)) == "table" end },
     { "Weekly", "Weekly", { "WeekId", "Total", "Rollover" }, function(m) return type(m.WeekId()) == "number" end },
     { "RoleCheck", "RoleCheck", { "Open", "MyInfo", "Assign" }, function(m) return type(m.ClassRoles("WARRIOR")) == "string" end },
-    { "Review", "Review", { "Open", "Compute", "Lines" }, function(m) return type(m.Compute(date("*t", GetServerTime()).year)) == "table" end },
 }
--- Planungs-Module (eigener Prüfpunkt „planning“)
-ST.PLAN_MODULES = {
-    { "Lockouts", "Lockouts", { "Open", "ReadAPI", "Rows", "NextResets" }, function(m) return type(m.Chars()) == "table" end },
-    { "CraftCooldowns", "CraftCooldowns", { "Open", "List", "Summary" }, function(m) return type(m.List()) == "table" end },
-    { "Loadouts", "Loadouts", { "Open", "SaveCurrent", "Compare", "Equip" }, function(m) return type(m.SLOTS) == "table" end },
-    { "EventPlan", "EventPlan", { "Open", "Compute", "Rank" }, function(m) return type(m.NextAt(4, 20, GetServerTime())) == "number" end },
-    { "Logistics", "Logistics", { "Open", "Plan", "Confirm" }, function(m) return m.ParseMoney("1g") == 10000 end },
-    { "FarmRoute", "FarmRoute", { "Open", "Build", "Order" }, function(m) return type(m.Maps({})) == "table" end },
-    { "Collections", "Collections", { "Open", "List", "Parse" }, function(m) local n = m.MountCount(); return n == nil or type(n) == "number" end },
-    { "LootStats", "LootStats", { "Open", "Analyze", "Report" }, function(m) return type(m.Analyze({ days = 30 }).flags) == "table" end },
-}
-
 local function CheckList(list)
     local out, status = {}, ST.OK
     for _, e in ipairs(list) do
@@ -484,31 +470,6 @@ local function CheckList(list)
 end
 local function CheckModules() return CheckList(ST.MODULES) end
 
--- k) Spiel-Funktionen der Planungs-Module (nur gelesen): Raid-Sperren, Reittier- und Haustier-Journal, Resets
-local function CheckPlanning()
-    local status, mods = CheckList(ST.PLAN_MODULES)
-    local out = { mods }
-    local function Has(label, ok)
-        out[#out + 1] = label .. ": " .. (ok and L["vorhanden"] or L["FEHLT"])
-        if not ok and status == ST.OK then status = ST.UNSURE end
-    end
-    Has("GetNumSavedInstances/GetSavedInstanceInfo", type(GetNumSavedInstances) == "function" and type(GetSavedInstanceInfo) == "function")
-    Has("RequestRaidInfo", type(RequestRaidInfo) == "function")
-    local J = C_MountJournal
-    Has("C_MountJournal.GetMountIDs/GetMountInfoByID", type(J) == "table" and type(J.GetMountIDs) == "function" and type(J.GetMountInfoByID) == "function")
-    local Pj = C_PetJournal
-    Has("C_PetJournal.GetNumPets / GetNumCompanions", (type(Pj) == "table" and type(Pj.GetNumPets) == "function") or type(GetNumCompanions) == "function")
-    Has("C_DateAndTime.GetSecondsUntilDailyReset", type(C_DateAndTime) == "table" and type(C_DateAndTime.GetSecondsUntilDailyReset) == "function")
-    Has("C_Item.EquipItemByName", type(C_Item) == "table" and type(C_Item.EquipItemByName) == "function")
-    local C = ns.Collections
-    if C and C.MountCount then
-        local ok, n = pcall(C.MountCount)
-        out[#out + 1] = (L["Reittiere gelesen: %s"]):format(ok and n and tostring(n) or "?")
-    end
-    return status, out
-end
-
-
 ---------------------------------------------------------------------
 -- j) Gespeicherte Daten: Größe
 ---------------------------------------------------------------------
@@ -531,28 +492,6 @@ ST.Add("taxi", L["Flugkarte: TaxiNodeName und Co. (Flugzeiten, Reisezeit)"], Che
 ST.Add("group", L["Gruppe, Rollen, Talente (Rollenabgleich, Raid-Bereitschaft)"], CheckGroup)
 ST.Add("chat", L["Addon-Nachrichten im Chat-Kanal (nur Abfrage, nichts gesendet)"], CheckChat)
 ST.Add("modules", L["Neue Funktionen geladen und aufrufbar"], CheckModules)
-ST.Add("planning", L["Planung: Raid-Sperren, Reittier- und Haustier-Journal, Tagesreset, Ausrüsten (Instanz-IDs, Sammelziele, Sets)"], CheckPlanning)
--- GuildPride Intelligence: geladen, Seite da, eine Auswertung läuft (Zahlen nur zur Info)
-ST.INTEL_MODULES = {
-    { "Intel", "Intel", { "Evaluate", "Score", "SetStatus", "OpenPage" }, function(m) return type(m.Evaluate(GetServerTime()).list) == "table" end },
-    -- Handelsbuch braucht die Auktionsrechnungen im Briefkasten
-    { "Tasks", "Tasks", { "Add", "Claim", "List", "Open" }, function(m) return type(m.List(GetServerTime())) == "table" end },
-    { "BossPlan", "BossNotes", { "Parse", "Checklist", "OpenChecklist" }, function(m) return #m.Parse("Phase 1: x // [ ] y").checks == 1 end },
-    { "TradeBook", "TradeBook", { "ScanMail", "Sum", "Open" }, function() return type(GetInboxInvoiceInfo) == "function" and type(GetInboxHeaderInfo) == "function" end },
-}
-local function CheckIntel()
-    local status, mods = CheckList(ST.INTEL_MODULES)
-    local out = { mods }
-    local I = ns.Intel
-    if I and I.Evaluate then
-        local ok, res = pcall(I.Evaluate, GetServerTime(), true)
-        if ok and type(res) == "table" then
-            out[#out + 1] = (L["%d Regeln aktiv, %d pausiert · berechnet in %.1f ms"]):format(#I.ruleList - #res.skipped, #res.skipped, tonumber(res.ms) or 0)
-        end
-    end
-    return status, out
-end
-ST.Add("intel", L["GuildPride Intelligence: Regeln, Datenquellen, Auswertung"], CheckIntel)
 ST.Add("saved", L["Gespeicherte Daten: Größe (GuildPrideDB, GuildPrideAHDB)"], CheckSaved)
 
 ---------------------------------------------------------------------

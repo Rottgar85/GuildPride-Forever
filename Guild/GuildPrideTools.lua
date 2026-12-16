@@ -9,20 +9,12 @@ local TOOLS = {
       open = function() ns.Ready.Open() end },
     { key = "inv_misc_book_08", icon = "INV_Misc_Book_08", label = L["Quests der Gilde"], text = L["Wer online ist und dieselbe Quest hat wie du – Klick lädt ein."],
       open = function() ns.GuildQuests.Open() end },
-    { key = "inv_misc_head_dragon_01", icon = "INV_Misc_Head_Dragon_01", label = L["Boss-Notizen"], text = L["Kurze Taktik je Boss; geht beim Betreten der Instanz von selbst auf."],
-      open = function() ns.BossNotes.Open() end },
-    { key = "inv_crate_02", icon = "INV_Crate_02", label = L["Materialliste der Gilde"], text = L["Was die Gilde sammelt und wer wie viel beisteuert."],
-      open = function() ns.Stock.Open() end },
-    { key = "inv_misc_bag_10", icon = "INV_Misc_Bag_10", label = L["Loot-Verlauf"], text = L["Wer in Dungeons und Raids was bekommen hat (ab selten)."], open = function() ns.Loot.Open() end },
-    { key = "inv_misc_pocketwatch_01", icon = "INV_Misc_PocketWatch_01", label = L["Abklingzeiten der Gruppe"], text = L["Wiedergeburt, Schildwall und andere wichtige Zauber der Gildenmitglieder."], open = function() ns.Cooldowns.Open() end },
-    { key = "inv_misc_grouplooking", icon = "INV_Misc_GroupLooking", label = L["Paten für Neue"], text = L["Wer hilft neuen Mitgliedern? Selbst Pate werden."], open = function() ns.Mentor.Open() end },
-    { key = "inv_misc_questionmark", icon = "INV_Misc_QuestionMark", label = L["Gildenquiz"], text = L["Offiziere stellen Fragen, die schnellste richtige Antwort zählt."], open = function() ns.Quiz.Open() end },
-    { key = "jagd", icon = "INV_Misc_Map_01", label = L["Schnitzeljagd"], text = L["Stationen suchen; Offiziere legen sie an."], open = function() ns.Hunt.Open() end },
-    { key = "inv_misc_spyglass_02", icon = "INV_Misc_Spyglass_02", label = L["Gildenalbum"], text = L["Eure ersten Bosskills mit Datum, auf Wunsch mit Screenshot."], open = function() ns.Album.Open() end },
     { key = "inv_misc_spyglass_03", icon = "INV_Misc_Spyglass_03", label = L["Suche über alles"], text = L["Mitglieder, Events, Einstellungen, Befehle und Rezepte finden (/gp suche)."], open = function() ns.Search.Open() end },
     { key = "luecken", tier = "solo", icon = "INV_Scroll_03", label = L["Rezept-Lücken"], text = L["Welche Rezepte niemand in der Gilde kann und wer den Beruf hat."], open = function() ns.CraftGaps.Open() end },
-    { key = "inv_misc_note_01", icon = "INV_Misc_Note_01", label = L["Event-Auswertung"], text = L["Verlässlichkeit, Wochentage und Verlauf aus der Anwesenheit."], officer = true,
-      open = function() ns.EventStats.Open() end },
+    { key = "levelroute", tier = "solo", icon = "INV_Misc_Map_01", label = L["Levelroute"], text = L["Dein Weg durch die Quests – die nächste zuerst."],
+      open = function() ns.LevelRoute.Open() end, ok = function() return ns.RouteUI ~= nil and ns.LevelRoute ~= nil and ns.LevelRoute.Wanted() end },
+    { key = "talente", tier = "solo", icon = "Ability_Marksmanship", label = L["Talentplaner"], text = L["Builds planen, im Talentfenster markieren."],
+      open = function() ns.TalentPlan.OpenPlanner(true) end, ok = function() return ns.TalentPlan ~= nil and ns.TalentPlan.OpenPlanner ~= nil end },
 }
 
 local function Hidden()
@@ -82,7 +74,7 @@ function page:Refresh()
     local n = 0
     for _, x in ipairs(tiles) do
         local off = Hidden()[x.t.key]
-        local on = (not x.t.officer or officer) and (showAll or not off) and (not x.t.tier or not ns.TierAllows or ns.TierAllows(x.t.tier))
+        local on = (not x.t.officer or officer) and (not x.t.ok or x.t.ok()) and (showAll or not off) and (not x.t.tier or not ns.TierAllows or ns.TierAllows(x.t.tier))
         x.b:SetShown(on)
         if on then
             x.b:SetAlpha(off and 0.45 or 1)

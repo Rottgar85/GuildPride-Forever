@@ -1,5 +1,5 @@
 -- GuildPride: Suche über alles (/gp suche, Lupe oben im Gildenfenster) und Pakete (/gp paket)
--- Sucht Mitglieder, Events, Einstellungen, Befehle, Werkzeuge, Boss-Notizen und Rezepte der Gilde.
+-- Sucht Mitglieder, Events, Einstellungen, Befehle, Werkzeuge und Rezepte der Gilde.
 local ADDON, ns = ...
 local L = ns.L
 
@@ -10,24 +10,22 @@ local MAX = 40
 -- Befehle mit kurzer Erklärung (auch die Übersicht, wenn man nach „gp“ sucht)
 local COMMANDS = {
     { "handwerk", L["Handwerk & Guides"] }, { "tracker", L["Tracker"] }, { "luecken", L["Rezept-Lücken der Gilde"] }, { "fische", L["Wo beißt was?"] }, { "dkp", "DKP" }, { "bank", L["Gildenbank-Verlauf"] },
-    { "bereit", L["Raid-Bereitschaft"] }, { "quests", L["Quests der Gilde"] }, { "questbuch", L["Questbuch: Questketten zum Abhaken"] }, { "questkarte", L["Questgeber auf der Karte ein/aus"] }, { "boss", L["Boss-Notizen"] }, { "dungeons", L["Dungeons: Bosse, Beute, Karten"] }, { "dkarte", L["Dungeonkarte"] },
-    { "material", L["Materialliste der Gilde"] }, { "auswertung", L["Event-Auswertung"] }, { "anwesenheit", L["Raid-Anwesenheit je Mitglied und Monat (Offiziere)"] }, { "loot", L["Loot-Verlauf"] },
-    { "abklingzeiten", L["Abklingzeiten der Gruppe"] }, { "paten", L["Paten für Neue"] }, { "quiz", L["Gildenquiz"] },
-    { "jagd", L["Schnitzeljagd"] }, { "album", L["Gildenalbum"] }, { "nachrichten", L["Messenger"] }, { "rares", L["Rares"] },
+    { "bereit", L["Raid-Bereitschaft"] }, { "quests", L["Quests der Gilde"] }, { "questbuch", L["Questbuch: Questketten zum Abhaken"] }, { "questkarte", L["Questgeber auf der Karte ein/aus"] }, { "dungeons", L["Dungeons: Bosse, Beute, Karten"] }, { "dkarte", L["Dungeonkarte"] },
+    { "nachrichten", L["Messenger"] }, { "rares", L["Rares"] },
     { "zettel", L["Notizzettel"] }, { "brett", L["Schwarzes Brett"] }, { "buff", L["Buff-Food"] }, { "ah", L["Auktionshaus"] },
     { "melden", L["Fehler melden"] }, { "sicherung", L["Datensicherung"] }, { "export", L["Einstellungen sichern"] },
-    { "intro", L["Einführung"] }, { "stufe", L["Stufe wählen: Light, Medium oder Max"] }, { "profil", L["Profil nach Spielstil: Leveler, Handwerker, Raider, Gildenleitung"] },
+    { "intro", L["Einführung"] }, { "stufe", L["Stufe wählen: Light, Medium oder Max"] },
     { "wunschtext", L["Wunsch bei Antworten auf serverweite Handwerksanfragen"] }, { "version", L["Versionen in der Gilde"] },
     { "qol", L["Komfort-Schalter"] }, { "leveln", L["Leveln"] }, { "berufsleiste", L["Berufsleiste"] }, { "sammelleiste", L["Sammelleiste"] }, { "links", L["Links aus dem Chat"] },
-    { "heute", L["Tagesplaner: Was mache ich heute?"] }, { "vorrat", L["Dungeon-Check: Vorrat und Reparatur"] }, { "aufraeumen", L["Taschen aufräumen"] },
+    { "heute", L["Tagesplaner: Was mache ich heute?"] }, { "vorrat", L["Dungeon-Check: Vorrat und Reparatur"] },
     { "questlog", L["Questlog aufräumen"] }, { "abgabe", L["Abgabe-Runde"] }, { "aufstieg", L["Was bringt die nächste Stufe?"] }, { "twinks", L["Meine Charaktere"] }, { "allianz", L["Gildenallianz"] },
     { "route", L["Levelroute: wo geht es weiter?"] }, { "reise", L["Reisezeit-Rechner"] },
-    { "upgrades", L["Upgrade-Finder: beste Dungeon-Beute für dich"] }, { "ruf", L["Ruf-Planer: Stand, Rest bis zur nächsten Stufe, Quests mit Ruf"] },
-    { "rollen", L["Rollenabgleich: wer fehlt der Gruppe?"] }, { "rueckblick", L["Jahresrückblick der Gilde"] },
+    { "upgrades", L["Upgrade-Finder: beste Dungeon-Beute für dich"] },
+    { "rollen", L["Rollenabgleich: wer fehlt der Gruppe?"] },
     { "selbsttest", L["Selbsttest: liefert das Spiel, was GuildPride braucht?"] }, { "leistung", L["Leistung: die teuersten Rechnungen und gespeicherten Daten"] },
 }
 S.COMMANDS = COMMANDS   -- auch für die Nutzungs-Statistik
-local KIND = { member = L["Mitglied"], event = L["Event"], setting = L["Einstellung"], command = L["Befehl"], note = L["Boss-Notizen"], recipe = L["Rezept"] }
+local KIND = { member = L["Mitglied"], event = L["Event"], setting = L["Einstellung"], command = L["Befehl"], recipe = L["Rezept"] }
 
 local function OpenTabKey(key)
     if not ns.UIParts or not ns.UIParts.tabs then return end
@@ -73,11 +71,6 @@ function S.Find(text)
             end)
         end
     end
-    for _, n in pairs(ns.GuildTable("bossnotes")) do
-        if type(n) == "table" and not n.deleted and (Hit(n.boss) or Hit(n.text)) then
-            Add("note", n.boss .. "  |cff888888" .. tostring(n.text) .. "|r", function() if ns.BossNotes then ns.BossNotes.Open(n.inst) end end)
-        end
-    end
     if #q >= 3 and ns.Crafts and ns.Crafts.Search and (not ns.TierAllows or ns.TierAllows("solo")) then
         local ok, rows = ns.Try(ns.Crafts.Search, q)
         for _, r in ipairs(ok and type(rows) == "table" and rows or {}) do
@@ -104,7 +97,7 @@ end
 function S.Open(text)
     if not win then
         win = ns.ListWindow({ name = "GuildPrideSearch", title = L["Suche über alles"], rows = 14, width = 560, top = -70,
-            sub = L["Mitglieder, Events, Einstellungen, Befehle, Boss-Notizen, Rezepte der Gilde. Klick öffnet."] })
+            sub = L["Mitglieder, Events, Einstellungen, Befehle, Rezepte der Gilde. Klick öffnet."] })
         local box = CreateFrame("EditBox", nil, win, "InputBoxTemplate")
         box:SetSize(526, 22); box:SetPoint("TOPLEFT", 20, win.bottomY); box:SetAutoFocus(false); box:SetMaxLetters(60)
         if ns.SkinEditBox then ns.SkinEditBox(box) end

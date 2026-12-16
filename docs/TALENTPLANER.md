@@ -11,10 +11,9 @@ Das Addon **verteilt nie selbst Talentpunkte**: es liest nur und zeichnet eigene
 | `Talents/GuildPrideTalentBuilds.lua` | Builds anlegen/ändern, Regeln (Höchstrang, Reihen-Sperre, Voraussetzung, Punkte), Vergleich, nächster Punkt, Export/Import, Stand je Charakter (`TP.Builds`) |
 | `Talents/GuildPrideTalentMarks.lua` | Rahmen im Talentfenster und Fortschrittskasten daneben (`TP.Marks`) |
 | `Talents/GuildPrideTalentPlanner.lua` | Fenster `/gp talente`, Vergleichsliste, `/gp talente diagnose` |
-| `Talents/GuildPrideTalentIntel.lua` | Regeln für Intelligence (nach `Core/GuildPrideIntelMore.lua` geladen) |
 | `Core/GuildPrideTalents.lua` | (vorhanden) Punkte je Baum; neu ausgelagert: `ns.TalentConfigID()` |
 
-Eingebunden: Kachel „Talentplaner“ auf der Seite Planung, Tooltip der Charakter-Zentrale, Selbsttest (Gruppe „group“).
+Eingebunden: Kachel „Talentplaner“ auf der Seite „Alle Werkzeuge“, Selbsttest (Gruppe „group“).
 
 ## Woher die Talentdaten kommen
 
@@ -84,17 +83,6 @@ einen Namen; es wird nie Code geladen. Fremde Klasse oder unbekannte Talente wer
   mitten in Blizzards Talent-Code kann ihn tainten (bekanntes Problem beim Ablegen neuer Zauber auf der Leiste).
 - Zeigt das Fenster den zweiten Talentsatz, wird dessen Verteilung verglichen; beim Betrachten anderer Spieler wird
   nichts markiert.
-
-## Intelligence
-
-| Regel | Wann |
-|---|---|
-| `talent.open` | freie Talentpunkte und der Zielbuild ist nicht vollständig (mit nächstem Punkt) |
-| `talent.deviation` | Talente weichen vom Zielbuild ab |
-| `talent.nobuild` | Charakter ab Stufe 10 ohne Zielbuild |
-| `talent.twinks` | anderer Charakter: Zielbuild laut letztem Stand unvollständig |
-
-Nur Hinweise; Klick öffnet den Planer.
 
 ## Scales
 

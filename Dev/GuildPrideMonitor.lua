@@ -2,8 +2,8 @@
 --
 -- Teure Rechnungen werden immer mitgemessen: zwei Zeitstempel (debugprofilestop) je Aufruf, nie in
 -- OnUpdate oder Ereignissen, die jedes Bild kommen. Gemessen wird nur, was in M.WATCH steht
--- (Upgrade-Finder, Reisezeit, Preisverlauf, Tagesplaner, Jahresrückblick, Quest-Route, Taschen
--- aufräumen); die Funktion bekommt beim Einloggen eine Hülle, Ergebnis und Fehler bleiben gleich.
+-- (Upgrade-Finder, Reisezeit, Preisverlauf, Tagesplaner, Quest-Route);
+-- die Funktion bekommt beim Einloggen eine Hülle, Ergebnis und Fehler bleiben gleich.
 -- Andere Teile hängen eigene Rechnungen mit ns.Monitor.Watch(tabelle, "Feld", "Name") an.
 --   M.calc[Name] = { n = Aufrufe, ms = zusammen, last = zuletzt, max = am längsten }
 -- Braucht eine Rechnung über M.SLOW_MS (50 ms) am Stück, kommt einmal je Sitzung ein Hinweis im Chat.
@@ -31,9 +31,7 @@ M.WATCH = {
     { "Travel", "Compare", "Reisezeit" },
     { "AH", "HistoryStats", "Preisverlauf" },
     { "Planner", "Collect", "Tagesplaner" },
-    { "Review", "Compute", "Jahresrückblick" },
     { "LevelRoute", "Plan", "Quest-Route" },
-    { "BagClean", "Suggestions", "Taschen aufräumen" },
     { "QuestBook", "Search", "Questbuch: Suche" },
     { "QuestBook", "Tiles", "Questbuch: Kacheln" },
     { "QuestHelp", "Pinned", "Questgeber in der Nähe" },

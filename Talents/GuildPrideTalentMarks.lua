@@ -301,6 +301,5 @@ local oldChanged = TP.Changed
 function TP.Changed(why)
     if oldChanged then ns.Try(oldChanged, why) end
     ns.Debounce("talentSnap", 3, function() ns.Try(B.Snapshot) end)
-    if ns.Intel and ns.Intel.Touch then ns.Intel.Touch("talents") end
     M.Refresh()
 end

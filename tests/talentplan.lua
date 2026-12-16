@@ -81,11 +81,11 @@ return function(test, eq, W, ns)
     end
 
     install()
+    W.Load("GuildPrideModules.lua")
     W.Load("GuildPrideTalentData.lua")
     W.Load("GuildPrideTalentBuilds.lua")
     W.Load("GuildPrideTalentMarks.lua")
     W.Load("GuildPrideTalentPlanner.lua")
-    W.Load("GuildPrideTalentIntel.lua")
     local TP = ns.TalentPlan
     local D, B, M = TP.Data, TP.Builds, TP.Marks
 
@@ -354,35 +354,13 @@ return function(test, eq, W, ns)
         eq(st.levelNote:find("20", 1, true) ~= nil, true, "Build braucht 20 Punkte")
     end)
 
-    run("Talentplaner: Stand je Charakter und Hinweise für Intelligence", function()
-        local I = ns.Intel
+    run("Talentplaner: Stand je Charakter", function()
         D.Read()
         env.ranks, env.free = { [101] = 5, [102] = 1, [103] = 2 }, 3
         local id = B.New("PvE Tank")
         B.Save(id, { ranks = { [101] = 5, [102] = 3, [104] = 2 }, order = { 101, 101, 101, 101, 101, 102, 102, 102, 104, 104 } })
         local snap = B.Snapshot()
         eq(snap.build, "PvE Tank"); eq(snap.todo, 4); eq(snap.wrong, 1); eq(snap.pct, 60)
-        GuildPrideDB.twinkInfo = GuildPrideDB.twinkInfo or {}
-        GuildPrideDB.twinkInfo["Twink-Realm"] = { class = "MAGE", level = 30, t = GetServerTime() }
-        local plans = B.Chars()
-        plans["Twink-Realm"] = { class = "MAGE", builds = {}, nextId = 1, active = nil,
-                                 snap = { build = "Frost", todo = 3, wrong = 0, t = GetServerTime() } }
-        I.ResetCache()
-        local res = I.Evaluate(GetServerTime(), true, { full = true })
-        local byRule = {}
-        for _, r in ipairs(res.all or res.list) do byRule[r.rule.id] = (byRule[r.rule.id] or 0) + 1; byRule[r.rule.id .. ":t"] = r.title end
-        eq(byRule["talent.open"], 1)
-        eq(byRule["talent.open:t"]:find("PvE Tank", 1, true) ~= nil, true)
-        eq(byRule["talent.deviation"], 1)
-        eq(byRule["talent.twinks"] ~= nil, true, "Twink mit offenem Build")
-        -- keine freien Punkte: kein „verteilen“-Hinweis
-        env.free = 0
-        I.ResetCache()
-        res = I.Evaluate(GetServerTime(), true, { full = true })
-        local open = 0
-        for _, r in ipairs(res.all or res.list) do if r.rule.id == "talent.open" then open = open + 1 end end
-        eq(open, 0)
-        GuildPrideDB.twinkInfo["Twink-Realm"] = nil
     end)
 
     run("Talentplaner: Diagnose nennt, was der Client liefert", function()

@@ -7,7 +7,7 @@
 --   GWC  Woche · Version · Dungeonläufe · Bosse
 --   GWQ  Woche   (Anfrage nach dem Einloggen; wer etwas hat, antwortet gebündelt)
 -- Gespeichert: GuildPrideDB.weeklyMine[Charakter] (eigene Zähler), GuildPrideDB.weeklyRuns[Jahr][Dungeon]
--- (eigene Läufe für den Jahresrückblick), GuildTable("weekly") (Summen der Mitglieder, nur laufende Woche)
+-- (eigene Läufe je Dungeon und Jahr), GuildTable("weekly") (Summen der Mitglieder, nur laufende Woche)
 -- und GuildTable("weeklyArchive")[Woche] (Gildensummen vergangener Wochen, höchstens zwei Jahre).
 -- Schalter: weeklyGoals (zählen, teilen und anzeigen).
 local ADDON, ns = ...
@@ -217,7 +217,7 @@ function W.OnEncounter(encounterID, name, success)
         if not lastRun[inst] or now - lastRun[inst] >= RUN_GAP then
             run = true
             m.d = math.min(MAX_D, m.d + 1)
-            -- für den Jahresrückblick: eigene Läufe je Dungeon und Jahr
+            -- eigene Läufe je Dungeon und Jahr
             local d = ns.Dungeons and ns.Dungeons.Here and ns.Dungeons.Here()
             local dkey = d and d.key or (type(instName) == "string" and ns.Clean(instName, 40)) or nil
             if dkey then

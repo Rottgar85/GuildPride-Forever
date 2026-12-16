@@ -437,7 +437,7 @@ function B.Next(c, build, cur)
 end
 
 ---------------------------------------------------------------------
--- Stand je Charakter (für Charakter-Zentrale und Intelligence)
+-- Stand je Charakter
 ---------------------------------------------------------------------
 function B.Snapshot()
     local ch = B.Mine()

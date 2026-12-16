@@ -81,7 +81,7 @@ return function(test, eq, W, ns)
         if not ok then error(err, 0) end
     end)
 
-    test("Leistung: alle teuren Rechnungen (Upgrade-Finder, Reisezeit, Preisverlauf, Planer, Rückblick, Route) werden gemessen", function()
+    test("Leistung: alle teuren Rechnungen (Upgrade-Finder, Reisezeit, Preisverlauf, Planer, Route) werden gemessen", function()
         local missing = M.WatchAll()
         eq(table.concat(missing, ", "), "")
         for _, w in ipairs(M.WATCH) do
@@ -90,7 +90,7 @@ return function(test, eq, W, ns)
         end
         local keys = {}
         for _, w in ipairs(M.WATCH) do keys[w[1]] = true end
-        for _, k in ipairs({ "Upgrades", "Travel", "AH", "Planner", "Review", "LevelRoute" }) do eq(keys[k], true, k) end
+        for _, k in ipairs({ "Upgrades", "Travel", "AH", "Planner", "LevelRoute" }) do eq(keys[k], true, k) end
         -- Ergebnisse bleiben gleich (Planer rechnet mit Hülle wie ohne)
         eq(type(ns.Planner.Collect(ns.Planner.Context())), "table")
         eq(#M.WatchAll(), 0, "zweites Mal: nichts doppelt")
@@ -186,7 +186,7 @@ return function(test, eq, W, ns)
         eq(n >= 10, true)
         local ids = {}
         for _, c in ipairs(ST.checks) do ids[#ids + 1] = c[1]; eq(type(c[2]), "string"); eq(type(c[3]), "function") end
-        eq(table.concat(ids, ","), "items,bags,weekly,hearth,map,taxi,group,chat,modules,planning,intel,saved")
+        eq(table.concat(ids, ","), "items,bags,weekly,hearth,map,taxi,group,chat,modules,saved")
         eq(ST.Add("probe", "Probe", function() return ST.OK, "gut" end), true)
         eq(#ST.checks, n + 1)
         eq(ST.Add("probe", "Probe 2", function() error("kaputt") end), true)
@@ -404,13 +404,13 @@ return function(test, eq, W, ns)
     test("Selbsttest i): neue Funktionen geladen, Einstiegsfunktionen da, Lese-Probe läuft", function()
         local s, d = Run("modules")
         eq(s, ST.OK, table.concat(d, " | "))
-        for _, name in ipairs({ "Planner", "BagClean", "LevelRoute", "Travel", "Upgrades", "AH-Verlauf", "Weekly", "RoleCheck", "Review" }) do
+        for _, name in ipairs({ "Planner", "LevelRoute", "Travel", "Upgrades", "AH-Verlauf", "Weekly", "RoleCheck" }) do
             eq(Has(d, name .. ": ok"), true, name)
         end
-        local oldReview, oldRoute = ns.Review, ns.LevelRoute.Plan
-        ns.Review = nil
-        s, d = Run("modules"); eq(s, ST.MISSING); eq(Has(d, (L["%s: nicht geladen"]):format("Review")), true)
-        ns.Review = oldReview
+        local oldWeekly, oldRoute = ns.Weekly, ns.LevelRoute.Plan
+        ns.Weekly = nil
+        s, d = Run("modules"); eq(s, ST.MISSING); eq(Has(d, (L["%s: nicht geladen"]):format("Weekly")), true)
+        ns.Weekly = oldWeekly
         ns.LevelRoute.Plan = nil
         s, d = Run("modules"); eq(s, ST.MISSING); eq(Has(d, (L["%s: fehlt %s"]):format("LevelRoute", "Plan")), true)
         ns.LevelRoute.Plan = oldRoute
@@ -418,10 +418,6 @@ return function(test, eq, W, ns)
         ns.Travel.Colors = function() error("kaputt") end
         s, d = Run("modules"); eq(s, ST.MISSING); eq(Has(d, "kaputt"), true)
         ns.Travel.Colors = oldColors
-        local oldWanted = GuildPrideDB.yearReview
-        GuildPrideDB.yearReview = false
-        s, d = Run("modules"); eq(s, ST.OK); eq(Has(d, "Review: ok (" .. L["aus"] .. ")"), true)
-        GuildPrideDB.yearReview = oldWanted
     end)
 
     test("Selbsttest j): gespeicherte Daten – Schlüssel von GuildPrideDB und GuildPrideAHDB, ungewöhnlich groß = UNSICHER", function()

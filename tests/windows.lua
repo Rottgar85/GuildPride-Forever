@@ -234,7 +234,6 @@ local function call(name, ...)
         f(unpack(args, 1, n))
     end)
 end
-
 call("ToggleUI")
 guard("Einstellungen: das Wichtige zuerst, Rest auf Wunsch, jeder Abschnitt vertreten", function()
     local list = ns.SettingOptions
@@ -433,34 +432,10 @@ guard("Aufgeräumt: wenige Einstellungs-Abschnitte", function()
         if o.header then heads[#heads + 1] = o.header end
         assert(o.key ~= "compactMenu", "Schalter „Kompaktes Menü“ gibt es nicht mehr")
     end
-    assert(table.concat(heads, ",") == table.concat({ L["Allgemein"], L["Darstellung"], L["Hinweise"], L["Gilde"], L["Kommunikation"], L["Planung"], L["Komfort"], L["Handwerk"], L["Auktionshaus"] }, ","),
+    assert(table.concat(heads, ",") == table.concat({ L["Allgemein"], L["Darstellung"], L["Hinweise"], L["Gilde"], L["Kommunikation"], L["Komfort"], L["Handwerk"], L["Auktionshaus"] }, ","),
         "Abschnitte: " .. table.concat(heads, ","))
 end)
 local function check(a, b, m) assert(a == b, (m or "") .. ": " .. tostring(a) .. " statt " .. tostring(b)) end
-guard("Planung: Einstellungen – Abschnitt mit Schaltern, Übersichts-Zeilen und Planer-Quellen über get/set", function()
-    local byKey, inPlan, head = {}, false, nil
-    for _, o in ipairs(ns.SettingOptions) do
-        if o.header then head = o.header end
-        if o.key then byKey[o.key] = o end
-        if head == ns.L["Planung"] and o.key == "lockouts" then inPlan = true end
-    end
-    check(inPlan, true)
-    for _, k in ipairs({ "lockouts", "lockoutRemind", "eventPlan", "lootStats", "loadouts", "logistics", "farmRoutes", "collections" }) do
-        check(byKey[k] ~= nil, true, k)
-    end
-    local w = byKey.widget_collections
-    local old = GuildPrideDB.dashWidgets
-    GuildPrideDB.dashWidgets = nil
-    check(w.get(), true)
-    w.set(false); check(w.get(), false); check(ns.Widgets.Enabled("collections"), false)
-    w.set(true); check(ns.Widgets.Enabled("collections"), true)
-    GuildPrideDB.dashWidgets = old
-    local p = byKey.plan_farmroute
-    local oldOff = GuildPrideDB.plannerOff
-    p.set(false); check(p.get(), false); check(ns.Planner.SourceOn("farmroute"), false)
-    p.set(true); check(p.get(), true)
-    GuildPrideDB.plannerOff = oldOff
-end)
 guard("Navigation: alle Einträge da, Gruppen klappen, Menü-Einstellungen gelten, Aufrufe öffnen ihr Fenster", function()
     local Nav, byKey = ns.Nav, {}
     for id, t in pairs(ns.UIParts.tabs) do byKey[t.key] = id end
@@ -664,7 +639,7 @@ end)
 call("ShowIntro"); call("ShowIntro", true); call("ShowSetup"); call("ShowNews")
 call("ShowCopy", "Titel", "Text")
 call("QoL.ToggleMenu"); call("QoL.ToggleMenu")   -- /gp qol: auf und wieder zu
-call("Planner.Toggle"); call("Planner.Toggle"); call("BagClean.Toggle"); call("BagClean.Toggle"); call("Supplies.DungeonCheck", true)
+call("Planner.Toggle"); call("Planner.Toggle"); call("Supplies.DungeonCheck", true)
 call("QuestBook.ShowView", "route"); call("LevelRoute.ShowNext"); call("QuestBook.ShowView", "todo")
 guard("Questbuch: Kacheln zeigen, Tooltip, Kette öffnen, Haken, Zettel", function()
     local B = ns.QuestBook
@@ -715,28 +690,17 @@ call("ToggleApps"); call("ShowCreateDialog"); call("ShowPollDialog")
 call("Players.Toggle"); call("Transit.UpdateWindow")
 call("Zettel.OpenWriter"); call("Zettel.UpdateMinimap")
 call("QuestHelp.OpenLog"); call("QuestHelp.OpenTurnIn"); call("QuestHelp.PaintReward"); call("NextLevel.Open", 20); call("Twinks.Open")
-call("Ready.Open"); call("Prep.Open"); call("GuildQuests.Open"); call("BossNotes.Open"); call("Stock.Open"); call("EventStats.Open")
-call("Loot.Open"); call("Album.Open"); call("Cooldowns.Open"); call("Mentor.Open"); call("Quiz.Open"); call("Search.Open", "hand")
+call("Ready.Open"); call("GuildQuests.Open")
+call("Search.Open", "hand")
 for _, p in ipairs({ "guild", "raid", "all", "light", "medium", "max" }) do call("ApplyPreset", p) end
 call("ApplyReadable")
-call("Search.Help"); call("Usage.Open"); call("Usage.Choose", true); call("Usage.HookWindows"); call("Hunt.Open"); call("ShowCreateDialog")
+call("Search.Help"); call("Usage.Open"); call("Usage.Choose", true); call("Usage.HookWindows"); call("ShowCreateDialog")
 call("Dungeons.Open"); call("Dungeons.Open", "dm"); call("Dungeons.ToggleMap"); call("Dungeons.ToggleMap")
 call("Dungeons.Filter", "MAGE", "head"); call("Dungeons.Filter", nil, "trinket"); call("Dungeons.Filter")
 call("Dungeons.OpenUpgrades"); call("Upgrades.PrintList"); call("Upgrades.Invalidate"); call("Dungeons.Open", "dm")
 call("RoleCheck.Open"); call("RoleCheck.Refresh"); call("RoleCheck.Toggle"); call("RoleCheck.Open", { name = "Die Todesminen", min = 16, max = 21 })
-call("Review.Open"); call("Review.Open", "all"); call("Review.Open", 2025); call("Review.Refresh"); call("Goals.Presets")
-call("Rep.Open"); call("Rep.Open", 72); call("Rep.Refresh"); call("Rep.Command", "sturm"); call("Rep.Open", nil, false)
+call("Goals.Presets")
 call("Travel.OpenToDungeon", "brd"); call("Travel.OpenToDungeon", "ony"); call("Travel.Toggle", false)
-call("EventStats.Open", "members"); call("EventStats.Refresh"); call("EventStats.Export"); call("EventStats.Open", "overview")
-call("Lockouts.Open", true); call("Lockouts.Refresh"); call("Lockouts.Open", false)
-call("CraftCooldowns.Open", true); call("CraftCooldowns.Refresh"); call("CraftCooldowns.Open", false)
-call("Loadouts.Open", true); call("Loadouts.Refresh"); call("Loadouts.Open", false)
-W.canMotd = true; call("EventPlan.Open", true); call("EventPlan.Refresh"); call("EventPlan.Open", false)
-call("Logistics.Open", true); call("Logistics.Refresh"); call("Logistics.Open", false)
-call("FarmRoute.Open", true); call("FarmRoute.Refresh"); call("FarmRoute.Open", false)
-call("Collections.Open", true); call("Collections.Refresh"); call("Collections.Open", false)
-call("TradeBook.Open", true); call("TradeBook.AddManual", "+5g Test"); call("TradeBook.Refresh"); call("TradeBook.Open", false)
-call("Intel.OpenCenter", true); call("Intel.RefreshCenter"); call("Intel.OpenCenter", false)
 call("TalentPlan.OpenPlanner", true); call("TalentPlan.OpenPlanner", false)
 guard("Talentplaner: Fenster mit Daten – Punkte setzen, zurücknehmen, speichern, Vergleich, Diagnose", function()
     local TP = ns.TalentPlan
@@ -789,27 +753,24 @@ guard("Handwerksanfragen: Hinweis, Fenster und alle Knöpfe", function()
     R.Open(false)
     wipe(jobs); wipe(own)
 end)
-call("Tasks.Open", true); call("Tasks.Refresh"); call("Tasks.Open", false); call("BossNotes.Open", "r:ony"); call("BossNotes.OpenChecklist", "r:ony"); call("BossNotes.RefreshChecklist")
-W.canMotd = true; call("LootStats.Open", true); call("LootStats.Refresh"); call("LootStats.Open", false)
 call("CraftGaps.Open"); call("CraftGaps.Refresh"); ns.IsDev = function() return true end
 call("Tester.Open"); call("Tester.Refresh"); call("DevTest.Open"); call("DevTest.Refresh"); call("ErrorShare.Toggle")
 call("DiagReport")
--- Profile, Dashboard, serverweite Handwerksanfrage
-call("Profiles.Confirm"); call("Profiles.Confirm", "raider"); call("Profiles.Preview", "leader")
-call("Profiles.Apply", "crafter"); call("Profiles.Undo"); call("Profiles.Confirm", "handwerker")
-guard("Sammelseiten: Mitteilungen, Raids, Statistiken; Offizierskacheln nur für Offiziere", function()
+-- Dashboard, serverweite Handwerksanfrage
+guard("Events: höchstens 500 erfasste Anwesenheiten, die ältesten fallen weg", function()
+    local recs, n = {}, 0
+    for i = 1, 505 do recs["k" .. i] = { t = 1000 + i, yes = {}, present = {} } end
+    ns.PruneAttendance(recs)
+    for _ in pairs(recs) do n = n + 1 end
+    assert(n == 500 and not recs.k5 and recs.k6 and recs.k505, "übrig: " .. n)
+end)
+guard("Sammelseite Mitteilungen: leer, mit Aushang, mit Hinweis", function()
     local old, now = W.canMotd, GetServerTime()
     W.canMotd = false
-    local function Tile(page)
-        for _, w in ipairs(widgets) do if w._parent == page and w._shown and w.scripts.OnClick then return w end end
-    end
-    for _, page in ipairs({ ns.HubMessages, ns.HubRaids, ns.HubStats, ns.HubPlan }) do ns.OpenTab(page); page:Refresh() end
+    ns.OpenTab(ns.HubMessages); ns.HubMessages:Refresh()
     ns.SetNavBadge("messenger", "(2)"); ns.HubMessages:Refresh(); ns.SetNavBadge("messenger", nil)
-    local t = Tile(ns.HubRaids)
-    assert(t, "Raids ohne Kacheln")
-    t.scripts.OnClick(t)
     W.canMotd = true
-    ns.Board.Post("Testaushang"); ns.HubMessages:Refresh(); ns.HubStats:Refresh(); ns.Board.Remove()
+    ns.Board.Post("Testaushang"); ns.HubMessages:Refresh(); ns.Board.Remove()
     W.canMotd = old
     assert(now > 0)
 end)
@@ -973,12 +934,11 @@ call("SelfTest.Open")
 
 for _, cmd in ipairs({ "", "dkp", "bank", "spieler", "hilfe", "zettel", "zettel schreiben", "handwerk", "handwerk mini", "tracker", "fische",
     "buff", "rast", "rares", "wunsch", "wishlist", "board", "abwesenheit", "block", "nachrichten", "willkommen", "diag", "melden",
-    "fehler", "version", "sicherung", "bewerbungen", "intro", "neu", "ah", "export", "import", "heute", "aufraeumen", "vorrat",
+    "fehler", "version", "sicherung", "bewerbungen", "intro", "neu", "ah", "export", "import", "heute", "vorrat",
     "route", "route weiter", "reise", "reise orgrimmar", "upgrades", "upgrades liste",
-    "rollen", "rolle heiler", "rolle auto", "rueckblick", "rueckblick gesamt", "rueckblick 2025",
-    "ruf", "ruf sturm", "anwesenheit", "auswertung",
+    "rollen", "rolle heiler", "rolle auto",
     "selbsttest", "selftest", "leistung", "leistung start", "leistung", "leistung stopp",
-    "profil", "profil raider", "profil quatsch", "profil zurueck", "wunschtext", "wunschtext Trinkgeld 1g", "wunschtext aus" }) do
+    "wunschtext", "wunschtext Trinkgeld 1g", "wunschtext aus" }) do
     guard("/gp " .. cmd, function() SlashCmdList.GUILDPRIDE(cmd) end)
 end
 
