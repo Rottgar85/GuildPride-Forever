@@ -1,5 +1,25 @@
 # GuildPride Changelog
 
+## 2.80.0
+
+**Deutsch**
+- **Schlankeres Addon**: Was kaum genutzt wurde, ist raus. Das Menü ist kürzer, rund 10 % des Programmcodes sind weg.
+- **Entfernt (Gilde und Raid)**: Quiz, Schnitzeljagd, Paten, Aufgabenbrett, Jahresrückblick, Gildenalbum, Boss-Notizen, Materialliste, Loot-Verlauf und Loot-Analyse, Abklingzeiten der Gruppe, Raid-Vorbereitung, Event-Auswertung, Terminvorschläge sowie die Seiten „Raids“ und „Statistiken“.
+- **Entfernt (Solo)**: Intelligence, Charakter-Zentrale, Seite „Planung“, Instanz-IDs, Berufs-Abklingzeiten, Ausrüstungssets, Twink-Logistik, Farmrouten, Sammelziele, Handelsbuch, Ruf-Planer, Taschen aufräumen und Profile nach Spielstil.
+- **Deine Daten bleiben**: Gespeicherte Einträge der entfernten Funktionen werden nicht gelöscht.
+- **Neuer Platz**: Talentplaner und Levelroute findest du jetzt unter „Alle Werkzeuge“.
+- **Befehl repariert**: `/gp ausruestung` gehört jetzt allein zu „Ausrüstung ansehen“, vorher war er doppelt vergeben.
+- Nach dem Update bitte das Spiel neu starten, `/reload` reicht nicht.
+
+**English**
+- **Leaner addon**: features that were hardly used are gone. The menu is shorter and about 10% of the program code has been removed.
+- **Removed (guild and raid)**: quiz, treasure hunt, mentors, task board, year review, guild album, boss notes, material list, loot history and loot analysis, group cooldowns, raid preparation, event statistics, event time suggestions and the pages "Raids" and "Statistics".
+- **Removed (solo)**: Intelligence, character hub, "Planning" page, instance IDs, profession cooldowns, equipment sets, alt logistics, farm routes, collection goals, trade book, reputation planner, bag tidy-up and play style profiles.
+- **Your data stays**: saved entries of the removed features are not deleted.
+- **New place**: the talent planner and the level route are now under "All tools".
+- **Command fixed**: `/gp ausruestung` now belongs only to "View equipment"; it was assigned twice before.
+- Please restart the game after updating, `/reload` is not enough.
+
 ## 2.79.1
 
 **Deutsch**
