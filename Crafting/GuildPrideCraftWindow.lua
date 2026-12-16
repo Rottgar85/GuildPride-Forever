@@ -335,11 +335,13 @@ local function StepTooltip(owner, s)
         if #srcs > 0 then
             GameTooltip:AddLine(L["Bezugsquelle"], 1, 0.82, 0)
             for _, src in ipairs(srcs) do
-                GameTooltip:AddLine("  " .. Src.Text(src) .. ((src.map or src.place) and "" or ("  |cff888888" .. L["(Ort unbekannt)"] .. "|r")), 0.6, 0.8, 1, true)
+                GameTooltip:AddLine("  " .. Src.Text(src) .. ((src.map or src.place or not src.name) and "" or ("  |cff888888" .. L["(Ort unbekannt)"] .. "|r")), 0.6, 0.8, 1, true)
             end
         elseif s.pattern then
             GameTooltip:AddLine((L["Händler: %s"]):format(s.vendor or "?"), 0.6, 0.8, 1, true)
         end
+        local rep = Src and Src.RepText(s.spell)
+        if rep then GameTooltip:AddLine("  " .. rep, 1, 0.6, 0.2, true) end
         local guild = ns.CraftAsk and ns.CraftAsk.WhoText and ns.CraftAsk.WhoText(s.spell)
         if guild then
             GameTooltip:AddLine((L["In der Gilde kann es: %s"]):format(guild), 0.25, 1, 0.25, true)
@@ -686,7 +688,7 @@ function W.RowClick(l)
     if not l then return end
     local Src = ns.CraftSource
     if IsControlKeyDown() and Src and selLine then
-        local s = l.step or (l.recipe and Src.StepFor(selLine, l.recipe))
+        local s = l.step or (l.recipe and (Src.StepFor(selLine, l.recipe) or { spell = l.recipe }))
         if s and s.spell then Src.Show(selLine, s)
         else ns.Print(L["Für diesen Schritt kennt GuildPride keine Bezugsquelle."]) end
         return

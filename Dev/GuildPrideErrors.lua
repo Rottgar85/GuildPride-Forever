@@ -71,6 +71,8 @@ end
 local function Ours(msg, stack)
     local file = msg:match("^([^\n]-%.%a+):%d+:")
     if file then
+        -- Das alte Addon (Ordner „GuildPride“) hat gleiche Dateinamen, seine Fehler sind nicht unsere
+        if file:gsub("\\", "/"):find("GuildPride/", 1, true) then return false end
         if file:find("GuildPride%w*%.%a+$") then return true end
         if Foreign(AddonOf(file)) then return false end
     end

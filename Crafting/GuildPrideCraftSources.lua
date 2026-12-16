@@ -2,6 +2,7 @@
 -- Für jeden Schritt der Leveling-Route: Lehrer (Rezept ohne Bauplan), Händler (Bauplan zu kaufen)
 -- oder Gegner, die den Bauplan fallen lassen. Strg+Klick auf den Schritt (oder „Auf der Karte“)
 -- markiert die Quelle auf der Weltkarte, öffnet die Karte dort und setzt einen Wegpunkt.
+-- Rezepte außerhalb der Route: ns.CraftSourceData (Händler, Quest, Beute); Lehrer nur, wenn es kein Rezept-Item gibt.
 -- Händler-Standorte: feste Liste (Wowhead Classic/Forever, Stand 07.12.2026, eigene Zusammenstellung),
 -- sonst der im Spiel gelernte Standort (ns.CraftNPC.Seen).
 local ADDON, ns = ...
@@ -59,6 +60,57 @@ local function MyFaction()
     return f == "Horde" and "H" or (f == "Alliance" and "A" or nil)
 end
 
+-- Name der Fraktion in deiner Sprache und Name der Stufe
+local STANDING_EN = { [4] = "Neutral", [5] = "Friendly", [6] = "Honored", [7] = "Revered", [8] = "Exalted" }
+local function FactionName(id, fallback)
+    local name
+    if GetFactionInfoByID then name = GetFactionInfoByID(id) end
+    if (ns.IsSecret and ns.IsSecret(name)) or type(name) ~= "string" or name == "" then name = fallback or ("#" .. id) end
+    return name
+end
+local function StandingName(standing)
+    local label = _G["FACTION_STANDING_LABEL" .. standing]
+    return type(label) == "string" and label or STANDING_EN[standing] or tostring(standing)
+end
+
+-- Ruf, den dieser Händler für dieses Rezept-Item verlangt (Daten: Crafting/GuildPrideCraftVendorRepData.lua)
+-- { faction, name, standing (0 = über Freundlich), label, quest, spec }; nil ohne Ruf
+local byVendor
+function S.VendorRep(vendor, item)
+    local D = ns.CraftVendorRep
+    if not D or not vendor or not item then return nil end
+    if not byVendor then
+        byVendor = {}
+        for name, v in pairs(D.vendors) do
+            local items = {}
+            for i = 2, #v do
+                for token in v[i][2]:gmatch("%S+") do
+                    local a, b, step = token:match("^(%d+)%-?(%d*)/?(%d*)$")
+                    for id = tonumber(a), tonumber(b) or tonumber(a), tonumber(step) or 1 do items[id] = v[i] end
+                end
+            end
+            byVendor[name] = items
+        end
+    end
+    local r = byVendor[vendor] and byVendor[vendor][item]
+    if not r then return nil end
+    local faction = D.vendors[vendor][1]
+    return { faction = faction, name = FactionName(faction, D.factions[faction]), standing = r[1], quest = r.quest, spec = r.spec,
+        label = r[1] > 0 and StandingName(r[1]) or (L["mehr als %s"]):format(StandingName(5)) }
+end
+
+-- „Gelkis – Wohlwollend“, dazu Quest oder Spezialisierung
+local SPEC = { gloves = L["Handschuhe"], shoulders = L["Schultern"], boots = L["Stiefel"] }
+function S.VendorRepText(rep)
+    local text = rep.name .. " – " .. rep.label
+    if rep.quest then
+        local name = ns.QuestBook and ns.QuestBook.Name and ns.QuestBook.Name(rep.quest) or ("#" .. rep.quest)
+        text = text .. ", " .. (L["Quest: %s"]):format(name)
+    end
+    if rep.spec then text = text .. ", " .. (L["Spezialisierung: %s"]):format(SPEC[rep.spec]) end
+    return text
+end
+
 -- „Ulthir (A) / Algernon (H)“ → { { name = "Ulthir", fac = "A" }, { name = "Algernon", fac = "H" } }
 function S.VendorNames(text)
     local out = {}
@@ -70,7 +122,66 @@ function S.VendorNames(text)
     return out
 end
 
--- Quellen eines Schritts: { { kind = "trainer"/"vendor"/"drop", name, tag, map, x, y (0–1) } }
+-- Quellen eines Rezepts aus ns.CraftSourceData; nil = kein Rezept-Item bekannt (dann lehrt es der Lehrer).
+-- Zweiter Wert: true, wenn es das Rezept auch beim Lehrer gibt.
+local function FromData(spell, faction)
+    local D = ns.CraftSourceData
+    local text = D and D.recipes[spell]
+    if not text then return nil end
+    local out, others, seen, trainer = {}, {}, {}, false
+    local function Add(kind, id, tag, quest, item)
+        local n = D.npcs[id]
+        if not n or seen[kind .. id] then return end
+        seen[kind .. id] = true
+        local src = { kind = kind, name = n[1], tag = tag, map = n[3], x = n[4] and n[4] / 100, y = n[5] and n[5] / 100, quest = quest,
+            rep = kind == "vendor" and S.VendorRep(n[1], item) or nil }
+        if kind ~= "drop" and n[2] ~= "N" and faction and n[2] ~= faction then
+            src.fac = n[2]
+            others[#others + 1] = src
+        else
+            out[#out + 1] = src
+        end
+    end
+    for item in text:gmatch("[^|]+") do
+        local id = tonumber(item:match("^%d+"))
+        for tag, value in item:gmatch(";(%a)([^;]*)") do
+            if tag == "v" then for npc in value:gmatch("%d+") do Add("vendor", tonumber(npc), L["Händler"], nil, id) end
+            elseif tag == "q" then
+                for quest, npc in value:gmatch("(%d+):?(%d*)") do
+                    quest, npc = tonumber(quest), tonumber(npc)
+                    if npc and D.npcs[npc] then Add("quest", npc, L["Questbelohnung"], quest)
+                    else out[#out + 1] = { kind = "quest", tag = L["Questbelohnung"], quest = quest } end
+                end
+            elseif tag == "d" then for npc in value:gmatch("%d+") do Add("drop", tonumber(npc), L["Drop"]) end
+            elseif tag == "w" and not seen.world then
+                seen.world = true
+                local a, b = value:match("(%d+)%-(%d+)")
+                out[#out + 1] = { kind = "world", min = tonumber(a), max = tonumber(b) }
+            elseif tag == "o" then seen.chest = true
+            elseif tag == "t" then trainer = true end
+        end
+        seen.item = seen.item or id
+    end
+    -- nur bei der anderen Fraktion: trotzdem nennen, mit Fraktion dahinter
+    if #out == 0 then out = others end
+    if #out == 0 and seen.chest then out[1] = { kind = "chest" } end
+    if #out == 0 and not trainer then out[1] = { kind = "unknown", item = seen.item } end
+    return out, trainer
+end
+
+-- Händler (oder Questgeber) in deinem Gebiet zuerst
+local function NearFirst(out)
+    local here = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    if type(here) ~= "number" then return end
+    for i, src in ipairs(out) do
+        if src.map == here then
+            if i > 1 then table.remove(out, i); table.insert(out, 1, src) end
+            return
+        end
+    end
+end
+
+-- Quellen eines Schritts: { { kind = "trainer"/"vendor"/"drop"/"quest"/"world"/"chest"/"unknown", name, tag, map, x, y (0–1) } }
 -- map/x/y fehlen, wenn der Ort unbekannt ist.
 function S.For(line, step, faction)
     local out = {}
@@ -81,6 +192,7 @@ function S.For(line, step, faction)
         local function Learned(src)
             local seen = seenAll[src.name]
             if not src.map and type(seen) == "table" and seen.map then src.map, src.x, src.y = seen.map, seen.x, seen.y end
+            src.rep = S.VendorRep(src.name, step.pattern)
             return src
         end
         local rows = S.PATTERNS[step.pattern]
@@ -100,39 +212,33 @@ function S.For(line, step, faction)
                 end
             end
         end
-        -- Händler in deinem Gebiet zuerst
-        local here = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
-        if type(here) == "number" then
-            for i, src in ipairs(out) do
-                if src.map == here and i > 1 then table.remove(out, i); table.insert(out, 1, src); break end
-            end
-        end
+        NearFirst(out)
         for _, d in ipairs(S.DROPS[step.pattern] or {}) do
             out[#out + 1] = { kind = "drop", name = d[1], tag = L["Drop"], map = d[2],
                 x = d[3] and d[3] / 100 or nil, y = d[4] and d[4] / 100 or nil }
         end
     else
+        local data, trainer = FromData(step.spell, faction)
+        if data then
+            out = data
+            NearFirst(out)
+            if not trainer then return out end
+        end
         local n = N.Best(line)
-        if n then out[#out + 1] = { kind = "trainer", name = n.name, tag = n.tag, map = n.map, x = n.x, y = n.y } end
+        if n then table.insert(out, 1, { kind = "trainer", name = n.name, tag = n.tag, map = n.map, x = n.x, y = n.y }) end
     end
     return out
 end
 
 -- Ruf, den das Rezept braucht (Daten: Crafting/GuildPrideCraftRepData.lua). Lehren zwei Items dasselbe Rezept
 -- (Forever), gibt es mehrere Wege: Liste { { faction, name, standing, label, item }, … }, leichteste Stufe zuerst; nil ohne Ruf
-local STANDING_EN = { [4] = "Neutral", [5] = "Friendly", [6] = "Honored", [7] = "Revered", [8] = "Exalted" }
 function S.Rep(spell)
     local D = ns.CraftRepData
     local opts = D and D.recipes and D.recipes[spell]
     if not opts then return nil end
     local out = {}
     for _, r in ipairs(opts) do
-        local name
-        if GetFactionInfoByID then name = GetFactionInfoByID(r[2]) end
-        if type(name) ~= "string" or name == "" or (ns.IsSecret and ns.IsSecret(name)) then name = D.factions[r[2]] or ("#" .. r[2]) end
-        local label = _G["FACTION_STANDING_LABEL" .. r[3]]
-        if type(label) ~= "string" then label = STANDING_EN[r[3]] or tostring(r[3]) end
-        out[#out + 1] = { faction = r[2], name = name, standing = r[3], label = label, item = r[1] }
+        out[#out + 1] = { faction = r[2], name = FactionName(r[2], D.factions[r[2]]), standing = r[3], label = StandingName(r[3]), item = r[1] }
     end
     return out
 end
@@ -150,10 +256,22 @@ end
 
 -- Kurztext für eine Quelle: „Händler: Pexmit (Tanaris)“
 function S.Text(src)
+    if src.kind == "world" then
+        if (src.max or 0) == 0 then return L["Seltene Beute verschiedener Gegner"] end
+        return (L["Zufällige Beute von Gegnern (Stufe %d–%d)"]):format(src.min, src.max)
+    end
+    if src.kind == "chest" then return L["Aus Truhen oder Behältern"] end
+    if src.kind == "unknown" then return L["Bauplan nötig, Herkunft unbekannt"] end
     local where = src.map and (" (" .. N.ZoneName(src.map) .. ")") or (src.place and (" (" .. src.place .. ")") or "")
     if src.move then where = where .. " – " .. L["wechselt den Platz"] end
+    if src.fac then where = where .. " – " .. (src.fac == "H" and "Horde" or L["Allianz"]) end
+    if src.kind == "quest" then
+        local name = ns.QuestBook and ns.QuestBook.Name and ns.QuestBook.Name(src.quest) or ("#" .. src.quest)
+        return (L["Questbelohnung: %s"]):format(name .. (src.name and (" – " .. src.name .. where) or ""))
+    end
     if src.kind == "trainer" then return (L["Lehrer: %s"]):format(src.name .. where) end
     if src.kind == "drop" then return (L["Drop: %s"]):format(src.name .. where) end
+    if src.rep then where = where .. " – " .. (L["Ruf: %s"]):format(S.VendorRepText(src.rep)) end
     return (L["Händler: %s"]):format(src.name .. where)
 end
 
@@ -171,6 +289,7 @@ S.focus = nil   -- { line, list }
 local TEX = {
     trainer = "Interface\\Minimap\\Tracking\\Profession",
     vendor = "Interface\\Minimap\\Tracking\\Banker",
+    quest = "Interface\\GossipFrame\\AvailableQuestIcon",
     drop = "Interface\\TargetingFrame\\UI-TargetingFrame-Skull",
 }
 
@@ -183,6 +302,7 @@ local function PinEnter(pin, src, recipe)
     GameTooltip:SetOwner(pin, "ANCHOR_RIGHT")
     GameTooltip:AddLine(src.name, 1, 0.82, 0)
     GameTooltip:AddLine(src.tag or "", 1, 1, 1)
+    if src.rep then GameTooltip:AddLine((L["Ruf: %s"]):format(S.VendorRepText(src.rep)), 1, 0.6, 0.2, true) end
     if recipe then GameTooltip:AddLine(recipe, 0.6, 0.8, 1, true) end
     if src.x then GameTooltip:AddLine(("%s  (%.1f, %.1f)"):format(N.ZoneName(src.map), src.x * 100, src.y * 100), 0.7, 0.7, 0.7) end
     GameTooltip:Show()
@@ -219,10 +339,11 @@ function S.Show(line, step)
     S.focus = { line = line, list = list, recipe = recipe }
     local repText = S.RepText(step.spell)
     if repText then ns.Print((recipe and (recipe .. " – ") or "") .. repText) end
-    local placed, first = 0, nil
+    local placed, first, vendor = 0, nil, false
     for _, src in ipairs(list) do
         ns.Print((recipe and (recipe .. " – ") or "") .. S.Text(src)
             .. (src.x and ("  %.1f, %.1f"):format(src.x * 100, src.y * 100) or ""))
+        if src.kind == "vendor" then vendor = true end
         if src.map then
             placed = placed + 1
             first = first or src
@@ -231,7 +352,7 @@ function S.Show(line, step)
     if first then
         if first.x then N.Waypoint(first.map, first.x, first.y, first.name) end
         N.OpenMap(first.map)
-    else
+    elseif vendor then
         ns.Print(L["Den Ort kennt GuildPride noch nicht – sprich den Händler einmal an, dann merkt es ihn sich."])
     end
     if ns.RefreshMapPins then ns.RefreshMapPins(true) end

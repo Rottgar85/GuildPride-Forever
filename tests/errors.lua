@@ -144,6 +144,17 @@ return function(test, eq, W, ns)
         eq(#GuildPrideDB.errors, 2)
     end)
 
+    errtest("Fehlerbericht: Fehler des alten Addons GuildPride (gleiche Dateinamen) zählen nicht", function()
+        Start()
+        for _, path in ipairs({ "Interface/AddOns/GuildPride/GuildPride.lua", "GuildPride/GuildPride.lua", "...ace/AddOns/GuildPride/GuildPride.lua" }) do
+            Raise(path .. ":660: attempt to index local 'ourName' (a nil value)", "[" .. path .. "]:660: in function <" .. path .. ":580>\n")
+        end
+        eq(#GuildPrideDB.errors, 0); eq(forwarded, 3, "laufen aber weiter")
+        -- der eigene Ordner zählt weiter, auch vorn gekürzt
+        Raise("...ace/AddOns/GuildPrideForever/Core/GuildPride.lua:660: kaputt", "")
+        eq(#GuildPrideDB.errors, 1)
+    end)
+
     errtest("Fehlerbericht: mit BugGrabber werden dessen Fehler übernommen, nur eigene und nur diese Sitzung", function()
         Start()
         local list = {

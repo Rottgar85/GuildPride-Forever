@@ -534,7 +534,8 @@ return function(test, eq, W, ns)
         for _, line in ipairs(G.ORDER) do eq(#(NPC.TRAINERS[line] or {}) > 0, true, G.Name(line) .. " hat Lehrer") end
     end)
 
-    W.Load("GuildPrideCraftRepData.lua")
+    W.Load("GuildPrideCraftRepData.lua"); W.Load("GuildPrideCraftSourceData.lua")
+    W.Load("GuildPrideCraftVendorRepData.lua")
     W.Load("GuildPrideCraftSources.lua")
     local Src = ns.CraftSource
 
@@ -562,6 +563,83 @@ return function(test, eq, W, ns)
         eq(Src.Rep(2660), nil, "Rezept ohne Ruf")
         eq(Src.RepText(2660), nil)
         eq(Src.RepText(23662):find(r.name, 1, true) ~= nil, true)
+    end)
+
+    test("Handwerk: Bezugsquelle außerhalb der Route – kein erfundener Lehrer", function()
+        -- Seidenreagenzientasche: Muster bei den Zentauren in Desolace und als Questbelohnung, nie beim Lehrer
+        local bag = Src.For(197, { spell = 1257412 }, "A")
+        local molkar, quest
+        for _, s in ipairs(bag) do
+            eq(s.kind ~= "trainer", true, "kein Lehrer")
+            if s.kind == "vendor" and s.name == "Molkar" then molkar = s end
+            if s.kind == "quest" then quest = s end
+        end
+        eq(molkar.map, 1443); eq(quest.quest, 92814); eq(quest.name, "Molkar")
+        eq(Src.Text(quest):find("Molkar", 1, true) ~= nil, true)
+        eq(molkar.rep.faction, 92); eq(molkar.rep.standing, 6)
+        -- nur Händler der eigenen Fraktion; sonst die andere mit Hinweis
+        local D = ns.CraftSourceData
+        D.npcs[-1], D.npcs[-2] = { "Hordler", "H", 1454, 10, 20 }, { "Allianzler", "A", 1453, 30, 40 }
+        D.npcs[999999901], D.npcs[999999902] = D.npcs[-1], D.npcs[-2]
+        D.recipes[-1] = "1;v999999901,999999902"
+        local l = Src.For(197, { spell = -1 }, "A")
+        eq(#l, 1); eq(l[1].name, "Allianzler"); eq(l[1].fac, nil)
+        D.recipes[-1] = "1;v999999901"
+        l = Src.For(197, { spell = -1 }, "A")
+        eq(#l, 1); eq(l[1].name, "Hordler"); eq(l[1].fac, "H")
+        -- Weltbeute, seltene Beute, Truhen, unbekannt: Text ohne Ort
+        for text, kind in pairs({ ["1;w10-63"] = "world", ["1;w0-0"] = "world", ["1;o"] = "chest", ["1"] = "unknown" }) do
+            D.recipes[-1] = text
+            l = Src.For(197, { spell = -1 }, "A")
+            eq(#l, 1, text); eq(l[1].kind, kind); eq(type(Src.Text(l[1])), "string")
+        end
+        -- auch beim Lehrer: Lehrer zuerst
+        D.recipes[-1] = "1;v999999902;t"
+        l = Src.For(197, { spell = -1 }, "A")
+        eq(#l, 2); eq(l[1].kind, "trainer"); eq(l[2].kind, "vendor")
+        D.recipes[-1], D.npcs[-1], D.npcs[-2], D.npcs[999999901], D.npcs[999999902] = nil, nil, nil, nil, nil
+        -- Daten: alle Verweise auflösbar, jede Quelle hat einen Text
+        for spell, text in pairs(D.recipes) do
+            for ids in text:gmatch(";[vd]([%d,]+)") do
+                for id in ids:gmatch("%d+") do eq(D.npcs[tonumber(id)] ~= nil, true, spell .. ": NPC " .. id) end
+            end
+            for _, s in ipairs(Src.For(197, { spell = spell }, "H")) do eq(Src.Text(s) ~= "", true) end
+        end
+    end)
+
+    test("Handwerk: Ruf je Händler (Zentauren, Händlergunst, Hyjal)", function()
+        local by = {}
+        for _, s in ipairs(Src.For(197, { spell = 1257412 }, "A")) do if s.kind == "vendor" then by[s.name] = s end end
+        eq(by.Molkar.rep.faction, 92); eq(by.Molkar.rep.standing, 6)
+        eq(by.Gorhak.rep.faction, 93); eq(by.Gorhak.rep.standing, 8)
+        eq(Src.Text(by.Gorhak):find(by.Gorhak.rep.label, 1, true) ~= nil, true)
+        -- bei Alchemie ist es umgekehrt
+        eq(Src.VendorRep("Molkar", 250979).standing, 8); eq(Src.VendorRep("Gorhak", 250979).standing, 6)
+        -- Schritt der Route: Ruf nach Namen des Händlers
+        eq(Src.For(197, { spell = 1, pattern = 254118, vendor = "Mivin Shadowweave (A) / Jim'bek (H)" }, "H")[1].rep.faction, 2587)
+        -- Hyjal: Quest oder Spezialisierung
+        local trousers, grips = Src.VendorRep("Aisarra Nightmeadow", 273952), Src.VendorRep("Aisarra Nightmeadow", 273953)
+        eq(trousers.standing, 5); eq(trousers.quest, 96344)
+        eq(grips.standing, 0); eq(grips.spec, "gloves")
+        eq(Src.VendorRepText(trousers) ~= Src.VendorRepText(grips), true)
+        eq(Src.VendorRep("Molkar", 1), nil); eq(Src.VendorRep("Niemand", 253974), nil)
+        -- Anzahl je Händler wie in der Quelle
+        local want = { Molkar = 12, Gorhak = 12, Kania = 2, ["Dala Fairmaw"] = 4, ["Aisarra Nightmeadow"] = 72,
+            ["Apothecary Durelle"] = 20, ["Gor'mak"] = 33, ["Aza'bek"] = 3, Beneris = 30, Fizzlefuse = 21, Pawani = 45, ["Jim'bek"] = 31,
+            ["Nina Surefire"] = 20, ["Stondry Darkhammer"] = 33, ["Kalsey Sanden"] = 3, Alynsia = 30, ["Fritz Fizzle"] = 21,
+            ["Daniel Stitchsong"] = 45, ["Mivin Shadowweave"] = 31 }
+        -- jedes Rezept mit Ruf kommt in den Quellen beim selben Händler vor
+        local D, sold = ns.CraftSourceData, {}
+        for _, text in pairs(D.recipes) do
+            for part in text:gmatch("[^|]+") do
+                local item = tonumber(part:match("^%d+"))
+                for npc in (part:match(";v([%d,]+)") or ""):gmatch("%d+") do
+                    local name = D.npcs[tonumber(npc)][1]
+                    if Src.VendorRep(name, item) then sold[name] = (sold[name] or 0) + 1 end
+                end
+            end
+        end
+        for name in pairs(ns.CraftVendorRep.vendors) do eq(sold[name], want[name], name) end
     end)
 
     test("Handwerk: Bezugsquelle je Schritt – Lehrer, Händler nach Fraktion, gelernter Ort, Drop", function()

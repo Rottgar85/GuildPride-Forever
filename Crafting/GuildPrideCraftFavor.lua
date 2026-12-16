@@ -420,7 +420,9 @@ function F.Lines(line, text, skill)
         local name = F.Name(e)
         if q == "" or name:lower():find(q, 1, true) or e[4]:lower():find(q, 1, true) then
             local color = (skill and skill >= e[2]) and "40c040" or "808080"
-            out[#out + 1] = { id = e[1], text = ("   |cff%s(%d)|r %s  ·  |cffffd100%d|r %s"):format(color, e[2], name, e[3], L["Gunst"]) }
+            local rep = v and ns.CraftSource and ns.CraftSource.VendorRep(v[1], e[1])
+            out[#out + 1] = { id = e[1], text = ("   |cff%s(%d)|r %s  ·  |cffffd100%d|r %s"):format(color, e[2], name, e[3], L["Gunst"])
+                .. (rep and ("  ·  |cffff9933" .. rep.label .. "|r") or "") }
         end
     end
     if #out == 2 then out[3] = { text = "|cff999999" .. L["Nichts gefunden."] .. "|r" } end
