@@ -1,44 +1,120 @@
 # GuildPride Forever
 
-**Your guild, front and center.** GuildPride replaces the default guild window with a fully styled guild hub – and adds what WoW Forever is missing: ship, zeppelin and Deeprun Tram timers, a rare scanner, a full auction house, a crafting window, raid tools, Discord sync and DKP. Works for any guild and is made **only for WoW Forever**. For Retail and Classic, use the regular GuildPride addon.
+**One addon for your guild and your own journey through WoW Forever.** A better guild window with events, group finder and crafting orders – plus quest book, dungeon guide, profession guide, auction house and travel times for when you play alone.
 
-*Version 2.81.0 · Deutsch weiter unten.*
+**Made only for WoW Forever.** Useful from the first minute, even if nobody else in your guild has it. No other addon required.
 
----
-
-## 🇬🇧 English
-
-**New in 2.81.0:** No more duplicates in guild chat · Read back in peace · More comfort in guild chat · Quest progress on enemies · New and optional · Settings · Tier bug fixed · Faster · Alts
-
-- **Guild window:** New guild window · Overview · Milestones with badges · Guild goals · Notice board · Guild & Chat · Member list · Alts detected automatically · Applications, even without the addon · Guild on the world map · Christmas decoration
-- **Plan:** Event planner · Group finder & quest help · Server-wide group finder · Polls · Wishlist
-- **Dungeons:** Dungeons page · Dungeon quests · Loot filter · Dungeon map · Live position
-- **Tools:** Raid readiness · Guild quests · Anniversaries
-- **Crafting & auction house:** Crafting window · Tracker · Recipe card, trainers on the map, gathering spots, fishing bar · Crafting directory · Merchant's Favor recipes · Recipe gaps · Guild orders · Auction house · Prices for everyone · Profession window
-- **Travel, notes, buffs & rares:** Notes on the map · Buff reminder · Departures · Rare scanner & world bosses
-- **Scales:** Item rating like Pawn · Upgrade arrows · Character simulation
-- **Discord & DKP:** Discord sync · DKP
-
-*All commands: `/gp help` in game. Full description: https://github.com/Rottgar85/GuildPride-Forever*
+*Version 2.81.0 · Deutsche Beschreibung weiter unten.*
 
 ---
 
-## 🇩🇪 Deutsch
+## What do you want to do?
 
-**Deine Gilde im Mittelpunkt.** Ein eigenes Gildenfenster und alles, was WoW Forever fehlt: Abfahrten von Schiffen, Zeppelinen und Tiefenbahn, Rare-Scanner, Auktionshaus, Handwerk, Raid-Werkzeuge, Discord und DKP. Nur für WoW Forever.
+| You want to … | GuildPride gives you |
+|---|---|
+| **know what to do next** | quest chains of 50 zones, a level route with direction arrow, a "what today?" list |
+| **run a dungeon** | 30 dungeons with bosses, loot, quests and a map that opens when you enter |
+| **find better gear** | arrows in your bags, item comparison and a list of dungeon bosses that drop upgrades for you |
+| **level a profession** | a path from 1 to 300 with the cheapest route, shopping list and recipe sources |
+| **use the auction house** | price history, price suggestions, shopping lists and alerts |
+| **catch the ship** | countdowns for ships, zeppelins and the Deeprun Tram, with a reminder before departure |
+| **organise your guild** | event calendar with sign-ups, raid roster, polls, DKP and Discord sync |
 
-**Neu in 2.81.0:** Gildenchat ohne Doppelte · In Ruhe nachlesen · Mehr Komfort im Gildenchat · Questfortschritt am Gegner · Neu zum Einschalten · Einstellungen · Stufen-Fehler behoben · Schneller · Twinks
+## As much or as little as you like
 
-- **Gildenfenster:** Neues Gildenfenster · Übersicht · Meilensteine mit Abzeichen · Gildenziele · Schwarzes Brett · Gilde & Chat · Mitgliederliste · Twinks automatisch erkannt · Bewerbungen, auch ohne Addon · Gilde auf der Weltkarte · Weihnachtsschmuck
-- **Planen:** Event-Planer · Gruppensuche & Quest-Hilfe · Serverweite Gruppensuche · Umfragen · Wunschliste
-- **Dungeons:** Seite „Dungeons“ · Dungeon-Quests · Beute-Filter · Dungeonkarte
-- **Werkzeuge:** Raid-Bereitschaft · Quests der Gilde · Jubiläen
-- **Handwerk & Auktionshaus:** Handwerk-Fenster · Tracker · Rezeptkarte, Lehrer auf der Karte, Sammel-Fundorte, Angel-Leiste · Handwerker-Verzeichnis · Rezepte für Händlergunst · Rezept-Lücken · Gildenaufträge · Auktionshaus · Preise für alle · Berufsfenster
-- **Reisen, Zettel, Buffs & Rares:** Notizzettel auf der Karte · Buff-Erinnerung · Abfahrten · Rare-Scanner & Weltbosse
-- **Scales:** Item-Bewertung wie Pawn · Upgrade-Pfeile · Charakter-Simulation
-- **Discord & DKP:** Discord-Anbindung · DKP
+On first start you pick a tier. You can change it at any time, and most features have their own switch.
 
-*Alle Befehle: `/gp hilfe` im Spiel. Ausführlich: https://github.com/Rottgar85/GuildPride-Forever*
+- **Light** – only the guild features
+- **Medium** – plus quests, dungeons, professions and comfort
+- **Max** – everything, including the auction house
+
+## For you
+
+- **Quest book and level route** (`/gp levelroute`) – quest chains in the right order, your own to-do list and the best zones for your level.
+- **Dungeons** (`/gp dungeons`) – filter loot by class and slot, see every dungeon quest with its prior quests and where it starts.
+- **Crafting** (`/gp handwerk`) – materials, stock and cost to your goal, trainers and vendors on the map, a fishing bar with one key.
+- **Item rating** (`/scales`) – values for every class and talent tree, right in the tooltip.
+- **Rare scanner** (`/gp rares`) – known spawn points of over 300 rares, with an alert when someone spots one.
+- **Comfort** (`/gp qol`) – XP per hour, buff food reminder, quest progress in enemy tooltips; if you like also auto repair, sell grey items and skip the flight master dialogue.
+
+## For your guild
+
+- **New guild window** – opens with **J**: guild chat with history, member list with notes, alts under their main, milestones with a small celebration.
+- **Events and groups** – sign up with your role, get reminded, find guild members for dungeons and quests.
+- **Crafting orders** – see who can craft what, post an order, the crafter gets a message.
+- **For officers** – applications, raid roster and attendance, inactive members, promotions by time, DKP.
+- **Discord** – events, sign-ups and milestones appear in your Discord, without an extra program.
+
+The more guild members use GuildPride, the more you see of each other. Prefer Blizzard's window? `/gp blizzard` switches back.
+
+## Good to know
+
+- **Getting started:** install, restart the game, press **J**. `/gp help` lists all commands, `/gp search` finds everything.
+- **Languages:** English and German; French, Spanish and Russian in part.
+- **What is shared:** sharing happens automatically. Guild data such as milestones, professions or your position on the map stays within your guild. Ship times, rare sightings, auction prices and quest rewards go to all GuildPride players of your faction on the server, without guild names. Error reports and usage counters go to the developer only if you say yes.
+- **No automation of your play:** GuildPride never spends talent points, never moves items or gold on its own. What sells, repairs or confirms for you is off until you switch it on.
+
+**New in 2.81.0:** No more duplicates in guild chat · Read back in peace · More comfort in guild chat · Quest progress on enemies
+
+Questions, bugs or wishes? Write a comment here or open an issue on [GitHub](https://github.com/Rottgar85/GuildPride-Forever). Playing Retail or Classic? Use the regular GuildPride addon.
+
+---
+
+# 🇩🇪 Deutsch
+
+**Ein Addon für deine Gilde und deinen eigenen Weg durch WoW Forever.** Ein besseres Gildenfenster mit Events, Gruppensuche und Handwerksaufträgen – dazu Questbuch, Dungeonführer, Berufsführer, Auktionshaus und Abfahrtszeiten, wenn du allein spielst.
+
+**Nur für WoW Forever gemacht.** Ab der ersten Minute nützlich, auch wenn sonst niemand in deiner Gilde es hat. Kein weiteres Addon nötig.
+
+## Was möchtest du tun?
+
+| Du möchtest … | GuildPride bietet dir |
+|---|---|
+| **wissen, was als Nächstes kommt** | Questreihen aus 50 Gebieten, eine Levelroute mit Richtungspfeil, eine Liste „Was mache ich heute?“ |
+| **in einen Dungeon** | 30 Dungeons mit Bossen, Beute, Quests und einer Karte, die beim Betreten aufgeht |
+| **bessere Ausrüstung finden** | Pfeile in den Taschen, Vergleich im Tooltip und eine Liste der Bosse, die Verbesserungen für dich haben |
+| **einen Beruf hochbringen** | einen Weg von 1 bis 300 mit günstigster Route, Einkaufsliste und Bezugsquellen der Rezepte |
+| **im Auktionshaus handeln** | Preisverlauf, Preisvorschläge, Einkaufslisten und Preisalarm |
+| **das Schiff erwischen** | Countdown für Schiffe, Zeppeline und Tiefenbahn, mit Erinnerung vor der Abfahrt |
+| **deine Gilde organisieren** | Event-Kalender mit Anmeldung, Raid-Aufstellung, Umfragen, DKP und Discord-Anbindung |
+
+## So viel oder so wenig, wie du willst
+
+Beim ersten Start wählst du eine Stufe. Du kannst sie jederzeit wechseln, und die meisten Funktionen haben einen eigenen Schalter.
+
+- **Light** – nur die Gildenfunktionen
+- **Medium** – dazu Quests, Dungeons, Berufe und Komfort
+- **Max** – alles, auch das Auktionshaus
+
+## Für dich
+
+- **Questbuch und Levelroute** (`/gp levelroute`) – Questreihen in der richtigen Reihenfolge, eigene To-Do-Liste und die besten Gebiete für deine Stufe.
+- **Dungeons** (`/gp dungeons`) – Beute nach Klasse und Platz filtern, alle Dungeon-Quests mit Vorquests und Startpunkt.
+- **Handwerk** (`/gp handwerk`) – Material, Bestand und Kosten bis zum Ziel, Lehrer und Händler auf der Karte, Angel-Leiste mit einer Taste.
+- **Item-Bewertung** (`/scales`) – Werte für jede Klasse und jeden Talentbaum, direkt im Tooltip.
+- **Rare-Scanner** (`/gp rares`) – bekannte Fundorte von über 300 seltenen Gegnern, mit Alarm, wenn jemand einen entdeckt.
+- **Komfort** (`/gp qol`) – EP pro Stunde, Erinnerung ans Buff-Food, Questfortschritt im Tooltip von Gegnern; auf Wunsch auch automatisch reparieren, Graues verkaufen und das Flugmeister-Gespräch überspringen.
+
+## Für deine Gilde
+
+- **Neues Gildenfenster** – öffnet sich mit **J**: Gildenchat mit Verlauf, Mitgliederliste mit Notizen, Twinks unter ihrem Main, Meilensteine mit kleiner Feier.
+- **Events und Gruppen** – mit Rolle anmelden, erinnert werden, Mitspieler für Dungeons und Quests finden.
+- **Handwerksaufträge** – sehen, wer was herstellen kann, Auftrag aufgeben, der Handwerker bekommt eine Nachricht.
+- **Für Offiziere** – Bewerbungen, Raid-Aufstellung und Anwesenheit, inaktive Mitglieder, Beförderung nach Zeit, DKP.
+- **Discord** – Events, Anmeldungen und Meilensteine erscheinen in eurem Discord, ohne Zusatzprogramm.
+
+Je mehr Gildenmitglieder GuildPride nutzen, desto mehr seht ihr voneinander. Lieber Blizzards Fenster? `/gp blizzard` schaltet um.
+
+## Gut zu wissen
+
+- **Loslegen:** installieren, Spiel neu starten, **J** drücken. `/gp hilfe` zeigt alle Befehle, `/gp suche` findet alles.
+- **Sprachen:** Deutsch und Englisch; Französisch, Spanisch und Russisch teilweise.
+- **Was geteilt wird:** Das Teilen läuft automatisch. Gildendaten wie Meilensteine, Berufe oder deine Position auf der Karte bleiben in deiner Gilde. Abfahrtszeiten, Rare-Sichtungen, Auktionspreise und Questbelohnungen gehen an alle GuildPride-Spieler deiner Fraktion auf dem Server, ohne Gildennamen. Fehlerberichte und Nutzungszähler bekommt der Entwickler nur mit deinem Ja.
+- **GuildPride spielt nicht für dich:** Es vergibt keine Talentpunkte und bewegt weder Items noch Gold von allein. Was für dich verkauft, repariert oder bestätigt, ist aus, bis du es einschaltest.
+
+**Neu in 2.81.0:** Gildenchat ohne Doppelte · In Ruhe nachlesen · Mehr Komfort im Gildenchat · Questfortschritt am Gegner
+
+Fragen, Fehler oder Wünsche? Schreib hier einen Kommentar oder melde dich auf [GitHub](https://github.com/Rottgar85/GuildPride-Forever). Du spielst Retail oder Classic? Nimm das normale GuildPride-Addon.
 
 ---
 
