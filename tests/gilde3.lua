@@ -115,6 +115,32 @@ return function(test, eq, W, ns)
         for k, v in pairs(keep) do GuildPrideDB[k] = v end
     end)
 
+    test("Stufe hoch: auch Schalter außerhalb der Listen kommen zurück, alte Schäden heilen beim Einloggen", function()
+        local keep, oldScales, oldOpt = {}, ScalesDB, ns.SettingOptions
+        for k, v in pairs(GuildPrideDB) do keep[k] = v end
+        ScalesDB = {}
+        ns.SettingOptions = { { key = "ahTipTrend", tierNeed = "max" }, { key = "ahTipVendor", tierNeed = "max" }, { key = "sellJunk", tierNeed = "solo" } }
+        GuildPrideDB.preset, GuildPrideDB.tierOff = nil, nil
+        GuildPrideDB.ahTipTrend, GuildPrideDB.ahTipVendor, GuildPrideDB.sellJunk = true, false, true
+        ns.ApplyPreset("light")
+        eq(GuildPrideDB.ahTipTrend, false); eq(GuildPrideDB.sellJunk, false)
+        ns.ApplyPreset("medium")
+        eq(GuildPrideDB.sellJunk, true, "gehört wieder dazu"); eq(GuildPrideDB.ahTipTrend, false, "erst bei Max")
+        ns.ApplyPreset("max")
+        eq(GuildPrideDB.ahTipTrend, true); eq(GuildPrideDB.ahTipVendor, false, "selbst ausgeschaltet: bleibt aus")
+        eq(GuildPrideDB.tierOff, nil)
+        -- Stand aus 2.80: auf Max, aber noch aus
+        GuildPrideDB.ahTipTrend, GuildPrideDB.tierOff = false, { ahTipTrend = true }
+        eq(ns.HealTier(), 1); eq(GuildPrideDB.ahTipTrend, true); eq(GuildPrideDB.tierOff, nil)
+        GuildPrideDB.ahTipTrend = false
+        eq(ns.HealTier(), 0, "danach zählt deine Wahl"); eq(GuildPrideDB.ahTipTrend, false)
+        GuildPrideDB.preset, GuildPrideDB.tierOff = "medium", { ahTipTrend = true }
+        eq(ns.HealTier(), 0, "Stufe erlaubt es nicht")
+        ScalesDB, ns.SettingOptions = oldScales, oldOpt
+        for k in pairs(GuildPrideDB) do GuildPrideDB[k] = nil end
+        for k, v in pairs(keep) do GuildPrideDB[k] = v end
+    end)
+
     test("Neue Spieler: ohne Wahl startet das schlanke Medium, Umsteiger bleiben bei Max", function()
         local keep = {}
         for k, v in pairs(GuildPrideDB) do keep[k] = v end

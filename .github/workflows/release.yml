@@ -1,4 +1,4 @@
-# Baut bei jedem Versions-Tag (z. B. v1.3.0) die ZIP und laedt sie zu CurseForge, Wago und GitHub hoch.
+# Baut bei jedem Versions-Tag (z. B. v1.3.0) die ZIP und laedt sie zu CurseForge und GitHub hoch.
 # Anleitung: docs/VEROEFFENTLICHEN.md
 name: Release
 
@@ -43,7 +43,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CF_API_KEY: ${{ secrets.CF_API_KEY }}
-      WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
       GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v5

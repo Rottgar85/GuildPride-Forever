@@ -46,7 +46,7 @@ local GUILD = { "memberAlerts", "popup", "welcomePack", "mapShow",
     "weeklyGoals", "roleCheck", "roleCheckAuto", "guildDashboard" }
 local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "profBar", "gatherBar", "repTrack", "supplyWarn", "bagWarn", "dungeonCheck",
     "hearthInfo", "dungeonMapAuto", "dungeonLivePos", "chatLinks", "mapNotes", "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips",
-    "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI", "levelRoute", "questNear", "questReward", "nextLevel", "travelTime", "upgradeFinder" }
+    "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI", "levelRoute", "questNear", "questReward", "questTip", "nextLevel", "travelTime", "upgradeFinder" }
 local MAX = { "ahTab", "ahTooltip", "ahSellHint", "ahMailSummary", "craftTrade", "craftSell", "ahPriceHints" }
 local GROUPS = { light = { GUILD }, medium = { GUILD, SOLO }, max = { GUILD, SOLO, MAX } }
 ns.TIER_KEYS = { guild = GUILD, solo = SOLO, max = MAX }
@@ -86,6 +86,8 @@ function ns.ApplyPreset(word, full)
         if o.key then changed[o.key] = o.changed end
         -- alles in Abschnitten, die in dieser Stufe fehlen, ist aus (sonst liefe es unsichtbar weiter)
         if o.key and o.tierNeed and RANK[key] < (NEED[o.tierNeed] or 3) and type(GuildPrideDB[o.key]) == "boolean" then want[o.key] = false end
+        -- und kommt zurück, sobald der Abschnitt wieder dazugehört (nur was eine Stufe selbst abgeschaltet hat)
+        if o.key and off[o.key] and want[o.key] == nil and RANK[key] >= (NEED[o.tierNeed] or 1) then want[o.key] = true end
     end
     GuildPrideDB.preset = key
     for k, v in pairs(want) do
@@ -108,6 +110,32 @@ function ns.ApplyPreset(word, full)
     if ns.MenuChanged then ns.Try(ns.MenuChanged) end
     if ns.RefreshUI then ns.RefreshUI() end
     return true
+end
+
+-- Bis 2.80 blieben beim Wechsel nach oben Schalter aus, die eine Stufe abgeschaltet hatte: einmal nachholen.
+-- Rückgabe: Zahl der wieder eingeschalteten
+function ns.HealTier()
+    local off = type(GuildPrideDB) == "table" and GuildPrideDB.tierOff
+    if type(off) ~= "table" then return 0 end
+    local n, inList = 0, {}
+    for _, list in ipairs({ GUILD, SOLO, MAX }) do for _, k in ipairs(list) do inList[k] = true end end
+    for _, o in ipairs(ns.SettingOptions or {}) do
+        if o.key and off[o.key] and not inList[o.key] and RANK[ns.Tier()] >= (NEED[o.tierNeed] or 1) then
+            off[o.key] = nil
+            if GuildPrideDB[o.key] == false then
+                GuildPrideDB[o.key] = true
+                n = n + 1
+                if o.changed then ns.Try(o.changed) end
+            end
+        end
+    end
+    GuildPrideDB.tierOff = next(off) and off or nil
+    return n
+end
+do
+    local f = CreateFrame("Frame")
+    f:RegisterEvent("PLAYER_LOGIN")
+    f:SetScript("OnEvent", function() ns.Try(ns.HealTier) end)
 end
 
 -- Brandneu und die Tour ohne Wahl geschlossen: das schlanke Medium (mit Buff-Food und Erholung,

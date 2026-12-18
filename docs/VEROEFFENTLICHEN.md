@@ -1,6 +1,6 @@
 # GuildPride Forever veröffentlichen
 
-GitHub baut die ZIP automatisch und lädt sie zu CurseForge (und auf Wunsch zu Wago) hoch.
+GitHub baut die ZIP automatisch und lädt sie zu CurseForge hoch.
 Diese Datei und der Ordner `.github` landen nicht in der ZIP.
 
 ## Schon eingerichtet
@@ -9,8 +9,7 @@ Diese Datei und der Ordner `.github` landen nicht in der ZIP.
 - CurseForge-Projekt-ID in `GuildPrideForever.toc`: `## X-Curse-Project-ID: 1788777`
 - GitHub-Secret `CF_API_KEY` (Repository → Settings → Secrets and variables → Actions)
 
-Für Wago zusätzlich: `## X-Wago-ID: abcdef12` in die `.toc` und das Secret `WAGO_API_TOKEN`
-(addons.wago.io → Account → API Keys). Das GitHub-Token ist automatisch vorhanden.
+Das GitHub-Token ist automatisch vorhanden.
 
 ## Lua-Code lokal prüfen (luacheck)
 
@@ -23,8 +22,8 @@ Für Wago zusätzlich: `## X-Wago-ID: abcdef12` in die `.toc` und das Secret `WA
 
 1. In `GuildPrideForever.toc` die `## Version:` erhöhen und in `CHANGELOG.md` eintragen, was neu ist.
    Version auch in `README.md` (zweimal) und `README.txt`, dann `python .github/build-news.py` und
-   `python .github/build-curseforge.py`. Den Text aus `docs/CURSEFORGE.md` auf der CurseForge- und
-   Wago-Seite von Hand einfügen.
+   `python .github/build-curseforge.py`. Den Text aus `docs/CURSEFORGE.md` auf der CurseForge-Seite
+   von Hand einfügen.
 2. Änderungen hochladen (commit und push). GitHub prüft dabei den Lua-Code (Check).
 3. Einen Tag mit der Version setzen und hochladen, zum Beispiel:
    `git tag v2.0.1` und dann `git push origin v2.0.1`

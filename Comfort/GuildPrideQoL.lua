@@ -4,6 +4,8 @@
 --                  Quests mit Goldkosten nie; Umschalt gedrückt halten = nichts automatisch
 -- * acceptInvites: Gruppen-Einladungen von Gildenmitgliedern und Freunden annehmen
 -- * declineDuels:  Duell-Anfragen ablehnen (duelAllowKnown: Gilde und Freunde dürfen)
+-- * bindConfirm:   „Wird beim Aufheben gebunden“ bestätigen, nur ohne Gruppe
+-- * taxiSkip:      Gespräch beim Flugmeister überspringen; Umschalt = nicht
 -- * hearthInfo:    Ruhestein-Ort und Abklingzeit unter „Heute“ und im Tooltip des Ruhesteins
 -- * chatLinks:     Webadressen aus dem Chat merken, /gp links zeigt sie zum Kopieren.
 --                  Der Chat selbst wird nicht verändert (Umschreiben hat früher Nachrichten verschluckt).
@@ -51,6 +53,21 @@ end
 function Q.DeclineDuel(opt, allowKnown, isGuild, isFriend)
     if not opt then return false end
     return not (allowKnown and (isGuild or isFriend))
+end
+
+-- Gesprächsoptionen → Nummer der Flug-Option; nil bei Quests am NSC oder mehreren Flug-Optionen.
+-- Erkannt am Symbol (TaxiGossipIcon), nie am Text
+local TAXI_ICON = 132057
+function Q.TaxiOption(options, quests)
+    if (quests or 0) > 0 then return nil end
+    local found
+    for _, o in ipairs(type(options) == "table" and options or {}) do
+        if type(o) == "table" and not ns.IsSecret(o.icon) and o.icon == TAXI_ICON and o.gossipOptionID then
+            if found then return nil end
+            found = o.gossipOptionID
+        end
+    end
+    return found
 end
 
 function Q.HearthText(loc, left)
@@ -176,6 +193,23 @@ local function Greeting()
     if (GetNumAvailableQuests and GetNumAvailableQuests() or 0) > 0 and SelectAvailableQuest then SelectAvailableQuest(1) end
 end
 
+-- Flugmeister: gleich die Flugkarte
+local function Taxi()
+    if not On("taxiSkip") or Shift() then return end
+    local G = C_GossipInfo
+    if not (G and G.GetOptions and G.SelectOption) then return end
+    local quests = (G.GetNumAvailableQuests and G.GetNumAvailableQuests() or 0) + (G.GetNumActiveQuests and G.GetNumActiveQuests() or 0)
+    local id = Q.TaxiOption(G.GetOptions(), quests)
+    if id then G.SelectOption(id) end
+end
+-- Beute, die beim Aufheben bindet: allein gibt es niemanden, der sie auch will
+local function Bind(slot)
+    if not On("bindConfirm") or Secret(slot) or type(slot) ~= "number" then return end
+    if IsInGroup() or IsInRaid() or not ConfirmLootSlot then return end
+    ConfirmLootSlot(slot)
+    if StaticPopup_Hide then StaticPopup_Hide("LOOT_BIND") end
+end
+
 -- 3. Einladungen
 local function Invite(name, guid)
     if Secret(name) or Secret(guid) then return end
@@ -240,7 +274,7 @@ function Q.Links() return links end
 
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, "MERCHANT_SHOW", "MERCHANT_CLOSED", "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE",
-    "GOSSIP_SHOW", "QUEST_GREETING", "PARTY_INVITE_REQUEST", "DUEL_REQUESTED", unpack(CHAT))
+    "GOSSIP_SHOW", "QUEST_GREETING", "LOOT_BIND_CONFIRM", "PARTY_INVITE_REQUEST", "DUEL_REQUESTED", unpack(CHAT))
 ev:SetScript("OnEvent", function(_, event, a1, a2, _, _, _, _, a7)
     if event == "MERCHANT_SHOW" then
         merchantOpen = true
@@ -249,7 +283,8 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, _, _, _, _, a7)
     elseif event == "QUEST_DETAIL" then ns.Try(QuestDetail)
     elseif event == "QUEST_PROGRESS" then ns.Try(QuestProgress)
     elseif event == "QUEST_COMPLETE" then ns.Try(QuestComplete)
-    elseif event == "GOSSIP_SHOW" then ns.Try(Gossip)
+    elseif event == "GOSSIP_SHOW" then ns.Try(Gossip); ns.Try(Taxi)
+    elseif event == "LOOT_BIND_CONFIRM" then ns.Try(Bind, a1)
     elseif event == "QUEST_GREETING" then ns.Try(Greeting)
     elseif event == "PARTY_INVITE_REQUEST" then ns.Try(Invite, a1, a7)
     elseif event == "DUEL_REQUESTED" then ns.Try(Duel, a1)

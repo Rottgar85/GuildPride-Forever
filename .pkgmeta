@@ -1,4 +1,4 @@
-# Packager-Einstellungen (BigWigsMods/packager): baut die ZIP fuer CurseForge, Wago und GitHub
+# Packager-Einstellungen (BigWigsMods/packager): baut die ZIP fuer CurseForge und GitHub
 package-as: GuildPrideForever
 
 ignore:

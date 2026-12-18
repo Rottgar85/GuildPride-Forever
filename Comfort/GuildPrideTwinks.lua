@@ -24,7 +24,9 @@ T.Store = Store
 ---------------------------------------------------------------------
 -- Merken
 ---------------------------------------------------------------------
-function T.Save()
+-- atLogout: Forever meldet beim Ausloggen GetMoney() = 0, darum dort das Gold nicht anfassen.
+-- Auch sonst gilt 0 erst, wenn sich das Geld in dieser Sitzung wirklich geändert hat (T.moneySeen).
+function T.Save(atLogout)
     local me = ns.Me()
     if type(me) ~= "string" then return end
     local s = Store()
@@ -33,7 +35,8 @@ function T.Save()
     local _, class = UnitClass("player")
     if type(class) == "string" then e.class = class end
     e.level = Number(UnitLevel("player")) or e.level
-    e.money = Number(GetMoney and GetMoney()) or e.money
+    local money = not atLogout and Number(GetMoney and GetMoney())
+    if money and (money > 0 or T.moneySeen or e.money == nil) then e.money = money end
     local max, rest = Number(UnitXPMax and UnitXPMax("player")), GetXPExhaustion and GetXPExhaustion()
     if max and max > 0 then e.rest = math.floor((Number(rest) or 0) / max * 100 + 0.5) end
     local zone = GetRealZoneText and GetRealZoneText()
@@ -247,7 +250,8 @@ end
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, "PLAYER_LOGIN", "PLAYER_MONEY", "PLAYER_LEVEL_UP", "PLAYER_LOGOUT", "MAIL_INBOX_UPDATE")
 ev:SetScript("OnEvent", function(_, event)
-    if event == "PLAYER_LOGOUT" then T.Save(); return end
+    if event == "PLAYER_LOGOUT" then T.Save(true); return end
+    if event == "PLAYER_MONEY" then T.moneySeen = true end
     if event == "PLAYER_LOGIN" then
         ns.Try(T.HookAllMoney)
         for _, fn in ipairs({ "OpenBackpack", "ToggleBackpack", "OpenAllBags", "ToggleAllBags", "ToggleBag" }) do

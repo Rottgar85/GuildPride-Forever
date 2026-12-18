@@ -63,6 +63,50 @@ msgs:SetScript("OnMouseWheel", function(self, delta)
     if delta > 0 then self:ScrollUp() else self:ScrollDown() end
 end)
 
+-- Wer ältere Nachrichten liest, bleibt dort: Neue zählen nur mit, der Knopf führt ans Ende
+local scroll = { fresh = 0, lastT = 0 }   -- neue Zeilen seit dem Hochblättern, Zeit der neuesten, day, key
+local jump = CreateFrame("Button", nil, msgs, "UIPanelButtonTemplate")
+jump:SetSize(190, 22)
+jump:SetPoint("BOTTOM", 0, 4)
+jump:Hide()
+function scroll.Offset()
+    local n = msgs.GetScrollOffset and msgs:GetScrollOffset()
+    return type(n) == "number" and n or 0
+end
+function scroll.Paint()
+    local up = scroll.Offset() > 0
+    if not up then scroll.fresh = 0 end
+    if up then jump:SetText(scroll.fresh > 0 and (L["Neue Nachrichten (%d)"]):format(scroll.fresh) or L["Zum Ende"]) end
+    jump:SetShown(up)
+end
+function scroll.ToEnd()
+    msgs:ScrollToBottom()
+    scroll.Paint()
+end
+jump:SetScript("OnClick", scroll.ToEnd)
+-- Mausrad und Scrollbalken laufen beide über SetScrollOffset
+if hooksecurefunc and type(msgs.SetScrollOffset) == "function" then hooksecurefunc(msgs, "SetScrollOffset", scroll.Paint) end
+msgs:HookScript("OnMouseWheel", scroll.Paint)
+-- Trennzeile, wenn mit dieser Nachricht ein neuer Tag beginnt: die Zeilen selbst zeigen nur die Uhrzeit
+function scroll.Day(t)
+    local day = date("%Y%m%d", t)
+    if day == scroll.day then return 0 end
+    scroll.day = day
+    local now = GetServerTime()
+    local text = day == date("%Y%m%d", now) and L["Heute"] or day == date("%Y%m%d", now - 86400) and L["Gestern"] or ns.FormatDay(t)
+    msgs:AddMessage(("|cffb8a06a––––  %s  ––––|r"):format(text))
+    return 1
+end
+-- Neue Nachricht live anhängen; blättert der Leser gerade, bleibt seine Stelle stehen (macht Blizzards Rahmen)
+function scroll.Live(t, line)
+    local up = scroll.Offset() > 0
+    scroll.Day(t)
+    msgs:AddMessage(line)
+    scroll.lastT = math.max(scroll.lastT, t)
+    if up then scroll.fresh = scroll.fresh + 1 end
+    scroll.Paint()
+end
+
 -- Scrollbalken (Blizzards schmale Leiste, bewegt sich mit Mausrad und Verlauf)
 if ScrollUtil and ScrollUtil.InitScrollingMessageFrameWithScrollBar then
     local bar = CreateFrame("EventFrame", nil, box, "MinimalScrollBar")
@@ -80,6 +124,27 @@ input:SetPoint("BOTTOMRIGHT", -94, 6)
 input:SetHeight(24)
 input:SetAutoFocus(false)
 input:SetMaxLetters(255)
+-- Letzte Eingaben mit Pfeil hoch/runter zurückholen (ohne Alt)
+if input.SetHistoryLines then input:SetHistoryLines(30) end
+if input.SetAltArrowKeyMode then input:SetAltArrowKeyMode(false) end
+-- Umschalt-Klick auf Item, Quest, Rezept …: Link einfügen, solange der Cursor hier im Feld steht.
+-- Je nach Client läuft das über die eine, die andere oder beide Funktionen: je Bild nur einmal einfügen
+do
+    local lastLink, lastAt
+    local function TakeLink(link)
+        if ns.IsSecret(link) or type(link) ~= "string" or input:HasFocus() ~= true then return end
+        local now = GetTime()
+        if link == lastLink and now == lastAt then return end
+        lastLink, lastAt = link, now
+        input:Insert(link)
+    end
+    if hooksecurefunc then
+        if type(ChatFrameUtil) == "table" and type(ChatFrameUtil.InsertLink) == "function" then
+            hooksecurefunc(ChatFrameUtil, "InsertLink", TakeLink)
+        end
+        if type(ChatEdit_InsertLink) == "function" then hooksecurefunc("ChatEdit_InsertLink", TakeLink) end
+    end
+end
 
 local send = CreateFrame("Button", nil, pane, "UIPanelButtonTemplate")
 send:SetSize(86, 26)
@@ -586,8 +651,19 @@ end
 local requested = {}
 local focused
 
-local function Redraw()
+-- toEnd: ans Ende springen; sonst bleibt stehen, wer gerade ältere Nachrichten liest
+local function Redraw(toEnd)
+    local keep = toEnd and 0 or scroll.Offset()
+    local lastT, newer, lines, fresh = scroll.lastT, 0, 0, scroll.fresh
     msgs:Clear()
+    msgs:ScrollToBottom()   -- sonst zählt der Rahmen beim Füllen die alte Stelle weiter hoch
+    scroll.day, scroll.lastT = nil, 0
+    local function Add(t, line)
+        local n = scroll.Day(t) + 1
+        msgs:AddMessage(line)
+        if t > lastT + 2 then newer, lines = newer + 1, lines + n end   -- 2 s: Chat-Ereignis und Server sind nie ganz gleich
+        scroll.lastT = math.max(scroll.lastT, t)
+    end
     if HAS_CLUB then
         local clubId, streamId = Resolve(channel)
         if not clubId then
@@ -655,7 +731,7 @@ local function Redraw()
             if #show == 0 then msgs:AddMessage(L["|cff888888Keine Nachrichten für diesen Filter.|r"]) end
         end
         for i = math.max(1, #show - HISTORY + 1), #show do
-            msgs:AddMessage(EntryLine(show[i], channel.kind))
+            Add(show[i].t, EntryLine(show[i], channel.kind))
         end
         -- Mehr Verlauf vom Server holen (höchstens alle 30 Sekunden je Kanal)
         local key = clubId .. ":" .. streamId
@@ -667,11 +743,15 @@ local function Redraw()
         if channel.kind == "CLUB" then return end
         for _, e in ipairs(Store()[channel.kind] or {}) do
             if Visible(e) then
-                msgs:AddMessage(Line(e.t, e.who, e.full, (e.discord and not e.full) and DISCORD_NAME_HEX or ClassHex(nil, e.class), e.text, e.ch, nil, e.discord))
+                Add(e.t, Line(e.t, e.who, e.full, (e.discord and not e.full) and DISCORD_NAME_HEX or ClassHex(nil, e.class), e.text, e.ch, nil, e.discord))
             end
         end
     end
-    msgs:ScrollToBottom()
+    if keep > 0 and msgs.SetScrollOffset then
+        msgs:SetScrollOffset(keep + lines)
+        scroll.fresh = fresh + newer
+    end
+    scroll.Paint()
 end
 
 local function Highlight()
@@ -701,8 +781,8 @@ end
 
 -- Im Schlachtfeld liefert der Server teils geschützte Werte; ein Fehler beim
 -- Anzeigen darf den Kanalwechsel nicht blockieren
-local function SafeRedraw()
-    local ok = pcall(Redraw)
+local function SafeRedraw(toEnd)
+    local ok = pcall(Redraw, toEnd)
     if not ok then
         msgs:Clear()
         msgs:AddMessage(L["|cff888888Verlauf hier gerade nicht verfügbar (Blizzard-Schutz in Instanzen).|r"])
@@ -715,7 +795,11 @@ local function SetChannel(ch)
     Highlight()
     -- Mitgliederliste daneben zeigt dieselbe Gilde bzw. Community
     if ns.SetMemberSource then ns.SetMemberSource(ch.kind == "CLUB" and ch.club or nil) end
-    SafeRedraw()
+    -- Derselbe Kanal (Fenster frischt sich auf): Lesestelle behalten
+    local key = ChannelKey(ch)
+    local other = scroll.key ~= key
+    scroll.key = key
+    SafeRedraw(other)
 end
 
 bGuild:SetScript("OnClick", function() SetChannel({ kind = "GUILD", label = L["Gilde"] }) end)
@@ -792,6 +876,7 @@ end)
 local function Send()
     local text = strtrim(input:GetText() or "")
     if text == "" then input:ClearFocus(); return end
+    if input.AddHistoryLine then input:AddHistoryLine(text) end
     -- Befehle nicht in den Chat schicken: /gp selbst ausführen, alles andere
     -- an die normale Chat-Eingabe weiterreichen (dort mit Enter bestätigen)
     if text:sub(1, 1) == "/" then
@@ -820,9 +905,11 @@ local function Send()
             return
         end
         input:SetText(rest or "")
+        scroll.ToEnd()
         return
     end
     input:SetText("")
+    scroll.ToEnd()
 end
 send:SetScript("OnClick", Send)
 input:SetScript("OnEnterPressed", Send)
@@ -833,7 +920,7 @@ bDiscord:SetScript("OnClick", function(self)
     local nextMode = DISCORD_MODES[DiscordModeIndex() % #DISCORD_MODES + 1]
     GuildPrideDB.chatDiscord = nextMode.key
     PaintDiscord()
-    SafeRedraw()
+    SafeRedraw(true)
     ns.Print(L["Gildenchat:"] .. " " .. L[nextMode.text])
     if GameTooltip:GetOwner() == self then self:GetScript("OnEnter")(self) end
 end)
@@ -865,7 +952,7 @@ end)
 pane:SetScript("OnShow", function()
     unread[ChannelKey(channel)] = nil
     UpdateBadges()
-    SafeRedraw()
+    SafeRedraw(true)
 end)
 
 ---------------------------------------------------------------------
@@ -879,6 +966,13 @@ if HAS_CLUB then
         pendingRedraw = C_Timer.NewTimer(0.5, function() pendingRedraw = nil; if pane:IsVisible() then SafeRedraw() end end)
     end
     local recent = {}   -- zuletzt live gezeigte Nachrichten (gegen doppelte Ereignisse)
+    -- Nummer der Nachricht vom Server als Text; nil, wenn sie fehlt oder geschützt ist
+    local function MessageKey(m)
+        local id = type(m) == "table" and m.messageId
+        if type(id) ~= "table" or Secret(id.epoch) or Secret(id.position) then return nil end
+        if type(id.epoch) ~= "number" or type(id.position) ~= "number" then return nil end
+        return ("%.0f:%.0f"):format(id.epoch, id.position)
+    end
     -- CLUB_MEMBER(S)_UPDATED: Autorennamen kommen oft erst später
     ns.RegisterEvents(f, "CLUB_MESSAGE_ADDED", "CLUB_MESSAGE_HISTORY_RECEIVED", "CLUB_STREAMS_LOADED",
         "CLUB_MESSAGE_UPDATED", "CLUB_MEMBER_UPDATED", "CLUB_MEMBERS_UPDATED")
@@ -886,21 +980,23 @@ if HAS_CLUB then
         if event == "CLUB_MESSAGE_ADDED" then
             -- Auch bei geschlossenem Fenster merken, damit der Verlauf vollständig bleibt
             local kind = channel.kind == "CLUB" and "CLUB" or "GUILD"
-            local ok, e = pcall(ClubEntry, clubId, C_Club.GetMessageInfo(clubId, streamId, messageId), kind, true)
+            local info = C_Club.GetMessageInfo(clubId, streamId, messageId)
+            local ok, e = pcall(ClubEntry, clubId, info, kind, true)
             if not ok or not e or not GuildPrideDB then return end
             -- Geschützt: nicht speichern (der Server liefert sie beim nächsten Anzeigen neu)
             if not IsProtected(e.text) then
                 Remember(Cache(clubId, streamId), { e })
             end
-            -- Classic meldet neue Nachrichten teils zweimal: dieselbe nur einmal zeigen/zählen
-            local key = StreamKey(clubId, streamId)
-            if not IsProtected(e.text) then
-                for _, s in ipairs(recent) do
-                    if s.key == key and Same(s.e, e) then return end
-                end
-                table.insert(recent, { key = key, e = e })
-                if #recent > 20 then table.remove(recent, 1) end
+            -- Das Spiel meldet neue Nachrichten teils zweimal: dieselbe nur einmal zeigen/zählen.
+            -- Geschützter Text lässt sich nicht vergleichen, darum zuerst über die Nummer der Nachricht
+            local key, id, plain = StreamKey(clubId, streamId), MessageKey(info), not IsProtected(e.text)
+            for _, s in ipairs(recent) do
+                if s.key == key and ((id and s.id == id) or (plain and s.plain and Same(s.e, e))) then return end
             end
+            table.insert(recent, { key = key, id = id, plain = plain, e = e })
+            if #recent > 20 then table.remove(recent, 1) end
+            -- Weder Nummer noch Text vergleichbar: gleich neu vom Server zeichnen, der liefert jede nur einmal
+            if not id and not plain then RedrawSoon() end
             -- Ungelesen zählen (eigene Nachrichten nicht)
             if e.isSelf ~= true and not (e.full and e.full == ns.Me()) then
                 MarkUnread(key)
@@ -908,7 +1004,7 @@ if HAS_CLUB then
             local myClub, myStream = Resolve(channel)
             if e.discord then NoteDiscord(e.full) end
             if pane:IsVisible() and clubId == myClub and streamId == myStream and Visible(e) then
-                msgs:AddMessage(EntryLine(e, channel.kind))
+                scroll.Live(e.t, EntryLine(e, channel.kind))
             end
             return
         end
@@ -964,7 +1060,7 @@ else
         while #list > MAX_SAVED do table.remove(list, 1) end
         if ns.Normalize(author) ~= ns.Me() and Ambiguate(author, "guild") ~= UnitName("player") then MarkUnread(ch) end
         if pane:IsVisible() and channel.kind == ch and Visible(e) then
-            msgs:AddMessage(Line(e.t, e.who, e.full, (e.discord and not e.full) and DISCORD_NAME_HEX or ClassHex(nil, e.class), e.text, ch, nil, e.discord))
+            scroll.Live(e.t, Line(e.t, e.who, e.full, (e.discord and not e.full) and DISCORD_NAME_HEX or ClassHex(nil, e.class), e.text, ch, nil, e.discord))
         end
     end)
 end

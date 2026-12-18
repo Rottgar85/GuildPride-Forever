@@ -153,6 +153,8 @@ local options = {
     { key = "autoRepair",    label = L["Beim Händler automatisch reparieren"] },
     { key = "autoRepairGuild", label = L["… aus der Gildenbank, wenn dein Rang das darf"] },
     { key = "sellJunk",      label = L["Beim Händler Graues automatisch verkaufen"] },
+    { key = "bindConfirm",   label = L["Beute: „Wird beim Aufheben gebunden“ automatisch bestätigen, solange du allein bist"] },
+    { key = "taxiSkip",      label = L["Flugmeister: Gespräch überspringen und gleich die Flugkarte öffnen (Umschalt halten: nicht)"] },
     { key = "autoQuest",     label = L["Quests automatisch annehmen und abgeben (Umschalt halten: nichts automatisch)"] },
     { key = "acceptInvites", label = L["Gruppen-Einladungen von Gilde und Freunden automatisch annehmen"] },
     { key = "declineDuels",  label = L["Duell-Anfragen automatisch ablehnen"] },
@@ -182,6 +184,7 @@ local options = {
     { key = "routeTaxi",     label = L["Levelroute: Zielflugpunkt auf der Flugkarte markieren (geflogen wird nie automatisch)"] },
     { key = "questNear",     label = L["Questbuch: Hinweis, wenn ein Questgeber von deiner To-Do-Liste in der Nähe steht"] },
     { key = "questReward",   label = L["Questfenster: beste Belohnung markieren (Pfeil: Verbesserung, Münze: bester Verkaufspreis)"] },
+    { key = "questTip",      label = L["Tooltip von Gegnern: Fortschritt deiner Quests zeigen, wenn das Spiel es nicht selbst tut"] },
     { key = "nextLevel",     label = L["Beim Stufenaufstieg zeigen, was die Stufe bringt (/gp aufstieg)"] },
     { key = "upgradeFinder", label = L["Upgrade-Finder: welcher Dungeon-Boss Verbesserungen für deine Ausrüstung droppt (Dungeon-Fenster, Tagesplaner, /gp upgrades)"],
       changed = function() if ns.Upgrades then ns.Upgrades.Invalidate() end if ns.RefreshUI then ns.RefreshUI() end end },
@@ -271,9 +274,9 @@ end
 -- Kurzansicht: je Abschnitt nur das, was die meisten brauchen, und alles, was eigene Daten teilt.
 -- Der Rest steht hinter „… weitere“ am Abschnitt oder „Alle Einstellungen zeigen“.
 local TOP = {}
-for key in ([[replaceGuildFrame easyRead minimap popup helpAlerts raidReady
-    usageShare errorShare testFeatures mapShow publicLFG ahTooltip bagMarks craftCard craftSell transitUI mapNotes buffFood restReminder levelInfo autoRepair scalesTooltip
-    plateColors whisperEnabled discordBridge weeklyGoals roleCheck]]):gmatch("%a+") do TOP[key] = true end
+for key in ([[replaceGuildFrame easyRead minimap helpAlerts raidReady whisperEnabled discordBridge
+    usageShare errorShare testFeatures mapShow publicLFG weeklyGoals roleCheck
+    ahTooltip craftCard transitUI buffFood levelInfo autoRepair scalesTooltip]]):gmatch("%a+") do TOP[key] = true end
 -- → sichtbare Zeilen in Reihenfolge, verborgene je Überschrift, verborgene insgesamt
 function ns.SettingsRows(list, all, open)
     local rows, more, hidden, head = {}, {}, 0, nil

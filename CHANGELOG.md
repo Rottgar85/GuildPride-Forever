@@ -1,5 +1,31 @@
 # GuildPride Changelog
 
+## 2.81.0
+
+**Deutsch**
+- **Gildenchat ohne Doppelte**: Nachrichten erschienen im Gildenfenster manchmal zweimal. Das ist behoben.
+- **In Ruhe nachlesen**: Wer im Gildenchat hochblättert, bleibt an seiner Stelle. Ein Knopf zeigt, wie viele neue Nachrichten es gibt, und führt ans Ende.
+- **Mehr Komfort im Gildenchat**: Trennzeilen für Heute, Gestern und ältere Tage, Umschalt-Klick fügt Items, Quests und Rezepte ein, Pfeil hoch holt die letzten Eingaben zurück.
+- **Questfortschritt am Gegner**: Der Tooltip zeigt, wie viele du noch töten musst, falls das Spiel es nicht selbst tut.
+- **Neu zum Einschalten** (Einstellungen › Komfort, ab Werk aus): Gespräch beim Flugmeister überspringen; „Wird beim Aufheben gebunden“ automatisch bestätigen, solange du allein bist.
+- **Einstellungen**: Die Kurzansicht ist kürzer und zeigt nur noch das Wichtigste.
+- **Stufen-Fehler behoben**: Beim Wechsel auf eine höhere Stufe blieben einige Schalter aus. Wer betroffen war, bekommt sie beim nächsten Einloggen zurück. Was du selbst ausgeschaltet hast, bleibt aus.
+- **Schneller**: Questbuch und Levelroute rechnen deutlich weniger.
+- **Twinks**: Das Gold eines Charakters wird beim Ausloggen nicht mehr auf 0 gesetzt.
+- Nach dem Update bitte das Spiel neu starten, `/reload` reicht nicht.
+
+**English**
+- **No more duplicates in guild chat**: messages sometimes appeared twice in the guild window. This is fixed.
+- **Read back in peace**: scrolling up in guild chat keeps your place. A button shows how many new messages there are and takes you to the end.
+- **More comfort in guild chat**: separators for today, yesterday and older days, Shift-click inserts items, quests and recipes, arrow up brings back your last inputs.
+- **Quest progress on enemies**: the tooltip shows how many you still have to kill if the game does not do it itself.
+- **New and optional** (Settings › Comfort, off by default): skip the flight master's dialogue; confirm "binds when picked up" automatically while you are alone.
+- **Settings**: the short view is shorter and shows only what matters most.
+- **Tier bug fixed**: switching to a higher tier left some switches off. If you were affected, they come back at your next login. What you switched off yourself stays off.
+- **Faster**: the quest book and level route do much less work.
+- **Alts**: a character's gold is no longer set to 0 on logout.
+- Please restart the game after updating, `/reload` is not enough.
+
 ## 2.80.0
 
 **Deutsch**

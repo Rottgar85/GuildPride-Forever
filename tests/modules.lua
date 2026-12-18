@@ -46,4 +46,25 @@ return function(test, eq, W, ns)
         ns.TalentTrees, GuildPrideDB.twinkInfo = oldTrees, oldInfo
         if not ok then error(err, 0) end
     end)
+
+    test("Twinks: Gold überlebt das Ausloggen (Forever meldet dort 0)", function()
+        local oldMoney, oldInfo, oldSeen = GetMoney, GuildPrideDB.twinkInfo, ns.Twinks.moneySeen
+        local ok, err = pcall(function()
+            GuildPrideDB.twinkInfo = {}
+            ns.Twinks.moneySeen = nil
+            GetMoney = function() return 83721 end
+            ns.Twinks.Save()
+            eq(GuildPrideDB.twinkInfo[ns.Me()].money, 83721)
+            GetMoney = function() return 0 end
+            ns.Twinks.Save(true)
+            eq(GuildPrideDB.twinkInfo[ns.Me()].money, 83721, "beim Ausloggen nicht überschreiben")
+            ns.Twinks.Save()
+            eq(GuildPrideDB.twinkInfo[ns.Me()].money, 83721, "0 ohne Geldänderung ist unsicher")
+            ns.Twinks.moneySeen = true
+            ns.Twinks.Save()
+            eq(GuildPrideDB.twinkInfo[ns.Me()].money, 0, "nach echter Geldänderung gilt auch 0")
+        end)
+        GetMoney, GuildPrideDB.twinkInfo, ns.Twinks.moneySeen = oldMoney, oldInfo, oldSeen
+        if not ok then error(err, 0) end
+    end)
 end

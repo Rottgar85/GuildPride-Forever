@@ -261,11 +261,17 @@ function B.FixPins()
 end
 
 -- Alle Gebiete mit mindestens einer Kette für mich, nach dem Namen
+-- Die Ketten hängen nur an Daten, Fraktion, Volk und Klasse: einmal berechnen (sonst rund 4000 Quests
+-- je Aufruf). Die Ketten gehören allen Aufrufern gemeinsam: nur lesen, nicht ändern.
+local chainsOf, chainsKey, chainsData
 function B.Zones(me)
     me = me or B.Me()
-    local out = {}
-    for _, z in ipairs(Data().zones) do
-        local chains = Chains(z, me)
+    local out, D = {}, Data()
+    local key = tostring(me.faction) .. "|" .. tostring(me.race) .. "|" .. tostring(me.class)
+    if chainsData ~= D or chainsKey ~= key then chainsOf, chainsKey, chainsData = {}, key, D end
+    for _, z in ipairs(D.zones) do
+        local chains = chainsOf[z]
+        if not chains then chains = Chains(z, me); chainsOf[z] = chains end
         if #chains > 0 then out[#out + 1] = { file = z[1], map = z[2], name = B.ZoneName(z), chains = chains } end
     end
     table.sort(out, function(a, b) return a.name < b.name end)

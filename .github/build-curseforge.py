@@ -1,4 +1,4 @@
-# Erzeugt docs/CURSEFORGE.md (Beschreibung zum Einfügen auf CurseForge und Wago) aus README.md
+# Erzeugt docs/CURSEFORGE.md (Beschreibung zum Einfügen auf CurseForge) aus README.md
 # und CHANGELOG.md:  python .github/build-curseforge.py
 # Kurzfassung: oben das Neue der aktuellen Version (fette Stichworte aus dem CHANGELOG), dann je
 # Bereich eine Zeile mit den Funktionsnamen (fette Anfänge der README-Punkte). Ausführlich auf GitHub.

@@ -491,5 +491,23 @@ return function(test, eq, W, ns)
     end)
 
     C_QuestLog = oldLog
+    test("Questbuch: Ketten werden je Fraktion, Volk und Klasse nur einmal berechnet", function()
+        local old = ns.QuestData
+        local function data() return { xpPool = {}, goldPool = {}, zones = { { "X", nil, { { 1, 1, false, { 1 } }, { 2, 1, "cMAGE", { 2 } } } } },
+            q = { [1] = { "a", 1, 1 }, [2] = { "b", 1, 1 } } } end
+        ns.QuestData = data()
+        local mage = { faction = "A", race = "Human", class = "MAGE", level = 5 }
+        local first = B.Zones(mage)
+        eq(#first[1].chains, 2)
+        eq(B.Zones({ faction = "A", race = "Human", class = "MAGE", level = 6 })[1].chains == first[1].chains, true, "andere Stufe: dieselben Ketten")
+        eq(#B.Zones({ faction = "A", race = "Human", class = "ROGUE", level = 5 })[1].chains, 1, "andere Klasse")
+        eq(#B.Zones({ level = 5 })[1].chains, 2, "Klasse unbekannt")
+        eq(#B.Zones(mage)[1].chains, 2, "wieder Magier")
+        ns.QuestData = data()
+        ns.QuestData.zones[1][3][2] = nil
+        eq(#B.Zones(mage)[1].chains, 1, "neue Daten")
+        ns.QuestData = old
+    end)
+
     ns.QuestData = real
 end

@@ -9,6 +9,16 @@ ns.DevTest = T
 
 -- { Kennung, Bereich, was zu tun ist und was passieren soll, geändert in }
 T.ITEMS = {
+    { "chatdoppelt", "Gilde", "Gildenfenster offen: neue Nachrichten (auch mit Link, auch zwei schnell hintereinander) erscheinen genau einmal, keine fehlt", "2.81.0" },
+    { "chatlesen", "Gilde", "Im Gildenchat hochblättern und warten: die Stelle bleibt stehen, unten steht „Zum Ende“ oder „Neue Nachrichten (n)“, Klick führt ans Ende", "2.81.0" },
+    { "chatdatum", "Gilde", "Im Gildenchat stehen Trennzeilen Heute, Gestern und ältere Tage an der richtigen Stelle", "2.81.0" },
+    { "chatlink", "Gilde", "Cursor im Eingabefeld des Gildenchats: Umschalt-Klick auf Item, Quest und Rezept fügt den Link genau einmal ein; Senden klappt", "2.81.0" },
+    { "chatpfeil", "Gilde", "Eingabefeld des Gildenchats: Pfeil hoch holt die letzten Eingaben zurück", "2.81.0" },
+    { "stufehoch", "Grundlagen", "/gp stufe light, dann max: alle vorher eingeschalteten Schalter sind wieder an, selbst ausgeschaltete bleiben aus", "2.81.0" },
+    { "questtempo", "Questbuch", "Gebiete, Suche, Haken nach dem Abgeben und Levelroute stimmen; Twink mit anderer Klasse sieht dessen Klassenquests", "2.81.0" },
+    { "questtip", "Komfort", "Maus über einen Questgegner: Fortschritt steht genau einmal im Tooltip (vom Spiel oder von GuildPride)", "2.81.0" },
+    { "taxi", "Komfort", "Schalter Flugmeister an: Ansprechen öffnet gleich die Flugkarte, mit Umschalt das Gespräch; mit Quest am Flugmeister bleibt das Gespräch", "2.81.0" },
+    { "binden", "Komfort", "Schalter Beute an: allein kommt keine Nachfrage beim Aufheben, in der Gruppe schon", "2.81.0" },
     { "silvester", "Hauptfenster", "/gp silvester, dann /gp: Wunderkerzen oben links funkeln, Luftschlangen am Rand, Konfetti fällt und Raketen steigen beim Öffnen und sind nach wenigen Sekunden weg; Baum und Girlande sind solange aus; noch einmal /gp silvester stellt alles zurück", "2.54.0" },
     { "advent", "Hauptfenster", "Oben links steht ein Tannenbaum mit so vielen brennenden Kerzen wie Adventssonntage waren; die Flammen flackern; am oberen Rand hängt eine Girlande, die Lämpchen funkeln; Titel und Schließen-Knopf bleiben frei", "2.53.0" },
     { "dungeons", "Dungeons", "/gp dungeons: Bosse mit deutschen Namen, Beute mit Symbol und Tooltip, Umschalt+Klick verlinkt; Knopf „Karte“ zeigt die Spielkarte", "2.53.0" },

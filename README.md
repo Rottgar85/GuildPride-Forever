@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.80.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.81.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -55,7 +55,7 @@ World of Warcraft addon for WoW Forever only · Version 2.80.0 · Author: Rottga
 ### NEW in 2.46
 
 - **Light, Medium or Max** – on first start GuildPride asks how you want to use it: guild only, plus solo features, or everything. Whatever is not part of it disappears from menus and commands too (`/gp tier`).
-- **Comfort** (`/gp qol`) – XP per hour and time to level, reputation bar, reagent and bag warnings, hearthstone info, chat links; optional auto repair, sell grey, auto quests, accept invites, decline duels.
+- **Comfort** (`/gp qol`) – XP per hour and time to level, reputation bar, reagent and bag warnings, hearthstone info, chat links; optional auto repair, sell grey, auto quests, accept invites, decline duels, skip the flight master dialogue, confirm bind-on-pickup loot when alone. Enemy tooltips show your quest progress.
 - **Buff food** – early warning, instances and groups only if you like, what you can cook and which alts have buff food.
 
 ### NEW in 2.42 and 2.43
@@ -209,7 +209,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.80.0*
+*Version 2.81.0*
 
 ### NEU in 2.63 bis 2.78
 
@@ -255,7 +255,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 ### NEU in 2.46
 
 - **Light, Medium oder Max** – beim ersten Start fragt GuildPride, wie du es nutzen willst: nur Gilde, dazu Solo-Funktionen oder alles. Was nicht dazugehört, verschwindet auch aus Menüs und Befehlen (`/gp stufe`).
-- **Komfort** (`/gp qol`) – EP pro Stunde und Zeit bis zum Level, Ruf-Balken, Warnungen zu Reagenzien und Taschen, Ruhestein-Info, Chat-Links; auf Wunsch automatisch reparieren, Graues verkaufen, Quests automatisch, Einladungen annehmen, Duelle ablehnen.
+- **Komfort** (`/gp qol`) – EP pro Stunde und Zeit bis zum Level, Ruf-Balken, Warnungen zu Reagenzien und Taschen, Ruhestein-Info, Chat-Links; auf Wunsch automatisch reparieren, Graues verkaufen, Quests automatisch, Einladungen annehmen, Duelle ablehnen, Flugmeister-Gespräch überspringen, bindende Beute allein bestätigen. Der Tooltip von Gegnern zeigt deinen Questfortschritt.
 - **Buff-Food** – Vorwarnung, auf Wunsch nur in Instanzen und Gruppen, was du kochen kannst und welche Twinks Buff-Food haben.
 
 ### NEU in 2.42 und 2.43
@@ -404,8 +404,8 @@ Fehlermeldungen und Ideen sind hier in den Kommentaren sehr willkommen. `/gp mel
 
 ### Installation / Installieren
 
-Copy the `GuildPrideForever` folder to `World of Warcraft/_forever_/Interface/AddOns`, or install it with the CurseForge or Wago app. Works in WoW Forever only.
-Den Ordner `GuildPrideForever` nach `World of Warcraft/_forever_/Interface/AddOns` kopieren oder über die CurseForge- bzw. Wago-App installieren. Läuft nur in WoW Forever.
+Copy the `GuildPrideForever` folder to `World of Warcraft/_forever_/Interface/AddOns`, or install it with the CurseForge app. Works in WoW Forever only.
+Den Ordner `GuildPrideForever` nach `World of Warcraft/_forever_/Interface/AddOns` kopieren oder über die CurseForge-App installieren. Läuft nur in WoW Forever.
 
 ---
 
