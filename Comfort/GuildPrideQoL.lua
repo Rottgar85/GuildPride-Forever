@@ -5,6 +5,10 @@
 -- * acceptInvites: Gruppen-Einladungen von Gildenmitgliedern und Freunden annehmen
 -- * declineDuels:  Duell-Anfragen ablehnen (duelAllowKnown: Gilde und Freunde dürfen)
 -- * bindConfirm:   „Wird beim Aufheben gebunden“ bestätigen, nur ohne Gruppe
+-- * fastLoot:      automatisches Plündern ohne Wartezeit; nicht bei Plündermeister
+-- * acceptSummon:  Beschwörung annehmen; nie im Kampf, Umschalt = nicht
+-- * acceptRes:     Wiederbelebung annehmen, außer der Helfer kämpft; Umschalt = nicht
+-- * cameraFar:     Kamera weiter herauszoomen (cameraDistanceMaxZoomFactor), alter Wert kommt zurück
 -- * taxiSkip:      Gespräch beim Flugmeister überspringen; Umschalt = nicht
 -- * hearthInfo:    Ruhestein-Ort und Abklingzeit unter „Heute“ und im Tooltip des Ruhesteins
 -- * chatLinks:     Webadressen aus dem Chat merken, /gp links zeigt sie zum Kopieren.
@@ -168,7 +172,7 @@ end
 local function QuestComplete()
     if not On("autoQuest") or Shift() then return end
     local ok, index = Q.RewardChoice(GetNumQuestChoices and GetNumQuestChoices() or 0)
-    if ok and GetQuestReward then pcall(GetQuestReward, index) end
+    if ok and GetQuestReward then pcall(GetQuestReward, index or 0) end   -- 0 = keine Auswahl
 end
 -- Gesprächsfenster: fertige Quests zuerst abgeben, sonst eine neue nehmen
 local function Gossip()
@@ -208,6 +212,94 @@ local function Bind(slot)
     if IsInGroup() or IsInRaid() or not ConfirmLootSlot then return end
     ConfirmLootSlot(slot)
     if StaticPopup_Hide then StaticPopup_Hide("LOOT_BIND") end
+end
+
+-- Schnell plündern: alles auf einmal nehmen, sobald die Beute da ist. Nur wenn das Spiel
+-- gerade automatisch plündert (Einstellung oder Taste); was nicht geht, bleibt im Beutefenster.
+local lootAt = -1
+local function AutoLoot(flag)
+    if type(flag) == "boolean" and not Secret(flag) then return flag end
+    local on = GetCVarBool and GetCVarBool("autoLootDefault") or false
+    if IsModifiedClick and IsModifiedClick("AUTOLOOTTOGGLE") then on = not on end
+    return on
+end
+local function MasterLoot()
+    local P = C_PartyInfo
+    local m
+    if type(P) == "table" and rawget(P, "GetLootMethod") then m = P.GetLootMethod()
+    elseif GetLootMethod then m = GetLootMethod() end
+    return m == "master" or m == 2   -- Text (Classic) oder Enum.LootMethod.Masterlooter
+end
+local function FastLoot(flag)
+    if not On("fastLoot") or not (LootSlot and GetNumLootItems) or not AutoLoot(flag) or MasterLoot() then return end
+    local now = GetTime()
+    if now - lootAt < 0.3 then return end   -- das Ereignis kommt je Leiche manchmal doppelt
+    lootAt = now
+    for slot = GetNumLootItems() or 0, 1, -1 do
+        local locked = GetLootSlotInfo and select(6, GetLootSlotInfo(slot))
+        if Secret(locked) or not locked then LootSlot(slot) end
+    end
+end
+
+-- Beschwörung: im Kampf oder wenn das Spiel den Teleport sperrt, bleibt die Frage stehen
+local function Fighting(unit)
+    local v = UnitAffectingCombat and UnitAffectingCombat(unit)
+    return Secret(v) or (v and true or false)
+end
+local function Summon()
+    local S = C_SummonInfo
+    if not On("acceptSummon") or Shift() or not (S and S.ConfirmSummon) then return end
+    if InCombatLockdown() or Fighting("player") then return end
+    if PlayerCanTeleport and not PlayerCanTeleport() then return end
+    local who = S.GetSummonConfirmSummoner and S.GetSummonConfirmSummoner()
+    local where = S.GetSummonConfirmAreaName and S.GetSummonConfirmAreaName()
+    if Secret(who) or type(who) ~= "string" then who = "?" end
+    if Secret(where) or type(where) ~= "string" then where = "?" end
+    S.ConfirmSummon()
+    -- erst danach schließen: Blizzards Fenster kann nach uns aufgehen
+    C_Timer.After(0, function() if StaticPopup_Hide then StaticPopup_Hide("CONFIRM_SUMMON") end end)
+    ns.Print((L["Beschwörung von %s nach %s angenommen."]):format(Short(who), where))
+end
+
+-- Wiederbelebung: Das Spiel lässt manchmal erst nach einer Wartezeit zu (GetCorpseRecoveryDelay)
+local function CanRes(who)
+    if not On("acceptRes") or Shift() or not AcceptResurrect then return false end
+    local R = C_GameRules
+    if R and R.IsHardcoreActive and R.IsHardcoreActive() then return false end
+    return not Fighting(who)
+end
+local function Resurrect(who, again)
+    if Secret(who) or type(who) ~= "string" or who == "" or not CanRes(who) then return end
+    if again then
+        local offer = ResurrectGetOfferer and ResurrectGetOfferer()
+        if Secret(offer) or offer ~= who then return end   -- Angebot weg oder von jemand anderem
+    end
+    local left = GetCorpseRecoveryDelay and GetCorpseRecoveryDelay() or 0
+    if Secret(left) or type(left) ~= "number" then return end
+    if left > 0 then
+        if not again then C_Timer.After(left + 0.2, function() ns.Try(Resurrect, who, true) end) end
+        return
+    end
+    AcceptResurrect()
+    ns.Print((L["Wiederbelebung von %s angenommen."]):format(Short(who)))
+end
+
+-- Kamera: Das Spiel merkt sich den Wert selbst, deshalb den alten aufheben und beim Ausschalten zurückgeben
+local CAM, CAM_FAR = "cameraDistanceMaxZoomFactor", 2.6
+function Q.ApplyCamera()
+    if type(GuildPrideDB) ~= "table" or not (C_CVar and C_CVar.GetCVar and C_CVar.SetCVar) then return end
+    local cur, saved = tonumber(C_CVar.GetCVar(CAM)), GuildPrideDB.cameraFarSaved
+    if not cur then return end
+    if On("cameraFar") then
+        if cur >= CAM_FAR then return end
+        pcall(C_CVar.SetCVar, CAM, CAM_FAR)
+        local now = tonumber(C_CVar.GetCVar(CAM)) or cur
+        if now ~= cur then GuildPrideDB.cameraFarSaved = { old = cur, set = now } end
+    elseif type(saved) == "table" then
+        GuildPrideDB.cameraFarSaved = nil
+        -- inzwischen selbst umgestellt: so lassen
+        if tonumber(saved.old) and math.abs(cur - (tonumber(saved.set) or 0)) < 0.01 then pcall(C_CVar.SetCVar, CAM, saved.old) end
+    end
 end
 
 -- 3. Einladungen
@@ -274,7 +366,8 @@ function Q.Links() return links end
 
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, "MERCHANT_SHOW", "MERCHANT_CLOSED", "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE",
-    "GOSSIP_SHOW", "QUEST_GREETING", "LOOT_BIND_CONFIRM", "PARTY_INVITE_REQUEST", "DUEL_REQUESTED", unpack(CHAT))
+    "GOSSIP_SHOW", "QUEST_GREETING", "LOOT_BIND_CONFIRM", "PARTY_INVITE_REQUEST", "DUEL_REQUESTED",
+    "LOOT_READY", "CONFIRM_SUMMON", "RESURRECT_REQUEST", "PLAYER_LOGIN", unpack(CHAT))
 ev:SetScript("OnEvent", function(_, event, a1, a2, _, _, _, _, a7)
     if event == "MERCHANT_SHOW" then
         merchantOpen = true
@@ -285,6 +378,10 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, _, _, _, _, a7)
     elseif event == "QUEST_COMPLETE" then ns.Try(QuestComplete)
     elseif event == "GOSSIP_SHOW" then ns.Try(Gossip); ns.Try(Taxi)
     elseif event == "LOOT_BIND_CONFIRM" then ns.Try(Bind, a1)
+    elseif event == "LOOT_READY" then ns.Try(FastLoot, a1)
+    elseif event == "CONFIRM_SUMMON" then ns.Try(Summon)
+    elseif event == "RESURRECT_REQUEST" then ns.Try(Resurrect, a1)
+    elseif event == "PLAYER_LOGIN" then ns.Try(Q.ApplyCamera)
     elseif event == "QUEST_GREETING" then ns.Try(Greeting)
     elseif event == "PARTY_INVITE_REQUEST" then ns.Try(Invite, a1, a7)
     elseif event == "DUEL_REQUESTED" then ns.Try(Duel, a1)
@@ -307,6 +404,10 @@ end
 
 local menu
 local ROW = 24
+-- Höhe der Schalterliste: passt sie nicht auf den Bildschirm, wird gescrollt
+function Q.MenuListHeight(n, screen)
+    return math.min(n * ROW, math.max(ROW * 8, math.floor(((screen or 768) - 190) / ROW) * ROW))
+end
 local function Checked(o)
     if ns.OptGet and o.get then return ns.OptGet(o) end   -- eigene Daten (Scales)
     local key = o.key
@@ -318,7 +419,8 @@ local function BuildMenu()
     if menu then return menu end
     local opts = Q.MenuOptions(ns.SettingOptions)
     menu = CreateFrame("Frame", "GuildPrideQoLMenu", UIParent, "BackdropTemplate")
-    menu:SetSize(540, 70 + #opts * ROW)
+    local listH = Q.MenuListHeight(#opts, UIParent:GetHeight())
+    menu:SetSize(562, 70 + listH)
     menu:SetPoint("CENTER", 0, 60)
     menu:SetFrameStrata("DIALOG")
     menu:SetClampedToScreen(true)
@@ -334,11 +436,16 @@ local function BuildMenu()
     close:SetSize(22, 22); close:SetPoint("TOPRIGHT", -6, -8)
     if ns.SkinClose then ns.SkinClose(close) end
     close:SetScript("OnClick", function() menu:Hide() end)
+    local scroll = CreateFrame("ScrollFrame", nil, menu, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", 0, -38); scroll:SetSize(530, listH)
+    local list = CreateFrame("Frame", nil, scroll)
+    list:SetSize(530, #opts * ROW)
+    scroll:SetScrollChild(list)
     menu.checks = {}
     for i, o in ipairs(opts) do
         local sub = type(o.label) == "string" and o.label:find("^…") ~= nil
-        local cb = CreateFrame("CheckButton", nil, menu, "UICheckButtonTemplate")
-        cb:SetSize(22, 22); cb:SetPoint("TOPLEFT", sub and 34 or 14, -38 - (i - 1) * ROW)
+        local cb = CreateFrame("CheckButton", nil, list, "UICheckButtonTemplate")
+        cb:SetSize(22, 22); cb:SetPoint("TOPLEFT", sub and 34 or 14, -(i - 1) * ROW)
         local fs = cb:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
         fs:SetPoint("LEFT", cb, "RIGHT", 4, 0)
         fs:SetWidth(sub and 470 or 490); fs:SetJustifyH("LEFT"); fs:SetWordWrap(false)

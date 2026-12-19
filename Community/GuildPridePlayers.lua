@@ -66,7 +66,8 @@ local function Store(sender, map, ver)
         publicCount = publicCount + 1
     end
     P.public[sender] = { map = map, t = GetTime(), ver = ver }
-    if P.Refresh then P.Refresh() end
+    -- Zählen geht die ganze Gildenliste durch: viele Meldungen gebündelt
+    ns.Debounce("playersRefresh", 1, function() if P.Refresh then P.Refresh() end end)
 end
 
 local lastAnswer = -999

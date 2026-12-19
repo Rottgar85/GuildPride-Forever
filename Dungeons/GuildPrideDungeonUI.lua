@@ -466,7 +466,7 @@ page.travel:Hide()
 
 bossList = List(page, 170, 18, 22, function(r, e)
     r.text:SetText(e.label)
-    r.mark:SetShown(entry ~= nil and e.label == entry.label)
+    r.mark:SetShown(e == entry)   -- nicht nach Namen: unbekannte Seltene heißen alle gleich
 end, SelectEntry)
 bossList:SetPoint("TOPLEFT", 208, -44)
 

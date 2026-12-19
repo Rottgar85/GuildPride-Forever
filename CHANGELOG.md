@@ -1,5 +1,31 @@
 # GuildPride Changelog
 
+## 2.83.0
+
+**Deutsch**
+- **Chatverlauf**: `/gp chat` oder der blasse Knopf oben rechts am Chatfenster öffnet deine letzten Nachrichten zum Kopieren, Suchen und Filtern. Webadressen lassen sich anklicken und kopieren. Dein normaler Chat bleibt, wie er ist.
+- Der Verlauf bleibt nach `/reload` und Ausloggen erhalten: nur auf deinem Rechner, höchstens 7 Tage, Flüstern nur mit eigenem Schalter. Abschalten unter Einstellungen › Komfort löscht ihn.
+- **Neu zum Einschalten** (Einstellungen › Komfort, ab Werk aus): Beute schneller nehmen, Beschwörungen annehmen, Wiederbelebung annehmen, Kamera weiter herauszoomen.
+- **Auktionshaus**: Die Warnung bei ungewöhnlichen Verkaufspreisen erschien nie. Jetzt tut sie es.
+- **Angeln**: Die Angel-Leiste stellt deine Spieleinstellungen beim Ausloggen zurück. Waren sie hängen geblieben, werden sie einmalig zurückgesetzt.
+- **Namen mit Nachnamen**: „Ausrüstung ansehen“ und `/gp einladen` finden jetzt auch Spieler mit Vor- und Nachnamen.
+- **Gruppensuche**: Der Alarm meldet sich wieder, wenn derselbe Spieler eine neue Gruppe anbietet. Abgewählte „Offene Dungeons“ verschwinden auch bei den anderen.
+- **Komfort-Fenster** (`/gp qol`): passte nicht mehr auf den Bildschirm und lässt sich jetzt scrollen.
+- Dazu viele kleinere Korrekturen, unter anderem bei Berufen, Raid-Auktionen, Rares und beim Verlinken mit Umschalt-Klick.
+- Nach dem Update bitte das Spiel neu starten, `/reload` reicht nicht.
+
+**English**
+- **Chat history**: `/gp chat` or the faint button at the top right of the chat window opens your recent messages to copy, search and filter. Web addresses can be clicked and copied. Your normal chat stays as it is.
+- The history survives `/reload` and logout: only on your computer, 7 days at most, whispers only with their own switch. Switching it off in Settings › Comfort deletes it.
+- **New and optional** (Settings › Comfort, off by default): loot faster, accept summons, accept resurrections, zoom the camera out further.
+- **Auction house**: the warning about unusual selling prices never appeared. Now it does.
+- **Fishing**: the fishing bar restores your game settings on logout. If they had got stuck, they are reset once.
+- **Names with a surname**: "Inspect gear" and `/gp invite` now also find players with a first and last name.
+- **Group finder**: the alert fires again when the same player offers a new group. "Open dungeons" you deselect now also disappear for others.
+- **Comfort window** (`/gp qol`): it no longer fit on the screen and can now be scrolled.
+- Plus many smaller fixes, among others for professions, raid auctions, rares and Shift-click links.
+- Please restart the game after updating, `/reload` is not enough.
+
 ## 2.82.0
 
 **Deutsch**

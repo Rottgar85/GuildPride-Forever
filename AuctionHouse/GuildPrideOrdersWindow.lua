@@ -82,12 +82,10 @@ local function Build()
     win:EnableMouseWheel(true)
     win:SetScript("OnMouseWheel", function(self, d) self.offset = self.offset - d * 3; Window.Refresh() end)
     win:SetScript("OnShow", function() Say(""); AH.RequestOrders(); Window.Refresh() end)
-    if hooksecurefunc and ChatEdit_InsertLink then
-        hooksecurefunc("ChatEdit_InsertLink", function(link)
-            local id = type(link) == "string" and link:match("item:(%d+)")
-            if id and win:IsShown() and win.itemBox:HasFocus() then win.itemBox:SetText(id) end
-        end)
-    end
+    GP.OnLink(function(link)
+        local id = type(link) == "string" and link:match("item:(%d+)")
+        if id and win:IsShown() and win.itemBox:HasFocus() then win.itemBox:SetText(id) end
+    end)
 end
 
 function Window.Toggle()

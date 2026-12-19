@@ -26,7 +26,7 @@ globals = {
 
 -- Von Blizzard bereitgestellt (WoW Forever, Retail, Classic) und ausgewertet von Addons
 read_globals = {
-    "ConfirmLootSlot", "QUEST_MONSTERS_KILLED", "CanInspect", "GetInventorySlotInfo", "InspectFrame", "UnitIsVisible", "CheckInteractDistance", "NotifyInspect", "GetUnitName",
+    "ConfirmLootSlot", "ChatFrame1", "UnitAffectingCombat", "LootSlot", "GetLootSlotInfo", "GetLootMethod", "C_SummonInfo", "PlayerCanTeleport", "AcceptResurrect", "ResurrectGetOfferer", "GetCorpseRecoveryDelay", "C_GameRules", "IsModifiedClick", "GetCVarBool", "QUEST_MONSTERS_KILLED", "CanInspect", "GetInventorySlotInfo", "InspectFrame", "UnitIsVisible", "CheckInteractDistance", "NotifyInspect", "GetUnitName",
     "ATTACHMENTS_MAX_SEND", "AUCTION_EXPIRED_MAIL_SUBJECT", "AUCTION_OUTBID_MAIL_SUBJECT",
     "AUCTION_REMOVED_MAIL_SUBJECT", "AcceptGroup", "AcceptQuest", "AuctionCategories", "AuctionFrame",
     "AuctionFrameAuctions", "AuctionFrameBid", "AuctionFrameBrowse", "AuctionHouseFrame", "Auctionator",

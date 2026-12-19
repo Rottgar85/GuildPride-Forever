@@ -16,7 +16,7 @@ local COMMANDS = {
     { "melden", L["Fehler melden"] }, { "sicherung", L["Datensicherung"] }, { "export", L["Einstellungen sichern"] },
     { "intro", L["Einführung"] }, { "stufe", L["Stufe wählen: Light, Medium oder Max"] },
     { "wunschtext", L["Wunsch bei Antworten auf serverweite Handwerksanfragen"] }, { "version", L["Versionen in der Gilde"] },
-    { "qol", L["Komfort-Schalter"] }, { "leveln", L["Leveln"] }, { "berufsleiste", L["Berufsleiste"] }, { "sammelleiste", L["Sammelleiste"] }, { "funkeln", L["Kräuter, Erze und Questobjekte funkeln lassen"] }, { "links", L["Links aus dem Chat"] },
+    { "qol", L["Komfort-Schalter"] }, { "leveln", L["Leveln"] }, { "berufsleiste", L["Berufsleiste"] }, { "sammelleiste", L["Sammelleiste"] }, { "funkeln", L["Kräuter, Erze und Questobjekte funkeln lassen"] }, { "links", L["Links aus dem Chat"] }, { "chat", L["Chatverlauf"] },
     { "heute", L["Tagesplaner: Was mache ich heute?"] }, { "vorrat", L["Dungeon-Check: Vorrat und Reparatur"] },
     { "questlog", L["Questlog aufräumen"] }, { "abgabe", L["Abgabe-Runde"] }, { "aufstieg", L["Was bringt die nächste Stufe?"] }, { "twinks", L["Meine Charaktere"] }, { "allianz", L["Gildenallianz"] },
     { "route", L["Levelroute: wo geht es weiter?"] }, { "reise", L["Reisezeit-Rechner"] },

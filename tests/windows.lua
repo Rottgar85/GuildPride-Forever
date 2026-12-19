@@ -638,6 +638,17 @@ guard("Baukasten: Fenster und alle Bauteile", function()
 end)
 call("ShowIntro"); call("ShowIntro", true); call("ShowSetup"); call("ShowNews")
 call("ShowCopy", "Titel", "Text")
+guard("Chatverlauf: /gp chat öffnet, füllt, hängt an, kopiert", function()
+    local C, old, oldCopy, got = ns.ChatLog, GuildPrideDB.chatLog, ns.ShowCopy, nil
+    GuildPrideDB.chatLog = true
+    ns.ShowCopy = function(_, t) got = t end
+    local e = { id = 1, t = GetServerTime(), k = "guild", tag = "Gilde", c = "GUILD", who = "Anna", text = "siehe www.example.org" }
+    table.insert(C.List(), e)
+    C.Toggle(); C.Refresh(); C.Live(e); C.CopyAll(); C.UpdateButton(); C.Toggle()
+    ns.ShowCopy = oldCopy
+    if not got or not got:find("Anna: siehe www.example.org", 1, true) then error("Kopie falsch: " .. tostring(got), 0) end
+    C.Clear(); GuildPrideDB.chatLog = old
+end)
 call("QoL.ToggleMenu"); call("QoL.ToggleMenu")   -- /gp qol: auf und wieder zu
 call("Planner.Toggle"); call("Planner.Toggle"); call("Supplies.DungeonCheck", true)
 call("QuestBook.ShowView", "route"); call("LevelRoute.ShowNext"); call("QuestBook.ShowView", "todo")

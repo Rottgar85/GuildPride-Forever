@@ -29,6 +29,9 @@ end
 ---------------------------------------------------------------------
 local cur          -- laufende Auktion: { id, item, min, ends, by, high, highBy }
 local bidWin
+function Raid.Current() return cur end
+-- Läuft gerade eine Runde? Ihr Ende kann verloren gehen (Auktionator offline): kurz nach Ablauf zählt sie nicht mehr
+local function Running() return cur ~= nil and GetServerTime() <= cur.ends + 5 end
 
 local function UpdateBidWin()
     if not bidWin or not cur then return end
@@ -102,7 +105,7 @@ local bids   -- beim Auktionator: [name] = { amount, t }
 
 function Raid.Start(item, min)
     if not CanManage() then ns.Print(L["Nur Offiziere dürfen DKP buchen."]); return end
-    if cur then ns.Print(L["Es läuft schon eine Bieterrunde."]); return end
+    if Running() then ns.Print(L["Es läuft schon eine Bieterrunde."]); return end
     item = ItemName(item)
     if item == "" then ns.Print(L["Bitte das Item als Grund eintragen."]); return end
     min = math.max(0, math.floor(tonumber(min) or 0))
@@ -166,8 +169,15 @@ local function MayAuction(sender)
     return ok2 and assist and true or false
 end
 
+-- Ist der Absender in meiner Gruppe? (Die Nachricht geht an die ganze Gilde, auch an andere Raids)
+local function InMyGroup(sender)
+    for _, n in ipairs(ns.DKP and ns.DKP.GroupNames() or {}) do if n == sender then return true end end
+    return false
+end
+
 ns.On("AUC", function(payload, sender)
-    if sender == ns.Me() or not IsInGroup() or not MayAuction(sender) then return end
+    if sender == ns.Me() or not IsInGroup() or not InMyGroup(sender) or not MayAuction(sender) then return end
+    if Running() and cur.by == ns.Me() then return end   -- die eigene Runde nicht überschreiben
     local p = { strsplit(SEP, payload) }
     local ends = ns.Num(p[4], 0, GetServerTime() + 120)
     if not ends or ends < GetServerTime() then return end

@@ -407,11 +407,7 @@ local function TakeLink(link)
     end
 end
 ns.WishTakeLink = TakeLink   -- für Tests
-if ChatEdit_InsertLink then hooksecurefunc("ChatEdit_InsertLink", TakeLink) end
--- neuere Clients: Blizzard fügt Links über ChatFrameUtil.InsertLink ein
-if type(ChatFrameUtil) == "table" and type(ChatFrameUtil.InsertLink) == "function" then
-    hooksecurefunc(ChatFrameUtil, "InsertLink", TakeLink)
-end
+ns.OnLink(TakeLink)
 
 local function ItemLabel(id)
     local name, link, _, icon = ItemInfo(id)
@@ -471,7 +467,7 @@ function page:Refresh()
         row.right:SetText(L["Klick: Stufe · Rechtsklick: entfernen"])
         ItemTooltip(row, w.id)
         row:SetScript("OnMouseUp", function(_, button)
-            if IsModifiedClick("CHATLINK") and link then ChatEdit_InsertLink(link) return end
+            if IsModifiedClick("CHATLINK") and link then ns.InsertLink(link) return end
             if button == "RightButton" then Wish.Set(w.id, 0) else Wish.Cycle(w.id) end
         end)
     end
@@ -493,7 +489,7 @@ function page:Refresh()
         row.right:SetText(Mine().i[x.id] and "" or L["Klick: auch wünschen"])
         ItemTooltip(row, x.id)
         row:SetScript("OnMouseUp", function()
-            if IsModifiedClick("CHATLINK") and link then ChatEdit_InsertLink(link) return end
+            if IsModifiedClick("CHATLINK") and link then ns.InsertLink(link) return end
             if not Mine().i[x.id] then Wish.Set(x.id, 1) end
         end)
     end

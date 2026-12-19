@@ -43,7 +43,8 @@ function S.GetItemStats(link)
   if raw.ITEM_MOD_SPELL_POWER_SHORT and not raw.ITEM_MOD_SPELL_HEALING_DONE_SHORT then
     out.HEAL = (out.HEAL or 0) + raw.ITEM_MOD_SPELL_POWER_SHORT
   end
-  cache[link] = out
+  -- Ohne Werte nicht merken: vielleicht hat das Spiel das Item nur noch nicht geladen
+  if next(out) then cache[link] = out end
   return out
 end
 

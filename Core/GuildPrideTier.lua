@@ -45,7 +45,7 @@ local GUILD = { "memberAlerts", "popup", "welcomePack", "mapShow",
     "raidReady", "readyWindow", "wishTooltip", "wishDropHint", "plateColors", "whisperWindow", "whisperEnabled", "dayPlanner",
     "weeklyGoals", "roleCheck", "roleCheckAuto", "guildDashboard" }
 local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "profBar", "gatherBar", "repTrack", "supplyWarn", "bagWarn", "dungeonCheck",
-    "hearthInfo", "dungeonMapAuto", "dungeonLivePos", "chatLinks", "mapNotes", "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips",
+    "hearthInfo", "dungeonMapAuto", "dungeonLivePos", "chatLinks", "chatLog", "chatLogKeep", "mapNotes", "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips",
     "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI", "levelRoute", "questNear", "questReward", "questTip", "nodeGlow", "nextLevel", "travelTime", "upgradeFinder" }
 local MAX = { "ahTab", "ahTooltip", "ahSellHint", "ahMailSummary", "craftTrade", "craftSell", "ahPriceHints" }
 local GROUPS = { light = { GUILD }, medium = { GUILD, SOLO }, max = { GUILD, SOLO, MAX } }
@@ -150,7 +150,7 @@ end
 -- /gp-Befehle, die zu einer höheren Stufe gehören
 ---------------------------------------------------------------------
 local CMDS = {}
-for w in ([[handwerk crafting guide track tracker luecken lücken gaps comfort komfort qol ep xp level leveln link links
+for w in ([[handwerk crafting guide track tracker luecken lücken gaps comfort komfort qol ep xp level leveln link links chat chatlog verlauf
     buff essen food lagerfeuer rast rest schlafsack rares scales zettel gunst favor berufsleiste profbar sammelleiste gatherbar funkeln sparkle
     vorrat supplies dungeoncheck route levelroute lvlroute reise reisezeit travel
     upgrades upgrade verbesserungen]]):gmatch("%S+") do CMDS[w] = "solo" end

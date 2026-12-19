@@ -426,10 +426,13 @@ local function BuildBar()
             bar.info:SetTextScale(math.max(0.7, (room - 20) / w))
         end
     end
-    local last, wait = nil, 0
+    local last, wait, since = nil, 0, 1
     bar:SetScript("OnUpdate", function(_, elapsed)
+        -- Rezept und Platz höchstens zehnmal je Sekunde prüfen, nicht in jedem Bild
+        since = since + (elapsed or 0)
+        if since < 0.1 then return end
+        wait, since = wait - since, 0
         PlaceBar()   -- andere Rezepte haben unterschiedlich viele Materialien
-        wait = wait - (elapsed or 0)
         local r = AH.CurrentRecipe()
         local id = r and r.id
         if id == last and wait > 0 then return end

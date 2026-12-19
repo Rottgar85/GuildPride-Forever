@@ -245,7 +245,7 @@ local function Build()
             end
             if not (r and r.id and IsShiftKeyDown()) then return end
             local link = C_Spell and C_Spell.GetSpellLink and C_Spell.GetSpellLink(r.id)
-            if link and ChatEdit_InsertLink then ChatEdit_InsertLink(link) end
+            ns.InsertLink(link)
         end)
     end
     win.line = P.ORDER[1]

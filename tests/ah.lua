@@ -1173,6 +1173,12 @@ return function(test, eq, W, ns)
         s3.shown = true
         bar.scripts.OnUpdate(bar, 0.1)
         eq(bar.anchor, s3, "anderes Rezept mit mehr Materialien")
+        -- nicht in jedem Bild neu rechnen: 60 Bilder in einer Sekunde, höchstens 11 Abfragen
+        local calls, old = 0, AH.CurrentRecipe
+        AH.CurrentRecipe = function(...) calls = calls + 1; return old(...) end
+        for _ = 1, 60 do bar.scripts.OnUpdate(bar, 1 / 60) end
+        AH.CurrentRecipe = old
+        eq(calls > 0 and calls <= 11, true, "Abfragen je Sekunde: " .. calls)
         -- Häkchen unten im Rezept: Leiste sitzt darüber
         local form = ProfessionsFrame.CraftingPage.SchematicForm
         local function Check(b, shown)
@@ -1367,6 +1373,14 @@ return function(test, eq, W, ns)
         local reply
         for _, m in ipairs(W.sent) do if m.kind == "ORD" then reply = m end end
         eq(reply ~= nil, true); eq(reply.target, "Carl")
+        -- Annahmen abgelaufener Aufträge bleiben nicht ewig gespeichert
+        local takes = ns.GuildTable("orderTakes")
+        takes["Weg\030z1"] = { by = "Bert", t = W.server - 15 * 86400 }
+        takes["Neu\030z2"] = { by = "Bert", t = W.server - 86400 }
+        W.Receive("Bert", msg("ORA", "Anna", "a2", "0"))
+        eq(takes["Weg\030z1"], nil, "abgelaufen")
+        eq(takes["Neu\030z2"] ~= nil, true, "noch gültig")
+        takes["Neu\030z2"] = nil
         -- löschen, Liste leeren, verfallen
         eq(AH.RemoveOrder(o.id), true); eq(Count(ns.Me()), 1)
         W.Receive("Anna", msg("ORD", W.server + 10, ""))

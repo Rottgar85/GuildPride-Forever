@@ -256,7 +256,7 @@ C_Timer.NewTicker(20, function()
 end)
 
 local ev = CreateFrame("Frame")
-ns.RegisterEvents(ev, "PLAYER_LOGIN", "QUEST_FINISHED")
+ns.RegisterEvents(ev, "PLAYER_LOGIN")
 ev:SetScript("OnEvent", function(_, event)
     if event == "PLAYER_LOGIN" then
         lastRound = GetTime()

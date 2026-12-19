@@ -90,10 +90,13 @@ target:SetText("Anvisieren")
 target:Hide()
 
 local current, pendingName = nil, nil
+local armed   -- Name, der gerade im Knopf steckt
 
 local function ApplyTarget()
     if InCombatLockdown() then return false end
     target:SetAttribute("macrotext", pendingName and ("/targetexact " .. pendingName) or "")
+    armed = pendingName
+    target:SetText("Anvisieren")
     -- Geschützte Knöpfe dürfen nicht an normalen Fenstern hängen: Bildschirm-
     -- Position des Platzhalters ausrechnen und am UIParent festmachen
     local l, t = alert.slot:GetLeft(), alert.slot:GetTop()
@@ -152,6 +155,8 @@ function ns.ShowAlert(npcId, how)
     pendingName = e.name
     if not ApplyTarget() then
         alert.combat:SetText("Anvisieren nach dem Kampf")
+        -- Der Knopf ist noch da und zielt auf den vorigen Gegner: dessen Namen zeigen
+        if armed and armed ~= pendingName then target:SetText(armed) end
     end
     Sound()
 end

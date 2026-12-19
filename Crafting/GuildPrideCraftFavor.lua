@@ -492,7 +492,7 @@ local function Build()
             end
             if r.id and IsShiftKeyDown() then
                 local link = C_Item and C_Item.GetItemInfo and select(2, C_Item.GetItemInfo(r.id))
-                if link and ChatEdit_InsertLink then ChatEdit_InsertLink(link) end
+                ns.InsertLink(link)
             end
         end)
     end

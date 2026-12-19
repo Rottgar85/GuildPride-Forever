@@ -1440,10 +1440,35 @@ require("talentplan")(test, eq, W, ns)
 require("craftreq")(test, eq, W, ns)
 require("chat")(test, eq, W, ns)
 require("comfort3")(test, eq, W, ns)
+require("comfort4")(test, eq, W, ns)
+require("chatlog")(test, eq, W, ns)
 require("nodeglow")(test, eq, W, ns)
 require("queue")(test, eq, W, ns)
 require("gear")(test, eq, W, ns)
 require("craftstats")(test, eq, W, ns)
+require("rares")(test, eq, W, ns)
+require("pruefung")(test, eq, W, ns)
+
+do
+    -- Zwei Dateien mit derselben AH-Funktion: die später geladene ersetzt die frühere still.
+    -- Erlaubt ist nur bewusstes Erweitern ("local alt = AH.Name" davor).
+    test("Auktionshaus: keine Funktion überschreibt aus Versehen eine gleichnamige", function()
+        local seen = {}
+        for line in io.lines("GuildPrideForever.toc") do
+            local file = line:match("^(AuctionHouse\\[%w_]+%.lua)")
+            if file then
+                local f = assert(io.open((file:gsub("\\", "/")), "rb"))
+                local text = f:read("*a"); f:close()
+                for name in text:gmatch("\nfunction AH%.([%w_]+)") do
+                    local wraps = text:find("local [%w_]+ = AH%." .. name .. "%f[^%w_]")
+                    eq(seen[name] == nil or wraps ~= nil, true, name .. ": " .. tostring(seen[name]) .. " und " .. file)
+                    seen[name] = file
+                end
+            end
+        end
+        eq(seen.SellHint ~= nil, true, "Dateien wurden gelesen")
+    end)
+end
 test("Abgefangene Fehler: auch in den späteren Tests hat eigener Code nicht still versagt", function()
     eq(#W.swallowed, 0, (W.swallowed[1] or ""):sub(1, 700))
 end)

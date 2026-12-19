@@ -19,12 +19,16 @@ function ns.SendAddonMsg(prefix, msg, channel, target)
     if ns.ChannelWatch then ns.ChannelWatch.Sent(channel, res) end
     return res
 end
+-- „Momentan ist kein Spieler mit dem Namen … online.“ → Name, sonst nil (auch für den Chatverlauf)
+function ns.NotFoundName(text)
+    local form = ERR_CHAT_PLAYER_NOT_FOUND_S
+    if type(form) ~= "string" or ns.IsSecret(text) or type(text) ~= "string" then return nil end
+    return text:match("^" .. form:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%%%s", "(.+)") .. "$")
+end
 local AddSystemFilter = ChatFrame_AddMessageEventFilter or (ChatFrameUtil and ChatFrameUtil.AddMessageEventFilter)
 if AddSystemFilter and ERR_CHAT_PLAYER_NOT_FOUND_S then
-    local pattern = "^" .. ERR_CHAT_PLAYER_NOT_FOUND_S:gsub("([%(%)%.%%%+%-%*%?%[%]%^%$])", "%%%1"):gsub("%%%%s", "(.+)") .. "$"
     AddSystemFilter("CHAT_MSG_SYSTEM", function(_, _, text)
-        if issecretvalue and issecretvalue(text) then return false end
-        local who = text and text:match(pattern)
+        local who = ns.NotFoundName(text)
         if not who then return false end
         local t = whisperedAt[who] or whisperedAt[(who:match("^[^-]+")) or who]
         return t ~= nil and GetTime() - t < 10

@@ -61,6 +61,13 @@ local function Prune(e, now)
     for i = #e.o, 1, -1 do if (now or Now()) - (e.o[i].t or 0) > KEEP then table.remove(e.o, i) end end
 end
 
+-- Annahmen vergessen, deren Auftrag sicher verfallen ist (eine Annahme ist nie älter als ihr Auftrag)
+local function PruneTakes(takes, now)
+    for key, tk in pairs(takes) do
+        if type(tk) ~= "table" or now - (tonumber(tk.t) or 0) > KEEP then takes[key] = nil end
+    end
+end
+
 -- Alle gültigen Aufträge, neueste zuerst: { owner, id, item, qty, t, by, mine }
 function AH.Orders(now)
     now = now or Now()
@@ -216,6 +223,7 @@ GP.On("ORA", function(payload, sender)
     if not owner or not id or not id:match("^[%w]+$") or #id > 16 or owner == sender then return end
     if owner ~= Me() and not GP.IsGuildMember(owner) then return end
     local key, takes = TakeKey(owner, id), Takes()
+    PruneTakes(takes, Now())
     local cur = takes[key]
     if flag == "1" then
         if cur and cur.by ~= sender then return end    -- schon vergeben

@@ -136,12 +136,10 @@ function U.MakeOrdersPane()
         orderRows.offset = math.max(0, math.min(orderRows.offset - d * 3, math.max(0, #orderRows.list - ORD_ROWS)))
         U.RefreshOrders()
     end)
-    if hooksecurefunc and ChatEdit_InsertLink then
-        hooksecurefunc("ChatEdit_InsertLink", function(link)
-            local id = type(link) == "string" and link:match("item:(%d+)")
-            if id and p:IsShown() and p.itemBox:HasFocus() then p.itemBox:SetText(id) end
-        end)
-    end
+    GP.OnLink(function(link)
+        local id = type(link) == "string" and link:match("item:(%d+)")
+        if id and p:IsShown() and p.itemBox:HasFocus() then p.itemBox:SetText(id) end
+    end)
     return p
 end
 

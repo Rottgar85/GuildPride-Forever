@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.82.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.83.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -209,7 +209,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.82.0*
+*Version 2.83.0*
 
 ### NEU in 2.63 bis 2.78
 
@@ -255,7 +255,8 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 ### NEU in 2.46
 
 - **Light, Medium oder Max** – beim ersten Start fragt GuildPride, wie du es nutzen willst: nur Gilde, dazu Solo-Funktionen oder alles. Was nicht dazugehört, verschwindet auch aus Menüs und Befehlen (`/gp stufe`).
-- **Komfort** (`/gp qol`) – EP pro Stunde und Zeit bis zum Level, Ruf-Balken, Warnungen zu Reagenzien und Taschen, Ruhestein-Info, Chat-Links; auf Wunsch automatisch reparieren, Graues verkaufen, Quests automatisch, Einladungen annehmen, Duelle ablehnen, Flugmeister-Gespräch überspringen, bindende Beute allein bestätigen, Kräuter, Erze und Questobjekte funkeln lassen. Der Tooltip von Gegnern zeigt deinen Questfortschritt.
+- **Komfort** (`/gp qol`) – EP pro Stunde und Zeit bis zum Level, Ruf-Balken, Warnungen zu Reagenzien und Taschen, Ruhestein-Info, Chat-Links; auf Wunsch automatisch reparieren, Graues verkaufen, Quests automatisch, Einladungen annehmen, Duelle ablehnen, Flugmeister-Gespräch überspringen, bindende Beute allein bestätigen, schneller plündern, Beschwörung und Wiederbelebung annehmen, Kamera weiter herauszoomen, Kräuter, Erze und Questobjekte funkeln lassen. Der Tooltip von Gegnern zeigt deinen Questfortschritt.
+- **Chatverlauf** (`/gp chat`) – Nachrichten kopieren, suchen, filtern und nach `/reload` weiterlesen; Webadressen anklicken. Der normale Chat bleibt unverändert, gespeichert wird nur auf deinem Rechner.
 - **Buff-Food** – Vorwarnung, auf Wunsch nur in Instanzen und Gruppen, was du kochen kannst und welche Twinks Buff-Food haben.
 
 ### NEU in 2.42 und 2.43

@@ -287,12 +287,13 @@ ns.On("DRW", function(payload, sender)
 end)
 
 local dropFrame = CreateFrame("Frame")
+pcall(dropFrame.RegisterEvent, dropFrame, "LOOT_READY")   -- vor dem schnellen Plündern
 dropFrame:RegisterEvent("LOOT_OPENED")
 dropFrame:RegisterEvent("START_LOOT_ROLL")
 pcall(dropFrame.RegisterEvent, dropFrame, "ENCOUNTER_LOOT_RECEIVED")
 dropFrame:SetScript("OnEvent", function(_, event, ...)
     if not GuildPrideDB or not IsInGuild() then return end
-    if event == "LOOT_OPENED" then
+    if event == "LOOT_READY" or event == "LOOT_OPENED" then
         for i = 1, (GetNumLootItems and GetNumLootItems() or 0) do
             SawDrop(GetLootSlotLink and GetLootSlotLink(i))
         end
@@ -426,8 +427,8 @@ local function Build()
     hint:SetText(L["Loot: Item als Grund eintragen (oder mit Umschalt+Klick verlinken), Preis bzw. Mindestgebot als Punkte. „Loot an Ziel“ für festen Preis, „Bieterrunde“ zum Bieten."])
 
     -- Umschalt+Klick auf ein Item fügt den Link ins Feld "Grund / Item" ein
-    hooksecurefunc("ChatEdit_InsertLink", function(link)
-        if link and win.reason:HasFocus() then win.reason:Insert(link) end
+    ns.OnLink(function(link)
+        if win.reason:HasFocus() then win.reason:Insert(link) end
     end)
 
     if ns.SkinWindow then ns.Try(ns.SkinWindow, win) end
@@ -468,7 +469,7 @@ function DKP.Refresh()
             end)
             row:SetScript("OnLeave", function() GameTooltip:Hide() end)
             row:SetScript("OnClick", function(self)
-                if IsModifiedClick("CHATLINK") and self.link then ChatEdit_InsertLink(self.link) return end
+                if IsModifiedClick("CHATLINK") and self.link then ns.InsertLink(self.link) return end
                 DKP.selectedDrop = self.dropId
                 win.reason:SetText(self.link or "")
                 DKP.Refresh()

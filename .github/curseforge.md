@@ -36,6 +36,7 @@ On first start you pick a tier. You can change it at any time, and most features
 - **Item rating** (`/scales`) – values for every class and talent tree, right in the tooltip.
 - **Rare scanner** (`/gp rares`) – known spawn points of over 300 rares, with an alert when someone spots one.
 - **Comfort** (`/gp qol`) – XP per hour, buff food reminder, quest progress in enemy tooltips; if you like also auto repair, sell grey items, skip the flight master dialogue and make herbs and ore sparkle.
+- **Chat history** (`/gp chat`) – copy, search and read back messages, click web addresses; saved only on your computer.
 
 ## For your guild
 
@@ -94,6 +95,7 @@ Beim ersten Start wählst du eine Stufe. Du kannst sie jederzeit wechseln, und d
 - **Item-Bewertung** (`/scales`) – Werte für jede Klasse und jeden Talentbaum, direkt im Tooltip.
 - **Rare-Scanner** (`/gp rares`) – bekannte Fundorte von über 300 seltenen Gegnern, mit Alarm, wenn jemand einen entdeckt.
 - **Komfort** (`/gp qol`) – EP pro Stunde, Erinnerung ans Buff-Food, Questfortschritt im Tooltip von Gegnern; auf Wunsch auch automatisch reparieren, Graues verkaufen, das Flugmeister-Gespräch überspringen und Kräuter und Erze funkeln lassen.
+- **Chatverlauf** (`/gp chat`) – Nachrichten kopieren, suchen und nachlesen, Webadressen anklicken; gespeichert nur auf deinem Rechner.
 
 ## Für deine Gilde
 

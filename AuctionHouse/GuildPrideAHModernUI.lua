@@ -1030,12 +1030,10 @@ local function MakeShopPane()
         RefreshShop()
     end)
     -- Umschalt+Klick auf ein Item trägt die ID ins Feld ein (wie in den Chat)
-    if hooksecurefunc and ChatEdit_InsertLink then
-        hooksecurefunc("ChatEdit_InsertLink", function(link)
-            local id = type(link) == "string" and link:match("item:(%d+)")
-            if id and p:IsShown() and p.idBox:HasFocus() then p.idBox:Insert(id .. " ") end
-        end)
-    end
+    GP.OnLink(function(link)
+        local id = type(link) == "string" and link:match("item:(%d+)")
+        if id and p:IsShown() and p.idBox:HasFocus() then p.idBox:Insert(id .. " ") end
+    end)
     return p
 end
 
@@ -1091,7 +1089,7 @@ local function UpdatePriceHint()
     local s = panel and panel.sell
     if not (s and s.priceHint) then return end
     local kind, pct
-    if sell.info and AH.SellHint then kind, pct = AH.SellHint(sell.info.key, GetPrice()) end
+    if sell.info and AH.PriceHint then kind, pct = AH.PriceHint(sell.info.key, GetPrice()) end
     s.priceHint:SetText(kind and AH.HintText(kind, pct) or "")
 end
 U.UpdatePriceHint = UpdatePriceHint

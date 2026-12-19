@@ -57,6 +57,14 @@ return function(test, eq, W, ns)
     -- besser(a, b): a ist für die aktive Spezialisierung mehr wert als b
     local function Better(a, b) return S.Compare.ItemScore(a, S.weights) > S.Compare.ItemScore(b, S.weights) end
 
+    test("Scales: Werte eines noch nicht geladenen Items werden nicht als leer gemerkt", function()
+        As("WARRIOR", 1)
+        local l, id = Item("INVTYPE_FINGER", {})
+        eq(next(S.Stats.GetItemStats(l)), nil, "Spiel kennt das Item noch nicht")
+        items[id].stats = { ITEM_MOD_STRENGTH_SHORT = 12 }
+        eq(S.Stats.GetItemStats(l).STR, 12, "später geladen")
+    end)
+
     test("Scales: Krieger – Waffen-DPS zählt wie in Classic (1 DPS ≈ 14 Angriffskraft)", function()
         As("WARRIOR", 2)
         local fast = Item("INVTYPE_2HWEAPON", { ITEM_MOD_DAMAGE_PER_SECOND_SHORT = 46 }, 2, 8)

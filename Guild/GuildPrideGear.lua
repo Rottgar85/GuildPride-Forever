@@ -418,7 +418,10 @@ function G.ContextName(ctx)
     if type(name) ~= "string" or name == "" then return nil end
     if ns.IsSecret and (ns.IsSecret(name) or ns.IsSecret(server)) then return nil end
     if type(server) == "string" and server ~= "" and not name:find("-", 1, true) then name = name .. "-" .. server end
-    return ns.Normalize((name:gsub("%s", "")))
+    -- Leerzeichen nur im Server entfernen: In Forever steht eines zwischen Vor- und Nachname
+    local who, realm = name:match("^([^%-]+)%-(.+)$")
+    if who then name = who .. "-" .. realm:gsub("%s", "") end
+    return ns.Normalize(strtrim(name))
 end
 
 local hooked

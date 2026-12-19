@@ -56,6 +56,9 @@ local function Send(target)
     ns.Queue("DND", target, e and e.ver or GetServerTime(), Needs.Encode(Mine()))
 end
 
+-- Gibt es etwas zu melden? Auch eine geleerte Liste: sonst behalten andere den alten Stand
+local function HasList() return next(Mine()) ~= nil or type(DB()[Me()]) == "table" end
+
 local function Store(name, ver, keys)
     local db = DB()
     local old = db[name]
@@ -85,7 +88,7 @@ ns.On("DND", function(payload, sender)
     if Store(sender, ver, Needs.Decode(list)) and Needs.Refresh then Needs.Refresh() end
 end)
 ns.On("DNQ", function(_, sender)
-    if sender == Me() or not next(Mine()) then return end
+    if sender == Me() or not HasList() then return end
     ns.AnswerSoon("DND", function() Send() end)
 end)
 
@@ -228,7 +231,7 @@ ev:RegisterEvent("PLAYER_LOGIN")
 ev:SetScript("OnEvent", function()
     C_Timer.After(30, function()
         if not IsInGuild() then return end
-        if next(Mine()) then Send() end
+        if HasList() then Send() end
         ns.Queue("DNQ", nil, "1")
     end)
 end)

@@ -42,7 +42,10 @@ function Craft.ReadProfessions()
     local e = MyEntry()
     local found = {}
     if GetProfessions and GetProfessionInfo then
-        for _, idx in ipairs({ GetProfessions() }) do
+        -- fehlende Berufe sind Lücken (nil): nicht mit ipairs, das hört an der ersten auf
+        local list = { GetProfessions() }
+        for i = 1, 6 do
+            local idx = list[i]
             if idx then
                 local ok, name, _, rank, max, _, _, line = pcall(GetProfessionInfo, idx)
                 if ok and line and G.NAMES[line] then

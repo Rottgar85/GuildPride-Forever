@@ -135,6 +135,19 @@ function ns.LearnSpawn(npcId, name, map, x, y, elite)
     s.pts[#s.pts + 1] = { map, math.floor(x * 1000 + 0.5) / 1000, math.floor(y * 1000 + 0.5) / 1000 }
 end
 
+-- Meldung eines anderen annehmen? Gegner aus der Liste, Weltbosse und schon gemerkte immer; ganz neue
+-- nur, solange Platz ist. Im offenen Kanal kann jeder senden, erfundene Nummern sollen nicht alles füllen.
+ns.MAX_UNKNOWN = 200
+function ns.AcceptSighting(npcId)
+    local db = ns.DB()
+    if not (db and npcId) then return false end
+    local bosses = ns.WORLD_BOSSES or {}
+    if ns.StaticInfo(npcId) or bosses[npcId] or db.spawns[npcId] then return true end
+    local n = 0
+    for id in pairs(db.spawns) do if not (ns.StaticInfo(id) or bosses[id]) then n = n + 1 end end
+    return n < ns.MAX_UNKNOWN
+end
+
 -- Startliste entpacken (einmal, beim ersten Bedarf): [npc] = { {map, x, y}, … }
 local static
 function ns.StaticPoints()

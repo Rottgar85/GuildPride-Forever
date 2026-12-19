@@ -51,9 +51,10 @@ end
 local function ReadProfessions()
     local out = {}
     if not (GetProfessions and GetProfessionInfo) then return out end
+    -- list[1] = geklappt?, danach bis zu sechs Berufe; fehlende sind Lücken (nil)
     local list = { pcall(GetProfessions) }
-    if not table.remove(list, 1) then return out end
-    for i = 1, 5 do
+    if not list[1] then return out end
+    for i = 2, 7 do
         local idx = list[i]
         if idx then
             local ok, name, icon, level, max = pcall(GetProfessionInfo, idx)
@@ -65,6 +66,8 @@ local function ReadProfessions()
     end
     return out
 end
+
+Crafts.ReadProfessions = ReadProfessions
 
 -- Rezepte aus dem gerade offenen Berufsfenster (nur das eigene, nicht verlinkte)
 local function ReadOpenRecipes()
@@ -602,7 +605,8 @@ ev:SetScript("OnEvent", function(_, event)
         -- das Fenster eines anderen angefragt? Dann nichts als eigenes melden.
         if event == "TRADE_SKILL_SHOW" then Crafts.GotTradeWindow() end
         if GetTime() - otherAt < 15 then return end
-        C_Timer.After(1, function()
+        -- beim Herstellen kommt das Ereignis sehr oft: gebündelt lesen
+        ns.Debounce("craftsRead", 1, function()
             local ok, prof, ids, link = ns.Try(ReadOpenRecipes)
             if ok and prof then ns.Try(UpdateMine, prof, ids, link) end
         end)
@@ -725,7 +729,7 @@ function page:Refresh()
                     if not IsShiftKeyDown() then return end
                     local link = (C_Spell and C_Spell.GetSpellLink and C_Spell.GetSpellLink(r.id))
                         or (GetSpellLink and GetSpellLink(r.id))
-                    if link and ChatEdit_InsertLink then ChatEdit_InsertLink(link) end
+                    ns.InsertLink(link)
                 end)
             end
         end
@@ -874,7 +878,7 @@ function page:Refresh()
                             if not IsShiftKeyDown() then return end
                             local link = (C_Spell and C_Spell.GetSpellLink and C_Spell.GetSpellLink(r.id))
                                 or (GetSpellLink and GetSpellLink(r.id))
-                            if link and ChatEdit_InsertLink then ChatEdit_InsertLink(link) end
+                            ns.InsertLink(link)
                         end)
                     end
                 end

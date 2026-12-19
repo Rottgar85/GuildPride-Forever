@@ -176,8 +176,9 @@ if ns.AddMapSource then
 end
 
 local ev = CreateFrame("Frame")
-ns.RegisterEvents(ev, "LOOT_OPENED", "ZONE_CHANGED_NEW_AREA", "PLAYER_LOGIN")
+-- LOOT_READY kommt zuerst: Beim schnellen Plündern ist das Fenster bei LOOT_OPENED schon leer
+ns.RegisterEvents(ev, "LOOT_READY", "LOOT_OPENED", "ZONE_CHANGED_NEW_AREA", "PLAYER_LOGIN")
 ev:SetScript("OnEvent", function(_, event)
-    if event == "LOOT_OPENED" then ns.Try(OnLoot)
+    if event == "LOOT_READY" or event == "LOOT_OPENED" then ns.Try(OnLoot)
     else C_Timer.After(15, function() ns.Try(CheckTracking) end) end
 end)

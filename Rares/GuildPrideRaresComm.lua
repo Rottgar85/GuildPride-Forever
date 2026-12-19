@@ -128,6 +128,7 @@ ns.Listen("CHAT_MSG_ADDON", function(prefix, msg, channel, sender)
         -- Gleicher Name wie bei früheren Meldungen dieser NPC-ID? Sonst verwerfen
         local old = ns.DB().seen[npc]
         if old and old.name and old.name ~= name then ns.stats.dropped = ns.stats.dropped + 1; return end
+        if not ns.AcceptSighting(npc) then ns.stats.dropped = ns.stats.dropped + 1; return end
         local isNew = ns.AddSighting(npc, name, map, x / 1000, y / 1000, hp, ns.Clean(g, 12), who, Stamp(h), i == "1")
         if ns.OnRemoteSighting then ns.OnRemoteSighting(npc, isNew) end
     elseif kind == "K" then

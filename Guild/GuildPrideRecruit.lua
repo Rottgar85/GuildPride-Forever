@@ -145,6 +145,7 @@ end
 ---------------------------------------------------------------------
 -- Gespräch per Flüstern (Bewerber braucht kein Addon)
 ---------------------------------------------------------------------
+local lastInfo = {}    -- [Name] = Zeit der letzten Antwort auf „!info“
 local talks = {}       -- [Name] = { step, answers, t }
 local lastApply = {}   -- [Name] = Zeit (pro Sitzung; dazu Apps/Outbox)
 
@@ -179,7 +180,11 @@ local function OnWhisper(text, sender)
     if talk and Now() - talk.t > TIMEOUT then talks[sender], talk = nil, nil end
 
     if word == "info" then
-        if ns.RecruitOpen() then SendInfo(sender) end
+        -- fünf Zeilen je Anfrage: demselben Spieler höchstens einmal je Minute
+        if ns.RecruitOpen() and not (lastInfo[sender] and Now() - lastInfo[sender] < 60) then
+            lastInfo[sender] = Now()
+            SendInfo(sender)
+        end
         return
     end
     if word == "apply" then

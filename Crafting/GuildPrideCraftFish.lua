@@ -426,6 +426,19 @@ function F.SoftOff()
 end
 function F.SoftHeld() return softSaved ~= nil end
 
+-- Bis 2.82.0 blieben die Werte nach dem Ausloggen mit angelegter Angel stehen, die eigenen sind verloren.
+-- Stehen genau diese drei noch da, einmalig zurück auf den Standard des Spiels.
+function F.RepairSoft()
+    if type(GuildPrideDB) ~= "table" or GuildPrideDB.fishSoftFixed or softSaved or InCombatLockdown() then return end
+    GuildPrideDB.fishSoftFixed = true
+    if not (C_CVar and C_CVar.GetCVarDefault) then return end
+    for k, v in pairs(SOFT) do if tonumber(GetCV(k)) ~= tonumber(v) then return end end
+    for k in pairs(SOFT) do
+        local ok, std = pcall(C_CVar.GetCVarDefault, k)
+        if ok and std ~= nil then SetCV(k, std) end
+    end
+end
+
 ---------------------------------------------------------------------
 -- Leiste
 ---------------------------------------------------------------------
@@ -620,10 +633,12 @@ end
 local stopToken = 0
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, "PLAYER_LOGIN", "PLAYER_EQUIPMENT_CHANGED", "UNIT_INVENTORY_CHANGED", "PLAYER_REGEN_ENABLED",
-    "PLAYER_REGEN_DISABLED", "CHAT_MSG_LOOT", "BAG_UPDATE_DELAYED", "UNIT_SPELLCAST_CHANNEL_START",
+    "PLAYER_REGEN_DISABLED", "PLAYER_LOGOUT", "CHAT_MSG_LOOT", "BAG_UPDATE_DELAYED", "UNIT_SPELLCAST_CHANNEL_START",
     "UNIT_SPELLCAST_CHANNEL_STOP", "ZONE_CHANGED_NEW_AREA", "GET_ITEM_INFO_RECEIVED")
-ev:SetScript("OnEvent", function(_, event, arg, _, spellID)
+function F.OnEvent(_, event, arg, _, spellID)
+    if event == "PLAYER_LOGOUT" then F.SoftOff(); return end   -- sonst speichert das Spiel die geliehenen Werte
     if event == "GET_ITEM_INFO_RECEIVED" then F.OnItemInfo(tonumber(arg)); return end
+    if event == "PLAYER_LOGIN" then ns.Try(F.RepairSoft) end
     if event == "PLAYER_LOGIN" then C_Timer.After(5, function() ns.Try(F.Preload) end) end
     -- Angel-Zeitfenster merken (unabhängig von Leiste und Taste)
     if arg == "player" and event == "UNIT_SPELLCAST_CHANNEL_START" and F.IsFishing(spellID) then
@@ -667,4 +682,5 @@ ev:SetScript("OnEvent", function(_, event, arg, _, spellID)
     else
         C_Timer.After(0.5, F.Update)
     end
-end)
+end
+ev:SetScript("OnEvent", F.OnEvent)

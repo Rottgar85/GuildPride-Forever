@@ -215,11 +215,14 @@ if BROWSER then
         if not f or not GF.BrowserEntry or (GuildPrideDB and GuildPrideDB.lfgAlert == false) then return end
         local key = FilterKey(f)
         local silent = primedFor ~= key
+        if silent then alerted = {} end   -- andere Auswahl: von vorn
         primedFor = key
+        local here = {}   -- wer gerade eine Gruppe anbietet
         local _, ids = (C_LFGList.GetFilteredSearchResults or C_LFGList.GetSearchResults)()
         local now, shown = GetServerTime(), 0
         for _, id in ipairs(ids or {}) do
             local ok, name, e = pcall(GF.BrowserEntry, id, now)
+            if ok and name then here[name] = true end
             if ok and name and name ~= ns.Me() and not alerted[name] and ns.BrowserDungeonMatch(e.acts, f) then
                 alerted[name] = true
                 if not silent and shown < 3 then
@@ -228,6 +231,8 @@ if BROWSER then
                 end
             end
         end
+        -- Gruppe ist weg: bietet derselbe Spieler später eine neue an, wieder melden
+        for name in pairs(alerted) do if not here[name] then alerted[name] = nil end end
         if shown > 0 and GuildPrideDB.sound and PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.READY_CHECK or SOUNDKIT.RAID_WARNING) end
     end
     GF.CheckAlerts = CheckAlerts

@@ -440,7 +440,7 @@ ST.MODULES = {
     { "LevelRoute", "LevelRoute", { "Next", "Plan", "Here" }, function(m) local h = m.Here(); return h == nil or type(h) == "table" end },
     { "Travel", "Travel", { "Toggle", "Compare", "Plan" }, function(m) return type(m.Colors()) == "table" end },
     { "Upgrades", "Upgrades", { "Result", "Compute", "PrintList" }, function(m) local c = m.Context(); return c == nil or type(c) == "table" end },
-    { "AH-Verlauf", "AH", { "HistoryStats", "HistoryChart", "OfferHint", "SellHint" }, function(m) return type(m.HistoryChart(nil)) == "table" end },
+    { "AH-Verlauf", "AH", { "HistoryStats", "HistoryChart", "OfferHint", "PriceHint" }, function(m) return type(m.HistoryChart(nil)) == "table" end },
     { "Weekly", "Weekly", { "WeekId", "Total", "Rollover" }, function(m) return type(m.WeekId()) == "number" end },
     { "RoleCheck", "RoleCheck", { "Open", "MyInfo", "Assign" }, function(m) return type(m.ClassRoles("WARRIOR")) == "string" end },
 }

@@ -85,7 +85,8 @@ local options = {
       changed = function() if ns.UpdateCrestChoice then ns.UpdateCrestChoice() end end },
     { key = "easyRead",      label = L["Besser lesbar: größere Schrift und hellere graue Texte"],
       changed = function() if ns.ApplyReadable then ns.ApplyReadable() end end },
-    { key = "colorSafe",     label = L["Farben für Farbenblinde in Listen (Blau und Orange statt Grün und Rot)"] },
+    { key = "colorSafe",     label = L["Farben für Farbenblinde in Listen (Blau und Orange statt Grün und Rot)"],
+      changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
     { key = "uiDensity",     label = L["Kompakte Ansicht: Menü, Einstellungen und Listenfenster enger (Listenfenster erst nach /reload)"],
       get = function() return type(GuildPrideDB) == "table" and GuildPrideDB.uiDensity == "compact" end,
       set = function(v) GuildPrideDB.uiDensity = v and "compact" or nil end,
@@ -139,7 +140,8 @@ local options = {
     { key = "dungeonMapAuto", label = L["Dungeonkarte beim Betreten eines Dungeons öffnen (/gp dkarte)"] },
     { key = "dungeonLivePos", label = L["Dungeonkarte: deine Live-Position (verfolgt dafür kurz Flugmeister, solange die Karte offen ist)"],
       changed = function() if ns.DungeonPos then ns.DungeonPos.Wake(); ns.DungeonPos.Refresh() end end },
-    { key = "levelInfo",     label = L["Leveln: EP pro Stunde, Zeit bis zum nächsten Level und Ruhebonus (unter „Heute“, /gp leveln)"] },
+    { key = "levelInfo",     label = L["Leveln: EP pro Stunde, Zeit bis zum nächsten Level und Ruhebonus (unter „Heute“, /gp leveln)"],
+      changed = function() if ns.Level then ns.Level.RefreshBar() end end },
     { key = "levelBar",      label = L["… als Balken anzeigen (verschiebbar, Rechtsklick blendet aus)"],
       changed = function() if ns.Level then ns.Level.RefreshBar() end end },
     { key = "profBar",       label = L["Berufsleiste: Fortschritt deiner Herstellungsberufe wie die EP-Leiste (verschiebbar, Rechtsklick: Beruf wählen)"],
@@ -156,12 +158,23 @@ local options = {
     { key = "autoRepairGuild", label = L["… aus der Gildenbank, wenn dein Rang das darf"] },
     { key = "sellJunk",      label = L["Beim Händler Graues automatisch verkaufen"] },
     { key = "bindConfirm",   label = L["Beute: „Wird beim Aufheben gebunden“ automatisch bestätigen, solange du allein bist"] },
+    { key = "fastLoot",      label = L["Beute schneller nehmen: alles auf einmal, wenn automatisches Plündern an ist (nicht bei Plündermeister)"] },
+    { key = "acceptSummon",  label = L["Beschwörungen automatisch annehmen, nie im Kampf (Umschalt halten: nicht)"] },
+    { key = "acceptRes",     label = L["Wiederbelebung automatisch annehmen, außer der Helfer ist im Kampf (Umschalt halten: nicht)"] },
+    { key = "cameraFar",     label = L["Kamera weiter herauszoomen (beim Ausschalten kommt dein alter Wert zurück)"],
+      changed = function() if ns.QoL then ns.QoL.ApplyCamera() end end },
     { key = "taxiSkip",      label = L["Flugmeister: Gespräch überspringen und gleich die Flugkarte öffnen (Umschalt halten: nicht)"] },
     { key = "autoQuest",     label = L["Quests automatisch annehmen und abgeben (Umschalt halten: nichts automatisch)"] },
     { key = "acceptInvites", label = L["Gruppen-Einladungen von Gilde und Freunden automatisch annehmen"] },
     { key = "declineDuels",  label = L["Duell-Anfragen automatisch ablehnen"] },
     { key = "duelAllowKnown", label = L["… außer von Gilde und Freunden"] },
     { key = "hearthInfo",    label = L["Ruhestein: Ort und Abklingzeit unter „Heute“ und im Tooltip"] },
+    { key = "chatLog",       label = L["Chatverlauf: Nachrichten kopieren, Links anklicken, suchen (/gp chat und Knopf am Chatfenster)"],
+      changed = function() if ns.ChatLog then ns.ChatLog.Changed() end end },
+    { key = "chatLogKeep",   label = L["… nach /reload und Ausloggen behalten (nur auf deinem Rechner, höchstens 7 Tage)"],
+      changed = function() if ns.ChatLog then ns.ChatLog.Changed() end end },
+    { key = "chatLogWhisper", label = L["… auch Flüsternachrichten behalten"],
+      changed = function() if ns.ChatLog then ns.ChatLog.Changed() end end },
     { key = "chatLinks",     label = L["Webadressen aus dem Chat merken (/gp links zum Kopieren)"] },
     { key = "buffFood",      label = L["Buff-Food-Fenster, wenn „Satt“ fehlt oder bald ausläuft (bestes Essen für deine Klasse)"],
       changed = function() if ns.Buffs then ns.Buffs.Check() end end },
@@ -577,8 +590,10 @@ welcomeBox:SetScript("OnEnterPressed", welcomeBox.ClearFocus)
 welcomeBox:SetScript("OnEscapePressed", welcomeBox.ClearFocus)
 
 -- Regler mit - / +: Fenstergröße, Deckkraft, Chat-Schrift
+-- Im Fenster sitzen sichere Knöpfe: Größe und Platz sperrt das Spiel im Kampf
+local function Locked() return InCombatLockdown() and frame:IsProtected() and true or false end
 local function ApplyLook()
-    frame:SetScale(GuildPrideDB.scale or 1)
+    if not Locked() then frame:SetScale(GuildPrideDB.scale or 1) end   -- sonst nach dem Kampf (lookFrame)
     frame:SetAlpha(GuildPrideDB.alpha or 1)
 end
 local steppers = {}
@@ -645,6 +660,7 @@ end
 local function ShowSteppers() for _, st in ipairs(steppers) do st.Show() end end
 grip:RegisterForClicks("RightButtonUp")
 grip:SetScript("OnClick", function()
+    if Locked() then ns.Print(L["Im Kampf nicht möglich – bitte nach dem Kampf noch einmal."]); return end
     local sc = frame:GetScale()
     local left, top = frame:GetLeft() * sc, frame:GetTop() * sc
     GuildPrideDB.scale = 1
@@ -655,11 +671,13 @@ grip:SetScript("OnClick", function()
 end)
 grip:SetScript("OnMouseDown", function(self, button)
     if button ~= "LeftButton" then return end
+    if Locked() then ns.Print(L["Im Kampf nicht möglich – bitte nach dem Kampf noch einmal."]); return end
     local sc = frame:GetScale()
     -- Lage in UIParent-Einheiten (unabhängig von der eigenen Skalierung)
     local left, top = frame:GetLeft() * sc, frame:GetTop() * sc
     local uiScale = UIParent:GetEffectiveScale()
     self:SetScript("OnUpdate", function()
+        if Locked() then return end   -- Kampf beginnt beim Ziehen
         local cx, cy = GetCursorPosition()
         cx, cy = cx / uiScale, cy / uiScale
         local new = math.max((cx - left) / frame:GetWidth(), (top - cy) / frame:GetHeight())
@@ -680,10 +698,13 @@ end
 
 local lookFrame = CreateFrame("Frame")
 lookFrame:RegisterEvent("PLAYER_LOGIN")
+lookFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+local placed = false
 lookFrame:SetScript("OnEvent", function()
+    if type(GuildPrideDB) ~= "table" then return end
     ApplyLook()
-    -- im Fenster sitzen sichere Knöpfe: im Kampf nicht verschieben
-    if not InCombatLockdown() then ns.Kit.KeepPosition(frame, "GuildPrideFrame") end
+    -- im Fenster sitzen sichere Knöpfe: im Kampf nicht verschieben, dann gleich danach
+    if not placed and not InCombatLockdown() then placed = true; ns.Kit.KeepPosition(frame, "GuildPrideFrame") end
 end)
 
 -- Werbetext, Bewerbungen und Notiz-Vorlagen: Reiter "Verwaltung" (GuildPrideAdmin.lua)

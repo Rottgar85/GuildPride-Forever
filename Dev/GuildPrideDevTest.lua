@@ -9,6 +9,12 @@ ns.DevTest = T
 
 -- { Kennung, Bereich, was zu tun ist und was passieren soll, geändert in }
 T.ITEMS = {
+    { "chatverlauf", "Komfort", "Nach einem Neustart: blasser Knopf oben rechts am Chatfenster und /gp chat öffnen den Chatverlauf; Filter, Suche und Mausrad gehen; Klick auf Uhrzeit, Webadresse und „Alles kopieren“ öffnet das Kopierfenster davor; Item zeigt den Tooltip", "2.83.0" },
+    { "chatbleibt", "Komfort", "Chatverlauf nach /reload: Gildenzeilen sind noch da, Flüstern nur mit dem Schalter; Schalter aus löscht den Verlauf; der normale Chat sieht aus wie immer", "2.83.0" },
+    { "schnellbeute", "Komfort", "Schalter „Beute schneller nehmen“ an, automatisches Plündern an: Beute ist sofort in der Tasche; bei voller Tasche bleibt das Beutefenster offen; gepflücktes Kraut steht weiter auf der Karte (Sammelpunkte)", "2.83.0" },
+    { "beschwoerung", "Komfort", "Schalter an, Hexenmeister beschwört: angenommen, Chatzeile mit Name und Ort, Fenster weg; mit Umschalt bleibt die Frage stehen", "2.83.0" },
+    { "wiederbelebung", "Komfort", "Schalter an, tot, jemand außerhalb des Kampfs belebt wieder: angenommen mit Chatzeile; kämpft der Helfer noch, bleibt die Frage stehen", "2.83.0" },
+    { "kamera", "Komfort", "Schalter „Kamera weiter herauszoomen“: Mausrad geht weiter heraus; aus: alter Wert (/dump GetCVar(\"cameraDistanceMaxZoomFactor\"))", "2.83.0" },
     { "funkelnquest", "Komfort", "Funkeln an, Quest mit Gegenständen zum Aufheben: das nächste Questobjekt funkelt blau; ohne die Quest oder nach erfülltem Ziel nicht mehr; Briefkästen und NSCs nie", "2.82.0" },
     { "funkeln", "Komfort", "/gp funkeln an: Kraut oder Erz deiner Berufe funkelt schon von weitem (gewünscht 200 m) und hört nach dem Abbauen auf; zu hohe Vorkommen funkeln rot, Truhen und NSCs gar nicht; danach angeln klappt noch; sonst /gp funkeln test", "2.82.0" },
     { "chatdoppelt", "Gilde", "Gildenfenster offen: neue Nachrichten (auch mit Link, auch zwei schnell hintereinander) erscheinen genau einmal, keine fehlt", "2.81.0" },
@@ -241,6 +247,7 @@ nev:SetScript("OnEvent", function(_, event, prefix, msg, channel, sender)
         if ns.IsDev and ns.IsDev() and type(GuildPrideDB) == "table" then GuildPrideDB.netState = T.NetState() end
         return
     end
+    if not (ns.IsDev and ns.IsDev()) then return end   -- nur der Entwickler wertet die Zählung aus
     if issecretvalue and (issecretvalue(prefix) or issecretvalue(channel) or issecretvalue(sender) or issecretvalue(msg)) then
         net.got.secret = (net.got.secret or 0) + 1
         return

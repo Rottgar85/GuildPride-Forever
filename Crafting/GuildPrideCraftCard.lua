@@ -230,9 +230,12 @@ local function Build()
     panel.tracker = Button(panel, L["Tracker"], 226, function() if ns.CraftTrack then ns.CraftTrack.Toggle() end end)
     panel.tracker:SetPoint("BOTTOMLEFT", 12, 14)
 
-    local last, wait = nil, 0
+    local last, wait, since = nil, 0, 1
     panel:SetScript("OnUpdate", function(_, elapsed)
-        wait = wait - (elapsed or 0)
+        -- höchstens zehnmal je Sekunde nachsehen, nicht in jedem Bild
+        since = since + (elapsed or 0)
+        if since < 0.1 then return end
+        wait, since = wait - since, 0
         local id = CurrentID()
         local key = tostring(id) .. ":" .. Crafts()
         if key == last and wait > 0 then return end

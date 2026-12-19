@@ -7,7 +7,7 @@ local C = {}
 ns.Cleanup = C
 
 -- Das lernt GuildPride von selbst neu: gehört nicht in die Datensicherung
-C.RELEARN = { ahCraft = true, craftReagents = true, craftCatalog = true, craftAll = true, clubCache = true }
+C.RELEARN = { ahCraft = true, craftReagents = true, craftCatalog = true, craftAll = true, clubCache = true, chatHistory = true }
 
 local function Whole(n) return type(n) == "number" and n >= 1 and n == math.floor(n) end
 

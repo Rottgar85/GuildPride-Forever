@@ -103,6 +103,29 @@ function ns.Debounce(key, delay, fn)
     C_Timer.After(delay, function() debouncing[key] = nil; fn() end)
 end
 
+-- Link in den Chat einfügen bzw. mithören, wenn einer eingefügt wird (Umschalt-Klick). Je nach Client heißt die
+-- Funktion ChatFrameUtil.InsertLink, ChatEdit_InsertLink oder beides; gibt es beide, zählt ein Klick nur einmal.
+function ns.InsertLink(link)
+    if not link then return end
+    if type(ChatFrameUtil) == "table" and type(ChatFrameUtil.InsertLink) == "function" then return ChatFrameUtil.InsertLink(link) end
+    if type(ChatEdit_InsertLink) == "function" then return ChatEdit_InsertLink(link) end
+end
+function ns.OnLink(fn)
+    if not hooksecurefunc then return end
+    local lastLink, lastAt
+    local function Take(link)
+        if ns.IsSecret(link) or type(link) ~= "string" then return end
+        local now = GetTime()
+        if link == lastLink and now == lastAt then return end
+        lastLink, lastAt = link, now
+        fn(link)
+    end
+    if type(ChatFrameUtil) == "table" and type(ChatFrameUtil.InsertLink) == "function" then
+        hooksecurefunc(ChatFrameUtil, "InsertLink", Take)
+    end
+    if type(ChatEdit_InsertLink) == "function" then hooksecurefunc("ChatEdit_InsertLink", Take) end
+end
+
 -- Chat-Zeilen über ein gemeinsames Budget: bis zu 3 auf einmal, danach eine je 1,5 Sek.
 -- Schicken mehrere Funktionen im selben Tastendruck (Discord, Begrüßung, Werbung …),
 -- blockt das Spiel sonst („Chat message limits exceeded“). Wer warten muss, behält
@@ -248,7 +271,7 @@ local MILESTONES = { [10]=true, [20]=true, [30]=true, [40]=true, [50]=true,
 -- Fallback, solange du noch kein Logo hast:
 local FALLBACK_ICON = "Interface\\Icons\\INV_Misc_Tournaments_banner_Human"
 
-local defaults = { sound = true, popup = true, useCustomLogo = false,
+local defaults = { sound = true, popup = true,
                    replaceGuildFrame = true, memberAlerts = true, helpAlerts = true,
                    minimap = true, chatFont = 12, scale = 1, alpha = 1, welcome = false,
                    publicLFG = true, publicAlerts = false, lfgPublic = false, lfgScope = "all",
@@ -257,7 +280,7 @@ local defaults = { sound = true, popup = true, useCustomLogo = false,
                    remindMin = 15,
                    ahTab = true, ahTooltip = true, ahShare = true, ahReadAuctionator = true,
                    ahTooltipWithAuctionator = true, ahTipSenders = true, ahTipTrend = true, ahTipHistory = true,
-                   ahTipVendor = true, ahTipCraft = true, ahSellHint = true, ahMailSummary = true, transitUI = true, transitShare = true,
+                   ahTipVendor = true, ahTipCraft = true, ahSellHint = true, ahMailSummary = true, transitUI = true,
                    flightTimes = true, flightUI = true, showItemID = false, tipDetails = false, bagMarks = false,
                    plateColors = true, plateColorBar = false, welcomePack = true,
                    raidReady = true, readyWindow = true,
@@ -270,8 +293,8 @@ local defaults = { sound = true, popup = true, useCustomLogo = false,
                    upgradeFinder = true, ahPriceHints = true, perfWarn = true,
                    autoRepair = false, autoRepairGuild = false,
                    craftReqAuto = true, craftReqUpgrades = true, craftReqReceive = true, craftReqSound = true, craftReqTellDecline = true,
-                   sellJunk = false, bindConfirm = false, taxiSkip = false, nodeGlow = false, autoQuest = false, acceptInvites = false, declineDuels = false, duelAllowKnown = true,
-                   hearthInfo = true, chatLinks = true, mapNotes = true, mapNotesPublic = true, mapNotesMinimap = true, craftCard = true, craftHints = true, craftTooltip = true, craftBank = true, craftNPCMap = true, craftTips = true, craftTrade = true, craftNodes = true, craftFish = true, craftSell = true,
+                   sellJunk = false, bindConfirm = false, fastLoot = false, acceptSummon = false, acceptRes = false, cameraFar = false, taxiSkip = false, nodeGlow = false, autoQuest = false, acceptInvites = false, declineDuels = false, duelAllowKnown = true,
+                   hearthInfo = true, chatLinks = true, chatLog = true, chatLogKeep = true, chatLogWhisper = false, mapNotes = true, mapNotesPublic = true, mapNotesMinimap = true, craftCard = true, craftHints = true, craftTooltip = true, craftBank = true, craftNPCMap = true, craftTips = true, craftTrade = true, craftNodes = true, craftFish = true, craftSell = true,
                    whisperEnabled = true, whisperWindow = true, whisperCombat = true, whisperKnownOnly = false, whisperOutgoing = true }
 ns.DEFAULTS = defaults   -- für /gp export und /gp import
 -- Bis 2.57: Fänge und Sammelpunkte lagen unter dem Namen ihres Schalters. Der erste Fang machte aus
@@ -1343,7 +1366,7 @@ SlashCmdList.GUILDPRIDE = function(arg)
     if ns.RunCommand(arg) then return end
     local raw = strtrim(arg or "")
     arg = raw:lower()
-    local toggles = { sound = "sound", popup = "popup", logo = "useCustomLogo" }
+    local toggles = { sound = "sound", popup = "popup" }
     if toggles[arg] then
         local key = toggles[arg]
         GuildPrideDB[key] = not GuildPrideDB[key]
@@ -1355,7 +1378,7 @@ SlashCmdList.GUILDPRIDE = function(arg)
         if ns.GuildWindowChoiceChanged then ns.GuildWindowChoiceChanged() end
         Print(L["Eigenes Gildenfenster: "] .. (GuildPrideDB.replaceGuildFrame and L["an"] or L["aus"]))
     elseif arg:match("^einladen%f[%A]") or arg:match("^invite%f[%A]") then
-        local name = raw:match("^%S+%s+(%S+)")
+        local name = raw:match("^%S+%s+(.+)$")   -- Forever: Vor- und Nachname mit Leerzeichen
         if name and ns.InviteToGuild then ns.InviteToGuild(name) else Print(L["Bitte einen Charakternamen eingeben."]) end
     elseif arg == "melden" or arg == "bug" or arg == "report" then
         if ns.BugReport then ns.BugReport() end

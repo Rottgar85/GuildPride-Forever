@@ -4,7 +4,7 @@
 --   AH.HistoryStats  üblicher Tiefstpreis und üblicher Preis der letzten 14 Tage (robust: Median,
 --                    Tage mit mehr als 4-fachem Abstand zum Median zählen als Ausreißer nicht)
 --   AH.OfferHint     Angebot ungewöhnlich billig? (höchstens 60 % des üblichen Tiefstpreises)
---   AH.SellHint      eigener Preis ungewöhnlich hoch (ab 150 % des üblichen Preises) oder niedrig (bis 50 %)
+--   AH.PriceHint     eigener Preis ungewöhnlich hoch (ab 150 % des üblichen Preises) oder niedrig (bis 50 %)
 --   AH.HistoryChart  Tage fürs Diagramm im GuildPride-Auktionshaus (Kalendertage, Lücken bleiben leer)
 --   AH.TooltipChart  kleines Farbband im Item-Tooltip (grün billig … rot teuer)
 -- Verglichen wird immer ohne den heutigen Tag: heute ist das Angebot selbst schon im Verlauf.
@@ -67,7 +67,8 @@ function AH.OfferHint(key, unit, today)
 end
 
 -- Eigener Preis beim Einstellen: "high" (gegen den üblichen Preis) oder "low" (gegen den üblichen Tiefstpreis)
-function AH.SellHint(key, unit, today)
+-- (nicht AH.SellHint: so heißt der Verkaufs-Hinweis der Taschen in GuildPrideAHSell.lua)
+function AH.PriceHint(key, unit, today)
     unit = tonumber(unit)
     if not On("ahPriceHints") or not unit or unit < 1 then return nil end
     today = today or Today()
