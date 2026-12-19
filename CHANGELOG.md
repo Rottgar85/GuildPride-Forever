@@ -1,5 +1,21 @@
 # GuildPride Changelog
 
+## 2.82.0
+
+**Deutsch**
+- **Kräuter und Erze funkeln**: Sterne und ein Lichtschein zeigen dir das nächste Vorkommen, das zu deinen Berufen gehört. Die Farbe verrät, ob es noch Punkte gibt. Rot heißt: Deine Fertigkeit reicht noch nicht.
+- **Questgegenstände auch**: Objekte, die du für eine offene Quest aufheben oder benutzen musst, funkeln blau. Dafür brauchst du keinen Beruf.
+- Zum Einschalten (ab Werk aus): `/gp funkeln` oder Einstellungen › Komfort, ab Stufe Medium. Es funkelt immer nur das nächste Ziel in der Nähe; wie weit es reicht, bestimmt das Spiel.
+- Das Funkeln ändert dafür Spieleinstellungen der Interaktionstaste. Beim Ausschalten und Ausloggen stellt GuildPride sie zurück.
+- Nach dem Update bitte das Spiel neu starten.
+
+**English**
+- **Herbs and ore sparkle**: stars and a soft glow show you the nearest node that belongs to your professions. The colour tells you whether it still gives skill points. Red means your skill is still too low.
+- **Quest items too**: objects you have to pick up or use for an active quest sparkle blue. You need no profession for that.
+- Optional (off by default): `/gp sparkle` or Settings › Comfort, from the Medium tier. Only the nearest target sparkles; how far it reaches is decided by the game.
+- To do this, the sparkle adjusts the game's interact key settings. GuildPride puts them back when you switch it off or log out.
+- Please restart the game after the update.
+
 ## 2.81.0
 
 **Deutsch**

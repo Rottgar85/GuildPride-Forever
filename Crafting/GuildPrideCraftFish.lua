@@ -422,7 +422,9 @@ function F.SoftOff()
     if not softSaved or InCombatLockdown() then return end
     for k, v in pairs(softSaved) do SetCV(k, v) end
     softSaved = nil
+    if ns.NodeGlow then ns.NodeGlow.Settle() end   -- das Funkeln braucht dieselben Einstellungen und hat gewartet
 end
+function F.SoftHeld() return softSaved ~= nil end
 
 ---------------------------------------------------------------------
 -- Leiste

@@ -9,6 +9,8 @@ ns.DevTest = T
 
 -- { Kennung, Bereich, was zu tun ist und was passieren soll, geändert in }
 T.ITEMS = {
+    { "funkelnquest", "Komfort", "Funkeln an, Quest mit Gegenständen zum Aufheben: das nächste Questobjekt funkelt blau; ohne die Quest oder nach erfülltem Ziel nicht mehr; Briefkästen und NSCs nie", "2.82.0" },
+    { "funkeln", "Komfort", "/gp funkeln an: Kraut oder Erz deiner Berufe funkelt schon von weitem (gewünscht 200 m) und hört nach dem Abbauen auf; zu hohe Vorkommen funkeln rot, Truhen und NSCs gar nicht; danach angeln klappt noch; sonst /gp funkeln test", "2.82.0" },
     { "chatdoppelt", "Gilde", "Gildenfenster offen: neue Nachrichten (auch mit Link, auch zwei schnell hintereinander) erscheinen genau einmal, keine fehlt", "2.81.0" },
     { "chatlesen", "Gilde", "Im Gildenchat hochblättern und warten: die Stelle bleibt stehen, unten steht „Zum Ende“ oder „Neue Nachrichten (n)“, Klick führt ans Ende", "2.81.0" },
     { "chatdatum", "Gilde", "Im Gildenchat stehen Trennzeilen Heute, Gestern und ältere Tage an der richtigen Stelle", "2.81.0" },

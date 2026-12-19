@@ -146,6 +146,8 @@ local options = {
       changed = function() if ns.ProfBar then ns.ProfBar.Refresh(true) end end },
     { key = "gatherBar",     label = L["Sammelleiste: eigene Leiste für Kräuterkunde, Bergbau, Kürschnerei und Angeln"],
       changed = function() if ns.ProfBar then ns.ProfBar.Refresh(true) end end },
+    { key = "nodeGlow",      label = L["Kräuter, Erze und Questgegenstände zum Aufheben funkeln (immer das nächste; rot: Fertigkeit reicht noch nicht, blau: Quest; stellt dafür die Interaktionstaste des Spiels ein)"],
+      changed = function() if ns.NodeGlow then ns.NodeGlow.Refresh() end end },
     { key = "repTrack",      label = L["Ruf: Rufleiste springt zur Fraktion, bei der du gerade Ruf bekommst"] },
     { key = "supplyWarn",    label = L["Vorrat: Hinweis, wenn Reagenzien oder Munition deiner Klasse knapp werden"] },
     { key = "bagWarn",       label = L["Taschen: Hinweis, wenn nur noch wenige Plätze frei sind, mit Vorschlägen"] },
