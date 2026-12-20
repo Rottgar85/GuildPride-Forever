@@ -251,7 +251,7 @@ local function UpdateHeader()
     local total, online = GetNumGuildMembers()
     subtitle:SetText((L["%s%d|r Mitglieder  ·  |cff40ff40%d|r online"]):format(GOLD_TEXT, total or 0, online or 0)
         .. ((guildName and rank and rank ~= "") and ("  ·  " .. (L["Rang: %s"]):format(rank)) or ""))
-    versionText:SetText("GuildPride " .. (ns.VERSION or ""))
+    versionText:SetText("GuildPride " .. (ns.VERSION or "") .. (ns.UserCount and ns.UserCount.Badge() or ""))
 end
 
 ---------------------------------------------------------------------

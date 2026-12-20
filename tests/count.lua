@@ -27,7 +27,7 @@ return function(test, eq, W, ns)
         dev = false
     end
 
-    counttest("Nutzerzahl: meldet sich ohne Zustimmung, einmal am Tag, nur an den Entwickler", function(C)
+    counttest("Nutzerzahl: meldet sich ohne Zustimmung, je Meldung des Entwicklers einmal, nur an ihn", function(C)
         GuildPrideDB.preset = "medium"
         Hello()
         eq(#sent, 1, "immer an, auch ohne Nutzungs-Haken")
@@ -36,17 +36,10 @@ return function(test, eq, W, ns)
         eq(sent[1].msg:find("Anna", 1, true), nil, "kein Name")
         eq(sent[1].msg:find("medium", 1, true) ~= nil, true); eq(sent[1].msg:find("9.9.9", 1, true) ~= nil, true)
         sent = {}
-        -- ohne Quittung noch einmal, aber höchstens dreimal am Tag
-        Hello(); eq(#sent, 1, "keine Quittung: neuer Versuch")
-        Hello(); eq(#sent, 2)
-        Hello(); eq(#sent, 2, "höchstens 3 Versuche am Tag")
-        -- Quittung des Entwicklers: für heute erledigt
-        W.Receive("Chef", "DVK:" .. C.Id(), "WHISPER")
+        Hello(); eq(#sent, 0, "nicht öfter als alle 9 Minuten")
+        W.Advance(600); Hello(); eq(#sent, 1, "nächste Meldung: wieder, für die Live-Ansicht")
         sent = {}
-        Hello(); eq(#sent, 0, "bestätigt: heute nicht noch einmal")
-        W.Advance(86400); Hello(); eq(#sent, 1, "am nächsten Tag wieder")
-        sent = {}
-        Hello("Fremder"); W.Advance(86400); Hello("Fremder"); eq(#sent, 0, "nur an den echten Entwickler")
+        W.Advance(600); Hello("Fremder"); eq(#sent, 0, "nur an den echten Entwickler")
     end)
 
     counttest("Nutzerzahl: Kennung ist zufällig und bleibt", function(C)
@@ -58,7 +51,8 @@ return function(test, eq, W, ns)
     counttest("Nutzerzahl: Entwickler zählt Kennungen, Stufen und Versionen", function(C)
         GuildPrideDB.preset = "light"
         Hello(); Deliver("Anna-Realm")
-        GuildPrideDB.installId, GuildPrideDB.countDay, GuildPrideDB.preset = nil, nil, nil
+        GuildPrideDB.installId, GuildPrideDB.preset = nil, nil
+        W.Advance(600)
         Hello(); Deliver("Bert-Realm")
         local db = GuildPrideDB.devCount
         local n = 0
@@ -71,32 +65,34 @@ return function(test, eq, W, ns)
         eq(s.today, 2); eq(s.week, 2); eq(s.total, 2)
         eq(s.tiers.light, 1); eq(s.tiers.none, 1)
         eq(s.versions["9.9.9"], 2)
+        eq(s.factions.A + s.factions.H, 2, "Fraktion kommt mit")
+        eq(C.Live().n, 2, "beide gerade online")
         -- derselbe Spieler am nächsten Tag zählt nicht doppelt
         W.Advance(86400)
-        GuildPrideDB.countDay = nil
+        eq(C.Live().n, 0, "lange still: nicht mehr online")
         GuildPrideDB.installId = next(db)
         Hello(); Deliver("Anna-Realm")
         n = 0
         for _ in pairs(db) do n = n + 1 end
         eq(n, 2)
         eq(C.Summary().today, 1)
+        eq(C.Badge(), "", "Zahl neben der Version nur beim Entwickler")
+        dev = true
+        eq(C.Badge():find("A 2 · H 0", 1, true) ~= nil, true, "Allianz und Horde der letzten 30 Tage")
+        dev = false
         local text = table.concat(C.Lines(), "\n")
         eq(text:find("Anna", 1, true), nil)
     end)
 
-    counttest("Nutzerzahl: Entwickler quittiert, nur der echte und nur die eigene Kennung zählt", function(C)
-        Hello(); Deliver("Anna-Realm")
-        local ack
-        for _, m in ipairs(sent) do if m.msg:sub(1, 4) == "DVK:" then ack = m end end
-        eq(ack ~= nil, true, "Entwickler quittiert")
-        eq(ack.msg, "DVK:" .. C.Id()); eq(ack.channel, "WHISPER")
-        GuildPrideDB.countDay = nil
-        W.Receive("Fremder", ack.msg, "WHISPER")
-        eq(GuildPrideDB.countDay, nil, "Quittung von Fremden zählt nicht")
-        W.Receive("Chef", "DVK:abcdefabcdef", "WHISPER")
-        eq(GuildPrideDB.countDay, nil, "fremde Kennung zählt nicht")
-        W.Receive("Chef", ack.msg, "WHISPER")
-        eq(GuildPrideDB.countDay ~= nil, true, "eigene Kennung vom Entwickler: erledigt")
+    counttest("Nutzerzahl: Horde zählt getrennt, alte Versionen ohne Fraktion werden quittiert", function(C)
+        dev = true
+        local ok, ack = C.Collect("abcdefabcdef" .. ns.SEP .. "9.9.9" .. ns.SEP .. "max" .. ns.SEP .. "H", "X")
+        eq(ok, true); eq(ack, nil, "neue Version braucht keine Quittung")
+        ok, ack = C.Collect("123456123456" .. ns.SEP .. "2.83.1" .. ns.SEP .. "max", "Y")
+        eq(ok, true); eq(ack, "123456123456", "alte Version wartet auf Quittung")
+        eq(C.Summary().factions.H, 1); eq(C.Summary().factions["?"], 1)
+        eq(C.Live().H, 1)
+        dev = false
     end)
 
     counttest("Nutzerzahl: kaputte Meldungen werden verworfen", function(C)

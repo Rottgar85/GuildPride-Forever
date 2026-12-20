@@ -1,5 +1,13 @@
 # GuildPride Changelog
 
+## 2.83.2
+
+**Deutsch**
+- **Sammelhinweis korrigiert**: Silber, Gold und Echtsilber werden nicht mehr als nächstes Vorkommen empfohlen, und statt einer Nummer wie „#2775“ steht immer der Name da.
+
+**English**
+- **Gathering hint fixed**: Silver, gold and truesilver are no longer suggested as your next node, and you now always see the name instead of a number like "#2775".
+
 ## 2.83.1
 
 **Deutsch**

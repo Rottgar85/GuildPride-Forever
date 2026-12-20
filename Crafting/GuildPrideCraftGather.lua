@@ -67,10 +67,12 @@ end
 -- Hinweise: Vorkommen grau → nächste Stufe
 ---------------------------------------------------------------------
 local hinted = {}
+-- Silber, Gold, Echtsilber: seltene Vorkommen, taugen nicht als Empfehlung
+local RARE = { [2775] = true, [2776] = true, [7911] = true }
 function Ga.NextTier(line, skill)
     local best
     for item, n in pairs(Ga.NODES) do
-        if n[1] == line and n[2] <= (skill or 0) and Ga.Color(n[2], skill) ~= "gray" then
+        if not RARE[item] and n[1] == line and n[2] <= (skill or 0) and Ga.Color(n[2], skill) ~= "gray" then
             if not best or n[2] > Ga.NODES[best][2] then best = item end
         end
     end
@@ -81,7 +83,17 @@ function Ga.GrayHint(item, skill)
     local n = Ga.NODES[item]
     if not n or Ga.Color(n[2], skill) ~= "gray" then return nil end
     local nxt = Ga.NextTier(n[1], skill)
-    return (L["%s gibt dir keine Punkte mehr – ab jetzt %s."]):format(Craft.ItemName(item), nxt and Craft.ItemName(nxt) or "?")
+    if not nxt then return nil end
+    local name, nextName = Craft.ItemName(item), Craft.ItemName(nxt)
+    -- Name noch nicht geladen (sonst stünde "#2771" im Chat): anfordern, Hinweis beim nächsten Mal
+    if name:sub(1, 1) == "#" or nextName:sub(1, 1) == "#" then
+        if C_Item and C_Item.RequestLoadItemDataByID then
+            pcall(C_Item.RequestLoadItemDataByID, item)
+            pcall(C_Item.RequestLoadItemDataByID, nxt)
+        end
+        return nil
+    end
+    return (L["%s gibt dir keine Punkte mehr – ab jetzt %s."]):format(name, nextName)
 end
 
 -- Suche (Mineralien/Kräuter) an?

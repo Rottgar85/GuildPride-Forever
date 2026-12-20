@@ -786,9 +786,14 @@ return function(test, eq, W, ns)
         eq(Gather.Record(1429, 0.501, 0.502, 2770), false, "gleiches Vorkommen")
         eq(Gather.Record(1429, 0.6, 0.5, 2770), true)
         eq(Gather.Record(1429, 0.6, 0.5, 99999), false, "kein Sammel-Item")
+        local byID = C_Item.GetItemNameByID
+        C_Item.GetItemNameByID = function() return nil end
+        eq(Gather.GrayHint(2770, 110), nil, "Name noch nicht geladen: kein #id im Chat")
+        C_Item.GetItemNameByID = function(id) return "Item" .. id end
         eq(Gather.GrayHint(2770, 110) ~= nil, true, "Kupfer grau ab 101")
         eq(Gather.GrayHint(2770, 50), nil)
-        eq(Gather.NextTier(186, 110), 2775, "Silber (75) ist die höchste nicht-graue Stufe")
+        eq(Gather.NextTier(186, 110), 2771, "Zinn; seltenes Silber wird nicht empfohlen")
+        C_Item.GetItemNameByID = byID
     end)
 
     test("Handwerk: Rezepte für Händlergunst – je Beruf, Preis, Händler deiner Fraktion, Suche", function()
