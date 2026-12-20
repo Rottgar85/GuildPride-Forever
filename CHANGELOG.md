@@ -1,5 +1,17 @@
 # GuildPride Changelog
 
+## 2.84.0
+
+**Deutsch**
+- **Neu zum Einschalten** (Einstellungen › Komfort oder `/gp qol`, ab Werk aus): Uhrzeit vor jeder Chatzeile und Namen im Chat in Klassenfarbe.
+- **Spielzeit beim Stufenaufstieg** (ebenfalls zum Einschalten): zeigt deine gesamte Spielzeit und, sobald bekannt, wie lange die Stufe gedauert hat.
+- **Dungeon-Quests Dalaran**: Es stehen nur noch die vier Quests je Fraktion da, nicht mehr alle aus der Stadt.
+
+**English**
+- **New and optional** (Settings › Comfort or `/gp qol`, off by default): a timestamp before every chat line and names in chat in class colour.
+- **Time played on level up** (also optional): shows your total time played and, once known, how long the level took.
+- **Dalaran dungeon quests**: only the four quests per faction are listed now, no longer all the city quests.
+
 ## 2.83.2
 
 **Deutsch**

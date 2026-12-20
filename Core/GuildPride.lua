@@ -293,7 +293,7 @@ local defaults = { sound = true, popup = true,
                    upgradeFinder = true, ahPriceHints = true, perfWarn = true,
                    autoRepair = false, autoRepairGuild = false,
                    craftReqAuto = true, craftReqUpgrades = true, craftReqReceive = true, craftReqSound = true, craftReqTellDecline = true,
-                   sellJunk = false, bindConfirm = false, fastLoot = false, acceptSummon = false, acceptRes = false, cameraFar = false, taxiSkip = false, nodeGlow = false, autoQuest = false, acceptInvites = false, declineDuels = false, duelAllowKnown = true,
+                   sellJunk = false, bindConfirm = false, fastLoot = false, acceptSummon = false, acceptRes = false, cameraFar = false, chatTime = false, chatColors = false, levelTime = false, taxiSkip = false, nodeGlow = false, autoQuest = false, acceptInvites = false, declineDuels = false, duelAllowKnown = true,
                    hearthInfo = true, chatLinks = true, chatLog = true, chatLogKeep = true, chatLogWhisper = false, mapNotes = true, mapNotesPublic = true, mapNotesMinimap = true, craftCard = true, craftHints = true, craftTooltip = true, craftBank = true, craftNPCMap = true, craftTips = true, craftTrade = true, craftNodes = true, craftFish = true, craftSell = true,
                    whisperEnabled = true, whisperWindow = true, whisperCombat = true, whisperKnownOnly = false, whisperOutgoing = true }
 ns.DEFAULTS = defaults   -- für /gp export und /gp import

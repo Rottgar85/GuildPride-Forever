@@ -107,4 +107,55 @@ return function(test, eq, W, ns)
             C_CVar.SetCVar = function() end; Q.ApplyCamera(); eq(GuildPrideDB.cameraFarSaved, nil, "Spiel nimmt es nicht an")
         end)
     end)
+
+    test("Uhrzeit im Chat: nur wenn keine eingestellt ist, beim Ausschalten zurück", function()
+        local v = "none"
+        With({ C_CVar = { GetCVar = function() return v end, SetCVar = function(_, n) v = n end } },
+            { chatTime = false, chatTimeSaved = false }, function()
+            GuildPrideDB.chatTimeSaved = nil
+            Q.ApplyChatTime(); eq(v, "none", "aus: nichts anfassen")
+            GuildPrideDB.chatTime = true; Q.ApplyChatTime(); eq(v, "%H:%M ")
+            Q.ApplyChatTime(); GuildPrideDB.chatTime = false; Q.ApplyChatTime(); eq(v, "none")
+            v = "%H:%M:%S "; GuildPrideDB.chatTime = true; Q.ApplyChatTime(); eq(v, "%H:%M:%S ", "eigenes Format bleibt")
+            GuildPrideDB.chatTime = false; Q.ApplyChatTime(); eq(v, "%H:%M:%S ")
+        end)
+    end)
+
+    test("Klassenfarben im Chat: nur ausgeschaltete einschalten und nur diese zurücknehmen", function()
+        local info = { SAY = { colorNameByClass = true }, GUILD = {}, CHANNEL1 = {} }
+        With({ ChatTypeInfo = info, UnitGUID = function() return "Player-1" end,
+            SetChatColorNameByClass = function(t, on) info[t].colorNameByClass = on end },
+            { chatColors = false, chatColorSaved = false }, function()
+            GuildPrideDB.chatColorSaved = nil
+            GuildPrideDB.chatColors = true; Q.ApplyChatColors(); Q.ApplyChatColors()
+            eq(info.GUILD.colorNameByClass, true); eq(info.CHANNEL1.colorNameByClass, true)
+            GuildPrideDB.chatColors = false; Q.ApplyChatColors()
+            eq(info.GUILD.colorNameByClass, false); eq(info.CHANNEL1.colorNameByClass, false)
+            eq(info.SAY.colorNameByClass, true, "war schon an")
+        end)
+    end)
+
+    test("Spielzeit beim Stufenaufstieg: Dauer der Stufe aus dem gemerkten Stand", function()
+        eq(Q.Duration(59), "0 Min."); eq(Q.Duration(3600 + 120), "1 Std. 2 Min."); eq(Q.Duration(90000), "1 T. 1 Std.")
+        local asked, said, level = 0, {}, 11
+        local oldPrint, oldAfter = ns.Print, C_Timer.After
+        ns.Print = function(t) said[#said + 1] = t end
+        C_Timer.After = function(_, f) f() end
+        local ok, err = pcall(With, { RequestTimePlayed = function() asked = asked + 1 end,
+            UnitGUID = function() return "Player-1" end, UnitLevel = function() return level end },
+            { levelTime = false, levelPlayed = false }, function()
+            GuildPrideDB.levelPlayed = nil
+            Q.LevelUp(12); eq(asked, 0, "Schalter aus")
+            GuildPrideDB.levelTime = true
+            Q.TimePlayed(10000, 1000); eq(#said, 0, "/played: nur merken")
+            Q.LevelUp(12); eq(asked, 1)
+            level = 12; Q.TimePlayed(12601, 1)
+            eq(said[1], "Stufe 12 nach 1 Std. 0 Min. (gesamt gespielt: 3 Std. 30 Min.)")
+            GuildPrideDB.levelPlayed = nil
+            Q.LevelUp(13); level = 13; Q.TimePlayed(20000, 1)
+            eq(said[2], "Stufe 13 erreicht (gesamt gespielt: 5 Std. 33 Min.)")
+        end)
+        ns.Print, C_Timer.After = oldPrint, oldAfter
+        if not ok then error(err, 0) end
+    end)
 end

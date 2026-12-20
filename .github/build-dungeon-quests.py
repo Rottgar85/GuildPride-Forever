@@ -27,6 +27,10 @@ KEYS = {
     'rfd': ['rfd'], 'ulda': ['ulda'], 'zf': ['zf'], 'mara': ['mara'], 'st': ['st'], 'st2': ['st'], 'brd': ['brd'],
     'diremaul': ['dme', 'dmw', 'dmn'], 'scholo': ['scholo'], 'brs': ['lbrs', 'ubrs'], 'strat': ['strat', 'strat_live'],
 }
+# Die Gebietsseite von Dalaran führt auch alle Quests aus der Stadt drumherum. Im Dungeon selbst gibt es
+# vier je Fraktion (2026-12-20, vom Nutzer im Spiel gesehen)
+ONLY = {'dalaran': {92456, 92457, 92458, 92489,     # Allianz
+                    96984, 96986, 96987, 96988}}    # Horde
 CLASSES = [(1, 'WARRIOR'), (2, 'PALADIN'), (4, 'HUNTER'), (8, 'ROGUE'), (16, 'PRIEST'), (64, 'SHAMAN'),
            (128, 'MAGE'), (256, 'WARLOCK'), (1024, 'DRUID')]
 ALL_CLASSES = sum(bit for bit, _ in CLASSES)
@@ -72,6 +76,8 @@ def main():
     inst, wow = {}, {}
     for section, keys in KEYS.items():
         for qid, name, level, req, side in lists.get(section, []):
+            if qid not in ONLY.get(keys[0], {qid}):
+                continue
             wow[qid] = (name, level, req, side)
             for k in keys:
                 inst.setdefault(k, [])

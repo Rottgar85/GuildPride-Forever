@@ -9,6 +9,8 @@ ns.DevTest = T
 
 -- { Kennung, Bereich, was zu tun ist und was passieren soll, geändert in }
 T.ITEMS = {
+    { "chatzeit", "Komfort", "Schalter Uhrzeit und Klassenfarbe an: neue Zeilen in Gilde, Gruppe und Kanälen haben Uhrzeit und farbige Namen; aus: wie vorher", "2.84.0" },
+    { "stufenzeit", "Komfort", "Schalter Stufenaufstieg an: beim Aufstieg eine Zeile mit gesamter Spielzeit, ab dem zweiten auch mit der Dauer der Stufe", "2.84.0" },
     { "chatverlauf", "Komfort", "Nach einem Neustart: blasser Knopf oben rechts am Chatfenster und /gp chat öffnen den Chatverlauf; Filter, Suche und Mausrad gehen; Klick auf Uhrzeit, Webadresse und „Alles kopieren“ öffnet das Kopierfenster davor; Item zeigt den Tooltip", "2.83.0" },
     { "chatbleibt", "Komfort", "Chatverlauf nach /reload: Gildenzeilen sind noch da, Flüstern nur mit dem Schalter; Schalter aus löscht den Verlauf; der normale Chat sieht aus wie immer", "2.83.0" },
     { "schnellbeute", "Komfort", "Schalter „Beute schneller nehmen“ an, automatisches Plündern an: Beute ist sofort in der Tasche; bei voller Tasche bleibt das Beutefenster offen; gepflücktes Kraut steht weiter auf der Karte (Sammelpunkte)", "2.83.0" },

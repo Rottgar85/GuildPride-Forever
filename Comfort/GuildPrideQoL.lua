@@ -9,6 +9,9 @@
 -- * acceptSummon:  Beschwörung annehmen; nie im Kampf, Umschalt = nicht
 -- * acceptRes:     Wiederbelebung annehmen, außer der Helfer kämpft; Umschalt = nicht
 -- * cameraFar:     Kamera weiter herauszoomen (cameraDistanceMaxZoomFactor), alter Wert kommt zurück
+-- * chatTime:      Uhrzeit vor Chatzeilen (Spieleinstellung showTimestamps), eigenes Format bleibt
+-- * chatColors:    Namen im Chat in Klassenfarbe (Spieleinstellung, der Text wird nicht angefasst)
+-- * levelTime:     beim Stufenaufstieg Dauer der Stufe und gesamte Spielzeit
 -- * taxiSkip:      Gespräch beim Flugmeister überspringen; Umschalt = nicht
 -- * hearthInfo:    Ruhestein-Ort und Abklingzeit unter „Heute“ und im Tooltip des Ruhesteins
 -- * chatLinks:     Webadressen aus dem Chat merken, /gp links zeigt sie zum Kopieren.
@@ -302,6 +305,91 @@ function Q.ApplyCamera()
     end
 end
 
+-- Uhrzeit und Klassenfarben sind Einstellungen des Spiels: nur setzen, was aus ist, und nur das zurückgeben
+local TIME, TIME_FORMAT = "showTimestamps", "%H:%M "
+function Q.ApplyChatTime()
+    if type(GuildPrideDB) ~= "table" or not (C_CVar and C_CVar.GetCVar and C_CVar.SetCVar) then return end
+    local cur, saved = C_CVar.GetCVar(TIME), GuildPrideDB.chatTimeSaved
+    if Secret(cur) then return end
+    if On("chatTime") then
+        if cur and cur ~= "none" and cur ~= "" then return end
+        GuildPrideDB.chatTimeSaved = { old = cur or "none" }
+        pcall(C_CVar.SetCVar, TIME, TIME_FORMAT)
+    elseif type(saved) == "table" then
+        GuildPrideDB.chatTimeSaved = nil
+        if cur == TIME_FORMAT then pcall(C_CVar.SetCVar, TIME, saved.old) end
+    end
+end
+
+local COLOR_TYPES = { "SAY", "EMOTE", "YELL", "GUILD", "OFFICER", "WHISPER", "PARTY", "PARTY_LEADER",
+    "RAID", "RAID_LEADER", "RAID_WARNING", "INSTANCE_CHAT", "INSTANCE_CHAT_LEADER" }
+for i = 1, 10 do COLOR_TYPES[#COLOR_TYPES + 1] = "CHANNEL" .. i end
+
+-- Das Spiel speichert die Farben je Charakter, also merken wir uns das auch je Charakter
+local function CharKey()
+    local id = UnitGUID and UnitGUID("player")
+    if Secret(id) or type(id) ~= "string" then return nil end
+    return id
+end
+
+function Q.ApplyChatColors()
+    local me = CharKey()
+    if type(GuildPrideDB) ~= "table" or not me or not (SetChatColorNameByClass and ChatTypeInfo) then return end
+    local all = type(GuildPrideDB.chatColorSaved) == "table" and GuildPrideDB.chatColorSaved or {}
+    local mine = all[me]
+    if On("chatColors") then
+        mine = mine or {}
+        for _, t in ipairs(COLOR_TYPES) do
+            local info = ChatTypeInfo[t]
+            if info and not info.colorNameByClass then
+                mine[t] = true
+                pcall(SetChatColorNameByClass, t, true)
+            end
+        end
+    elseif mine then
+        for t in pairs(mine) do pcall(SetChatColorNameByClass, t, false) end
+        mine = nil
+    end
+    all[me] = mine
+    GuildPrideDB.chatColorSaved = all
+end
+
+-- Spielzeit: gemerkt wird je Charakter, bei wie viel Gesamtzeit die Stufe begann
+function Q.Duration(sec)
+    local min = math.floor((sec or 0) / 60)
+    if min >= 1440 then return (L["%d T. %d Std."]):format(math.floor(min / 1440), math.floor(min % 1440 / 60)) end
+    if min >= 60 then return (L["%d Std. %d Min."]):format(math.floor(min / 60), min % 60) end
+    return (L["%d Min."]):format(min)
+end
+
+local reached   -- gerade erreichte Stufe, bis die Antwort des Spiels da ist
+function Q.LevelUp(level)
+    if not On("levelTime") or not RequestTimePlayed or Secret(level) or type(level) ~= "number" then return end
+    reached = level
+    C_Timer.After(1, function() ns.Try(RequestTimePlayed) end)
+end
+
+-- Kommt auch bei /played: dann nur merken
+function Q.TimePlayed(total, inLevel)
+    local up = reached
+    reached = nil
+    local me = CharKey()
+    if type(GuildPrideDB) ~= "table" or not me or Secret(total) or Secret(inLevel)
+        or type(total) ~= "number" or type(inLevel) ~= "number" then return end
+    local level = up or (UnitLevel and UnitLevel("player"))
+    if Secret(level) or type(level) ~= "number" then return end
+    local all = type(GuildPrideDB.levelPlayed) == "table" and GuildPrideDB.levelPlayed or {}
+    local before, start = all[me], total - inLevel
+    all[me] = { level = level, at = start }
+    GuildPrideDB.levelPlayed = all
+    if not up or not On("levelTime") then return end
+    if before and before.level == up - 1 then
+        ns.Print((L["Stufe %d nach %s (gesamt gespielt: %s)"]):format(up, Q.Duration(start - before.at), Q.Duration(total)))
+    else
+        ns.Print((L["Stufe %d erreicht (gesamt gespielt: %s)"]):format(up, Q.Duration(total)))
+    end
+end
+
 -- 3. Einladungen
 local function Invite(name, guid)
     if Secret(name) or Secret(guid) then return end
@@ -367,7 +455,8 @@ function Q.Links() return links end
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, "MERCHANT_SHOW", "MERCHANT_CLOSED", "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE",
     "GOSSIP_SHOW", "QUEST_GREETING", "LOOT_BIND_CONFIRM", "PARTY_INVITE_REQUEST", "DUEL_REQUESTED",
-    "LOOT_READY", "CONFIRM_SUMMON", "RESURRECT_REQUEST", "PLAYER_LOGIN", unpack(CHAT))
+    "LOOT_READY", "CONFIRM_SUMMON", "RESURRECT_REQUEST", "PLAYER_LOGIN",
+    "PLAYER_LEVEL_UP", "TIME_PLAYED_MSG", unpack(CHAT))
 ev:SetScript("OnEvent", function(_, event, a1, a2, _, _, _, _, a7)
     if event == "MERCHANT_SHOW" then
         merchantOpen = true
@@ -381,7 +470,12 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, _, _, _, _, a7)
     elseif event == "LOOT_READY" then ns.Try(FastLoot, a1)
     elseif event == "CONFIRM_SUMMON" then ns.Try(Summon)
     elseif event == "RESURRECT_REQUEST" then ns.Try(Resurrect, a1)
-    elseif event == "PLAYER_LOGIN" then ns.Try(Q.ApplyCamera)
+    elseif event == "PLAYER_LOGIN" then
+        ns.Try(Q.ApplyCamera)
+        -- die Chat-Einstellungen kommen erst kurz nach dem Einloggen vom Server
+        C_Timer.After(5, function() ns.Try(Q.ApplyChatTime); ns.Try(Q.ApplyChatColors) end)
+    elseif event == "PLAYER_LEVEL_UP" then ns.Try(Q.LevelUp, a1)
+    elseif event == "TIME_PLAYED_MSG" then ns.Try(Q.TimePlayed, a1, a2)
     elseif event == "QUEST_GREETING" then ns.Try(Greeting)
     elseif event == "PARTY_INVITE_REQUEST" then ns.Try(Invite, a1, a7)
     elseif event == "DUEL_REQUESTED" then ns.Try(Duel, a1)

@@ -71,5 +71,14 @@ return function(test, eq, W, ns)
         eq(Q.ShowStart(4), false)                -- ohne Ort kein Wegpunkt
     end)
 
+    test("Dungeon-Quests: Dalaran hat vier je Fraktion, nicht die ganze Stadt", function()
+        local n = { A = 0, H = 0 }
+        for _, id in ipairs(real.inst.dalaran) do
+            local side = real.q[id].side
+            n[side] = n[side] + 1
+        end
+        eq(n.A, 4); eq(n.H, 4)
+    end)
+
     ns.DungeonQuestData = real
 end
