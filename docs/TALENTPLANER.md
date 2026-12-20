@@ -39,12 +39,12 @@ zeigt im Kasten einen Hinweis, aber **keine Farben**.
 
 ### Annahmen, die im Spiel zu bestätigen sind (`/gp talente diagnose`)
 
-1. **Reihen-Sperre** zählt Punkte im selben Baum. Der Planer prüft beim Planen: Punkte in den Reihen *über*
-   dem Talent ≥ `spentAmountRequired` (gleichwertig zur Regel beim Kauf).
+1. **Reihen-Sperre**: 5 Punkte je Reihe im selben Baum (Reihe 2 ab 5, Reihe 7 ab 30), berechnet aus der Reihe.
+   `spentAmountRequired` taugt nicht: Der Client nennt nur die noch fehlenden Punkte.
 2. **Voraussetzung** = Vorgänger auf Höchstrang (klassische Regel). Kanten der Art 2 („eine reicht“) und 3
    („nötig“) zählen; hat ein Baum nur Optik-Kanten (klassische Pfeile), zählen diese.
-3. **Punkte**: Höchstzahl aus `GetTreeCurrencyInfo(...).maxQuantity`, sonst 51 (Stufe 60). Für eine Zielstufe gilt
-   1 Punkt je Stufe ab 10. Die Diagnose zeigt die tatsächlichen Punkte auf der aktuellen Stufe zum Abgleich.
+3. **Punkte**: 1 je Stufe ab 10, höchstens 51. `maxQuantity` nennt nur die bisher verdienten Punkte.
+   Die Diagnose zeigt die tatsächlichen Punkte auf der aktuellen Stufe zum Abgleich.
 4. **Auswahl-Talente** (falls Forever welche hat) speichert der Planer nur mit Rang, nicht mit der Wahl; das wird als
    Hinweis angezeigt.
 

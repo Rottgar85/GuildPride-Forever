@@ -1,7 +1,7 @@
 -- GuildPride Talentplaner: Talentdaten aus dem Client (WoW Forever 1.60.1: C_Traits)
 -- Forever zeigt die klassischen drei Talentbäume über C_Traits an (Blizzard_PlayerSpells, Camelot-Fassung):
--- ein Trait-Baum je Klasse, jeder Talentbaum ist eine Knotengruppe mit eigener Punktewährung, die Reihen-Sperre
--- steckt als Bedingung „X Punkte in <Baum>“ (spentAmountRequired) an den Knoten, Voraussetzungen als Kanten.
+-- ein Trait-Baum je Klasse, jeder Talentbaum ist eine Knotengruppe, Voraussetzungen sind Kanten. Die Reihen-Sperre
+-- (5 Punkte je Reihe) folgt aus der Reihe.
 -- Es gibt KEINE mitgelieferte Talentdatenbank: gelesen wird, was der Client des Spielers zeigt. Daten einer Klasse
 -- entstehen, sobald ein Charakter dieser Klasse eingeloggt ist, und bleiben für die Planung gespeichert.
 -- Fehlt etwas oder ist etwas unklar, wird das vermerkt (data.problems) und der Planer markiert nichts Falsches.
@@ -9,8 +9,8 @@
 --   D.For(class)        gespeicherte Daten einer Klasse (mit Index: trees, nodes, rows) oder nil
 --   D.Current()         aktuelle Verteilung des Spielers { ranks = { [Knoten] = Rang }, spent = { je Baum }, free, config }
 -- Gespeichert: GuildPrideDB.talentData = { v = 1, classes = { [KLASSE] = { tree, hash, build, t, trees = { { id, name, icon } },
---              nodes = { [Knoten] = { tree, x, y, max, cost, spell, entry, name, icon, req, pre = { { Knoten, Art } }, choice } },
---              maxPts, obs = { level, pts }, problems = { Text } } } }
+--              nodes = { [Knoten] = { tree, x, y, max, cost, spell, entry, name, icon, pre = { { Knoten, Art } }, choice } },
+--              obs = { level, pts }, problems = { Text } } } }
 local ADDON, ns = ...
 local L = ns.L
 
@@ -75,11 +75,16 @@ function D.DB() return ns.Store("talentData", 1, D.Migrate) end
 -- Index: Reihen und Spalten aus den Positionen, Knoten je Baum
 ---------------------------------------------------------------------
 local indexed = setmetatable({}, { __mode = "k" })
+-- Raster des Talentfensters: Knoten sitzen teils leicht versetzt (2120 statt 2130), das ist dieselbe Reihe
+local TOLERANCE = 50
+local COLS = 4                  -- Spalten je Talentbaum, auch wenn eine leer ist
+local POINTS_PER_ROW = 5        -- klassische Regel: je Reihe 5 Punkte mehr im selben Baum
 local function Positions(list)
     table.sort(list)
     local out, last = {}, nil
     for _, v in ipairs(list) do
-        if not last or v - last > 1 then out[#out + 1] = v; last = v end
+        if not last or v - last > TOLERANCE then out[#out + 1] = v end
+        last = v
     end
     return out
 end
@@ -95,21 +100,33 @@ function D.Index(c)
     if indexed[c] then return c end
     c.byTree, c.rows, c.cols = {}, {}, {}
     for i = 1, #c.trees do c.byTree[i] = {} end
-    local ys, xs = {}, {}
+    -- Reihen über alle Bäume gemeinsam: Ein Baum ohne Talent in einer Reihe darf nicht zusammenrutschen
+    local allY, xs = {}, {}
     for id, n in pairs(c.nodes) do
         local list = c.byTree[n.tree]
         if list then
             list[#list + 1] = id
-            ys[n.tree] = ys[n.tree] or {}; xs[n.tree] = xs[n.tree] or {}
-            ys[n.tree][#ys[n.tree] + 1] = n.y; xs[n.tree][#xs[n.tree] + 1] = n.x
+            allY[#allY + 1] = n.y
+            xs[n.tree] = xs[n.tree] or {}
+            xs[n.tree][#xs[n.tree] + 1] = n.x
         end
     end
+    local rows = Positions(allY)
+    -- Spaltenabstand: der kleinste Abstand zweier Spalten in irgendeinem Baum
+    local cols, step = {}, math.huge
     for t = 1, #c.trees do
-        local rows, cols = Positions(ys[t] or {}), Positions(xs[t] or {})
-        c.rows[t], c.cols[t] = #rows, #cols
+        cols[t] = Positions(xs[t] or {})
+        for i = 2, #cols[t] do step = math.min(step, cols[t][i] - cols[t][i - 1]) end
+    end
+    for t = 1, #c.trees do
+        c.rows[t], c.cols[t] = 0, COLS
         for _, id in ipairs(c.byTree[t]) do
             local n = c.nodes[id]
-            n.row, n.col = Slot(rows, n.y), Slot(cols, n.x)
+            n.row = Slot(rows, n.y)
+            n.col = step < math.huge and math.floor((n.x - cols[t][1]) / step + 0.5) + 1 or 1
+            -- Der Client nennt an der Sperre nur die noch fehlenden Punkte (0, sobald erfüllt), darum aus der Reihe
+            n.req = (n.row - 1) * POINTS_PER_ROW
+            c.rows[t], c.cols[t] = math.max(c.rows[t], n.row), math.max(c.cols[t], n.col)
         end
         table.sort(c.byTree[t], function(a, b)
             local na, nb = c.nodes[a], c.nodes[b]
@@ -148,15 +165,14 @@ function D.TreeName(c, i)
     local t = c and c.trees[i]
     return t and t.name or (L["Baum %d"]):format(tonumber(i) or 0)
 end
--- Höchstzahl der Punkte: vom Client (maxQuantity), sonst Stufe 60 nach klassischer Regel (1 Punkt je Stufe ab 10)
+-- Höchstzahl der Punkte: Stufe 60, 1 Punkt je Stufe ab 10. maxQuantity vom Client taugt nicht:
+-- Es nennt nur die bisher verdienten Punkte (Stufe 34: 25)
 TP.MAX_LEVEL = 60
 function TP.PointsAtLevel(level)
     level = tonumber(level) or 0
     return math.max(0, math.min(level, TP.MAX_LEVEL) - 9)
 end
-function D.MaxPoints(c)
-    return Num(c and c.maxPts) or TP.PointsAtLevel(TP.MAX_LEVEL)
-end
+function D.MaxPoints() return TP.PointsAtLevel(TP.MAX_LEVEL) end
 
 ---------------------------------------------------------------------
 -- Lesen aus dem Client
@@ -177,18 +193,6 @@ local function SpellIcon(id)
     local icon = Call(S, "GetSpellTexture", id)
     if Num(icon) or Str(icon) then return icon end
     return nil
-end
-
--- Bedingungen eines Knotens: höchste Reihen-Sperre („X Punkte in <Baum>“)
-local function Gate(T, config, ids, acc)
-    for _, cid in ipairs(type(ids) == "table" and ids or {}) do
-        local ci = Num(cid) and Call(T, "GetConditionInfo", config, cid)
-        if type(ci) == "table" then
-            local need = Num(ci.spentAmountRequired)
-            if need and (ci.isGate or ci.traitCurrencyID) then acc.req = math.max(acc.req, need) end
-            if Num(ci.playerLevel) and ci.type == 5 then acc.level = math.max(acc.level or 0, ci.playerLevel) end
-        end
-    end
 end
 
 -- Liest den Baum zu einem Talentsatz. Gibt (Daten) oder (nil, Grund) zurück.
@@ -227,11 +231,8 @@ function D.ReadConfig(config)
                 local entries = type(ni.entryIDs) == "table" and ni.entryIDs or {}
                 if #entries > 1 or ni.type == 2 or ni.type == 3 then n.choice = true; choice = choice + 1 end
                 n.entry = Num(entries[1])
-                local acc = { req = 0 }
-                Gate(T, config, ni.conditionIDs, acc)
                 local ei = n.entry and Call(T, "GetEntryInfo", config, n.entry)
                 if type(ei) == "table" then
-                    Gate(T, config, ei.conditionIDs, acc)
                     local def = Num(ei.definitionID) and Call(T, "GetDefinitionInfo", ei.definitionID)
                     if type(def) == "table" then
                         n.spell = Num(def.spellID) or Num(def.overriddenSpellID)
@@ -239,7 +240,6 @@ function D.ReadConfig(config)
                         n.icon = Num(def.overrideIcon) or SpellIcon(n.spell)
                     end
                 end
-                n.req, n.level = acc.req, acc.level
                 local cost = Call(T, "GetNodeCost", config, nid)
                 if type(cost) == "table" and type(cost[1]) == "table" and Num(cost[1].amount) and cost[1].amount > 0 then n.cost = cost[1].amount end
                 c.nodes[nid] = n
@@ -265,11 +265,10 @@ function D.ReadConfig(config)
     end
     if noTree > 0 then c.problems[#c.problems + 1] = (L["%d Talente ohne Baum übersprungen"]):format(noTree) end
     if choice > 0 then c.problems[#c.problems + 1] = (L["%d Auswahl-Talente: Planer kennt nur den Rang, nicht die Wahl"]):format(choice) end
-    -- Punkte: verteilt + frei = jetzt verfügbar; maxQuantity = Höchstzahl, falls der Client sie nennt
+    -- Punkte: verteilt + frei = jetzt verfügbar (für die Diagnose)
     local cur = Call(T, "GetTreeCurrencyInfo", config, tree, false)
     if type(cur) == "table" and type(cur[1]) == "table" then
         local q, s = Num(cur[1].quantity), Num(cur[1].spent)
-        c.maxPts = Num(cur[1].maxQuantity)
         if q and s then c.obs = { level = Num(UnitLevel("player")), pts = q + s } end
     end
     local hash = Call(T, "GetTreeHash", tree)

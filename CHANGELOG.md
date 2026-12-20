@@ -1,5 +1,15 @@
 # GuildPride Changelog
 
+## 2.83.1
+
+**Deutsch**
+- **Handwerk, Positionen korrigiert**: 33 Lehrer und 3 Rezept-Händler in Stormwind, im Rotkammgebirge, in Mulgore und im Vorgebirge des Hügellands standen auf der Karte falsch.
+- **Talentplaner**: Die Reihen-Sperre stimmt jetzt auch mit schon verteilten Punkten (5 Punkte je Reihe), es sind immer 51 Punkte planbar, und die Talente stehen wie im Talentfenster.
+
+**English**
+- **Crafting, positions fixed**: 33 trainers and 3 recipe vendors in Stormwind, Redridge Mountains, Mulgore and Hillsbrad Foothills were shown at the wrong spot on the map.
+- **Talent planner**: Row locks are now correct with points already spent (5 points per row), you can always plan 51 points, and talents are laid out like in the talent window.
+
 ## 2.83.0
 
 **Deutsch**

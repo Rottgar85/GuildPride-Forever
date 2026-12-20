@@ -534,6 +534,13 @@ return function(test, eq, W, ns)
         for _, line in ipairs(G.ORDER) do eq(#(NPC.TRAINERS[line] or {}) > 0, true, G.Name(line) .. " hat Lehrer") end
     end)
 
+    test("Handwerk: Lehrer stehen auf den Forever-Karten, nicht auf den Classic-Positionen", function()
+        local at = {}
+        for _, list in pairs(NPC.TRAINERS) do for _, t in ipairs(list) do at[t[6]] = t end end
+        eq(at["Betty Quin"][4], 53.2); eq(at["Betty Quin"][5], 73.7)
+        eq(at["Dane Lindgren"][4], 64); eq(at["Dane Lindgren"][5], 36.9)
+    end)
+
     W.Load("GuildPrideCraftRepData.lua"); W.Load("GuildPrideCraftSourceData.lua")
     W.Load("GuildPrideCraftVendorRepData.lua")
     W.Load("GuildPrideCraftSources.lua")

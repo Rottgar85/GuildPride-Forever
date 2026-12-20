@@ -104,6 +104,31 @@ return function(test, eq, W, ns)
         eq(GuildPrideDB.talentData.classes.WARRIOR ~= nil, true, "gespeichert")
     end)
 
+    -- So verhält sich der echte Client: Die Sperre nennt nur die NOCH fehlenden Punkte, und maxQuantity
+    -- sind die bisher verdienten Punkte, nicht die Höchstzahl
+    run("Talentplaner: Reihen-Sperre 5 je Reihe und 51 Punkte, auch wenn schon Punkte verteilt sind", function()
+        local T = C_Traits
+        T.GetConditionInfo = function() return { isGate = true, spentAmountRequired = 0, traitCurrencyID = 1 } end
+        T.GetTreeCurrencyInfo = function() return { { traitCurrencyID = 1, quantity = 0, spent = 31, maxQuantity = 31 } } end
+        local c = D.Read()
+        eq(c.nodes[101].req, 0); eq(c.nodes[103].req, 5); eq(c.nodes[105].req, 10); eq(c.nodes[202].req, 5)
+        eq(D.MaxPoints(c), 51)
+    end)
+
+    run("Talentplaner: leicht versetzte Knoten bleiben in ihrer Reihe, leere Spalten bleiben frei", function()
+        local a, b = NODES[102], NODES[105]
+        NODES[102] = { 11, 300, 90, 3 }                 -- etwas höher als die Nachbarn, Spalte 2 bleibt leer
+        NODES[105] = { 11, 100, 300, 1 }
+        local ok, err = pcall(function()
+            local c = D.Read()
+            eq(c.nodes[102].row, 1); eq(c.nodes[103].row, 2); eq(c.nodes[105].row, 3)
+            eq(c.nodes[101].col, 1); eq(c.nodes[104].col, 2); eq(c.nodes[102].col, 3)
+            eq(c.cols[1], 4, "vier Spalten wie im Talentfenster")
+        end)
+        NODES[102], NODES[105] = a, b
+        if not ok then error(err, 0) end
+    end)
+
     run("Talentplaner: ohne Talentsatz keine Daten und ein klarer Grund", function()
         env.config = nil
         local c, why = D.Read()
