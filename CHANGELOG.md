@@ -1,5 +1,15 @@
 # GuildPride Changelog
 
+## 2.84.1
+
+**Deutsch**
+- **Abklingzeiten (z. B. Alchemie)** zeigen nach dem Verlassen einer Instanz nicht mehr fälschlich „bereit“: eine noch laufende Zeit bleibt erhalten, wenn das Spiel kurz keine Abklingzeit meldet.
+- **Fehler beim Öffnen des Gildenfensters im Kampf** behoben (geschützter Community-Name).
+
+**English**
+- **Cooldowns (e.g. alchemy)** no longer wrongly show "ready" after leaving an instance: a running timer is kept when the game briefly reports no cooldown.
+- **Error when opening the guild window in combat** fixed (protected community name).
+
 ## 2.84.0
 
 **Deutsch**

@@ -4,7 +4,7 @@
 
 **Made only for WoW Forever.** Useful from the first minute, even if nobody else in your guild has it. No other addon required.
 
-*Version 2.84.0 · Deutsche Beschreibung weiter unten.*
+*Version 2.84.1 · Deutsche Beschreibung weiter unten.*
 
 ---
 
@@ -55,7 +55,7 @@ The more guild members use GuildPride, the more you see of each other. Prefer Bl
 - **What is shared:** sharing happens automatically. Guild data such as milestones, professions or your position on the map stays within your guild. Ship times, rare sightings, auction prices and quest rewards go to all GuildPride players of your faction on the server, without guild names. Error reports and usage counters go to the developer only if you say yes.
 - **No automation of your play:** GuildPride never spends talent points, never moves items or gold on its own. What sells, repairs or confirms for you is off until you switch it on.
 
-**New in 2.84.0:** New and optional · Time played on level up · Dalaran dungeon quests
+**New in 2.84.1:** Cooldowns (e.g. alchemy) · Error when opening the guild window in combat
 
 Questions, bugs or wishes? Write a comment here or open an issue on [GitHub](https://github.com/Rottgar85/GuildPride-Forever). Playing Retail or Classic? Use the regular GuildPride addon.
 
@@ -114,7 +114,7 @@ Je mehr Gildenmitglieder GuildPride nutzen, desto mehr seht ihr voneinander. Lie
 - **Was geteilt wird:** Das Teilen läuft automatisch. Gildendaten wie Meilensteine, Berufe oder deine Position auf der Karte bleiben in deiner Gilde. Abfahrtszeiten, Rare-Sichtungen, Auktionspreise und Questbelohnungen gehen an alle GuildPride-Spieler deiner Fraktion auf dem Server, ohne Gildennamen. Fehlerberichte und Nutzungszähler bekommt der Entwickler nur mit deinem Ja.
 - **GuildPride spielt nicht für dich:** Es vergibt keine Talentpunkte und bewegt weder Items noch Gold von allein. Was für dich verkauft, repariert oder bestätigt, ist aus, bis du es einschaltest.
 
-**Neu in 2.84.0:** Neu zum Einschalten · Spielzeit beim Stufenaufstieg · Dungeon-Quests Dalaran
+**Neu in 2.84.1:** Abklingzeiten (z. B. Alchemie) · Fehler beim Öffnen des Gildenfensters im Kampf
 
 Fragen, Fehler oder Wünsche? Schreib hier einen Kommentar oder melde dich auf [GitHub](https://github.com/Rottgar85/GuildPride-Forever). Du spielst Retail oder Classic? Nimm das normale GuildPride-Addon.
 

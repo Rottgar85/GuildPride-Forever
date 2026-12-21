@@ -105,6 +105,11 @@ local function ItemRemaining(id)
     return math.max(0, start + dur - GetTime())
 end
 
+-- Nach dem Laden (z. B. Instanz verlassen) meldet das Spiel kurz „keine Abklingzeit“.
+-- Eine gemerkte, noch laufende Zeit wird erst verworfen, wenn die 0 länger als 20 s anhält.
+local zeroSince = {}
+local ZERO_GRACE = 20
+
 -- Eigene Abklingzeiten lesen und merken
 function Mini.ReadCooldowns()
     local e = Craft.MyEntry()
@@ -118,6 +123,12 @@ function Mini.ReadCooldowns()
             for _, sp in ipairs(c.spells) do
                 if Known(sp) then has = true; rem = SpellRemaining(sp); break end
             end
+        end
+        if rem and rem <= 0 and type(old[c.key]) == "number" and old[c.key] > GetServerTime() + 60 then
+            zeroSince[c.key] = zeroSince[c.key] or GetTime()
+            if GetTime() - zeroSince[c.key] < ZERO_GRACE then rem = nil end
+        else
+            zeroSince[c.key] = nil
         end
         if rem then e.cd[c.key] = GetServerTime() + math.floor(rem)
         elseif has then e.cd[c.key] = old[c.key] end

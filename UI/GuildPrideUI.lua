@@ -198,7 +198,7 @@ do
         local guildType = Enum and Enum.ClubType and Enum.ClubType.Guild
         for _, c in ipairs(clubs) do
             if id and c.clubId == id then return true end
-            if c.clubType ~= guildType and type(c.name) == "string" and c.name:lower():find("guildpride", 1, true) then
+            if c.clubType ~= guildType and type(c.name) == "string" and not ns.IsSecret(c.name) and c.name:lower():find("guildpride", 1, true) then
                 return true
             end
         end
