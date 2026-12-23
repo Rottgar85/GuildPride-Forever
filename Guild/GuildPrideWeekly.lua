@@ -18,12 +18,15 @@ local W = {}
 ns.Weekly = W
 local WEEK = 7 * 86400
 local MAX_D, MAX_B = 100, 500    -- Obergrenze je Spieler und Woche (fremde Meldungen)
+local MAX_M = 50000              -- Materialien je Spieler und Woche (von Hand gemeldete Einzahlungen)
 local MAX_NAMES = 1000
 local ARCHIVE_MAX = 104
 local RUN_GAP = 90 * 60
 
 local function Opt(key) return type(GuildPrideDB) == "table" and GuildPrideDB[key] ~= false end
 function W.Wanted() return Opt("weeklyGoals") end
+-- Teilen der Materialzahl: nur mit eigenem Schalter (Standard aus)
+function W.Shares() return type(GuildPrideDB) == "table" and GuildPrideDB.matGoals == true end
 
 -- Beginn der laufenden Woche als gemeinsame Kennung: Blizzards Wochenreset, auf die volle Stunde
 -- gerundet (alle rechnen so dasselbe); ohne Reset-Uhr Montag 0 Uhr (UTC)
@@ -57,9 +60,10 @@ function W.Rollover(force)
         if type(e) ~= "table" or type(e.week) ~= "number" then
             db[name] = nil
         elseif e.week < week then
-            local s = sums[e.week] or { d = 0, b = 0, n = 0, score = -1 }
+            local s = sums[e.week] or { d = 0, b = 0, m = 0, n = 0, score = -1 }
             local d, b = tonumber(e.d) or 0, tonumber(e.b) or 0
             s.d, s.b, s.n = s.d + d, s.b + b, s.n + 1
+            s.m = s.m + (tonumber(e.m) or 0)
             local score = d * 1000 + b
             if score > s.score or (score == s.score and s.top and name < s.top) then s.top, s.score = name, score end
             sums[e.week] = s
@@ -71,7 +75,7 @@ function W.Rollover(force)
         local old = arch[wk]
         -- wer mehr Beiträge gesehen hat, hat die vollständigere Summe
         if type(old) ~= "table" or (old.d or 0) + (old.b or 0) <= s.d + s.b then
-            arch[wk] = { d = s.d, b = s.b, n = s.n, top = s.score > 0 and s.top or nil }
+            arch[wk] = { d = s.d, b = s.b, m = s.m, n = s.n, top = s.score > 0 and s.top or nil }
         end
     end
     local weeks = {}
@@ -81,7 +85,7 @@ function W.Rollover(force)
 end
 
 -- Stand eines Mitglieds übernehmen (neuere Version gewinnt)
-local function Store(name, ver, d, b)
+local function Store(name, ver, d, b, m)
     W.Rollover()
     local db, week = DB(), W.WeekId()
     local old = db[name]
@@ -91,7 +95,7 @@ local function Store(name, ver, d, b)
         for _ in pairs(db) do n = n + 1 end
         if n >= MAX_NAMES then return false end
     end
-    db[name] = { week = week, ver = ver, d = d, b = b }
+    db[name] = { week = week, ver = ver, d = d, b = b, m = m or 0 }
     return true
 end
 W.Store = Store   -- für Tests
@@ -102,7 +106,7 @@ local function Mine()
     local all, me, week = GuildPrideDB.weeklyMine, ns.Me(), W.WeekId()
     local m = all[me]
     if type(m) ~= "table" or m.week ~= week then
-        m = { week = week, ver = 0, d = 0, b = 0 }
+        m = { week = week, ver = 0, d = 0, b = 0, m = 0 }
         all[me] = m
         for name, x in pairs(all) do
             if type(x) ~= "table" or (tonumber(x.week) or 0) < week - 2 * WEEK then all[name] = nil end
@@ -120,7 +124,7 @@ function W.Entries()
     local out, week = {}, W.WeekId()
     for name, e in pairs(DB()) do
         if type(e) == "table" and e.week == week and (name == ns.Me() or ns.IsGuildMember(name)) then
-            out[#out + 1] = { name = name, d = tonumber(e.d) or 0, b = tonumber(e.b) or 0 }
+            out[#out + 1] = { name = name, d = tonumber(e.d) or 0, b = tonumber(e.b) or 0, m = tonumber(e.m) or 0 }
         end
     end
     return out
@@ -166,7 +170,7 @@ local function Send(target)
     if not W.Wanted() or not IsInGuild() then return end
     local m = Mine()
     if m.ver == 0 then return end
-    ns.Queue("GWC", target, m.week, m.ver, m.d, m.b)
+    ns.Queue("GWC", target, m.week, m.ver, m.d, m.b, W.Shares() and (m.m or 0) or 0)
 end
 W.Send = Send
 
@@ -182,9 +186,10 @@ ns.On("GWC", function(payload, sender)
     local week, ver = ns.Stamp(a[1]), ns.Stamp(a[2])
     if week == 0 or ver == 0 or math.abs(week - W.WeekId()) > 7200 or ver < W.WeekId() - 7200 then return end
     local d, b = ns.Num(a[3], 0, MAX_D), ns.Num(a[4], 0, MAX_B)
+    local mats = ns.Num(a[5], 0, MAX_M) or 0   -- alte Versionen schicken kein Feld
     if not d or not b then return end
     if d > b then d = b end   -- jeder Dungeonlauf hat mindestens einen Boss
-    if Store(sender, ver, d, b) then Changed() end
+    if Store(sender, ver, d, b, mats) then Changed() end
 end)
 
 ns.On("GWQ", function(_, sender)
@@ -192,6 +197,20 @@ ns.On("GWQ", function(_, sender)
     if Mine().ver == 0 then return end
     ns.AnswerSoon("GWC", function() Send() end)
 end)
+
+-- Eigene Einzahlungen für Materialziele, von Hand gemeldet (n Stück je Eingabe)
+function W.Donate(n)
+    if type(n) ~= "number" or n < 1 then return false end
+    n = math.min(10000, math.floor(n))
+    if not W.Wanted() or not IsInGuild() then return false end
+    local m = Mine()
+    m.m = math.min(MAX_M, (m.m or 0) + n)
+    m.ver = math.max(GetServerTime(), m.ver + 1)
+    Store(ns.Me(), m.ver, m.d, m.b, m.m)
+    Send()
+    Changed()
+    return true
+end
 
 ---------------------------------------------------------------------
 -- Eigene Bosse und Dungeonläufe zählen
@@ -234,7 +253,7 @@ function W.OnEncounter(encounterID, name, success)
         lastRun[inst] = now
     end
     m.ver = math.max(now, m.ver + 1)
-    Store(ns.Me(), m.ver, m.d, m.b)
+    Store(ns.Me(), m.ver, m.d, m.b, m.m)
     ns.Debounce("weeklySend", 20, function() Send() end)
     Changed()
     return true, run
@@ -253,7 +272,7 @@ ev:SetScript("OnEvent", function(_, event, ...)
         C_Timer.After(40, function()
             if not IsInGuild() or not W.Wanted() then return end
             local m = Mine()
-            if m.ver > 0 then Store(ns.Me(), m.ver, m.d, m.b); Send() end
+            if m.ver > 0 then Store(ns.Me(), m.ver, m.d, m.b, m.m); Send() end
             ns.Queue("GWQ", nil, W.WeekId())
         end)
     end

@@ -1453,6 +1453,7 @@ require("pruefung")(test, eq, W, ns)
 require("gildenfix")(test, eq, W, ns)
 require("rostersecret")(test, eq, W, ns)
 require("christmas")(test, eq, W, ns)
+require("materials")(test, eq, W, ns)
 
 do
     -- Zwei Dateien mit derselben AH-Funktion: die später geladene ersetzt die frühere still.

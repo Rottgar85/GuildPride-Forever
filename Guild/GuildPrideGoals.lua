@@ -16,9 +16,9 @@ local SEP = ns.SEP
 
 local Goals = {}
 ns.Goals = Goals
-local KINDS = { members = true, level = true, manual = true, wdungeons = true, wbosses = true, wbank = true }
+local KINDS = { members = true, level = true, manual = true, wdungeons = true, wbosses = true, wbank = true, mats = true }
 -- Wochenziele: welcher Zähler aus GuildPrideWeekly.lua (wbank: Stand vom Offizier)
-local WEEKLY = { wdungeons = "d", wbosses = "b", wbank = "gold" }
+local WEEKLY = { wdungeons = "d", wbosses = "b", wbank = "gold", mats = "m" }
 local MAX_GOALS = 30
 local MAX_HONORS = 10
 local DEFAULT_ID = "\001week"
@@ -63,6 +63,7 @@ function Goals.Describe(g)
     if g.kind == "wdungeons" then return (L["Wochenziel: %d Dungeonläufe"]):format(g.target) end
     if g.kind == "wbosses" then return (L["Wochenziel: %d Bosse"]):format(g.target) end
     if g.kind == "wbank" then return (L["Wochenziel: %d Gold in die Gildenbank"]):format(g.target) end
+    if g.kind == "mats" then return (L["Wochenziel: %d Materialien in die Gildenbank"]):format(g.target) end
     return L["Eigenes Ziel"]
 end
 
@@ -117,7 +118,8 @@ end
 -- Belohnung eines Wochenziels: Ehrentitel für das fleißigste Mitglied, Eintrag im Verlauf und –
 -- wenn der Client das Ziel offen gesehen hat – Meilenstein-Meldung
 local function Reward(g, week, loud)
-    local top = ns.Weekly and WEEKLY[g.kind] ~= "gold" and ns.Weekly.Top(WEEKLY[g.kind], 1)[1]
+    -- Materialien: nur die Summe, nie der Name des Einzahlers
+    local top = ns.Weekly and WEEKLY[g.kind] ~= "gold" and g.kind ~= "mats" and ns.Weekly.Top(WEEKLY[g.kind], 1)[1]
     local honor = Clean(g.reward or "", 30)
     if honor == "" then honor = L["Held der Woche"] end
     g.honors = type(g.honors) == "table" and g.honors or {}
@@ -311,9 +313,9 @@ weekText:SetPoint("LEFT", 8, 0); weekText:SetWidth(460); weekText:SetJustifyH("L
 -- Anlegen (nur Offiziere)
 local form = CreateFrame("Frame", nil, page)
 form:SetPoint("TOPLEFT", 0, -28); form:SetPoint("TOPRIGHT", 0, -28); form:SetHeight(84)
-local KIND_ORDER = { "members", "level", "manual", "wdungeons", "wbosses", "wbank" }
+local KIND_ORDER = { "members", "level", "manual", "wdungeons", "wbosses", "wbank", "mats" }
 local KIND_LABEL = { members = L["Mitgliederzahl"], level = L["Spieler auf Stufe"], manual = L["Eigenes Ziel"],
-    wdungeons = L["Woche: Dungeonläufe"], wbosses = L["Woche: Bosse"], wbank = L["Woche: Gold (Bank)"] }
+    wdungeons = L["Woche: Dungeonläufe"], wbosses = L["Woche: Bosse"], wbank = L["Woche: Gold (Bank)"], mats = L["Woche: Materialien"] }
 local newKind = "manual"
 
 local function Box(w, x, maxLetters, numeric, y)
@@ -501,3 +503,29 @@ function page:Refresh()
     empty:SetText(officer and L["Noch keine Gildenziele. Lege oben das erste an, z. B. „Geschmolzener Kern besiegt“ (Eigenes Ziel, Ziel 1)."]
         or L["Noch keine Gildenziele. Die Gildenleitung kann welche anlegen."])
 end
+
+-- Eigene Einzahlung für Materialziele (von Hand gemeldet)
+function Goals.Donate(n)
+    local ok = ns.Weekly and ns.Weekly.Donate(n)
+    if ok then
+        CheckDone()
+        if ns.RefreshUI then ns.RefreshUI() end
+    end
+    return ok and true or false
+end
+
+ns.Command({ "einzahlen", "donate" }, function(rest)
+    local n = tonumber(strtrim(rest or ""))
+    if not n or n < 1 then
+        ns.Print(L["Bitte eine Zahl angeben, z. B. /gp einzahlen 40"])
+        return
+    end
+    if not Goals.Donate(math.floor(n)) then
+        ns.Print(L["Einzahlung nicht gemeldet: Die Wochenziele müssen eingeschaltet und du in einer Gilde sein."])
+        return
+    end
+    ns.Print((L["%d Materialien gemeldet."]):format(math.floor(n)))
+    if not (ns.Weekly and ns.Weekly.Shares()) then
+        ns.Print(L["Die Zahl bleibt bei dir, bis du unter Komfort „Materialien“ einschaltest."])
+    end
+end)

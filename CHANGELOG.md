@@ -1,5 +1,17 @@
 # GuildPride Changelog
 
+## 2.84.4
+
+**Deutsch**
+- **Heute:** neue Zeilen für Ruf-Stand mit Abstand zum nächsten Rang, laufende Abklingzeiten mit Restzeit, Tages- und Wochenreset (abschaltbar), die Reittier-Anzahl und Levelpartner (Helfer ab Stufe 50, Begleitete bis Stufe 40; abschaltbar).
+- **Was habe ich verpasst:** beim Einloggen nennt der Chat die Gildenereignisse, die während deiner Abwesenheit stattfanden (abschaltbar).
+- **Materialziele:** Offiziere können ein Wochenziel „Materialien“ anlegen. Mit `/gp einzahlen N` meldest du deine Einzahlungen. Geteilt wird nur die Zahl, und nur wenn du „Materialien“ unter Komfort einschaltest (standardmäßig aus).
+
+**English**
+- **Today:** new lines for reputation with the distance to the next rank, running cooldowns with the time left, the daily and weekly reset (can be switched off), the mount count and level partners (helpers from level 50, learners up to level 40; can be switched off).
+- **What I missed:** at login the chat names the guild events that happened while you were away (can be switched off).
+- **Material goals:** officers can add a weekly goal “Materials”. Report your deposits with `/gp einzahlen N`. Only the number is shared, and only if you turn on “Materials” under Comfort (off by default).
+
 ## 2.84.3
 
 **Deutsch**

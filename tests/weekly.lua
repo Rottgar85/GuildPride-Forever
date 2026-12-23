@@ -72,7 +72,7 @@ return function(test, eq, W, ns)
         local s = has("GWC")
         eq(s ~= nil, true, "Stand an die Gilde")
         eq(s.target, nil)
-        eq(s.msg, msg("GWC", Wk.WeekId(), m.ver, 2, 4))
+        eq(s.msg, msg("GWC", Wk.WeekId(), m.ver, 2, 4, 0))   -- 0 = keine geteilten Materialien
         local runs = 0
         for _, n in pairs(GuildPrideDB.weeklyRuns[date("*t", GetServerTime()).year]) do runs = runs + n end
         eq(runs, 2, "eigene Läufe für den Jahresrückblick")
