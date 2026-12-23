@@ -54,15 +54,18 @@ end
 --   info(id)     → geladen?, Link, Mindeststufe, equipLoc
 --   owned(id)    → liegt schon in Taschen/Bank?
 --   evaluate(link) → Scales-Ergebnis { slot, delta, pct, empty, armor, unusable, same, equippedLink } oder nil
---   request(id)  → beim Spiel nachladen }
+--   request(id)  → beim Spiel nachladen
+--   failed(id)   → Spiel hat schon vergeblich geantwortet? (dann nicht noch einmal anfragen) }
 -- → { slots = { { slot, name, items = { hit … } } }, byItem = { [id] = hit }, byBoss = { ["key:n"] = Anzahl },
---     count, pending }
+--     count, pending, waiting = { [id] = true } (lädt noch) }
 -- hit = { id, link, slot, delta, pct, empty, minLevel, soon, sources = { { dungeon, entry, npc, name } } }
 local function Judge(id, ctx, level, thresh, out)
     if ctx.usable and not ctx.usable(id) then return false end
     local loaded, link, minLevel, equipLoc = ctx.info(id)
     if not loaded then
+        if ctx.failed and ctx.failed(id) then return false end
         out.pending = out.pending + 1
+        if out.waiting then out.waiting[id] = true end
         if ctx.request and out.requested < U.MAX_REQUESTS then
             out.requested = out.requested + 1
             ctx.request(id)
@@ -82,7 +85,7 @@ local function Judge(id, ctx, level, thresh, out)
 end
 
 function U.Compute(data, ctx)
-    local out = { slots = {}, byItem = {}, byBoss = {}, count = 0, pending = 0, requested = 0 }
+    local out = { slots = {}, byItem = {}, byBoss = {}, count = 0, pending = 0, requested = 0, waiting = {} }
     if type(ctx) ~= "table" or not (ctx.info and ctx.evaluate) then return out end
     local level = tonumber(ctx.level) or 1
     local thresh = math.max(U.MIN_PCT, tonumber(ctx.minPct) or 0)
@@ -185,6 +188,8 @@ local function Call(f, ...)
     return Pass(pcall(f, ...))
 end
 
+local failed = {}   -- Beute, die das Spiel nicht liefern konnte (gilt bis zum Neuladen)
+
 -- nil, solange Scales (Item-Vergleich) noch keine Gewichte hat
 function U.Context()
     local S = ns.Scales
@@ -213,6 +218,7 @@ function U.Context()
         end,
         evaluate = function(link) return (Call(Cmp.Evaluate, link)) end,
         request = function(id) if I.RequestLoadItemDataByID then Call(I.RequestLoadItemDataByID, id) end end,
+        failed = function(id) return failed[id] end,
     }
 end
 
@@ -344,10 +350,13 @@ end)
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LEVEL_UP", "BAG_UPDATE_DELAYED", "CHARACTER_POINTS_CHANGED",
     "GET_ITEM_INFO_RECEIVED", "PLAYER_SPECIALIZATION_CHANGED", "TRAIT_CONFIG_UPDATED")
-ev:SetScript("OnEvent", function(_, event)
+ev:SetScript("OnEvent", function(_, event, id)
     if event == "GET_ITEM_INFO_RECEIVED" then
-        -- nur, wenn noch Beute fehlte (sonst kommt das Ereignis zu oft)
-        if not (cache and (cache.pending or 0) > 0) then return end
+        -- nur für Beute, auf die wir warten (sonst kommt das Ereignis zu oft)
+        if type(id) ~= "number" or not (cache and cache.waiting[id]) or failed[id] then return end
+        -- Antwort ohne Daten: nicht noch einmal anfragen, sonst beginnt mit jeder Antwort alles von vorn
+        local name = Call(C_Item and C_Item.GetItemInfo, id)
+        if type(name) ~= "string" or ns.IsSecret(name) then failed[id] = true end
     end
     U.Invalidate()
 end)

@@ -87,6 +87,13 @@ function ns.CanListenGuild()
     return flags[1] and true or false
 end
 
+-- Mitglied i der Gildenliste: Name, Rang, online. Geschützte Werte: nil (nicht vergleichbar)
+local function Member(i)
+    local name, _, rankIndex, _, _, _, _, _, online = GetGuildRosterInfo(i)
+    if ns.AnySecret(name, rankIndex, online) then return nil end
+    return name, rankIndex, online
+end
+
 -- Wer leitet weiter? Bekannte GuildPride-Nutzer zuerst (bis zu 2), sonst bis
 -- zu 3 zufällige Mitglieder online (Addon-Nachrichten sind für Spieler ohne
 -- GuildPride unsichtbar). Wer selbst nicht schreiben darf, leitet nicht weiter.
@@ -94,7 +101,7 @@ local function Relays()
     local known, others = {}, {}
     local me = Me()
     for i = 1, GetNumGuildMembers() do
-        local name, _, _, _, _, _, _, _, online = GetGuildRosterInfo(i)
+        local name, _, online = Member(i)
         if name and online then
             local full = ns.FullName and ns.FullName(name) or name
             if full ~= me then
@@ -160,7 +167,9 @@ end
 local function GuildKey()
     local guild = GetGuildInfo("player")
     if not guild then return end
-    local realm = select(4, GetGuildInfo("player")) or GetNormalizedRealmName() or ""
+    local realm = select(4, GetGuildInfo("player"))
+    -- leer ist nicht „fehlt“ (Forever liefert oft ""): dann den eigenen Realm nehmen wie ns.GuildId
+    if type(realm) ~= "string" or realm == "" then realm = ns.RealmName(true) or "" end
     return guild, realm
 end
 
@@ -421,7 +430,7 @@ ns.On("CKQ", function(payload, sender)
     if s.k and theirs < (s.v or 0) then
         local n = 0
         for i = 1, GetNumGuildMembers() do
-            local name, _, _, _, _, _, _, _, online = GetGuildRosterInfo(i)
+            local name, _, online = Member(i)
             if name and online and ns.AddonUsers[ns.FullName and ns.FullName(name) or name] then n = n + 1 end
         end
         if math.random() * math.max(n, 1) < 3 then
@@ -653,7 +662,7 @@ local function SendSign(id, name, s, target) Queue("SGN", target, id, name, s.s,
 -- Ist der Spieler gerade online? (Gildenliste)
 local function IsOnline(full)
     for i = 1, GetNumGuildMembers() do
-        local name, _, _, _, _, _, _, _, online = GetGuildRosterInfo(i)
+        local name, _, online = Member(i)
         if name and online and (ns.FullName and ns.FullName(name) or name) == full then return true end
     end
 end
@@ -696,7 +705,7 @@ function ns.TellLeaders(send)
     if not myRank or myRank <= 1 then return end
     local me, n = Me(), 0
     for i = 1, GetNumGuildMembers() do
-        local name, _, rankIndex, _, _, _, _, _, online = GetGuildRosterInfo(i)
+        local name, rankIndex, online = Member(i)
         local full = name and (ns.FullName and ns.FullName(name) or name)
         if full and online and rankIndex and rankIndex <= 1 and full ~= me and n < 3 then
             n = n + 1

@@ -322,8 +322,9 @@ function AH.OnMessage(msg, sender)
 end
 
 AH.Listen("CHAT_MSG_ADDON", function(prefix, msg, channel, sender)
+    -- Geschützte Werte nie vergleichen: erst prüfen, dann auswerten
+    if GP.AnySecret(prefix, msg, channel, sender) then return end
     if prefix ~= PREFIX or channel ~= "CHANNEL" or not AH.Opt("ahShare") then return end
-    if issecretvalue and (issecretvalue(msg) or issecretvalue(sender)) then return end
     if type(sender) ~= "string" then return end
     local me = UnitName("player")
     if sender == me or Ambiguate(sender, "none") == me then return end

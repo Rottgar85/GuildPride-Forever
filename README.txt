@@ -1,4 +1,4 @@
-GuildPride Forever 2.84.2 (nur WoW Forever / WoW Forever only) - Autor / author: Rottgar85
+GuildPride Forever 2.84.3 (nur WoW Forever / WoW Forever only) - Autor / author: Rottgar85
 CurseForge: Projekt / project 1788777
 
 DEUTSCH

@@ -90,12 +90,12 @@ local function ScanVignettes()
                     if ns.DB().seen[npcId] and ns.AddKill(npcId) then ns.Send("K", npcId, map, "", GetServerTime()) end
                 else
                     local pos = V.GetVignettePosition and V.GetVignettePosition(vguid, map)
-                    local x, y
+                    local at, x, y = map, nil, nil   -- map bleibt für die folgenden Symbole
                     if pos and not ns.Secret(pos) then x, y = pos:GetXY() end
-                    if not x then map, x, y = PlayerPos() end
+                    if not x then at, x, y = PlayerPos() end
                     local hp = V.GetHealthPercent and V.GetHealthPercent(vguid)
                     if ns.Secret(hp) then hp = nil end
-                    Found(npcId, info.name, map, x, y, hp and math.floor(hp * (hp <= 1 and 100 or 1)), nil, "Minikarte")
+                    Found(npcId, info.name, at, x, y, hp and math.floor(hp * (hp <= 1 and 100 or 1)), nil, "Minikarte")
                 end
             end
         end

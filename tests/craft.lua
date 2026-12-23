@@ -405,6 +405,13 @@ return function(test, eq, W, ns)
         GuildPrideDB.craftChars["Twink"].profs = {}
     end)
 
+    test("Handwerk: Postfach-Name für Twinks ist der volle Name (Vorname Nachname)", function()
+        eq(Bank.MailName("Anna-Bert", { mailName = "Anna Bert" }), "Anna Bert", "gespeicherter voller Name")
+        eq(Bank.MailName("Anna-Bert", { mailName = "Anna" }), "Anna Bert", "nur Vorname gespeichert: aus dem Schlüssel")
+        eq(Bank.MailName("Anna-Bert", {}), "Anna Bert", "ohne Angabe: aus dem Schlüssel")
+        eq(Bank.MailName("Twink", {}), "Twink", "ohne Nachnamen bleibt der Name")
+    end)
+
     test("Handwerk: Statistik und Kompaktansicht", function()
         GuildPrideDB.craftLog = nil
         Mini.Record(164, 10, 13)
@@ -1132,6 +1139,58 @@ return function(test, eq, W, ns)
         end)
         R.Set(oldCheap)
         ns.AH = oldAH
+        if not ok then error(err, 0) end
+    end)
+
+    test("Angeln: geschützte Chat-Nachricht über Beute wird übergangen", function()
+        local SECRET = {}
+        local oldSecret = issecretvalue
+        issecretvalue = function(v) return v == SECRET end
+        local ok, err = pcall(W.Fire, "CHAT_MSG_LOOT", SECRET)
+        issecretvalue = oldSecret
+        eq(ok, true, tostring(err))
+    end)
+
+    test("Angeln: Leiste lässt sich im Kampf nicht verschieben (sichere Knöpfe darin)", function()
+        local F = ns.CraftFish
+        local old = { CreateFrame, InCombatLockdown, F.HasPole, GuildPrideDB.craftFish, GuildPrideDB.craftFishPos }
+        local bar, combat, starts, stops = nil, false, 0, 0
+        CreateFrame = function(kind, name, ...)
+            local f = old[1](kind, name, ...)
+            if name == "GuildPrideFishBar" then
+                bar = f
+                f.StartMoving = function() starts = starts + 1 end
+                f.StopMovingOrSizing = function() stops = stops + 1 end
+                f.GetPoint = function() return "CENTER", nil, "CENTER", 10, 20 end
+            end
+            return f
+        end
+        InCombatLockdown = function() return combat end
+        F.HasPole = function() return true end
+        GuildPrideDB.craftFish = true
+        local ok, err = pcall(function()
+            F.Update()
+            eq(bar ~= nil, true, "Leiste gebaut")
+            local start, stop = bar:GetScript("OnDragStart"), bar:GetScript("OnDragStop")
+            start(bar); stop(bar)
+            eq(starts, 1, "außerhalb des Kampfes"); eq(stops, 1); eq(GuildPrideDB.craftFishPos[3], 10)
+            combat = true
+            start(bar); stop(bar)
+            eq(starts, 1, "im Kampf kein Ziehen"); eq(stops, 1, "im Kampf auch kein Loslassen")
+            -- Kampf beginnt beim Ziehen: vor der Sperre anhalten und Platz merken
+            combat = false
+            GuildPrideDB.craftFishPos = nil
+            start(bar)
+            F.OnEvent(nil, "PLAYER_REGEN_DISABLED")
+            eq(stops, 2, "Ziehen beendet"); eq(GuildPrideDB.craftFishPos[4], 20)
+            combat = true
+            stop(bar)
+            eq(stops, 2, "Loslassen danach tut nichts")
+        end)
+        combat = false
+        F.HasPole = function() return false end
+        F.Update()
+        CreateFrame, InCombatLockdown, F.HasPole, GuildPrideDB.craftFish, GuildPrideDB.craftFishPos = unpack(old, 1, 5)
         if not ok then error(err, 0) end
     end)
 

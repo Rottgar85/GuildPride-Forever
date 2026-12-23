@@ -191,4 +191,18 @@ return function(test, eq, W, ns)
         ns.Print = old
         if not ok then error(err, 0) end
     end, { zones = {}, q = {} })
+
+    test("Levelroute: geschützte Koordinaten zählen als unbekannt", function()
+        local oldMap, oldSecret = C_Map, issecretvalue
+        local x = 0.123
+        C_Map = { GetBestMapForUnit = function() return 100 end, GetMapInfo = function() return { mapType = 3 } end,
+            GetPlayerMapPosition = function() return { GetXY = function() return x, 0.5 end } end }
+        issecretvalue = function(v) return v == 0.123 end
+        local a = R.Here()
+        x = 0.4
+        local b = R.Here()
+        C_Map, issecretvalue = oldMap, oldSecret
+        eq(a.map, 100); eq(a.x, nil, "geschützt"); eq(a.y, nil)
+        eq(b.x, 0.4); eq(b.y, 0.5)
+    end)
 end

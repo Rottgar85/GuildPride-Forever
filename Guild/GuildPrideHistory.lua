@@ -5,7 +5,7 @@
 --            Beitritt gesehen hat oder er im Gilden-Ereignisprotokoll stand,
 --            sonst "spätestens seit" = erstes Mal gesehen, approx = true)
 --   joins  = Beitritte, leaves = Austritte/Entfernungen (Zeitpunkte)
---   ranks  = letzte Rangwechsel { t, Rangname, auf = true/false }
+--   ranks  = letzte Rangwechsel { t, Rangname, auf = true/false/nil (Richtung unbekannt) }
 --   left   = gesetzt, solange er nicht mehr in der Gilde ist
 -- Ehemalige bleiben gespeichert: Tritt jemand erneut bei, sieht man das.
 --
@@ -76,8 +76,13 @@ end
 
 local function AddRank(name, t, rankName, up)
     local e = Entry(name, true)
-    for _, r in ipairs(e.ranks) do if math.abs(r[1] - t) < 3600 and r[2] == rankName then return end end
-    e.ranks[#e.ranks + 1] = { t, rankName, up and true or false }
+    for _, r in ipairs(e.ranks) do
+        if math.abs(r[1] - t) < 3600 and r[2] == rankName then
+            if up ~= nil then r[3] = up end   -- das Ereignisprotokoll kennt die Richtung sicher
+            return
+        end
+    end
+    e.ranks[#e.ranks + 1] = { t, rankName, up }
     table.sort(e.ranks, function(a, b) return a[1] < b[1] end)
     while #e.ranks > MAX_EVENTS do table.remove(e.ranks, 1) end
 end
@@ -110,6 +115,8 @@ end
 -- Gildenliste: Unbekannte bekommen "spätestens seit jetzt", Ehemalige werden
 -- erkannt. Nur wenn auch Offline-Mitglieder geliefert werden.
 local lastScan = 0
+local SHORT_WAIT = 600   -- so lange muss eine deutlich kürzere Liste gleich bleiben, bis sie gilt
+local shortCount, shortSince
 local function ScanRoster()
     if not IsInGuild() or GetTime() - lastScan < 30 then return end
     if GetGuildRosterShowOffline and not GetGuildRosterShowOffline() then return end
@@ -118,7 +125,8 @@ local function ScanRoster()
     lastScan = GetTime()
     local now, present = Now(), {}
     for i = 1, n do
-        local name, rankName = GetGuildRosterInfo(i)
+        local name, rankName, rankIndex = GetGuildRosterInfo(i)
+        if Secret(rankIndex) or type(rankIndex) ~= "number" then rankIndex = nil end
         if type(name) == "string" and not Secret(name) then
             name = ns.Normalize(name)
             present[name] = true
@@ -126,9 +134,15 @@ local function ScanRoster()
             if not e.first then SetFirst(e, now, false) end
             if e.left then e.left = nil; AddTime(e.joins, now); SetFirst(e, now, false) end
             if type(rankName) == "string" and not Secret(rankName) and e.rank ~= rankName then
-                if e.rank then AddRank(name, now, rankName, nil) end
+                if e.rank then
+                    -- kleinere Nummer = höherer Rang; gleiche Nummer = Rang nur umbenannt
+                    local up = nil
+                    if rankIndex and e.rankIndex and rankIndex ~= e.rankIndex then up = rankIndex < e.rankIndex end
+                    AddRank(name, now, rankName, up)
+                end
                 e.rank = rankName
             end
+            if rankIndex then e.rankIndex = rankIndex end
         end
     end
     -- Austritte nur, wenn die Liste vollständig wirkt (beim Einloggen kommt sie
@@ -136,12 +150,21 @@ local function ScanRoster()
     local g = Store()
     local known = g["\001count"] or 0
     if type(known) ~= "number" then known = 0 end
-    if n >= known * 0.9 then
+    local complete = n >= known * 0.9
+    if complete then
+        shortCount, shortSince = nil, nil
+    elseif shortCount ~= n then
+        shortCount, shortSince = n, GetTime()
+    elseif GetTime() - shortSince >= SHORT_WAIT then
+        complete = true   -- bleibt so kurz: es sind wirklich viele gegangen
+        shortCount, shortSince = nil, nil
+    end
+    if complete then
         for name, e in pairs(g) do
             if type(e) == "table" and not present[name] and not e.left then e.left = now; AddTime(e.leaves, now) end
         end
+        g["\001count"] = n   -- eine Teilliste darf den Vergleichswert nicht senken
     end
-    g["\001count"] = n
 end
 
 ---------------------------------------------------------------------

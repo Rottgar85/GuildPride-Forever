@@ -235,9 +235,10 @@ function AH.RecordOwn(key, p, q, t, m)
     if not key or not p or p < 1 then return end
     local e = Entry(key, true)
     if e.own and e.own.t and e.own.t > t then return end
-    -- Mehrere Ergebnisseiten derselben Suche: das Minimum zählt, Mengen addieren
+    -- Kurz nacheinander gemeldet: das Minimum zählt. Die Menge wird ersetzt, nicht addiert: das Spiel meldet
+    -- dasselbe Ergebnis oft mehrmals. Mehrere Seiten einer Suche zählt der Aufrufer zusammen.
     if e.own and t - e.own.t < 120 then
-        e.own = { p = math.min(p, e.own.p), q = (q or 0) + (e.own.q or 0), t = t }
+        e.own = { p = math.min(p, e.own.p), q = q or 0, t = t }
     else
         e.own = { p = p, q = q or 0, t = t }
     end

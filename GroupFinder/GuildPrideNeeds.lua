@@ -92,13 +92,16 @@ ns.On("DNQ", function(_, sender)
     ns.AnswerSoon("DND", function() Send() end)
 end)
 
--- Online-Mitglieder: [Name] = { level, class }
+-- Online-Mitglieder: [Name] = { level, class }; geschützte Werte (Kampf) zählen als unbekannt
+local function Open(v) if ns.IsSecret(v) then return nil end return v end
 local function Online()
     local on = {}
     if not (IsInGuild() and GetNumGuildMembers) then return on end
     for i = 1, GetNumGuildMembers() or 0 do
         local name, _, _, level, _, _, _, _, online, _, class = GetGuildRosterInfo(i)
-        if name and online then on[ns.Normalize(name)] = { level = level, class = class } end
+        if not ns.AnySecret(name, online) and name and online then
+            on[ns.Normalize(name)] = { level = Open(level), class = Open(class) }
+        end
     end
     return on
 end

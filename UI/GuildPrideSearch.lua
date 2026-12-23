@@ -38,7 +38,7 @@ function S.Find(text)
     local q = strtrim(text or ""):lower()
     local out = {}
     if #q < 2 then return out end
-    local function Hit(s) return type(s) == "string" and s:lower():find(q, 1, true) ~= nil end
+    local function Hit(s) return type(s) == "string" and not ns.IsSecret(s) and s:lower():find(q, 1, true) ~= nil end
     local function Add(kind, label, open)
         if #out < MAX then out[#out + 1] = { kind = kind, text = label, open = open } end
     end
@@ -47,8 +47,10 @@ function S.Find(text)
             Add("command", c[2] .. "  |cff888888/gp " .. c[1] .. "|r", function() SlashCmdList.GUILDPRIDE(c[1]) end)
         end
     end
+    local function Open(v) if not ns.IsSecret(v) then return v end end   -- geschützt = unbekannt
     for i = 1, GetNumGuildMembers() or 0 do
         local name, rank, _, level, _, zone, note, _, online = GetGuildRosterInfo(i)
+        name, rank, level, zone, online = Open(name), Open(rank), Open(level), Open(zone), Open(online)
         if name and (Hit(name) or Hit(note)) then
             Add("member", ("%s  |cff888888%s · %s%s|r"):format(Ambiguate(name, "guild"), tostring(rank or ""), tostring(level or "?"),
                 online and (" · " .. tostring(zone or "")) or ""), function()

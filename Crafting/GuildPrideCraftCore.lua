@@ -66,7 +66,14 @@ function Craft.ReadProfessions()
     end
     if next(found) then e.profs = found end
     e.level = UnitLevel and UnitLevel("player") or e.level
-    e.mailName = UnitName and UnitName("player") or e.mailName   -- Name fürs Postfach (ohne Nachnamen)
+    -- Name fürs Postfach: in Forever „Vorname Nachname“; UnitName allein liefert nur den Vornamen
+    local first, surname = nil, nil
+    if UnitFullName then first, surname = UnitFullName("player") end
+    if type(first) == "string" and first ~= "" and type(surname) == "string" and surname ~= "" then
+        e.mailName = first .. " " .. surname
+    elseif UnitName then
+        e.mailName = UnitName("player") or e.mailName
+    end
     e.t = GetServerTime()
     return e.profs
 end

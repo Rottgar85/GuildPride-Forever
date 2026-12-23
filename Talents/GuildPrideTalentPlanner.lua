@@ -47,7 +47,7 @@ StaticPopupDialogs["GUILDPRIDE_TALENT_IMPORT"] = {
 StaticPopupDialogs["GUILDPRIDE_TALENT_DISCARD"] = {
     text = L["Ungespeicherte Änderungen an \"%s\" verwerfen?"],
     button1 = YES, button2 = NO,
-    OnAccept = function(_, fn) edit.dirty = false; if fn then fn() end end,
+    OnAccept = function(_, fn) if fn then fn() end end,   -- Entwurf bleibt „geändert“, bis eine Auswahl ihn ersetzt (TP.Select)
     timeout = 0, whileDead = true, hideOnEscape = true,
 }
 -- Ungespeichertes erst nach Rückfrage verwerfen

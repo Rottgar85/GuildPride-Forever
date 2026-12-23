@@ -701,6 +701,15 @@ local function MapSize(map)
     return sizeCache[map] or nil
 end
 
+-- Eigene Position auf einer Karte (0–1); nil, wenn unbekannt oder geschützt
+local function PlayerXY(map)
+    local pos = C_Map.GetPlayerMapPosition(map, "player")
+    if ns.IsSecret(pos) or not pos then return end
+    local x, y = pos:GetXY()
+    if ns.AnySecret(x, y) or not (x and y) or (x == 0 and y == 0) then return end
+    return x, y
+end
+
 -- Versatz Zettel – Spieler in Yards (x nach Osten, y nach Süden); nil = nicht auf dieser Karte
 local posCache, posAt = {}, 0
 function Z.Offset(n)
@@ -708,10 +717,8 @@ function Z.Offset(n)
     if GetTime() ~= posAt then posCache, posAt = {}, GetTime() end
     local p = posCache[n.map]
     if p == nil then
-        local pos = C_Map.GetPlayerMapPosition(n.map, "player")
-        local px, py
-        if pos then px, py = pos:GetXY() end
-        if px and not (px == 0 and py == 0) then p = { px, py } else p = false end
+        local px, py = PlayerXY(n.map)
+        p = px and { px, py } or false
         posCache[n.map] = p
     end
     if not p then return end
@@ -846,10 +853,9 @@ function Z.Changed() UpdateButton(); Refresh() end
 function Z.WriteHere()
     if not Z.Enabled() then Z.SetEnabled(true) end
     local map = C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
-    local pos = map and C_Map.GetPlayerMapPosition(map, "player")
     local x, y
-    if pos then x, y = pos:GetXY() end
-    if not (x and y) or (x == 0 and y == 0) then
+    if not ns.IsSecret(map) and map then x, y = PlayerXY(map) end
+    if not x then
         ns.Print(L["Hier kann kein Zettel hängen (keine Position, z. B. in Instanzen)."])
         return
     end

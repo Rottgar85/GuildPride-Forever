@@ -136,7 +136,7 @@ f:SetScript("OnEvent", function(_, _, msg)
         if ns.HistoryRejoinText then rejoinNote = ns.HistoryRejoinText(ns.Normalize(name)) end
         if ns.HistoryJoin then ns.HistoryJoin(ns.Normalize(name)) end
         if ns.ResetRankSince then ns.ResetRankSince(name) end
-        if Ambiguate(name, "none") ~= UnitName("player") then
+        if ns.Normalize(name) ~= ns.Me() then
             Welcome(name)
             if GuildPrideDB.memberAlerts ~= false then ShowToast("join", name) end
         end

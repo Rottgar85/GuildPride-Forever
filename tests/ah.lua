@@ -333,10 +333,11 @@ return function(test, eq, W, ns)
             ReplicateItems = function() M.replicated = M.replicated + 1 end,
             GetNumReplicateItems = function() return #M.replicate end,
             GetReplicateItemInfo = function(i)
-                local a = M.replicate[i]
+                local a = M.replicate[i + 1]   -- Blizzard zählt diese Liste ab 0
+                if not a then return end
                 return a.name, nil, a.count, 1, true, 1, 0, 0, 0, a.buyout, 0, false, nil, a.owner, nil, 0, a.id, a.hasAll ~= false
             end,
-            GetReplicateItemLink = function(i) return M.replicate[i].link end,
+            GetReplicateItemLink = function(i) return M.replicate[i + 1] and M.replicate[i + 1].link end,
         }
     end
     local function L(id) return "|cffffffff|Hitem:" .. id .. ":0:0:0:0:0:0:0|h[x]|h|r" end
@@ -359,6 +360,41 @@ return function(test, eq, W, ns)
         eq(AH.Store()["30002"], nil)
         eq(#out, 1)
         Modern(false)
+    end)
+
+    test("AH-Forever: dasselbe Suchergebnis zweimal gemeldet zählt die Menge nur einmal", function()
+        Modern(true); W.Advance(3600)
+        M.browse = { { itemKey = { itemID = 30201, itemSuffix = 0 }, totalQuantity = 20, minPrice = 40 } }
+        W.Fire("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED"); W.Fire("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")
+        eq(AH.Entry("30201").own.q, 20, "Übersicht")
+        M.commodity[30202] = { { unitPrice = 60, quantity = 10, numOwnerItems = 0 } }
+        W.Fire("COMMODITY_SEARCH_RESULTS_UPDATED", 30202); W.Fire("COMMODITY_SEARCH_RESULTS_UPDATED", 30202)
+        eq(AH.Entry("30202").own.q, 10, "Waren")
+        -- nachgeladene Treffer derselben Suche (gleiches Item, andere Itemstufe) kommen dazu
+        local more = { { itemKey = { itemID = 30201, itemSuffix = 0, itemLevel = 9 }, totalQuantity = 5, minPrice = 45 } }
+        W.Fire("AUCTION_HOUSE_BROWSE_RESULTS_ADDED", more)
+        eq(AH.Entry("30201").own.q, 25, "nachgeladen"); eq(AH.Entry("30201").own.p, 40)
+        Modern(false)
+    end)
+
+    test("AH: altes Auktionshaus – Seite erneut gemeldet zählt einmal, mehrere Seiten einer Suche zusammen", function()
+        W.Advance(3600)
+        W.addons.Auctionator = true
+        W.auctions = { { "Leinen", 7, 1, 70, "Bert", LINK_2589 } }
+        W.Fire("AUCTION_ITEM_LIST_UPDATE"); W.Fire("AUCTION_ITEM_LIST_UPDATE")
+        eq(AH.Entry("2589").own.q, 7, "gleiche Seite")
+        W.addons.Auctionator = nil
+        W.Advance(3600)
+        W.auctions = {}
+        for i = 1, 60 do W.auctions[i] = { "Leinen", 1, 1, 30 + i, "Bert", LINK_2589 } end
+        local res
+        for _ = 1, 2 do   -- zweimal dieselbe Suche kurz nacheinander
+            res = nil
+            AH.Search("Leinen", function(r) res = r end)
+            W.Fire("AUCTION_ITEM_LIST_UPDATE"); W.Fire("AUCTION_ITEM_LIST_UPDATE")
+            eq(AH.Entry("2589").own.q, res["2589"].qty, "alle Seiten der Suche")
+        end
+        W.auctions = {}
     end)
 
     test("AH-Forever: Waren-Suche nimmt den günstigsten fremden Preis", function()
@@ -414,6 +450,21 @@ return function(test, eq, W, ns)
         W.Fire("REPLICATE_ITEM_LIST_UPDATE"); eq(AH.PriceFor("30006"), 50)
         W.Advance(60); eq(AH.FullScan(), false); eq(M.replicated, 1)
         W.Advance(900); eq(AH.FullScan(), true)
+        Modern(false)
+    end)
+
+    test("AH-Forever: Komplett-Scan liest auch die erste Zeile (Zählung ab 0)", function()
+        Modern(true); W.Advance(3600)
+        M.replicate = {
+            { name = "A", count = 1, buyout = 11, owner = "Anna", id = 30211, link = L(30211) },
+            { name = "B", count = 1, buyout = 22, owner = "Anna", id = 30212, link = L(30212) },
+        }
+        local asked = {}
+        local info = C_AuctionHouse.GetReplicateItemInfo
+        C_AuctionHouse.GetReplicateItemInfo = function(i) asked[#asked + 1] = i; return info(i) end
+        eq(AH.FullScan(), true); W.Fire("REPLICATE_ITEM_LIST_UPDATE")
+        eq(AH.PriceFor("30211"), 11, "erste Zeile"); eq(AH.PriceFor("30212"), 22, "letzte Zeile")
+        eq(table.concat(asked, ","), "0,1")
         Modern(false)
     end)
 
@@ -918,6 +969,44 @@ return function(test, eq, W, ns)
         AH.onMultiUpdate = oldCb
         Modern(false)
     end)
+    test("AH-Forever: Item-Suche lädt unbekannte Namen nach statt „fehlt“ zu melden", function()
+        Modern(true)
+        local asked, requested, known, timers = {}, {}, {}, {}
+        C_AuctionHouse.SendBrowseQuery = function(q) asked[#asked + 1] = q.searchString end
+        local oldItem, oldTimer, oldCb = C_Item, C_Timer.NewTimer, AH.onMultiUpdate
+        AH.onMultiUpdate = nil
+        C_Timer.NewTimer = function(_, fn)
+            local t = { fn = fn }
+            t.Cancel = function() t.off = true end
+            timers[#timers + 1] = t
+            return t
+        end
+        C_Item = W.Item({ GetItemInfo = function(id) return known[id] end,
+            RequestLoadItemDataByID = function(id) requested[#requested + 1] = id end })
+        local ok, err = pcall(function()
+            M.browse = {}
+            eq(AH.SearchItems({ 30221, 30222 }), true)
+            eq(#AH.MultiState().missing, 0, "Name nur noch nicht geladen"); eq(requested[1], 30221); eq(#asked, 0)
+            eq(AH.MultiState().left, 2)
+            W.Fire("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")   -- fremdes Ergebnis stört nicht
+            W.Fire("GET_ITEM_INFO_RECEIVED", 99999, true); eq(#asked, 0, "anderes Item")
+            known[30221] = "Kraut"
+            W.Fire("GET_ITEM_INFO_RECEIVED", 30221, true)
+            eq(asked[1], "Kraut"); eq(timers[1].off, true, "Wartezeit beendet")
+            M.browse = { { itemKey = { itemID = 30221, itemSuffix = 0 }, totalQuantity = 1, minPrice = 5 } }
+            W.Fire("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")
+            eq(AH.MultiState().found, 1); eq(requested[2], 30222)
+            -- kommt nie eine Antwort: nach der Wartezeit weiter, die Suche hängt nicht
+            timers[#timers].fn()
+            local st = AH.MultiState()
+            eq(st.done, true); eq(#st.missing, 1); eq(st.missing[1], 30222)
+        end)
+        AH.StopItemSearch()
+        C_Item, C_Timer.NewTimer, AH.onMultiUpdate = oldItem, oldTimer, oldCb
+        M.browse = {}
+        Modern(false)
+        if not ok then error(err, 0) end
+    end)
     W.Load("GuildPrideAHModernUI.lua"); W.Load("GuildPrideAHModernTabs.lua")
     test("AH-Forever: GuildPride ersetzt Blizzards Auktionshaus, Knöpfe schalten um", function()
         Modern(true)
@@ -1273,6 +1362,99 @@ return function(test, eq, W, ns)
         W.Fire("AUCTION_HOUSE_CLOSED")
         GuildPrideDB.ahLists = nil
         Modern(false)
+    end)
+    test("AH-Forever: billiges Angebot zeigt den echten Prozentwert", function()
+        Modern(true)
+        GuildPrideDB.ahGuildPride, GuildPrideDB.ahTab = true, true
+        C_AuctionHouse.SendSearchQuery = function() end
+        W.Fire("AUCTION_HOUSE_SHOW")
+        local _, win = AH._ModernTab()
+        local oldHint, oldText, got = AH.OfferHint, AH.HintText, {}
+        AH.OfferHint = function() return "cheap", -45, {} end
+        AH.HintText = function(kind, pct) got[#got + 1] = { kind, pct }; return "" end
+        local ok, err = pcall(function()
+            M.items = { { buyoutAmount = 55, quantity = 1, itemLink = L(30231) } }
+            local row = win.search.rows[1]
+            row.entry = { itemKey = { itemID = 30231, itemSuffix = 0 }, key = "30231", name = "Test", commodity = false }
+            row.scripts.OnClick(row)
+            W.Fire("ITEM_SEARCH_RESULTS_UPDATED", { itemID = 30231 })
+            eq(#got > 0, true); eq(got[1][1], "cheap"); eq(got[1][2], -45, "Prozent")
+        end)
+        AH.OfferHint, AH.HintText, M.items = oldHint, oldText, {}
+        W.Fire("AUCTION_HOUSE_CLOSED")
+        Modern(false)
+        if not ok then error(err, 0) end
+    end)
+    test("AH-Forever: fehlgeschlagener Kauf wird nicht später auf der Liste abgehakt", function()
+        Modern(true)
+        GuildPrideDB.ahLists, GuildPrideDB.ahGuildPride, GuildPrideDB.ahTab = nil, true, true
+        C_AuctionHouse.SendSearchQuery = function() end
+        C_AuctionHouse.StartCommoditiesPurchase = function() end
+        C_AuctionHouse.ConfirmCommoditiesPurchase = function() end
+        local _, win = AH._ModernTab()
+        local sp = win.lists
+        local oldShow = StaticPopup_Show
+        StaticPopup_Show = function() end
+        local function Confirm()
+            W.Fire("AUCTION_HOUSE_SHOW")
+            win.modeList.scripts.OnClick(win.modeList)
+            sp.tempBtn.scripts.OnClick(sp.tempBtn)
+            if AH.ItemQty(AH.TempList(), 2447) ~= 6 then AH.AddReagents(AH.TempList(), { { 2447, 6 } }, 1) end
+            win.modeList.scripts.OnClick(win.modeList)
+            sp.rows[1].search.scripts.OnClick(sp.rows[1].search)
+            W.Fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2447)
+            win.search.qty.GetText = function() return "2" end
+            win.search.buyBtn.scripts.OnClick(win.search.buyBtn)
+            W.Fire("COMMODITY_PRICE_UPDATED", 5, 10)
+            StaticPopupDialogs.GUILDPRIDE_AH_MODERN_BUY.OnAccept()
+        end
+        local ok, err = pcall(function()
+            Confirm(); eq(AH.ItemQty(AH.TempList(), 2447), 6)
+            W.Fire("COMMODITY_PURCHASE_FAILED")
+            W.Fire("AUCTION_HOUSE_PURCHASE_COMPLETED")   -- anderer Kauf, z. B. über Blizzards Fenster
+            eq(AH.ItemQty(AH.TempList(), 2447), 6, "nach Fehlschlag")
+            Confirm()
+            W.Fire("AUCTION_HOUSE_CLOSED"); W.Fire("AUCTION_HOUSE_SHOW")
+            W.Fire("AUCTION_HOUSE_PURCHASE_COMPLETED")
+            eq(AH.ItemQty(AH.TempList(), 2447), 6, "nach Schließen des Auktionshauses")
+            -- nur „Zurück“ geklickt, während der Kauf noch läuft: der Erfolg zählt weiterhin
+            Confirm()
+            win.search.back.scripts.OnClick(win.search.back)
+            W.Fire("COMMODITY_PURCHASE_SUCCEEDED")
+            eq(AH.ItemQty(AH.TempList(), 2447), 4, "laufender Kauf nach „Zurück“")
+        end)
+        StaticPopup_Show = oldShow
+        W.Fire("AUCTION_HOUSE_CLOSED")
+        GuildPrideDB.ahLists = nil
+        Modern(false)
+        if not ok then error(err, 0) end
+    end)
+    test("AH: Favoriten bleiben dieselbe Tabelle, auch wenn die Listen zwischendurch neu gelesen werden", function()
+        GuildPrideDB.ahLists = { fav = { 2447, "765", 2447, -1 } }
+        local fav = AH.Lists()[1]            -- so merkt sich der Listenwähler die Liste
+        eq(table.concat(fav.items, ","), "2447,765", "aufgeräumt")
+        AH.Lists()                           -- etwas anderes liest die Listen
+        AH.AddReagents(fav, { { 2840, 3 } }, 1)
+        eq(AH.IsFavorite(2840), true, "landet in der aktuellen Liste")
+        eq(AH.ItemQty(AH.Lists()[1], 2840), 3)
+        GuildPrideDB.ahLists = nil
+    end)
+    test("AH-Kanal: geschütztes Präfix oder geschützter Kanal wird vor jedem Vergleich verworfen", function()
+        local old, oldMsg, got = issecretvalue, AH.OnMessage, 0
+        AH.OnMessage = function() got = got + 1 end
+        local secret
+        issecretvalue = function(v) return v == secret end
+        local ok, err = pcall(function()
+            local prefix = AH.PREFIX or "GPAH"
+            W.Fire("CHAT_MSG_ADDON", prefix, "Q:A:1", "CHANNEL", "Anna"); eq(got, 1, "offen")
+            for _, s in ipairs({ prefix, "CHANNEL", "Q:A:1", "Anna" }) do
+                secret = s
+                W.Fire("CHAT_MSG_ADDON", prefix, "Q:A:1", "CHANNEL", "Anna")
+                eq(got, 1, "geschützt: " .. s)
+            end
+        end)
+        issecretvalue, AH.OnMessage = old, oldMsg
+        if not ok then error(err, 0) end
     end)
     test("AH-Forever: Liste kaufen nacheinander, Export und Import", function()
         Modern(true)

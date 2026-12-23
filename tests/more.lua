@@ -173,6 +173,19 @@ return function(test, eq, W, ns)
         eq(N.IsMine("dm"), false)
     end)
 
+    test("Bedarfsliste: geschützte Namen und Werte in der Gildenliste", function()
+        local SECRET = {}
+        local oldInfo, oldSecret, oldRoster = GetGuildRosterInfo, issecretvalue, W.roster
+        W.roster = { { "Anna", 3 }, { "Bert", 3 } }
+        issecretvalue = function(v) return rawequal(v, SECRET) end
+        GetGuildRosterInfo = function(i) return i == 1 and "Anna" or SECRET, "R", 3, SECRET, "K", "", "", "", true, 0, "MAGE" end
+        local ok, on = pcall(ns.Needs.Online)
+        GetGuildRosterInfo, issecretvalue, W.roster = oldInfo, oldSecret, oldRoster
+        if not ok then error(on, 0) end
+        local a = on[ns.Normalize("Anna")]
+        eq(a.class, "MAGE"); eq(a.level, nil)
+    end)
+
     test("Gruppen-Vorschläge: Stufe passt, Heiler für fehlenden Heiler, wer braucht zuerst", function()
         local N = ns.Needs
         local oldRoster, oldInfo = W.roster, GetGuildRosterInfo

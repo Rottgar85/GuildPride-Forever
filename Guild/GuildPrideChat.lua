@@ -1049,7 +1049,9 @@ else
         if ns.HideBridgeLine and ns.HideBridgeLine(text) then return end
         local ch = event == "CHAT_MSG_OFFICER" and "OFFICER" or "GUILD"
         local list = Store()[ch]
-        local _, class = (guid and guid ~= "" and GetPlayerInfoByGUID) and GetPlayerInfoByGUID(guid)
+        local _, class
+        if not Secret(guid) and guid and guid ~= "" and GetPlayerInfoByGUID then _, class = GetPlayerInfoByGUID(guid) end
+        if Secret(class) then class = nil end
         local e = { t = time(), ch = ch, who = Ambiguate(author, "guild"), full = author, text = text, class = class }
         local dWho, dFull = DiscordAuthor((select(6, ...)))
         if dWho or (not Secret(flags) and flags == "DISCORD") then

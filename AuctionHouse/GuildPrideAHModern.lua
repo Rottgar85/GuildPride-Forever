@@ -57,12 +57,16 @@ end
 ---------------------------------------------------------------------
 -- Übersicht (Suchergebnisse): ein Eintrag je Item mit Mindestpreis
 ---------------------------------------------------------------------
-local function ReadBrowse(list)
+local browsed = {}   -- Treffer der laufenden Suche; nachgeladene kommen dazu
+local function ReadBrowse(list, more)
+    if not more then browsed = {} end
     local res = {}
     for _, b in ipairs(list or {}) do
         local k = b.itemKey
         if k and k.itemID and not b.containsOwnerItem and (k.battlePetSpeciesID or 0) == 0 then
-            Add(res, AH.Key(k.itemID, k.itemSuffix), b.minPrice, b.totalQuantity)
+            local key = AH.Key(k.itemID, k.itemSuffix)
+            Add(browsed, key, b.minPrice, b.totalQuantity)
+            res[key] = browsed[key]
         end
     end
     RecordAll(res, true)
@@ -72,7 +76,7 @@ AH.Listen("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED", function()
     if Reading() then ReadBrowse(C_AuctionHouse.GetBrowseResults()) end
 end)
 AH.Listen("AUCTION_HOUSE_BROWSE_RESULTS_ADDED", function(added)
-    if Reading() then ReadBrowse(added) end
+    if Reading() then ReadBrowse(added, true) end
 end)
 
 -- Preisalarm (GuildPrideAHLists.lua): bei jeder Suche prüfen, egal wer sucht (auch Blizzard/Auctionator)
@@ -165,11 +169,11 @@ end
 
 local function ReadReplicate(report)
     local n = C_AuctionHouse.GetNumReplicateItems() or 0
-    local me, res, i = UnitName("player"), {}, 1
+    local me, res, i = UnitName("player"), {}, 0   -- Blizzard zählt diese Liste ab 0 (wie Auctionator)
     reading = report
     local function Step()
         if not AH.IsModern() then reading = false; return end
-        local last = math.min(n, i + CHUNK - 1)
+        local last = math.min(n - 1, i + CHUNK - 1)
         for j = i, last do
             local name, _, count, _, _, _, _, _, _, buyout, _, _, _, owner, _, _, _, hasAll = C_AuctionHouse.GetReplicateItemInfo(j)
             -- Zeilen ohne vollständige Daten auslassen (Suffix wäre unsicher)
@@ -179,7 +183,7 @@ local function ReadReplicate(report)
             end
         end
         i = last + 1
-        if i <= n then C_Timer.After(0, Step); return end
+        if i < n then C_Timer.After(0, Step); return end
         RecordChunked(res, function()
             if not report then return end
             reading, scanRead = false, n
@@ -305,7 +309,7 @@ end
 -- Nur bestimmte Items suchen (Rezept-Zutaten, Einkaufsliste): wie Auctionator nacheinander
 -- je Item eine Suche nach seinem Namen; behalten werden nur Treffer mit genau dieser Item-ID.
 ---------------------------------------------------------------------
-local multi   -- { queue, want, rows, missing, total, current, done }
+local multi   -- { queue, want, rows, missing, total, current, loading, done }
 local MULTI_WAIT = 6            -- Sekunden ohne Antwort: nächstes Item
 
 local function MultiChanged()
@@ -313,24 +317,39 @@ local function MultiChanged()
 end
 
 local NextMulti
-local function SendMulti(id)
-    local name = AH.ItemName(id)
-    if not name then
-        multi.missing[#multi.missing + 1] = id
-        return NextMulti()
-    end
-    multi.current = id
-    C_AuctionHouse.SendBrowseQuery({ searchString = name, sorts = Sorts(), filters = {}, itemClassFilters = {} })
+-- Kommt zu diesem Item keine Antwort, nach MULTI_WAIT mit dem nächsten weitermachen
+local function WaitMulti(id)
     if multi.timer and multi.timer.Cancel then multi.timer:Cancel() end
     local m = multi
     multi.timer = C_Timer and C_Timer.NewTimer and C_Timer.NewTimer(MULTI_WAIT, function()
-        if multi == m and m.current == id then m.missing[#m.missing + 1] = id; NextMulti() end
+        if multi == m and (m.current == id or m.loading == id) then m.missing[#m.missing + 1] = id; NextMulti() end
     end)
+end
+
+local function SendMulti(id)
+    local name = AH.ItemName(id)
+    if not name then
+        -- Name noch nicht im Speicher des Spiels: anfordern, GET_ITEM_INFO_RECEIVED sucht dann weiter
+        multi.loading = id
+        WaitMulti(id)
+        if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, id) end
+        return
+    end
+    multi.current = id
+    C_AuctionHouse.SendBrowseQuery({ searchString = name, sorts = Sorts(), filters = {}, itemClassFilters = {} })
+    WaitMulti(id)
+end
+
+-- Blizzard drosselt Suchen: warten, bis wieder eine erlaubt ist
+local function SendWhenReady(id)
+    local ready = C_AuctionHouse.IsThrottledMessageSystemReady
+    if ready and not ready() then multi.waitingFor = id return end
+    SendMulti(id)
 end
 
 NextMulti = function()
     if not multi then return end
-    multi.current = nil
+    multi.current, multi.loading = nil, nil
     local id = table.remove(multi.queue, 1)
     if not id then
         multi.done = true
@@ -338,11 +357,16 @@ NextMulti = function()
         return
     end
     MultiChanged()
-    -- Blizzard drosselt Suchen: warten, bis wieder eine erlaubt ist
-    local ready = C_AuctionHouse.IsThrottledMessageSystemReady
-    if ready and not ready() then multi.waitingFor = id return end
-    SendMulti(id)
+    SendWhenReady(id)
 end
+
+AH.Listen("GET_ITEM_INFO_RECEIVED", function(itemID)
+    local id = multi and multi.loading
+    if not id or itemID ~= id or not AH.ItemName(id) then return end
+    multi.loading = nil
+    if multi.timer and multi.timer.Cancel then multi.timer:Cancel() end
+    SendWhenReady(id)
+end)
 
 function AH.SearchItems(ids)
     if not AH.IsModern() or type(ids) ~= "table" or #ids == 0 then return false end
@@ -363,7 +387,7 @@ end
 function AH.MultiState()
     if not multi then return nil end
     return { done = multi.done and true or false, total = multi.total, missing = multi.missing,
-             found = #multi.rows, left = #multi.queue + (multi.current and 1 or 0) }
+             found = #multi.rows, left = #multi.queue + ((multi.current or multi.loading) and 1 or 0) }
 end
 
 AH.Listen("AUCTION_HOUSE_THROTTLED_SYSTEM_READY", function()

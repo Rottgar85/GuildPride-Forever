@@ -10,10 +10,15 @@ local function Text()
     local de = ns.IS_GERMAN
     local seen = GuildPrideDB and GuildPrideDB.newsSeen
     local parts, new = {}, true
-    for i, v in ipairs(ns.NEWS or {}) do
+    -- am 24. Dezember steht der Weihnachtsgruß oben
+    local list = {}
+    local xmas = ns.Christmas and ns.Christmas.News and ns.Christmas.News()
+    if xmas then list[1] = xmas end
+    for _, v in ipairs(ns.NEWS or {}) do list[#list + 1] = v end
+    for i, v in ipairs(list) do
         -- Neue Versionen seit dem letzten Mal hell, ab der zuletzt gesehenen gedämpft
         if seen and v.version == seen then new = false end
-        parts[#parts + 1] = (i == 1 and "" or "\n") .. (new and "|cffff7d0a" or "|cff9a7a5a") .. "Version " .. v.version .. "|r"
+        parts[#parts + 1] = (i == 1 and "" or "\n") .. (new and "|cffff7d0a" or "|cff9a7a5a") .. (v.label or ("Version " .. v.version)) .. "|r"
         for _, line in ipairs((de and v.de) or v.en or {}) do
             parts[#parts + 1] = (new and "|cffe6e0da" or "|cffb0a8a0") .. "•|r " .. line
         end

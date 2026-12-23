@@ -509,5 +509,20 @@ return function(test, eq, W, ns)
         ns.QuestData = old
     end)
 
+    test("Questbuch: gerade abgegeben zählt sofort, auch wenn das Spiel noch „offen“ meldet", function()
+        local old = C_QuestLog
+        C_QuestLog = { IsQuestFlaggedCompleted = function() return false end, GetLogIndexForQuestID = function() return nil end }
+        B.Invalidate()
+        eq(B.Done(990001), false)
+        W.Fire("QUEST_TURNED_IN", 990001)
+        eq(B.Done(990001), true)
+        B.Invalidate()
+        eq(B.Done(990001), true, "bleibt nach dem Neulesen")
+        W.Fire("QUEST_ACCEPTED", 990001)
+        eq(B.Done(990001), false, "wiederholbare Quest neu angenommen")
+        C_QuestLog = old
+        B.Invalidate()
+    end)
+
     ns.QuestData = real
 end

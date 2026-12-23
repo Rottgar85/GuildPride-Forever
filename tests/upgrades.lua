@@ -187,6 +187,49 @@ return function(test, eq, W, ns)
         if not ok then error(err, 0) end
     end)
 
+    test("Upgrade-Finder: Beute, die nie lädt, löst keine Dauerschleife aus", function()
+        local old = { ns.Scales, C_Item, ns.DungeonData, UnitLevel, UnitClass, ns.Dungeons.Matches, GuildPrideDB.upgradeFinder,
+            GuildPrideDB.preset, U.Compute }
+        local loaded, asked, computes = { [301] = true }, {}, 0
+        ns.DungeonData = { { key = "t", name = "Test", min = 10, max = 16, bosses = { { 7, "Boss", { 301, 302, 303 } } } } }
+        ns.Scales = { weights = {}, Compare = { Evaluate = function(link)
+            return { slot = link:find("item:301", 1, true) and 1 or 8, delta = 10, pct = 20, armor = "ok" }
+        end } }
+        C_Item = W.Item({ GetItemInfo = function(id)
+            if not loaded[id] then return nil end
+            return "Beute" .. id, "|Hitem:" .. id .. "|h[x]|h", 2, 15, 12, "", "", 1, "INVTYPE_HEAD"
+        end, GetItemCount = function() return 0 end,
+            RequestLoadItemDataByID = function(id) asked[id] = (asked[id] or 0) + 1 end })
+        UnitLevel = function() return 12 end
+        UnitClass = function() return "Magier", "MAGE" end
+        ns.Dungeons.Matches = function() return true end
+        U.Compute = function(...) computes = computes + 1; return old[9](...) end
+        local ok, err = pcall(function()
+            GuildPrideDB.upgradeFinder, GuildPrideDB.preset = nil, nil
+            U.Invalidate()
+            eq(U.Result().pending, 2); eq(computes, 1)
+            -- fremder Gegenstand: nichts neu
+            W.Fire("GET_ITEM_INFO_RECEIVED", 999, true)
+            U.Result(); eq(computes, 1, "fremder Gegenstand rechnet nicht neu")
+            -- 302 gibt es nicht: jede Anfrage wird wieder mit „fehlgeschlagen“ beantwortet
+            for _ = 1, 20 do W.Fire("GET_ITEM_INFO_RECEIVED", 302, false); U.Result() end
+            eq(computes, 2, "nur einmal neu gerechnet"); eq(asked[302], 1, "nur einmal angefragt")
+            eq(U.Result().pending, 1, "302 gilt nicht mehr als „lädt noch“")
+            -- 303 kommt an: neu gerechnet, Treffer da
+            loaded[303] = true
+            W.Fire("GET_ITEM_INFO_RECEIVED", 303, true)
+            eq(U.Result().byItem[303] ~= nil, true); eq(computes, 3); eq(U.Result().pending, 0)
+            -- 302 lädt doch noch: beim nächsten Rechnen dabei
+            loaded[302] = true
+            W.Fire("PLAYER_EQUIPMENT_CHANGED", 1)
+            eq(U.Result().byItem[302] ~= nil, true)
+        end)
+        ns.Scales, C_Item, ns.DungeonData, UnitLevel, UnitClass, ns.Dungeons.Matches, GuildPrideDB.upgradeFinder,
+            GuildPrideDB.preset, U.Compute = unpack(old, 1, 9)
+        U.Invalidate()
+        if not ok then error(err, 0) end
+    end)
+
     test("Upgrade-Finder und Preisverlauf: jeder neue Text hat eine englische Übersetzung", function()
         local EN, oldLocale = {}, GetLocale
         GetLocale = function() return "enUS" end

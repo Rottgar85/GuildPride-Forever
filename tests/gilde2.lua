@@ -146,6 +146,23 @@ return function(test, eq, W, ns)
         eq(list[2].id, 200)
     end)
 
+    test("Gildenquests: geschützte Namen und Zonen in der Gildenliste", function()
+        wipe(Q.data)
+        local SECRET = {}   -- jede Textfunktion darauf ist ein Fehler, wie im Spiel
+        local oldInfo, oldZone, oldSecret, oldRoster = GetGuildRosterInfo, GetRealZoneText, issecretvalue, W.roster
+        W.Receive("Anna", msg("GQL", "100"))
+        local names = { "Anna", SECRET }
+        W.roster = { { "Anna", 3 }, { "Bert", 3 } }
+        issecretvalue = function(v) return rawequal(v, SECRET) end
+        GetRealZoneText = function() return SECRET end
+        GetGuildRosterInfo = function(i) return names[i], "R", 3, 20, "K", SECRET, "", "", true, 0, "WARRIOR" end
+        local ok, list, here = pcall(Q.Who, 100)
+        GetGuildRosterInfo, GetRealZoneText, issecretvalue, W.roster = oldInfo, oldZone, oldSecret, oldRoster
+        wipe(Q.data)
+        if not ok then error(list, 0) end
+        eq(#list, 1); eq(list[1].name, ns.Normalize("Anna")); eq(list[1].here, false); eq(list[1].zone, nil); eq(here, 0)
+    end)
+
     test("Gildenquests: Liste wird geprüft und begrenzt, Abschalten leert", function()
         wipe(Q.data)
         local ids = {}

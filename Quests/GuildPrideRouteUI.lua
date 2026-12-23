@@ -232,7 +232,15 @@ local win
 local before = {}   -- Quest -> Zustand beim letzten Aufbau (für die Animationen)
 local pending       -- Quest, die gerade abgeschlossen wurde (leuchtet auf)
 
+-- Standort für die Reihenfolge: bleibt innerhalb eines Gebiets gleich (der Pfad springt nicht beim Laufen),
+-- wechselt aber mit dem Gebiet; ist der Standort kurz unbekannt, gilt der letzte
+local function UpdateHere()
+    local now = ns.LevelRoute and ns.LevelRoute.Here and ns.LevelRoute.Here()
+    if now and (not win.here or win.here.map ~= now.map) then win.here = now end
+end
+
 local function Layout()
+    UpdateHere()
     local info = G.Build(nil, win.here)
     local child = win.child
     -- Kopf

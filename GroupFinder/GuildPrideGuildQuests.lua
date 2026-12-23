@@ -53,18 +53,22 @@ end)
 ---------------------------------------------------------------------
 -- Wer hat dieselben Quests (nur online), eigene Zone zuerst
 ---------------------------------------------------------------------
+-- Im Kampf kann die Gildenliste geschützte Werte liefern: die zählen als unbekannt
+local function Open(v) if ns.IsSecret(v) then return nil end return v end
 local function Online()
     local on = {}
     for i = 1, GetNumGuildMembers() or 0 do
         local name, _, _, level, _, zone, _, _, online, _, class = GetGuildRosterInfo(i)
-        if name and online then on[ns.Normalize(name)] = { zone = zone, level = level, class = class } end
+        if not ns.AnySecret(name, online) and name and online then
+            on[ns.Normalize(name)] = { zone = Open(zone), level = Open(level), class = Open(class) }
+        end
     end
     return on
 end
 
 function Q.Who(questID, online)
     online = online or Online()
-    local here = GetRealZoneText and GetRealZoneText()
+    local here = Open(GetRealZoneText and GetRealZoneText())
     local out, n = {}, 0
     for name, d in pairs(Q.data) do
         local o = online[name]

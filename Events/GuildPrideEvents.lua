@@ -245,7 +245,8 @@ local function MyRole()
 end
 
 local function SetNote(e, note)
-    ApplyEvent(e.id, e.t, e.title, e.desc, e.creator, Now(), Clean(note, 100), nil, e.rep)
+    if e.deleted or not e.title then return end   -- gelöscht, während das Fenster offen war
+    ApplyEvent(e.id, e.t, e.title, e.desc, e.creator, math.max(Now(), e.ver + 1), Clean(note, 100), nil, e.rep)
     SendEvent(e)
     ns.RefreshUI()
 end
@@ -633,8 +634,10 @@ local function GroupNames()
         local unit = IsInRaid() and ("raid" .. i) or (i == n and "player" or ("party" .. i))
         -- Forever: Der zweite Wert von UnitFullName ist der Nachname
         local name, r = (ns.IS_FOREVER and UnitFullName or UnitName)(unit)
-        if name and not (issecretvalue and issecretvalue(name)) then
-            out[ns.Normalize(name .. "-" .. ((r and r ~= "") and r or realm))] = true
+        if not ns.AnySecret(name, r) and name then
+            if not r or r == "" then r = realm end
+            -- Forever: der Realm kann leer sein, dann kein Bindestrich („Name-“ gäbe es sonst als eigenen Spieler)
+            out[ns.Normalize(r ~= "" and (name .. "-" .. r) or name)] = true
         end
     end
     out[Me()] = true

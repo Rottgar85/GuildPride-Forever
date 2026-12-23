@@ -152,6 +152,7 @@ return function(test, eq, W, ns)
                 if f.events.PLAYER_LEVEL_UP and f.events.GOSSIP_SHOW and f.events.QUEST_TURNED_IN then f.scripts.OnEvent(f, "PLAYER_LEVEL_UP", 12) end
             end
             eq(#said >= 1, true, "Hinweis auf neue Quests")
+            W.Fire("QUEST_ACCEPTED", 7)   -- spätere Tests führen Quest 7 wieder im Log
         end)
         GetQuestID, CompleteQuest, IsQuestCompletable, GetQuestMoneyToGet, GetQuestReward, GetNumQuestChoices, IsShiftKeyDown = unpack(old, 1, 7)
         ns.Print = oldPrint
@@ -360,5 +361,108 @@ return function(test, eq, W, ns)
         Q.GetNextWaypoint, Q.GetQuestsOnMap = nil, nil
         ns.Transit, ns.Travel = oldT, oldTr
         if not ok then error(err, 0) end
+    end)
+
+    -- Fenster im Test: Schrift- und Texthöhen sind dort das „Alles-Objekt“, hier dürfen sie in Rechnungen stehen
+    local function withWindows(fn)
+        local mt = getmetatable(W.magic)
+        local ops = { __add = function() return 14 end, __sub = function() return 14 end, __mul = function() return 14 end,
+                      __div = function() return 14 end, __lt = function() return false end, __le = function() return false end }
+        for k, f in pairs(ops) do mt[k] = f end
+        local ok, err = pcall(fn)
+        for k in pairs(ops) do mt[k] = nil end
+        if not ok then error(err, 0) end
+    end
+
+    -- Zwei gleich gute Gebiete: der eigene Standort entscheidet
+    local two = {
+        xpPool = {}, goldPool = {},
+        zones = { { "Wald", 100, { { 21, 11, false, { 21 } } } }, { "Berg", 200, { { 22, 11, false, { 22 } } } } },
+        q = { [21] = { "WaldQ", 11, 9, s = { "Wanda", 100, 50, 50, 1 } }, [22] = { "BergQ", 11, 9, s = { "Bernd", 200, 50, 50, 2 } } },
+    }
+    local function at(map, fn)
+        local R = ns.LevelRoute
+        local old = R.Here
+        R.Here = function() return map and { map = map, x = 0.5, y = 0.5 } or nil end
+        local ok, err = pcall(fn, function(m) map = m end)
+        R.Here = old
+        if not ok then error(err, 0) end
+    end
+
+    gtest("Levelroute: ohne übergebene Position zählt der eigene Standort (Schrittfenster, Pfeil, Flugkarte)", function()
+        ns.QuestData = two
+        at(100, function(go)
+            eq(G.Build(nil, nil).focus.id, 21, "im ersten Gebiet")
+            go(200)
+            local info = G.Build(nil, nil)
+            eq(info.focus.id, 22, "im zweiten Gebiet"); eq(info.zone.here, true)
+            eq(ns.LevelRoute.Plan(me, nil)[1].map, 200)
+            eq(G.Build(me, { map = 100 }).focus.id, 21, "übergebene Position gilt weiter")
+        end)
+    end)
+
+    gtest("Levelroute: Pfadfenster folgt dem Gebietswechsel", function()
+        ns.QuestData = two
+        if not ns.RouteUI then W.Load("GuildPrideRouteUI.lua") end
+        local U = ns.RouteUI
+        local oldSkin = { ns.SkinDialog, ns.SkinClose, ns.SkinButton, ns.NewScroll }
+        local function Nop() end
+        ns.SkinDialog, ns.SkinClose, ns.SkinButton, ns.NewScroll = Nop, Nop, Nop, CreateFrame
+        local ok, err = pcall(withWindows, function()
+            at(100, function(go)
+                U.Open(true)
+                eq(U.Window().focus.id, 21)
+                go(200); U.Refresh()
+                eq(U.Window().focus.id, 22, "nach dem Wechsel")
+                go(nil); U.Refresh()
+                eq(U.Window().focus.id, 22, "Standort kurz unbekannt: der letzte gilt")
+                U.Open(false)
+            end)
+        end)
+        ns.SkinDialog, ns.SkinClose, ns.SkinButton, ns.NewScroll = unpack(oldSkin, 1, 4)
+        if not ok then error(err, 0) end
+    end)
+
+    gtest("Levelroute: Überspringen und Erledigt bei geschlossenem Fenster nehmen die aktuelle Station", function()
+        ns.QuestData = two
+        if not ns.RouteStep then W.Load("GuildPrideRouteStep.lua") end
+        local S, oldPrint, said = ns.RouteStep, ns.Print, {}
+        ns.Print = function(m) said[#said + 1] = m end
+        local ok, err = pcall(withWindows, function()
+            at(100, function(go)
+                S.Open(true); S.Open(false)
+                go(200)
+                eq(S.Command("überspringen"), true)
+                eq(G.IsSkipped(21), false, "alte Station bleibt"); eq(G.IsSkipped(22), true, "aktuelle Station")
+                eq(said[#said]:find("Bernd", 1, true) ~= nil, true)
+                G.Unskip()
+                S.Command("erledigt")
+                eq(B.Done(21), false); eq(B.Done(22), true)
+                G.Unskip()
+            end)
+        end)
+        ns.Print = oldPrint
+        if not ok then error(err, 0) end
+    end)
+
+    gtest("Levelroute-Pfad: von mehreren möglichen Vorquests reicht eine", function()
+        ns.QuestData = { xpPool = {}, goldPool = {}, zones = {},
+            q = { [1] = { "Eins", 10, 8 }, [31] = { "Andere", 10, 8 }, [32] = { "Folge", 20, 5, p = { 31, 1 } }, [33] = { "Offen", 20, 5, p = { 31 } } } }
+        eq(G.Reason(32, me), (L["empfohlen ab Stufe %d"]):format(20), "1 ist erledigt: nur die Stufe fehlt")
+        eq(G.Reason(33, me), (L["erst: %s"]):format("Andere"), "keine erledigt")
+    end)
+
+    gtest("Routen-Automatik: ohne Belohnungswahl wird 0 übergeben, nie nichts", function()
+        local old = { GetQuestID, GetQuestReward, GetNumQuestChoices, IsShiftKeyDown }
+        local got = {}
+        GetQuestID, IsShiftKeyDown = function() return 7 end, function() return false end
+        GetQuestReward = function(...) got[#got + 1] = { ... } end
+        GetNumQuestChoices = function() return 0 end
+        G.SetAuto(true)
+        W.Fire("QUEST_COMPLETE")
+        GetNumQuestChoices = function() return 1 end
+        W.Fire("QUEST_COMPLETE")
+        GetQuestID, GetQuestReward, GetNumQuestChoices, IsShiftKeyDown = unpack(old, 1, 4)
+        eq(#got, 2); eq(got[1][1], 0); eq(got[2][1], 1)
     end)
 end

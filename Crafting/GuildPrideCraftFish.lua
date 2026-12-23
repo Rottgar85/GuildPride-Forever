@@ -511,6 +511,16 @@ local function Capture()
 end
 F.Capture = Capture
 
+-- Ziehen beenden und Platz merken. In der Leiste liegen sichere Knöpfe: im Kampf darf sie sich
+-- nicht bewegen, auch nicht anhalten (das erledigt PLAYER_REGEN_DISABLED kurz vor der Sperre)
+local function StopDrag()
+    if not (bar and bar.dragging) or InCombatLockdown() then return end
+    bar.dragging = nil
+    bar:StopMovingOrSizing()
+    local p, _, rp, x, y = bar:GetPoint()
+    GuildPrideDB.craftFishPos = { p, rp, x, y }
+end
+
 local function Build()
     if bar or InCombatLockdown() then return end
     bar = CreateFrame("Frame", "GuildPrideFishBar", UIParent, "BackdropTemplate")
@@ -520,12 +530,13 @@ local function Build()
     bar:EnableMouse(true)
     bar:SetMovable(true)
     bar:RegisterForDrag("LeftButton")
-    bar:SetScript("OnDragStart", bar.StartMoving)
-    bar:SetScript("OnDragStop", function(self)
-        self:StopMovingOrSizing()
-        local p, _, rp, x, y = self:GetPoint()
-        GuildPrideDB.craftFishPos = { p, rp, x, y }
+    bar.dragging = nil
+    bar:SetScript("OnDragStart", function(self)
+        if InCombatLockdown() then return end
+        self.dragging = true
+        self:StartMoving()
     end)
+    bar:SetScript("OnDragStop", StopDrag)
     if ns.SkinDialog then ns.SkinDialog(bar) end
     local pos = type(GuildPrideDB) == "table" and GuildPrideDB.craftFishPos
     if type(pos) == "table" then bar:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
@@ -540,6 +551,7 @@ local function Build()
     cast:SetAttribute("useOnKeyDown", false)
     cast:SetAttribute("type", "spell")
     cast:SetAttribute("spell", F.SpellName())
+    if ns.SkinButton then ns.SkinButton(cast) end
     bar.cast = cast
 
     local lure = CreateFrame("Button", "GuildPrideFishLure", bar, "UIPanelButtonTemplate,SecureActionButtonTemplate")
@@ -549,6 +561,7 @@ local function Build()
     lure:SetAttribute("useOnKeyDown", false)
     lure:SetAttribute("type", "item")
     lure:SetAttribute("target-slot", 16)
+    if ns.SkinButton then ns.SkinButton(lure) end
     bar.lure = lure
 
     local key = CreateFrame("Button", nil, bar, "UIPanelButtonTemplate")
@@ -566,6 +579,7 @@ local function Build()
         GameTooltip:Show()
     end)
     key:SetScript("OnLeave", GameTooltip_Hide)
+    if ns.SkinButton then ns.SkinButton(key) end
     bar.key = key
 
     local where = CreateFrame("Button", nil, bar, "UIPanelButtonTemplate")
@@ -579,6 +593,7 @@ local function Build()
         GameTooltip:Show()
     end)
     where:SetScript("OnLeave", GameTooltip_Hide)
+    if ns.SkinButton then ns.SkinButton(where) end
     bar.where = where
 
     bar.text = bar:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
@@ -637,6 +652,7 @@ ns.RegisterEvents(ev, "PLAYER_LOGIN", "PLAYER_EQUIPMENT_CHANGED", "UNIT_INVENTOR
     "UNIT_SPELLCAST_CHANNEL_STOP", "ZONE_CHANGED_NEW_AREA", "GET_ITEM_INFO_RECEIVED")
 function F.OnEvent(_, event, arg, _, spellID)
     if event == "PLAYER_LOGOUT" then F.SoftOff(); return end   -- sonst speichert das Spiel die geliehenen Werte
+    if ns.IsSecret(arg) then return end   -- geschützte Chat-Zeilen: schon der Vergleich würde abstürzen
     if event == "GET_ITEM_INFO_RECEIVED" then F.OnItemInfo(tonumber(arg)); return end
     if event == "PLAYER_LOGIN" then ns.Try(F.RepairSoft) end
     if event == "PLAYER_LOGIN" then C_Timer.After(5, function() ns.Try(F.Preload) end) end
@@ -666,6 +682,7 @@ function F.OnEvent(_, event, arg, _, spellID)
         end
     elseif event == "PLAYER_REGEN_DISABLED" then
         -- letzte Gelegenheit vor der Kampfsperre: Taste wieder normal belegen
+        StopDrag()
         if bar then ClearOverrideBindings(bar) end
         F.reeling = false
         F.SoftOff()

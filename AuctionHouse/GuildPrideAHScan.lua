@@ -164,8 +164,11 @@ ProcessPage = function(force)
         return
     end
     s.incompleteAt = nil
-    AH.RecordList(page)
+    -- Mengen über alle bisherigen Seiten dieser Suche speichern
     Merge(s.results, page)
+    local soFar = {}
+    for key in pairs(page) do soFar[key] = s.results[key] end
+    AH.RecordList(soFar)
     local _, total = GetNumAuctionItems("list")
     total = total or 0
     if (s.page + 1) * PAGE_SIZE < total then

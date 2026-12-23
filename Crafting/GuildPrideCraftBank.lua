@@ -149,6 +149,13 @@ function B.AltNeeds(name)
     return out
 end
 
+-- Name fürs Postfach: Forever braucht „Vorname Nachname“. Der Schlüssel ist „Vorname-Nachname“.
+function B.MailName(name, e)
+    local m = type(e) == "table" and e.mailName
+    if type(m) == "string" and m:find(" ", 1, true) then return m end
+    return (tostring(name):gsub("%-", " "))
+end
+
 -- Twinks, denen du gerade etwas schicken kannst: { { name, mail, items = { [id] = Menge } } }
 function B.AltTargets()
     local me, out = Craft.Me(), {}
@@ -159,7 +166,7 @@ function B.AltTargets()
                 local bags = Craft.Count(id)
                 if bags > 0 then send[id] = math.min(n, bags) end
             end
-            if next(send) then out[#out + 1] = { name = name, mail = e.mailName or (name:match("^(%S+)")), items = send } end
+            if next(send) then out[#out + 1] = { name = name, mail = B.MailName(name, e), items = send } end
         end
     end
     table.sort(out, function(a, b) return a.name < b.name end)

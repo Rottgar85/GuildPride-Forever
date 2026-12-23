@@ -73,7 +73,10 @@ end
 -- Alle Listen: zuerst die Favoriten (fav = true), dann die eigenen in der angelegten Reihenfolge
 function AH.Lists()
     local d = DB()
-    d.fav = CleanIDs(d.fav)
+    -- Aufräumen in derselben Tabelle: offene Auswahlfenster halten sie noch fest
+    local clean = CleanIDs(d.fav)
+    wipe(d.fav)
+    for i, id in ipairs(clean) do d.fav[i] = id end
     local out = { { fav = true, name = L["Favoriten"], items = d.fav, qty = d.favQty } }
     for _, l in ipairs(d.lists) do out[#out + 1] = l end
     return out

@@ -149,15 +149,21 @@ function S.Apply()
     S.Fit()
 end
 
+-- Aktuelle Station: bei offenem Fenster die angezeigte, sonst (Befehle) frisch gerechnet
+local function Station()
+    if win and win:IsShown() then return win.stops and win.stops[1] end
+    return G.Stops(G.Build(nil, nil).nodes)[1]
+end
+
 local function DoSkip()
-    local st = win and win.stops and win.stops[1]
+    local st = Station()
     if not (st and st.kind == "accept") then return end
     local ids = {}
     for _, n in ipairs(st.nodes) do ids[#ids + 1] = n.id end
     if G.Skip(ids) then ns.Print((L["Levelroute: %s übersprungen (Rückgängig bringt es zurück)."]):format(st.name)) end
 end
 local function DoMark()
-    local st = win and win.stops and win.stops[1]
+    local st = Station()
     if not (st and st.kind == "accept") then return end
     local ids = {}
     for _, n in ipairs(st.nodes) do ids[#ids + 1] = n.id end
@@ -336,11 +342,9 @@ function S.Command(rest)
         S.Combat()
         return true
     elseif word == "erledigt" or word == "done" then
-        if not win then Build() end
         S.Refresh(); DoMark()
         return true
     elseif word == "überspringen" or word == "ueberspringen" or word == "skip" then
-        if not win then Build() end
         S.Refresh(); DoSkip()
         return true
     elseif word == "rückgängig" or word == "rueckgaengig" or word == "undo" then

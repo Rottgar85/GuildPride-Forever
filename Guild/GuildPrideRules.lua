@@ -125,13 +125,24 @@ local function Hash(s)
     return h .. ":" .. #s
 end
 
+-- Leerer Text zählt nicht als Stand: Beim Einloggen ist er oft nur noch nicht geladen.
+-- "0:0" = leerer Stand aus älteren Versionen.
+local function SeenHash()
+    local seen = ns.GuildTable("info").seen
+    if seen == "0:0" then return nil end
+    return seen
+end
+local function MarkRead(t)
+    if t and t ~= "" then ns.GuildTable("info").seen = Hash(t) end
+end
+
 function page:Refresh()
     local t = InfoText()
     if t == nil then
         text:SetText(L["|cff888888Die Gildeninfo ist gerade nicht verfügbar.|r"])
     else
         text:SetText(t ~= "" and t or L["|cff888888Es wurde noch keine Gildeninfo festgelegt.|r"])
-        ns.GuildTable("info").seen = Hash(t)   -- gelesen
+        MarkRead(t)
     end
     copyText = t or ""
     bCopy:SetShown(copyText ~= "")
@@ -157,7 +168,7 @@ local function Changed()
     local t = InfoText()
     if not t or t == "" or not GuildPrideDB then return false end
     -- Neu in dieser Gilde (noch kein Stand gemerkt): nicht als geändert melden
-    local seen = ns.GuildTable("info").seen
+    local seen = SeenHash()
     return seen ~= nil and seen ~= Hash(t)
 end
 
@@ -165,10 +176,9 @@ local ev = CreateFrame("Frame")
 ev:RegisterEvent("GUILD_ROSTER_UPDATE")
 ev:SetScript("OnEvent", function()
     if not GuildPrideDB then return end
-    if ns.GuildTable("info").seen == nil then
+    if SeenHash() == nil then
         -- Erster Start mit dieser Version: aktuellen Stand als gelesen merken
-        local t = InfoText()
-        if t then ns.GuildTable("info").seen = Hash(t) end
+        MarkRead(InfoText())
         return
     end
     if Changed() and not announced then

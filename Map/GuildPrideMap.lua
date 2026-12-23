@@ -116,8 +116,8 @@ local function Ask()
     local me, n = ns.Me(), 0
     for i = 1, GetNumGuildMembers() do
         local name, _, _, _, _, _, _, _, online = GetGuildRosterInfo(i)
-        local full = name and ns.Normalize(name)
-        if online and full ~= me and ns.AddonUsers[full] and n < 8
+        local full = not ns.AnySecret(name, online) and name and ns.Normalize(name)
+        if full and online and full ~= me and ns.AddonUsers[full] and n < 8
            and not (ns.HeardInChannel and ns.HeardInChannel(full)) then
             n = n + 1
             ns.QueueLatest("POSQ", full, stamp)
@@ -140,25 +140,26 @@ local function GroupNames()
         local unit = (raid and "raid" or "party") .. i
         if UnitExists(unit) then
             local name, extra = UnitFullName(unit)
-            if name and not Secret(name) then
-                set[name] = true
-                if extra and not Secret(extra) and extra ~= "" then set[ns.Normalize(name .. "-" .. extra)] = true end
+            -- nur der volle Name: Vornamen gibt es in der Gilde mehrfach
+            if not ns.AnySecret(name, extra) and name then
+                set[ns.Normalize((extra and extra ~= "") and (name .. "-" .. extra) or name)] = true
             end
         end
     end
     return set
 end
 
-local function InGroup(set, full)
-    return set[full] or set[(full:match("^[^ %-]+")) or full]
-end
+local function InGroup(set, full) return set[full] == true end
 
--- Klasse, Stufe und Gebiet aus der Gildenliste (nur online)
+-- Klasse, Stufe und Gebiet aus der Gildenliste (nur online); geschützte Werte zählen als unbekannt
+local function Open(v) if Secret(v) then return nil end return v end
 local function RosterInfo()
     local info = {}
     for i = 1, GetNumGuildMembers() do
         local name, _, _, level, _, zone, _, _, online, _, class = GetGuildRosterInfo(i)
-        if name and online then info[ns.Normalize(name)] = { level = level, zone = zone, class = class } end
+        if not ns.AnySecret(name, online) and name and online then
+            info[ns.Normalize(name)] = { level = Open(level), zone = Open(zone), class = Open(class) }
+        end
     end
     return info
 end

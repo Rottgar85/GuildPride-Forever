@@ -1,5 +1,41 @@
 # GuildPride Changelog
 
+## 2.84.3
+
+**Deutsch**
+- **Weihnachten:** am 24. Dezember ein Weihnachtsgruß beim Einloggen, leichter Schneefall im Hauptfenster, ein Geschenk am Minikarten-Knopf und ein Gruß oben in den Neuigkeiten. Jedes einzeln abschaltbar (Einstellungen › Komfort).
+- **Twinks:** Post an einen Twink nennt wieder den vollen Namen (Vorname Nachname), nicht nur den Vornamen.
+- **Angeln:** die Leisten-Knöpfe sehen aus wie in den anderen Fenstern. Die Leiste lässt sich im Kampf nicht mehr verschieben.
+- **Dungeon-Quests:** der Klassenfilter greift wieder.
+- **Upgrade-Finder:** ein Gegenstand, der nie lädt, löst keine Dauerschleife mehr aus.
+- **Handwerk:** Item-Links in den Anfragen erscheinen wieder.
+- **Auktionshaus:** billige Angebote zeigen den echten Prozentwert; eine Suche, die wiederholt gemeldet wird, zählt die Menge nur einmal; Favoriten bleiben in der Liste; unbekannte Namen werden nachgeladen; der Komplett-Scan liest auch die erste Zeile.
+- **Rares:** Vignetten ohne Position stören die folgenden nicht; Namen mit Doppelpunkt werden gleich behandelt.
+- **Gilde:** Discord-Zeilen bleiben in der Warteschlange, wenn das Senden scheitert; der Verlauf zeigt Beförderungen als Beförderung; Teillisten der Gilde melden keine Austritte mehr; der Abmeldegrund erscheint; Gildeninfo meldet beim ersten Start keine Änderung.
+- **Flüstern:** neue Zeilen erscheinen auch in einer vollen Unterhaltung.
+- **Quests und Karte:** das Schrittfenster folgt deiner Position; Überspringen und Erledigt wirken bei geschlossenem Fenster auf die richtige Station; der Sperrgrund stimmt bei Vorquest-Alternativen; abgegebene Quests zählen sofort als erledigt.
+- **DKP:** der Verfall-Text zeigt den Prozentwert richtig.
+- **Talentplaner:** ungespeicherte Änderungen gelten nach einem abgebrochenen Dialog nicht mehr als gespeichert.
+- **Kanal:** der Gildenkanal-Schlüssel stimmt auch, wenn das Spiel keinen Realm meldet.
+- **Schlachtfeld und Kampf:** mehrere Stellen prüfen jetzt geschützte Namen und Werte, bevor sie vergleichen (Gildenliste, Suche, Karte, Gruppenquests, Kanal-Nachrichten).
+
+**English**
+- **Christmas:** on 24 December a greeting at login, light snowfall in the main window, a present on the minimap button and a greeting at the top of the news. Each can be switched off (Settings › Comfort).
+- **Alts:** mail to an alt again uses the full name (first and last name), not only the first name.
+- **Fishing:** the bar buttons look like those in the other windows. The bar can no longer be moved in combat.
+- **Dungeon quests:** the class filter works again.
+- **Upgrade finder:** an item that never loads no longer causes a repeating loop.
+- **Crafting:** item links in requests appear again.
+- **Auction house:** cheap offers show the real percentage; a search reported again counts its amount only once; favourites stay in the list; unknown names are loaded; the full scan also reads the first row.
+- **Rares:** markers without a position no longer disturb the following ones; names with a colon are treated alike.
+- **Guild:** Discord lines stay queued when sending fails; the history shows promotions as promotions; partial guild lists report no departures; the absence reason shows; guild info reports no change on first start.
+- **Whispers:** new lines also appear in a full conversation.
+- **Quests and map:** the step window follows your position; skip and done act on the right stop when the window is closed; the blocking reason is right for alternative prerequisites; handed-in quests count as done at once.
+- **DKP:** the decay text shows the percentage correctly.
+- **Talent planner:** unsaved changes no longer count as saved after a cancelled dialog.
+- **Channel:** the guild channel key is right even when the game reports no realm.
+- **Battlegrounds and combat:** several places now check protected names and values before comparing them (guild list, search, map, group quests, channel messages).
+
 ## 2.84.2
 
 **Deutsch**

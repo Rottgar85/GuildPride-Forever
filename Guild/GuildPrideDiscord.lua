@@ -97,6 +97,12 @@ end
 ---------------------------------------------------------------------
 local queue = {}
 local notBefore = {}   -- Zeile -> frühester Sendezeitpunkt (GetTime)
+local tries = {}       -- Zeile -> fehlgeschlagene Sendeversuche
+local RETRY_WAIT, MAX_TRIES = 15, 5
+local function Unqueue(text)
+    notBefore[text], tries[text] = nil, nil
+    for i = #queue, 1, -1 do if queue[i] == text then table.remove(queue, i) end end
+end
 local hinted = false
 
 -- Anmeldungen kurz zurückhalten: wer schnell umentscheidet (Zusage, dann
@@ -247,6 +253,7 @@ function Discord.OnSystemText(text)
     GuildPrideDB.discordLinked = false
     local line = lastSent
     lastSent = nil
+    Unqueue(line)   -- geht jetzt über ein Mitglied, nicht noch einmal selbst senden
     ns.Print(L["Blizzard meldet: Dein Discord ist nicht verknüpft. GuildPride gibt deine Discord-Zeilen ab jetzt über ein verknüpftes Mitglied weiter. Später verknüpft? /gp discord verknuepft"])
     -- Die eben gesendete Zeile über ein Mitglied nachholen
     ns.SendAddonMsg(PREFIX, "DRL:" .. line, "GUILD")
@@ -286,8 +293,8 @@ Discord.Pending = function() return queue end
 
 -- Aus einer Spieleraktion heraus aufrufen (Klick, Tastendruck)
 function Discord.Flush()
-    if #queue == 0 or InCombatLockdown() then return end
-    if not IsInGuild() then wipe(queue); wipe(notBefore); return end
+    if #queue == 0 or InCombatLockdown() or ns.ChatLocked() then return end
+    if not IsInGuild() then wipe(queue); wipe(notBefore); wipe(tries); return end
     -- Bis zu drei Zeilen pro Aktion (lange DKP-Buchungen sind mehrteilig);
     -- zurückgehaltene Anmeldungen bleiben liegen, bis ihre Zeit um ist
     local now, sent, i = GetTime(), 0, 1
@@ -297,14 +304,22 @@ function Discord.Flush()
             i = i + 1
         elseif ViaGuild() and ns.ChatBudget() < 1 then
             break   -- Chat-Budget aufgebraucht: Rest beim nächsten Tastendruck
+        elseif Seen(item) then
+            Unqueue(item)   -- hat inzwischen schon jemand anderes gesendet
         else
-            table.remove(queue, i)
-            notBefore[item] = nil
-            -- Hat es inzwischen schon jemand anderes gesendet?
-            if not Seen(item) then
+            sent = sent + 1
+            if SendNow(item) then
                 MarkSeen(item)
-                SendNow(item)
-                sent = sent + 1
+                Unqueue(item)
+            else
+                -- Nicht angenommen: später noch einmal, aber nicht endlos
+                tries[item] = (tries[item] or 0) + 1
+                if tries[item] >= MAX_TRIES then
+                    Unqueue(item)
+                else
+                    notBefore[item] = now + RETRY_WAIT
+                    i = i + 1
+                end
             end
         end
     end
@@ -317,7 +332,7 @@ function Enqueue(text)
     local key = SignKey(text)
     if key then
         for i = #queue, 1, -1 do
-            if SignKey(queue[i]) == key then notBefore[queue[i]] = nil; table.remove(queue, i) end
+            if SignKey(queue[i]) == key then Unqueue(queue[i]) end
         end
         notBefore[text] = GetTime() + SIGN_HOLD
     end
@@ -379,7 +394,7 @@ local function Filter(_, _, text)
     NoteEcho(text)
     MarkSeen(text)
     if SignKey(text) then signSeen[text] = GetTime() end
-    for i = #queue, 1, -1 do if queue[i] == text then notBefore[text] = nil; table.remove(queue, i) end end
+    Unqueue(text)
     return not ShowRaw()
 end
 if AddFilter then

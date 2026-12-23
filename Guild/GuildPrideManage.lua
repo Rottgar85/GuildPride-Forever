@@ -14,6 +14,11 @@ local CMD = {
 local InviteToGroup = (C_PartyInfo and C_PartyInfo.InviteUnit) or InviteUnit
 local AddAltMenu
 
+local function Tell(name)
+    local tell = (ChatFrameUtil and ChatFrameUtil.SendTell) or ChatFrame_SendTell
+    if tell then tell(name) end
+end
+
 ---------------------------------------------------------------------
 -- Rechte
 ---------------------------------------------------------------------
@@ -28,7 +33,7 @@ end
 
 local function CanViewOfficerNote()
     if C_GuildInfo and C_GuildInfo.CanViewOfficerNote then return C_GuildInfo.CanViewOfficerNote() end
-    return CanViewOfficerNote and CanViewOfficerNote()
+    return _G.CanViewOfficerNote and _G.CanViewOfficerNote()   -- _G: sonst ruft sich die Funktion selbst auf
 end
 
 -- Die eigene öffentliche Notiz darf jeder ändern (wie in Blizzards Gildenfenster)
@@ -165,7 +170,7 @@ end
 -- Blizzards Mitglieds-Fenster erscheint rechts neben unserem Fenster
 ns.AttachBlizzardMember(bBlizz, function() return current and current.full end, function() panel:Hide() end)
 
-bTell:SetScript("OnClick", function() if current then ChatFrame_SendTell(current.full) end end)
+bTell:SetScript("OnClick", function() if current then Tell(current.full) end end)
 bGroup:SetScript("OnClick", function() if current and InviteToGroup then InviteToGroup(current.full) end end)
 
 local function Fill(m)
@@ -185,7 +190,8 @@ local function Fill(m)
         GameTooltip:Show()
     end)
     historyHover:SetScript("OnLeave", GameTooltip_Hide)
-    local awayUntil, awayWhy = ns.Absence and ns.Absence.Until(m.full or m.name)
+    local awayUntil, awayWhy
+    if ns.Absence then awayUntil, awayWhy = ns.Absence.Until(m.full or m.name) end
     statusText:SetText((m.online and ("|cff40ff40●|r " .. (m.zone or "")) or ("|cff777777" .. (m.last or L["offline"]) .. "|r"))
         .. (awayUntil and ("  |cff8cc8ff" .. (L["abgemeldet bis %s"]):format(awayUntil)
             .. (awayWhy and awayWhy ~= "" and (" (" .. awayWhy .. ")") or "") .. "|r") or ""))
@@ -357,13 +363,13 @@ end
 
 function ns.MemberMenu(owner, m)
     if not (MenuUtil and MenuUtil.CreateContextMenu) then
-        if m.full and m.online and not m.isSelf then ChatFrame_SendTell(m.full) end
+        if m.full and m.online and not m.isSelf then Tell(m.full) end
         return
     end
     MenuUtil.CreateContextMenu(owner, function(_, root)
         root:CreateTitle(m.name)
         if m.full and m.online and not m.isSelf then
-            root:CreateButton(L["Anflüstern"], function() ChatFrame_SendTell(m.full) end)
+            root:CreateButton(L["Anflüstern"], function() Tell(m.full) end)
             if InviteToGroup then root:CreateButton(L["In Gruppe einladen"], function() InviteToGroup(m.full) end) end
         end
         if m.full and not m.isSelf and C_FriendList and C_FriendList.AddFriend then

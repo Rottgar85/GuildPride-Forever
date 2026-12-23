@@ -721,6 +721,8 @@ test("Discord: getrennter Kanal ohne Ausweichen in /g, Offiziers-Zeilen nur von 
     C_Club.SendMessage = function() error("blockiert") end
     D.Post("Offi: Test 3", true)
     eq(#guildSent, 0, "kein Ausweichen bei Fehler")
+    eq(D.Pending()[1], "[GP] Offi: Test 3", "wartet auf den nächsten Versuch")
+    wipe(D.Pending())
     C_Club.SendMessage = sendOk
     -- Nicht getrennt: Gildenchat ist der normale Weg
     C_GuildInfo.IsDiscordStreamSeparate = function() return false end
@@ -1448,6 +1450,9 @@ require("gear")(test, eq, W, ns)
 require("craftstats")(test, eq, W, ns)
 require("rares")(test, eq, W, ns)
 require("pruefung")(test, eq, W, ns)
+require("gildenfix")(test, eq, W, ns)
+require("rostersecret")(test, eq, W, ns)
+require("christmas")(test, eq, W, ns)
 
 do
     -- Zwei Dateien mit derselben AH-Funktion: die später geladene ersetzt die frühere still.

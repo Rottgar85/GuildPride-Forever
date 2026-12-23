@@ -111,9 +111,10 @@ function G.Reason(id, me, c)
         if not B.Done(pid) then return (L["erst: %s"]):format(B.Name(pid)) end
     end
     if q.p then
-        for _, pid in ipairs(q.p) do
-            if not B.Done(pid) then return (L["erst: %s"]):format(B.Name(pid)) end
-        end
+        -- eine dieser Vorquests reicht (wie B.Available)
+        local ok = false
+        for _, pid in ipairs(q.p) do if B.Done(pid) then ok = true; break end end
+        if not ok and q.p[1] then return (L["erst: %s"]):format(B.Name(q.p[1])) end
     end
     local lvl = QLevel(id)
     if lvl > (me.level or 1) + ABOVE then return (L["empfohlen ab Stufe %d"]):format(lvl) end
@@ -769,7 +770,7 @@ local function Complete(try)
     if not id or not (Accepted(id) or G.IsRouteQuest(id)) or not GetQuestReward then return end
     local n = GetNumQuestChoices and GetNumQuestChoices() or 0
     if n <= 1 then
-        if not QoLDoesIt() then pcall(GetQuestReward, n == 1 and 1 or nil) end
+        if not QoLDoesIt() then pcall(GetQuestReward, n == 1 and 1 or 0) end
         return
     end
     local H = ns.QuestHelp

@@ -299,7 +299,8 @@ end
 -- (vor RefreshDetail, sonst wäre der Name dort ein leerer globaler Wert)
 local function OfferTag(key, o)
     if o.mine then return L["eigenes"] end
-    local kind, pct = AH.OfferHint and AH.OfferHint(key, o.unit)
+    if not AH.OfferHint then return "" end
+    local kind, pct = AH.OfferHint(key, o.unit)   -- ohne „and“ davor, das ließe nur den ersten Wert übrig
     return kind and AH.HintText(kind, pct) or ""
 end
 
@@ -1742,7 +1743,10 @@ AH.Listen("COMMODITY_PRICE_UNAVAILABLE", function()
 end)
 AH.Listen("COMMODITY_PURCHASE_SUCCEEDED", OnBought)
 AH.Listen("AUCTION_HOUSE_PURCHASE_COMPLETED", OnBought)
-AH.Listen("COMMODITY_PURCHASE_FAILED", function() Status(L["Kauf fehlgeschlagen."]) end)
+AH.Listen("COMMODITY_PURCHASE_FAILED", function()
+    buy.lastBuy = nil   -- sonst hakte der nächste fremde Kauf dieses Item ab
+    Status(L["Kauf fehlgeschlagen."])
+end)
 AH.Listen("OWNED_AUCTIONS_UPDATED", function()
     if panel and panel:IsShown() and mode == "own" then Status(""); U.RefreshOwn() end
 end)
@@ -1773,6 +1777,7 @@ end)
 
 AH.Listen("AUCTION_HOUSE_CLOSED", function()
     buy.pending, buy.confirm, U.own.confirm = nil, nil, nil
+    buy.lastBuy = nil
     RestoreBlizzard()   -- zuerst, damit das Ausblenden unten das Auktionshaus nicht erneut schließt
     if panel then panel:Hide() end
     sell.pending = nil

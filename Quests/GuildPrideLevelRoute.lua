@@ -121,11 +121,12 @@ function R.Order(steps, map, sx, sy)
 end
 
 -- Route: { { file, map, name, lo, hi, here, score, extra, steps } } – das passendste Gebiet zuerst.
--- here = { map, x, y } (x, y 0–1; nil: unbekannt)
+-- here = { map, x, y } (x, y 0–1); ohne Angabe gilt der eigene Standort
 function R.Plan(me, here)
     local B = Book()
     if not (B and B.Zones) then return {} end
     me = me or (B.Me and B.Me()) or { level = 1 }
+    if here == nil then here = R.Here() end
     local lvl = me.level or 1
     local out = {}
     for _, z in ipairs(B.Zones(me) or {}) do
@@ -212,9 +213,9 @@ function R.Here()
     local here = { map = id }
     if M.GetPlayerMapPosition then
         local ok2, pos = pcall(M.GetPlayerMapPosition, id, "player")
-        if ok2 and type(pos) == "table" and pos.GetXY then
+        if ok2 and not ns.IsSecret(pos) and type(pos) == "table" and pos.GetXY then
             local ok3, x, y = pcall(pos.GetXY, pos)
-            if ok3 and type(x) == "number" and type(y) == "number" and x > 0 and y > 0 then here.x, here.y = x, y end
+            if ok3 and not ns.AnySecret(x, y) and type(x) == "number" and type(y) == "number" and x > 0 and y > 0 then here.x, here.y = x, y end
         end
     end
     return here

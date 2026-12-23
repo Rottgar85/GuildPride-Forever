@@ -634,7 +634,7 @@ DKP.Refresh = function(...)
 end
 
 StaticPopupDialogs["GUILDPRIDE_DKP_DECAY"] = {
-    text = L["Alle positiven DKP-Stände um 10 % senken?"],
+    text = L["Alle positiven DKP-Stände um 10 %% senken?"],
     button1 = YES, button2 = NO,
     OnAccept = function() DKP.Decay(10) end,
     timeout = 0, whileDead = true, hideOnEscape = true,

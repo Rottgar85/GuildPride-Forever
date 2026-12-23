@@ -39,6 +39,7 @@ end
 
 -- "done" (abgeschlossen), "log" (im Questlog) oder nil
 function Q.State(id)
+    if ns.QuestBook and ns.QuestBook.TurnedIn(id) then return "done" end
     local api = C_QuestLog
     if api and api.IsQuestFlaggedCompleted and api.IsQuestFlaggedCompleted(id) == true then return "done" end
     if IsQuestFlaggedCompleted and IsQuestFlaggedCompleted(id) == true then return "done" end
@@ -56,7 +57,8 @@ local function MyFaction()
 end
 
 local function MyClass()
-    local _, token = UnitClass and UnitClass("player")
+    if not UnitClass then return nil end
+    local token = select(2, UnitClass("player"))
     return type(token) == "string" and token or nil
 end
 

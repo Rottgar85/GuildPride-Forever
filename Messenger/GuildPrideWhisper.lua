@@ -51,6 +51,11 @@ local function Trim()
     end
 end
 
+-- Zählt je Unterhaltung mit: Bei voller Unterhaltung bleibt die Anzahl der Zeilen gleich,
+-- das Fenster erkennt neue Zeilen daran (nicht gespeichert)
+local revs = {}
+function Wh.Rev(key) return revs[key] or 0 end
+
 -- Zeile eintragen; raw = Name wie das Spiel ihn liefert (zum Antworten)
 function Wh.Add(raw, text, out, t)
     if type(raw) ~= "string" or raw == "" or type(text) ~= "string" then return nil end
@@ -60,6 +65,7 @@ function Wh.Add(raw, text, out, t)
     local c = Wh.Conv(key)
     c[#c + 1] = { t = t or GetServerTime(), out = out and true or nil, text = text:sub(1, 400) }
     while #c > MAX_CONV do table.remove(c, 1) end
+    revs[key] = Wh.Rev(key) + 1
     if not out and not (ns.Messenger and ns.Messenger.IsOpenOn and ns.Messenger.IsOpenOn("W:" .. key)) then
         db.unread[key] = (db.unread[key] or 0) + 1
     end
@@ -119,6 +125,7 @@ function Wh.MarkRead(key) DB().unread[key] = nil end
 function Wh.Delete(key)
     local db = DB()
     db.convs[key], db.unread[key], db.target[key] = nil, nil, nil
+    revs[key] = Wh.Rev(key) + 1
     Changed()
 end
 

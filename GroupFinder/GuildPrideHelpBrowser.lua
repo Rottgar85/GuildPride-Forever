@@ -31,7 +31,8 @@ if BROWSER then
     local DUNGEON_CATEGORY = 2   -- „Dungeons“ in Forevers Dungeonbrowser
     local bDungeons = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
     bDungeons:SetSize(96, 24)
-    bDungeons:SetPoint("RIGHT", bSearch, "LEFT", -4, 0)
+    -- am Fenster statt an bSearch: der sichere Knopf verliert im Kampf seinen Platz, der Filter bliebe sonst weg
+    bDungeons:SetPoint("TOPRIGHT", -116 - 150 - 4, LIST_BAR_Y)
     local pickWin
     local PICK_ROWS = 14
     local function DungeonList()

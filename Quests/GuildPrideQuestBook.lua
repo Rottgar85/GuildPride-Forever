@@ -75,7 +75,21 @@ end
 -- Was das Spiel als erledigt kennt (kurz gemerkt, bis B.Invalidate())
 local gameCache = {}
 function B.Invalidate() gameCache = {} end
+-- In dieser Sitzung abgegeben: Beim Ereignis führt das Spiel die Quest manchmal noch als offen,
+-- und dieses „offen“ würde sonst gemerkt bleiben
+local turnedIn = {}
+function B.TurnedIn(id) return turnedIn[id] == true end
+do
+    local f = CreateFrame("Frame")
+    ns.RegisterEvents(f, "QUEST_TURNED_IN", "QUEST_ACCEPTED")
+    f:SetScript("OnEvent", function(_, event, a, b)
+        local id = event == "QUEST_ACCEPTED" and (b or a) or a   -- Classic: Platz im Log, dann Nummer
+        if ns.IsSecret(id) or type(id) ~= "number" then return end
+        turnedIn[id] = event == "QUEST_TURNED_IN" or nil
+    end)
+end
 function B.GameDone(id)
+    if turnedIn[id] then return true end
     local c = gameCache[id]
     if c ~= nil then return c end
     local done = false
@@ -116,7 +130,7 @@ local asked = {}
 function B.Name(id)
     local api = C_QuestLog and C_QuestLog.GetTitleForQuestID
     local title = api and api(id)
-    if type(title) == "string" and title ~= "" and not ns.IsSecret(title) then return title end
+    if not ns.IsSecret(title) and type(title) == "string" and title ~= "" then return title end
     if not asked[id] and C_QuestLog and C_QuestLog.RequestLoadQuestByID then
         asked[id] = true
         pcall(C_QuestLog.RequestLoadQuestByID, id)
@@ -763,7 +777,7 @@ end
 function B.FactionName(id)
     local name
     if GetFactionInfoByID then name = GetFactionInfoByID(id) end
-    if type(name) == "string" and name ~= "" and not ns.IsSecret(name) then return name end
+    if not ns.IsSecret(name) and type(name) == "string" and name ~= "" then return name end
     return L["Ruf"] .. " " .. tostring(id)
 end
 

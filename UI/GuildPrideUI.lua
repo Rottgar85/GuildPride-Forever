@@ -1207,7 +1207,7 @@ local function GuildNames()
     local set = {}
     for i = 1, GetNumGuildMembers() do
         local name = GetGuildRosterInfo(i)
-        if name then set[FullName(name)] = true end
+        if not ns.IsSecret(name) and name then set[FullName(name)] = true end
     end
     return set
 end
@@ -1216,7 +1216,10 @@ local function GuildData(withOffline)
     local data, total, online = {}, 0, 0
     for i = 1, GetNumGuildMembers() do
         local name, rank, rankIndex, level, _, zone, note, officerNote, isOnline, _, classFile = GetGuildRosterInfo(i)
-        if name then
+        if not ns.AnySecret(name, isOnline) and name then
+            -- Stufe und Rang werden beim Sortieren verglichen
+            if ns.IsSecret(level) then level = nil end
+            if ns.IsSecret(rankIndex) then rankIndex = nil end
             total = total + 1
             if isOnline then online = online + 1 end
             if isOnline or withOffline then

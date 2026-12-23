@@ -297,6 +297,7 @@ function M.Refresh()
     local states = ""
     for i = math.max(1, #c - 20), #c do states = states .. (c[i].state or "") end
     key = key .. states
+    if has and IsWhisper(current) and Wh() then key = key .. "|" .. Wh().Rev(WhisperName(current)) end
     if key ~= lastFill then lastFill = key; FillHistory() end
 end
 

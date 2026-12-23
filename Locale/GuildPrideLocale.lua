@@ -524,7 +524,12 @@ local enUS = not ns.IS_GERMAN and {
     ["Hast du dein Discord in WoW verknüpft (Optionen > Soziales > Discord)?\n\nNur dann sendet GuildPride selbst, sonst gibt ein Gildenmitglied deine Anmeldungen weiter."] = "Have you linked your Discord in WoW (Options > Social > Discord)?\n\nOnly then does GuildPride send by itself; otherwise a guildmate passes your sign-ups on.",
     ["DKP-Verfall: -%d%% für alle"] = "DKP decay: -%d%% for everyone",
     ["Verfall -10 %"] = "Decay -10 %",
-    ["Alle positiven DKP-Stände um 10 % senken?"] = "Lower all positive DKP standings by 10 %?",
+    ["Alle positiven DKP-Stände um 10 %% senken?"] = "Lower all positive DKP standings by 10 %%?",
+    ["Frohe Weihnachten, %s! Die Gilde wünscht dir ein schönes Fest."] = "Merry Christmas, %s! The guild wishes you a lovely holiday.",
+    ["Weihnachtsgruß beim ersten Einloggen am 24. Dezember"] = "Christmas greeting at the first login on 24 December",
+    ["Leichter Schneefall im Hauptfenster am 24. Dezember"] = "Light snowfall in the main window on 24 December",
+    ["Minikarten-Knopf zeigt am 24. Dezember ein Geschenk"] = "The minimap button shows a present on 24 December",
+    ["Weihnachtsgruß oben im Neuigkeiten-Fenster am 24. Dezember"] = "Christmas greeting at the top of the news window on 24 December",
     -- 1.10: Suche, Sortierung, Inaktive
     ["Suchen …"] = "Search …",
     ["Name"] = "Name",

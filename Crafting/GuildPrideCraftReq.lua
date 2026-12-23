@@ -60,7 +60,11 @@ local function ItemName(id)
 end
 local function ItemLink(id)
     local I = C_Item
-    local _, link = I and I.GetItemInfo and I.GetItemInfo(id)
+    local link
+    if I and I.GetItemInfo then
+        local _, l = I.GetItemInfo(id)   -- nur der zweite Rückgabewert ist der Link
+        link = l
+    end
     if type(link) == "string" and not (ns.IsSecret and ns.IsSecret(link)) then return link end
     return ItemName(id)
 end

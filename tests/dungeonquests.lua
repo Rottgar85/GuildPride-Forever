@@ -62,6 +62,20 @@ return function(test, eq, W, ns)
         eq(#Q.ForDungeon({ key = "gibtsnicht" }, "A", "MAGE"), 0)
     end)
 
+    test("Dungeon-Quests: ohne Angabe zählt die eigene Klasse", function()
+        local old = UnitClass
+        UnitClass = function() return "Magier", "MAGE" end
+        local mage = table.concat(Q.ForDungeon({ key = "dm" }, "A"), ",")
+        UnitClass = function() return "Krieger", "WARRIOR" end
+        local warrior = table.concat(Q.ForDungeon({ key = "dm" }, "A"), ",")
+        UnitClass = false   -- fehlt die Abfrage, wird nicht nach Klasse gefiltert
+        local ok, none = pcall(Q.ForDungeon, { key = "dm" }, "A")
+        UnitClass = old
+        eq(mage, "3,4", "Magier sieht keine Kriegerquest")
+        eq(warrior, "5,3,4")
+        eq(ok, true, tostring(none)); eq(table.concat(none, ","), "5,3,4")
+    end)
+
     test("Dungeon-Quests: Startpunkt als Text und ohne Karte", function()
         eq(Q.StartText(1):find("Hans", 1, true) ~= nil, true)
         eq(Q.StartText(1):find("56.2, 47.6", 1, true) ~= nil, true)
