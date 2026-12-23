@@ -334,28 +334,40 @@ local function Build()
 end
 
 -- Ist der Charakter gerade als Einheit greifbar (Ziel, Fokus, Gruppe, Raid …)?
+-- Im Schlachtfeld sind Angaben zu Einheiten geschützt: erst prüfen, dann vergleichen
+local function IsPlayer(unit)
+    local v = UnitIsPlayer(unit)
+    return not ns.IsSecret(v) and v and true or false
+end
+
+local function SameGUID(unit, guid)
+    local x = UnitGUID(unit)
+    return not ns.AnySecret(x, guid) and x == guid
+end
+
 function G.FindUnit(full)
     if not UnitExists then return nil end
     local units = { "target", "focus", "mouseover" }
     for i = 1, 4 do units[#units + 1] = "party" .. i end
     for i = 1, 40 do units[#units + 1] = "raid" .. i end
     for _, u in ipairs(units) do
-        if UnitExists(u) == true and UnitIsPlayer(u) == true and G.ContextName({ unit = u }) == full then return u end
+        if UnitExists(u) == true and IsPlayer(u) and G.ContextName({ unit = u }) == full then return u end
     end
 end
 
 -- Live-Inspektion: nur wenn die Einheit noch da und in Reichweite ist
 local function TryInspect(unit)
-    if not unit or not UnitExists or not UnitExists(unit) or not UnitIsPlayer(unit) then return false end
+    if not unit or not UnitExists or not UnitExists(unit) or not IsPlayer(unit) then return false end
     if not (CanInspect and CanInspect(unit)) then return false end
     if CheckInteractDistance and not CheckInteractDistance(unit, 1) then return false end
     -- Blizzards Betrachten-Fenster zeigt jemand anderen: dessen Daten nicht wegnehmen
     local blizz = InspectFrame
-    if blizz and blizz:IsShown() == true and blizz.unit and UnitGUID(blizz.unit) ~= UnitGUID(unit) then return false end
+    if blizz and blizz:IsShown() == true and blizz.unit and not SameGUID(blizz.unit, UnitGUID(unit)) then return false end
     return pcall(NotifyInspect, unit)
 end
 
 function G.Show(full, unit, refresh)
+    if ns.IsSecret(full) then return end
     full = ns.Normalize(full or "")
     if not full or full == "" then return end
     if unit and not (UnitExists(unit) and G.ContextName({ unit = unit }) == full) then unit = nil end
@@ -384,7 +396,7 @@ f:SetScript("OnEvent", function(_, event, arg1)
         if event == "PLAYER_EQUIPMENT_CHANGED" or lastSent then Changed() end
     elseif event == "INSPECT_READY" then
         -- arg1 = GUID des inspizierten Spielers
-        if not (cur and cur.unit and UnitExists(cur.unit) and UnitGUID(cur.unit) == arg1) then return end
+        if not (cur and cur.unit and UnitExists(cur.unit) and not ns.IsSecret(arg1) and SameGUID(cur.unit, arg1)) then return end
         local items, n = ReadItems(cur.unit)
         if n > 0 then cur.live = { items = items, t = GetServerTime() } end
         -- kein ClearInspectPlayer: sonst verliert das normale Betrachten-Fenster seine Ausrüstung
@@ -412,11 +424,11 @@ function G.ContextName(ctx)
     if type(ctx) ~= "table" then return nil end
     local name, server, unit = ctx.name, ctx.server, ctx.unit
     if unit and UnitExists and UnitExists(unit) then
-        if not UnitIsPlayer(unit) then return nil end
-        if not name or name == "" then name, server = UnitName(unit) end
+        if not IsPlayer(unit) then return nil end
+        if not ns.IsSecret(name) and (not name or name == "") then name, server = UnitName(unit) end
     end
+    if ns.AnySecret(name, server) then return nil end
     if type(name) ~= "string" or name == "" then return nil end
-    if ns.IsSecret and (ns.IsSecret(name) or ns.IsSecret(server)) then return nil end
     if type(server) == "string" and server ~= "" and not name:find("-", 1, true) then name = name .. "-" .. server end
     -- Leerzeichen nur im Server entfernen: In Forever steht eines zwischen Vor- und Nachname
     local who, realm = name:match("^([^%-]+)%-(.+)$")
@@ -448,7 +460,7 @@ ns.Command({ "ausruestung", "ausrüstung", "gear" }, function(arg)
     arg = strtrim(arg or "")
     if arg ~= "" then G.Show(arg) return end
     -- ohne Namen: das Ziel (live, wenn in Reichweite), sonst man selbst
-    if UnitExists("target") and UnitIsPlayer("target") then
+    if UnitExists("target") and IsPlayer("target") then
         G.Show(GetUnitName("target", true), "target")
     else
         G.Show(ns.Me())

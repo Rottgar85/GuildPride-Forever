@@ -87,5 +87,17 @@ return function(test, eq, W, ns)
         eq(asked, true, "außer Reichweite: Nachfrage an die Gilde, auch bei altem Stand")
     end)
 
+    test("Ausrüstung: geschützte Namen (Schlachtfeld) werden übergangen", function()
+        reset()
+        local old = issecretvalue
+        issecretvalue = function(v) return v == "Geheim" end
+        eq(G.ContextName({ name = "Geheim" }), nil)
+        eq(G.ContextName({ name = "Anna", server = "Geheim" }), nil)
+        local ok, err = pcall(G.Show, "Geheim")
+        issecretvalue = old
+        eq(ok, true, tostring(err))
+        eq(#W.sent, 0, "keine Nachfrage mit geschütztem Namen")
+    end)
+
     GetInventoryItemLink, UnitClass = oldLink, oldClass
 end

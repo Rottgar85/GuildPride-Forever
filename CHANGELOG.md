@@ -1,5 +1,13 @@
 # GuildPride Changelog
 
+## 2.84.2
+
+**Deutsch**
+- **Fehler im Schlachtfeld** behoben: Rechtsklick auf einen Spieler mit geschütztem Namen. „Ausrüstung ansehen“ fehlt dort.
+
+**English**
+- **Error in battlegrounds** fixed: right-clicking a player with a protected name. "View equipment" is not offered there.
+
 ## 2.84.1
 
 **Deutsch**
