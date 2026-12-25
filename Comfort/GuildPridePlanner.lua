@@ -2,11 +2,10 @@
 -- Baut aus Daten, die GuildPride schon hat, eine Liste für den aktuellen Charakter – das
 -- Dringendste zuerst. Nichts wird gesendet oder gespeichert, alles wird beim Öffnen neu berechnet.
 --   Events (Gilde, 7 Tage) · „Heute“ (ns.Today: Post, Auktionen, Abklingzeiten, Leveln …)
---   Questbuch: nächster Schritt gemerkter Ketten, dann die Levelroute (ohne sie: Ketten im aktuellen Gebiet)
 --   Dungeons zur Stufe mit Dungeon-Quests · Berufe: nächster Guide-Schritt, fehlendes Rezept, Rang-Limit
---   Gildenziele · Rares im Gebiet (frische Sichtungen, bekannte Fundorte zur Stufe)
+--   Gildenziele
 -- Klick auf eine Zeile setzt einen Wegpunkt oder öffnet die passende Seite.
--- Ab Light: Events, Ziele, „Heute“; ab Medium dazu Quests, Dungeons, Berufe und Rares.
+-- Ab Light: Events, Ziele, „Heute“; ab Medium dazu Dungeons und Berufe.
 -- Schalter: dayPlanner (Knopf auf der Übersicht).
 local ADDON, ns = ...
 local L = ns.L
@@ -20,9 +19,9 @@ function P.Wanted() return Opt("dayPlanner") end
 
 local function Icon(name) return "|TInterface\\Icons\\" .. name .. ":14:14:0:0|t " end
 local ICON = {
-    event = Icon("INV_Misc_PocketWatch_01"), today = Icon("INV_Letter_15"), quest = Icon("INV_Misc_Note_01"),
+    event = Icon("INV_Misc_PocketWatch_01"), today = Icon("INV_Letter_15"),
     dungeon = Icon("INV_Misc_Key_03"), craft = Icon("INV_Misc_Gear_01"), goal = Icon("INV_Misc_Tournaments_banner_Human"),
-    rare = Icon("INV_Misc_Head_Dragon_01"), upgrade = "|TInterface\\AddOns\\GuildPrideForever\\Media\\Scales\\ArrowUp:14:14:0:0|t ",
+    upgrade = "|TInterface\\AddOns\\GuildPrideForever\\Media\\Scales\\ArrowUp:14:14:0:0|t ",
     rep = Icon("INV_Misc_Book_09"),
 }
 
@@ -34,19 +33,6 @@ local function OpenTabKey(key)
 end
 P.OpenTabKey = OpenTabKey
 
-local function Waypoint(map, x, y, title)
-    local N = ns.CraftNPC
-    if not (map and x and y) then return end
-    if N and N.Waypoint then N.Waypoint(map, x, y, title) end
-    if N and N.OpenMap then N.OpenMap(map) end
-    ns.Print((L["Wegpunkt: %s"]):format(title or "?"))
-end
-
----------------------------------------------------------------------
--- Quellen: function(add, ctx); add({ prio, kind, text, sub, click })
--- ctx = { now (Serverzeit), me = { level, faction, class, race }, map (Gebietskarte) }
--- Kleinere prio steht weiter oben.
----------------------------------------------------------------------
 local function Events(add, ctx)
     local T = ns.Today
     if not (T and T.Upcoming) then return end
@@ -65,59 +51,6 @@ local function Today(add)
     if not (T and T.Lines) then return end
     for _, line in ipairs(T.Lines({ events = true })) do
         add({ prio = 20, kind = "today", text = line, click = function() OpenTabKey("10") end })
-    end
-end
-
-local function Quests(add, ctx)
-    local B = ns.QuestBook
-    if not (B and B.Rows and B.Zones and B.Done and B.Available) then return end
-    local me, n, seen = ctx.me, 0, {}
-    local function Step(id, c, pinned)
-        if n >= 3 or seen[id] then return end
-        seen[id] = true
-        local inLog = B.InLog and B.InLog(id)
-        if not inLog and not B.Available(id, me) then return end
-        n = n + 1
-        add({ prio = pinned and 25 or 30, kind = "quest",
-              text = (inLog and L["Quest weitermachen: %s"] or L["Quest annehmen: %s"]):format(B.Name(id)),
-              sub = c and c.name and (L["Kette: %s"]):format(B.Name(c.name)) or nil,
-              click = function()
-                  if inLog and B.Open then B.Open() elseif B.ShowStart then B.ShowStart(id) end
-              end })
-    end
-    local function First(c, pinned)
-        for _, id in ipairs(c.ids or {}) do
-            if not B.Done(id) then Step(id, c, pinned); return end
-        end
-    end
-    -- 1. eigene Liste (gemerkte Ketten und einzelne Quests)
-    for _, r in ipairs(B.Rows("todo", { hideDone = true }, me) or {}) do
-        if r.t == "chain" then First(r.c, true)
-        elseif r.t == "quest" and r.zone and not r.done then Step(r.id, r.c, true) end
-    end
-    -- 2. Levelroute (Quests/GuildPrideLevelRoute.lua): die nächsten Questgeber in ihrer Reihenfolge
-    local R = ns.LevelRoute
-    if R and R.Wanted and R.Wanted() and R.Next then
-        for _, s in ipairs(R.Next(me, ctx.here, 3) or {}) do
-            if n >= 3 then break end
-            if not seen[s.id] then
-                seen[s.id] = true
-                n = n + 1
-                add({ prio = 30, kind = "quest", text = (L["Levelroute: %s"]):format(B.Name(s.id)),
-                      sub = (L["%s · Stufe %d · %s"]):format(tostring(s.zone or "?"), s.lvl or 0, tostring(s.giver or "?")),
-                      click = function() if B.ShowStart then B.ShowStart(s.id) end end })
-            end
-        end
-        return
-    end
-    -- ohne Levelroute: Ketten im Gebiet, in dem du gerade bist
-    if not ctx.map then return end
-    for _, z in ipairs(B.Zones(me) or {}) do
-        if z.map == ctx.map then
-            for _, c in ipairs(z.chains or {}) do
-                if not B.LevelFits or B.LevelFits(c, me) then First(c, false) end
-            end
-        end
     end
 end
 
@@ -221,54 +154,12 @@ local function Goals(add)
     end
 end
 
-local FRESH = 30 * 60
-local function Rares(add, ctx)
-    local R = ns.Rares
-    local db = R and R.DB and R.DB()
-    if type(db) ~= "table" or not ctx.map or (R.Enabled and not R.Enabled()) then return end
-    local fresh, n = {}, 0
-    for npc, e in pairs(type(db.seen) == "table" and db.seen or {}) do
-        if type(e) == "table" and e.map == ctx.map and e.t and ctx.now - e.t <= FRESH and not (e.dead and e.dead >= e.t) and n < 2 then
-            n = n + 1
-            fresh[npc] = true
-            local name = ns.Clean(e.name or "?", 40)
-            add({ prio = 18, kind = "rare", text = (L["Rare gesehen: %s (vor %d Min.)"]):format(name, math.max(1, math.floor((ctx.now - e.t) / 60))),
-                  click = function() Waypoint(e.map, e.x, e.y, name) end })
-        end
-    end
-    local lvl, list = ctx.me.level or 1, {}
-    local killed = type(db.killed) == "table" and db.killed or {}
-    for npc, r in pairs(type(R.RARE_SPAWNS) == "table" and R.RARE_SPAWNS or {}) do
-        local level = type(r) == "table" and tonumber(r[3])
-        if level and type(r[4]) == "table" and r[4][ctx.map] and not fresh[npc]
-            and level >= lvl - 3 and level <= lvl + 3 and ctx.now - (killed[npc] or 0) > FRESH then
-            list[#list + 1] = { npc = npc, name = r[1], level = level, elite = r[2] == 1 }
-        end
-    end
-    table.sort(list, function(a, b)
-        local da, db2 = math.abs(a.level - lvl), math.abs(b.level - lvl)
-        if da ~= db2 then return da < db2 end
-        return a.npc < b.npc
-    end)
-    local pts = #list > 0 and R.StaticPoints and R.StaticPoints() or {}
-    for i = 1, math.min(3, #list) do
-        local x = list[i]
-        local where
-        for _, p in ipairs(pts[x.npc] or {}) do if p[1] == ctx.map then where = p; break end end
-        add({ prio = 70, kind = "rare",
-              text = (x.elite and L["Rare-Elite im Gebiet: %s (Stufe %d)"] or L["Rare im Gebiet: %s (Stufe %d)"]):format(x.name, x.level),
-              click = function() if where then Waypoint(where[1], where[2], where[3], x.name) end end })
-    end
-end
-
 -- { Schlüssel, Funktion, braucht Stufe }
 P.SOURCES = {
-    { "events", Events }, { "today", Today }, { "quests", Quests, "solo" }, { "dungeons", Dungeons, "solo" },
-    { "craft", Craft, "solo" }, { "goals", Goals }, { "rares", Rares, "solo" },
+    { "events", Events }, { "today", Today }, { "dungeons", Dungeons, "solo" },
+    { "craft", Craft, "solo" }, { "goals", Goals },
     -- Upgrade-Finder (Dungeons/GuildPrideUpgrades.lua): die zwei stärksten Boss-Drops für deine Ausrüstung
     { "upgrades", function(add, ctx) if ns.Upgrades and ns.Upgrades.PlannerRows then ns.Upgrades.PlannerRows(add, ctx) end end, "solo" },
-    -- Abgabe-Runde (Quests/GuildPrideQuestHelp.lua): fertige Quests
-    { "turnin", function(add, ctx) if ns.QuestHelp then ns.QuestHelp.PlannerRows(add, ctx) end end, "solo" },
 }
 
 -- Abgeschaltete Quellen (GuildPrideDB.plannerOff[Schlüssel] = true) und heute Erledigtes
@@ -331,7 +222,7 @@ end
 
 function P.Context()
     local me
-    if ns.QuestBook and ns.QuestBook.Me then me = ns.QuestBook.Me() end
+    if ns.CharInfo then me = ns.CharInfo() end
     if type(me) ~= "table" then me = { level = tonumber(UnitLevel("player")) or 1 } end
     return { now = GetServerTime(), me = me, map = ZoneMap() }
 end
@@ -382,7 +273,7 @@ function P.Toggle(on)
     if not win then
         win = ns.ListWindow({ name = "GuildPridePlanner", title = L["Was mache ich heute?"], rows = 14, width = 620,
             sub = L["Das Dringendste zuerst – Klick setzt einen Wegpunkt oder öffnet die Seite."],
-            empty = L["Gerade steht nichts an. Questbuch (/gp questbuch) und Dungeons (/gp dungeons) haben immer etwas."], extra = 44 })
+            empty = L["Gerade steht nichts an. Dungeons (/gp dungeons) haben immer etwas."], extra = 44 })
         if ns.WinButton then
             win.char = ns.WinButton(win, L["alle Charaktere"], 150)
             win.char:SetScript("OnClick", function() P.NextChar(); win.offset = 0; P.Refresh() end)

@@ -10,6 +10,14 @@ local L = ns.L
 local N, G = ns.CraftNPC, ns.CraftGuides
 
 local S = {}
+
+-- Questname aus dem Spiel, sonst die Nummer
+local function QuestName(id)
+    local api = C_QuestLog and C_QuestLog.GetTitleForQuestID
+    local title = api and api(id)
+    if type(title) == "string" and title ~= "" and not ns.IsSecret(title) then return title end
+    return "#" .. tostring(id)
+end
 ns.CraftSource = S
 
 -- Wer verkauft den Bauplan: [Bauplan-Item] = { { Name, Fraktion (A/H/N), Karte, x, y (Prozent), move = wechselt den Platz } }
@@ -104,7 +112,7 @@ local SPEC = { gloves = L["Handschuhe"], shoulders = L["Schultern"], boots = L["
 function S.VendorRepText(rep)
     local text = rep.name .. " – " .. rep.label
     if rep.quest then
-        local name = ns.QuestBook and ns.QuestBook.Name and ns.QuestBook.Name(rep.quest) or ("#" .. rep.quest)
+        local name = QuestName(rep.quest)
         text = text .. ", " .. (L["Quest: %s"]):format(name)
     end
     if rep.spec then text = text .. ", " .. (L["Spezialisierung: %s"]):format(SPEC[rep.spec]) end
@@ -266,7 +274,7 @@ function S.Text(src)
     if src.move then where = where .. " – " .. L["wechselt den Platz"] end
     if src.fac then where = where .. " – " .. (src.fac == "H" and "Horde" or L["Allianz"]) end
     if src.kind == "quest" then
-        local name = ns.QuestBook and ns.QuestBook.Name and ns.QuestBook.Name(src.quest) or ("#" .. src.quest)
+        local name = QuestName(src.quest)
         return (L["Questbelohnung: %s"]):format(name .. (src.name and (" – " .. src.name .. where) or ""))
     end
     if src.kind == "trainer" then return (L["Lehrer: %s"]):format(src.name .. where) end

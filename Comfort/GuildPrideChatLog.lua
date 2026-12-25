@@ -103,7 +103,7 @@ end
 -- Datenkanäle von GuildPride sind kein Chat
 local function OwnChannel(name)
     local low = name:lower()
-    for _, own in ipairs({ ns.AH and ns.AH.CHANNEL or "", ns.Rares and ns.Rares.CHANNEL or "",
+    for _, own in ipairs({ ns.AH and ns.AH.CHANNEL or "",
         ns.PublicChannelName and ns.PublicChannelName() or "", ns.DataChannelName and ns.DataChannelName() or "" }) do
         if type(own) == "string" and own ~= "" and own:lower() == low then return true end
     end

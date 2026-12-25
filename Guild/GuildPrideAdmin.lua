@@ -102,13 +102,11 @@ do
 end
 
 ---------------------------------------------------------------------
--- DKP und Raids
+-- Raid
 ---------------------------------------------------------------------
 y = y - 120
-Block(L["DKP und Raids"], y)
-local bDkp = Btn(L["DKP-Fenster"], 150, nil, 4, y - 30, function() if ns.DKP then ns.DKP.Toggle() end end)
-Btn(L["Protokoll …"], 150, bDkp, 8, 0, function() if ns.DKP and ns.DKP.ToggleLog then ns.DKP.ToggleLog() end end)
-Hint(y - 60, L["Raid-Aufstellung: im Reiter Events bei einem Event „Aufstellung …“."])
+Block(L["Raid-Werkzeuge"], y)
+Hint(y - 30, L["Raid-Aufstellung: im Reiter Events bei einem Event „Aufstellung …“."])
 
 ---------------------------------------------------------------------
 -- Notiz-Vorlagen: eine pro Zeile, nutzbar im Mitglieder-Rechtsklick

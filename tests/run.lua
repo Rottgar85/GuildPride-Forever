@@ -17,7 +17,6 @@ W.roster = {
 W.Load("GuildPride.lua")
 W.Load("GuildPrideCleanup.lua")
 W.Load("GuildPrideAusweis.lua")
-W.Load("GuildPrideDKP.lua")
 W.Load("GuildPrideHistory.lua")
 W.Load("GuildPrideRoster.lua")
 W.Load("GuildPrideRecruit.lua")
@@ -25,6 +24,7 @@ W.Load("GuildPrideTooltip.lua")
 W.Load("GuildPrideCrafts.lua")
 W.Load("GuildPrideGoals.lua")
 W.Load("GuildPrideBoard.lua")
+W.Load("GuildPrideRaid.lua")
 W.Load("GuildPrideWishlist.lua")
 W.Load("GuildPrideTheme.lua")
 W.Load("GuildPrideKit.lua")
@@ -116,53 +116,6 @@ test("Twink von Hand: nur Offiziere", function()
 end)
 
 ---------------------------------------------------------------------
-local T0 = W.server
-local function dkp(id, d, by, names, void)
-    return msg("DKP", id, d, "Test", by, T0, void and 1 or 0, names, "")
-end
-
-test("DKP: Nicht-Offizier allein kann nicht buchen", function()
-    W.Receive("Anna", dkp("fake01", 500, "Anna", "Anna"))
-    eq(ns.DKP.Of("Anna"), nil)
-end)
-
-test("DKP: Offizier bucht direkt", function()
-    W.Receive("Offi", dkp("ok0001", 10, "Offi", "Bert"))
-    eq(ns.DKP.Of("Bert"), 10)
-end)
-
-test("DKP: Abgleich über zwei verschiedene Mitglieder", function()
-    W.Receive("Anna", dkp("sync01", 7, "Offi", "Carl"))
-    eq(ns.DKP.Of("Carl"), nil, "erst nach zweiter Meldung")
-    W.Receive("Bert", dkp("sync01", 7, "Offi", "Carl"))
-    eq(ns.DKP.Of("Carl"), 7)
-end)
-
-test("DKP: Nicht-Offizier kann keine Buchung zurücknehmen", function()
-    W.Receive("Anna", dkp("ok0001", 10, "Offi", "Bert", true))
-    eq(ns.DKP.Of("Bert"), 10)
-end)
-
----------------------------------------------------------------------
-test("Weiterleitung: angeblich vom Offizier wird verworfen", function()
-    local inner = dkp("fwd001", 99, "Offi", "Anna")
-    W.Receive("Bert", msg("FWD", "Offi", "1", inner))
-    eq(ns.DKP.Of("Anna"), nil)
-end)
-
-test("Weiterleitung: DKP auch von Nicht-Offizier-Absender verworfen", function()
-    W.Receive("Bert", msg("FWD", "Carl", "2", dkp("fwd002", 5, "Carl", "Carl")))
-    W.Receive("Anna", msg("FWD", "Carl", "3", dkp("fwd002", 5, "Carl", "Carl")))
-    eq(ns.DKP.Of("Carl"), 7, "unverändert")
-end)
-
-test("Weiterleitung: zusammengesetzte (MP) DKP-Nachricht verworfen", function()
-    local inner = dkp("fwd003", 50, "Offi", "Anna")
-    local part = msg("MP", "77", 1, 1, inner)
-    W.Receive("Bert", msg("FWD", "Carl", "4", part))
-    eq(ns.DKP.Of("Anna"), nil)
-end)
-
 test("Weiterleitung: Ausweis-Meldung für fremden Charakter verworfen", function()
     W.Receive("Bert", msg("FWD", "Ohne", "5", msg("AUS", CODE_B, "", 1)))
     eq(ns.MainOf("Ohne"), ns.MainOf("Anna"), "Zuordnung unverändert")
@@ -551,15 +504,6 @@ test("Wunschliste: Tooltip und Drop-Hinweis", function()
     eq(#lines, 3, "Kopfzeile + zwei Namen")
     eq(lines[2][1]:find("Anna", 1, true) ~= nil, true); eq(lines[1].more, nil); eq(lines[2].more, true, "Namen nur mit Umschalt")
     eq(#ns.Wish.TooltipLines(4711), 0, "niemand sucht es")
-    -- Drop: nur wer in der Gruppe ist
-    local old = ns.DKP.GroupNames
-    ns.DKP.GroupNames = function() return { "Bert" } end
-    local text = ns.Wish.DropText("|Hitem:19019|h")
-    eq(text:find("Bert", 1, true) ~= nil, true)
-    eq(text:find("Anna", 1, true), nil, "nicht in der Gruppe")
-    ns.DKP.GroupNames = function() return {} end
-    eq(ns.Wish.DropText("|Hitem:19019|h"), nil)
-    ns.DKP.GroupNames = old
     ns.GuildTable("wish")["Anna"], ns.GuildTable("wish")["Bert"] = nil, nil
 end)
 
@@ -726,12 +670,6 @@ test("Discord: getrennter Kanal ohne Ausweichen in /g, Offiziers-Zeilen nur von 
     C_Club.SendMessage = sendOk
     -- Nicht getrennt: Gildenchat ist der normale Weg
     C_GuildInfo.IsDiscordStreamSeparate = function() return false end
-    -- Weitergabe: DKP eines Offiziers nur, wenn ich selbst Offizier bin (Tester ist keiner)
-    local before = #guildSent
-    W.Receive("Offi", "DRL:[GP] DKP #abc123 +10 Test: Anna", "GUILD")
-    for _, fn in ipairs(timers) do fn() end
-    D.Flush()
-    eq(#guildSent, before, "Nicht-Offizier gibt DKP nicht weiter")
     W.Receive("Anna", "DRL:[GP] Anna: Test 3", "GUILD")
     for _, fn in ipairs(timers) do fn() end
     D.Flush()
@@ -846,8 +784,6 @@ test("Dungeon/Raid: Liste, Rollen und Discord-Zeile für den Bot", function()
 end)
 
 require("ah")(test, eq, W, ns)
-require("transit")(test, eq, W, ns)
-require("flight")(test, eq, W, ns)
 require("invite")(test, eq, W, ns)
 require("board")(test, eq, W, ns)
 require("itemid")(test, eq, W, ns)
@@ -1410,25 +1346,21 @@ do
     end)
 end
 
+if not ns.Twinks then W.Load("GuildPrideTwinks.lua") end
+if not ns.NextLevel then W.Load("GuildPrideNextLevel.lua") end
+
 require("dungeons")(test, eq, W, ns)
 require("craftskill")(test, eq, W, ns)
 require("dungeonquests")(test, eq, W, ns)
-require("questbook")(test, eq, W, ns)
 require("dungeonpos")(test, eq, W, ns)
 require("scales")(test, eq, W, ns)
 require("planner")(test, eq, W, ns)
 require("dungeoncheck")(test, eq, W, ns)
-require("levelroute")(test, eq, W, ns)
-require("routeguide")(test, eq, W, ns)
-require("traveltime")(test, eq, W, ns)
 require("upgrades")(test, eq, W, ns)
 require("ahhistory")(test, eq, W, ns)
 require("weekly")(test, eq, W, ns)
 require("rolecheck")(test, eq, W, ns)
 require("talents")(test, eq, W, ns)
-require("entrances")(test, eq, W, ns)
-require("questhelp")(test, eq, W, ns)
-require("questshare")(test, eq, W, ns)
 require("selftest")(test, eq, W, ns)
 require("craftserver")(test, eq, W, ns)
 require("dashboard")(test, eq, W, ns)
@@ -1448,7 +1380,6 @@ require("nodeglow")(test, eq, W, ns)
 require("queue")(test, eq, W, ns)
 require("gear")(test, eq, W, ns)
 require("craftstats")(test, eq, W, ns)
-require("rares")(test, eq, W, ns)
 require("pruefung")(test, eq, W, ns)
 require("gildenfix")(test, eq, W, ns)
 require("rostersecret")(test, eq, W, ns)

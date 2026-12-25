@@ -117,7 +117,7 @@ MapCanvasPinMixin, MapCanvasDataProviderMixin = {}, {}
 -- Globale: GROSS_GESCHRIEBEN ist ein Text (Blizzards Textbausteine) oder eine Zahl, sonst das
 -- Alles-Objekt aus wow.lua; gespeicherte Daten und Addons, die es hier nicht gibt, sind nil
 local oldIndex = getmetatable(_G).__index
-local NONE = { GuildPrideRaresDB = true, ScalesDB = true, ScalesCharDB = true, LibStub = true, AuctionFrame = true, AuctionHouseFrame = true, ProfessionsFrame = true, TradeSkillFrame = true,
+local NONE = { ScalesDB = true, ScalesCharDB = true, LibStub = true, AuctionFrame = true, AuctionHouseFrame = true, ProfessionsFrame = true, TradeSkillFrame = true,
     MerchantFrame = true, MailFrame = true, BankFrame = true, LFGBrowseFrame = true, LFGParentFrame = true, TaxiFrame = true, FlightMapFrame = true, ElvUI = true, Bagnon = true,
     Baganator = true, WorldMapFrame = true, BattlefieldMapFrame = true, CommunitiesFrame = true, GuildFrame = true, FriendsFrame = true, CUSTOM_CLASS_COLORS = true,
     C_AddOnProfiler = true, ChatFrameUtil = true, TooltipDataProcessor = true, GetColoredName = true }
@@ -322,89 +322,6 @@ guard("Handwerk: Fenster „Rezepte für Händlergunst“ geht auf, wechselt den
     F.Open()
     assert(not win:IsShown(), "zweiter Klick schließt")
 end)
-guard("Levelroute: Fenster baut den Pfad, Knoten, Automatik-Schalter, Aktualisierung bei Ereignissen", function()
-    local U = ns.RouteUI
-    assert(U and ns.RouteGuide, "Module geladen")
-    U.Open(true)
-    local win = U.Window()
-    assert(win and win:IsShown(), "Fenster offen")
-    local f = win.nodes[1]
-    if f then f.scripts.OnEnter(f); f.scripts.OnLeave(f) end
-    win.auto:SetChecked(true); win.auto.scripts.OnClick(win.auto)
-    assert(ns.RouteGuide.AutoOn() == true, "Schalter an")
-    win.auto:SetChecked(false); win.auto.scripts.OnClick(win.auto)
-    assert(ns.RouteGuide.AutoOn() == false, "Schalter aus")
-    W.Fire("PLAYER_LEVEL_UP", 12); W.Fire("QUEST_TURNED_IN", 1); W.Fire("QUEST_LOG_UPDATE")
-    win.way.scripts.OnClick(win.way); win.book.scripts.OnClick(win.book)
-    win.arrowBtn.scripts.OnClick(win.arrowBtn)
-    local arrow = U.Arrow()
-    assert(arrow and arrow:IsShown() and GuildPrideDB.routeArrow == true, "Pfeil an")
-    arrow.scripts.OnUpdate(arrow, 1); arrow.scripts.OnUpdate(arrow, 5)
-    arrow.scripts.OnMouseUp(arrow, "RightButton")
-    assert(ns.RunCommand("levelroute pfeil") == true and not arrow:IsShown() and GuildPrideDB.routeArrow == false, "Befehl schaltet den Pfeil aus")
-    U.Open(false)
-    assert(not win:IsShown(), "schließt")
-    assert(ns.RunCommand("levelroute pfad") == true and win:IsShown(), "/gp levelroute pfad öffnet den Pfad")
-    U.Open(false)
-end)
-guard("Levelroute: Schrittfenster zeigt Station, Fortschritt, Weg; Größe, Breite, Deckkraft, Transparent, Überspringen", function()
-    local S = ns.RouteStep
-    assert(S, "Modul geladen")
-    assert(ns.RunCommand("levelroute") == true, "Befehl")
-    local win = S.Window()
-    assert(win and win:IsShown(), "/gp levelroute öffnet das Schrittfenster")
-    win.scripts.OnUpdate(win, 1); win.scripts.OnUpdate(win, 6)
-    win.bigger.scripts.OnClick(win.bigger); win.smaller.scripts.OnClick(win.smaller)
-    win.clearBtn.scripts.OnClick(win.clearBtn)
-    assert(GuildPrideDB.routeStep.clear == true, "transparent")
-    win.scripts.OnUpdate(win, 1)
-    win.clearBtn.scripts.OnClick(win.clearBtn)
-    assert(GuildPrideDB.routeStep.clear == false, "wieder normal")
-    win.scripts.OnMouseWheel(win, 1)
-    win.skip.scripts.OnClick(win.skip); win.undo.scripts.OnClick(win.undo)
-    win.mark.scripts.OnClick(win.mark); win.undo.scripts.OnClick(win.undo)
-    W.Fire("PLAYER_REGEN_DISABLED"); W.Fire("PLAYER_REGEN_ENABLED")
-    assert(ns.RunCommand("levelroute kampf") == true and GuildPrideDB.routeStep.fade == false, "Ausblenden im Kampf aus")
-    ns.RunCommand("levelroute kampf"); ns.RunCommand("levelroute erledigt"); ns.RunCommand("levelroute rückgängig")
-    win.path.scripts.OnClick(win.path); win.arrowBtn.scripts.OnClick(win.arrowBtn)
-    win.grip.scripts.OnMouseDown(win.grip); win.grip.scripts.OnMouseUp(win.grip)
-    assert(ns.RunCommand("levelroute größe 1.4") == true and GuildPrideDB.routeStep.scale == 1.4, "Größe")
-    assert(ns.RunCommand("levelroute breite 9999") == true and GuildPrideDB.routeStep.width == 560, "Breite begrenzt")
-    assert(ns.RunCommand("levelroute deckkraft 0.5") == true and GuildPrideDB.routeStep.alpha == 0.5, "Deckkraft")
-    assert(ns.RunCommand("levelroute transparent") == true and GuildPrideDB.routeStep.clear == true, "transparent per Befehl")
-    ns.RunCommand("levelroute überspringen"); ns.RunCommand("levelroute rückgängig")
-    assert(ns.RunCommand("levelroute reset") == true and GuildPrideDB.routeStep == nil or GuildPrideDB.routeStep.scale == 1, "zurücksetzen")
-    ns.RouteUI.SetArrow(false); ns.RouteUI.Open(false)
-    S.Open(false)
-    assert(not win:IsShown(), "schließt")
-end)
-guard("Levelroute: Zielflugpunkt wird auf der Flugkarte markiert (neue Karte und altes TaxiFrame), nie automatisch geflogen", function()
-    local X = ns.RouteTaxi
-    assert(X, "Modul geladen")
-    local pin1 = CreateFrame("Frame"); pin1.taxiNodeData = { slotIndex = 7, nodeID = 5 }
-    local pin2 = CreateFrame("Frame"); pin2.taxiNodeData = { slotIndex = 3, nodeID = 2 }
-    local oldFM, oldTarget, oldFlight = FlightMapFrame, X.Target, ns.Flight
-    local took = false
-    local oldTake = TakeTaxiNode
-    TakeTaxiNode = function() took = true end
-    FlightMapFrame = { EnumeratePinsByTemplate = function()
-        local list, i = { pin1, pin2 }, 0
-        return function() i = i + 1; return list[i] end
-    end }
-    ns.Flight = { SlotIDs = function() return { [3] = 2, [7] = 5 } end, ShortName = function(n) return n end }
-    X.Target = function() return 5, "Orgrimmar" end
-    local ok, err = pcall(function()
-        assert(X.Apply(true) == true, "markiert")
-        W.Fire("TAXIMAP_OPENED"); W.Fire("TAXIMAP_CLOSED")
-        X.Target = function() return 99, "Nirgendwo" end
-        assert(not X.Apply(true), "nicht erreichbar: keine Markierung")
-        X.Target = function() return nil end
-        X.Apply(true)
-        assert(took == false, "es wird nie automatisch geflogen")
-    end)
-    FlightMapFrame, X.Target, ns.Flight, TakeTaxiNode = oldFM, oldTarget, oldFlight, oldTake
-    assert(ok, err)
-end)
 guard("Einstellungen: nach der Suche ist nichts mehr ausgegraut, auch zugeklappte Zeilen nicht", function()
     local box = ns.SettingsSearchBox
     assert(box and box.scripts.OnTextChanged, "Suchfeld fehlt")
@@ -446,7 +363,7 @@ guard("Navigation: alle Einträge da, Gruppen klappen, Menü-Einstellungen gelte
     ns.MenuChanged()
     local seen = {}
     for _, t in ipairs(ns.MenuTabs()) do seen[t.key] = true end
-    for _, k in ipairs({ "10", "20", "30", "40", "45", "50", "54", "55", "56", "57", "58", "60", "65", "70", "80", "85" }) do assert(seen[k], "Seite fehlt: " .. k) end
+    for _, k in ipairs({ "10", "20", "30", "40", "45", "50", "55", "56", "57", "58", "60", "65", "70", "80", "85" }) do assert(seen[k], "Seite fehlt: " .. k) end
     for _, e in ipairs(Nav.EXTRA) do assert(seen[e.key], "Aufruf fehlt: " .. e.key) end
     assert(byKey["75"] == nil, "„Mehr“ gibt es nicht mehr")
     -- ohne Offiziersrecht weder Verwaltung noch Bewerbungen
@@ -651,56 +568,12 @@ guard("Chatverlauf: /gp chat öffnet, füllt, hängt an, kopiert", function()
 end)
 call("QoL.ToggleMenu"); call("QoL.ToggleMenu")   -- /gp qol: auf und wieder zu
 call("Planner.Toggle"); call("Planner.Toggle"); call("Supplies.DungeonCheck", true)
-call("QuestBook.ShowView", "route"); call("LevelRoute.ShowNext"); call("QuestBook.ShowView", "todo")
-guard("Questbuch: Kacheln zeigen, Tooltip, Kette öffnen, Haken, Zettel", function()
-    local B = ns.QuestBook
-    local function Tiles()
-        local out = {}
-        for _, w in ipairs(widgets) do if rawget(w, "pinIcon") and rawget(w, "item") then out[#out + 1] = w end end
-        return out
-    end
-    local zone, chain
-    for _, z in ipairs(B.Zones(B.Me())) do
-        for _, c in ipairs(z.chains) do if not zone and #c.ids > 1 then zone, chain = z.file, c end end
-    end
-    if not zone then error("keine Kette in den Daten", 0) end
-    B.ShowView(zone)
-    local tiles = Tiles()
-    if #tiles == 0 then error("keine Kacheln", 0) end
-    local open
-    for _, t in ipairs(tiles) do
-        Run(t, "OnEnter"); Run(t, "OnLeave")
-        Run(t.pin, "OnEnter"); Run(t.pin, "OnClick"); Run(t.pin, "OnClick")
-        if t.item.t == "chain" and t.item.c.key == chain.key then open = t end
-    end
-    if not open then error("Kachel der ersten Kette fehlt", 0) end
-    Run(open, "OnClick")
-    tiles = Tiles()
-    if #tiles == 0 or tiles[1].item.t ~= "quest" or tiles[1].item.id ~= chain.ids[1] then error("Kette öffnet nicht", 0) end
-    local was = B.Done(chain.ids[1])
-    Run(tiles[1], "OnEnter")
-    Run(tiles[1].hit, "OnClick")
-    if not was and not B.Done(chain.ids[1]) then error("Haken wirkt nicht", 0) end
-    Run(tiles[1].hit, "OnClick")
-    for _, f in ipairs({ { "only", "open" }, { "only", "dungeon" }, { "only" }, { "sort", "xp" }, { "sort", "name" }, { "sort" } }) do B.SetFilter(f[1], f[2]) end
-    B.SetSearch("die")
-    tiles = Tiles()
-    if #tiles == 0 or not tiles[1].item.hit then error("Suche zeigt nichts", 0) end
-    for _, t in ipairs(tiles) do
-        Run(t, "OnEnter")
-        for _, b in ipairs(t.icons) do Run(b, "OnEnter"); Run(b, "OnLeave") end
-    end
-    B.SetSearch("gibtesnicht")
-    if #Tiles() ~= 0 then error("Treffer ohne Grund", 0) end
-    B.ShowView("overview"); B.ShowView("todo")
-end)
-call("Travel.Toggle", true, "storm"); call("Travel.Toggle"); call("Travel.OpenToMap", 1436, 0.5, 0.5, "Test"); call("Travel.Toggle", false)
 call("ToggleBackupWindow"); call("BugReport"); call("ErrorReport")
 call("ErrorShare.Toggle"); call("ErrorShare.Refresh")
 call("ToggleApps"); call("ShowCreateDialog"); call("ShowPollDialog")
-call("Players.Toggle"); call("Transit.UpdateWindow")
+call("Players.Toggle")
 call("Zettel.OpenWriter"); call("Zettel.UpdateMinimap")
-call("QuestHelp.OpenLog"); call("QuestHelp.OpenTurnIn"); call("QuestHelp.PaintReward"); call("NextLevel.Open", 20); call("Twinks.Open")
+call("NextLevel.Open", 20); call("Twinks.Open")
 call("Ready.Open"); call("GuildQuests.Open")
 call("Search.Open", "hand")
 for _, p in ipairs({ "guild", "raid", "all", "light", "medium", "max" }) do call("ApplyPreset", p) end
@@ -711,7 +584,6 @@ call("Dungeons.Filter", "MAGE", "head"); call("Dungeons.Filter", nil, "trinket")
 call("Dungeons.OpenUpgrades"); call("Upgrades.PrintList"); call("Upgrades.Invalidate"); call("Dungeons.Open", "dm")
 call("RoleCheck.Open"); call("RoleCheck.Refresh"); call("RoleCheck.Toggle"); call("RoleCheck.Open", { name = "Die Todesminen", min = 16, max = 21 })
 call("Goals.Presets")
-call("Travel.OpenToDungeon", "brd"); call("Travel.OpenToDungeon", "ony"); call("Travel.Toggle", false)
 call("TalentPlan.OpenPlanner", true); call("TalentPlan.OpenPlanner", false)
 guard("Talentplaner: Fenster mit Daten – Punkte setzen, zurücknehmen, speichern, Vergleich, Diagnose", function()
     local TP = ns.TalentPlan
@@ -943,10 +815,10 @@ guard("Selbsttest und Leistung: nach dem Einloggen sind alle teuren Rechnungen g
 end)
 call("SelfTest.Open")
 
-for _, cmd in ipairs({ "", "dkp", "bank", "spieler", "hilfe", "zettel", "zettel schreiben", "handwerk", "handwerk mini", "tracker", "fische",
-    "buff", "rast", "rares", "wunsch", "wishlist", "board", "abwesenheit", "block", "nachrichten", "willkommen", "diag", "melden",
+for _, cmd in ipairs({ "", "bank", "spieler", "hilfe", "zettel", "zettel schreiben", "handwerk", "handwerk mini", "tracker", "fische",
+    "buff", "rast", "wunsch", "wishlist", "board", "abwesenheit", "block", "nachrichten", "willkommen", "diag", "melden",
     "fehler", "version", "sicherung", "bewerbungen", "intro", "neu", "ah", "export", "import", "heute", "vorrat",
-    "route", "route weiter", "reise", "reise orgrimmar", "upgrades", "upgrades liste",
+    "upgrades", "upgrades liste",
     "rollen", "rolle heiler", "rolle auto",
     "selbsttest", "selftest", "leistung", "leistung start", "leistung", "leistung stopp",
     "wunschtext", "wunschtext Trinkgeld 1g", "wunschtext aus" }) do

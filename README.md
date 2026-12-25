@@ -2,42 +2,38 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.84.4 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.85.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
 ## English
 
-**Your guild, front and center.** GuildPride replaces the default guild window with a fully styled guild hub – and adds what WoW Forever is missing: ship, zeppelin and Deeprun Tram timers, a rare scanner, a full auction house, a crafting window, raid tools, Discord sync and DKP. Works for any guild and is made **only for WoW Forever**. For Retail and Classic, use the regular GuildPride addon.
+**Your guild, front and center.** GuildPride replaces the default guild window with a fully styled guild hub – and adds what WoW Forever is missing: a full auction house, a crafting window with a levelling path, a dungeon guide, raid tools and Discord sync. Works for any guild and is made **only for WoW Forever**. For Retail and Classic, use the regular GuildPride addon.
 
 ### NEW in 2.63 to 2.78
 
-- **Reputation for recipes** – the crafting guide shows "Requires reputation: faction – standing" for recipes that need it; quest book data updated (Ashenvale added).
+- **Reputation for recipes** – the crafting guide shows "Requires reputation: faction – standing" for recipes that need it.
 - **Scales by talents** – rating mixes the talent points spent in several trees (31/20 builds), `/scales blend`.
 - **View equipment** (`/gp gear`) – right-click menu entry for guild members, live in range, otherwise the shared state with its date.
 - **Names above heads** (`/gp plaketten`) – guild rank behind the name, font size, outline and display name, only for you.
 - **Stat search in crafting** – "Strength", "Stamina", "Spell power" … finds guild recipes with that stat; gold of all characters in the backpack tooltip.
 - **Crafting requests on level up** (`/gp handwerksanfragen`) – at every 5th level GuildPride looks for gear a guild member can craft and that really improves you (Scales). Every crafter who knows the recipe gets a personal message (also offline) and can accept or decline; the request appears in the guild orders with its status. GuildPride never moves items or gold. Bind-on-pickup items are never requested.
-- **Level route** (`/gp levelroute`) – your quest path as a window with step view, direction arrow and optional automation (off by default).
 - **Sharing without asking** – everything GuildPride shares goes out automatically; a small note in the settings says so.
 - **Talent planner** (`/gp talente`) – save several talent builds per character (Leveling, PvE DPS, Tank, PvP, Raid …) and pick one as target. When you open the talent window, GuildPride marks every talent: green = as planned, yellow = points still missing, red = spent differently. Beside it: progress and the next sensible point. The talent data comes straight from your WoW Forever client; GuildPride never spends talent points for you.
 
 ### NEW in 2.60
 
-- **What should I do today?** (`/gp heute`) – a list for your character, most urgent first: events, mail, next quest book step, dungeons, profession guide, guild goals and rares. A click sets a waypoint.
+- **What should I do today?** (`/gp heute`) – a list for your character, most urgent first: events, mail, dungeons, profession guide and guild goals.
 - **Dungeon check** – a warning on entering a dungeon about broken gear, full bags and missing potions, food or reagents.
-- **Level route and travel time** – the quest book suggests the best zones for your level (`/gp route`); `/gp reise` compares flight, ship, zeppelin, tram, hearthstone and walking.
 - **Upgrade finder** (`/gp upgrades`) – which dungeon boss drops real upgrades for you, rated with Scales.
 - **Price history** in the auction house – 14 days with a median mark, hints for unusually cheap offers.
 - **Weekly goals, role check** – guild goals per week with progress bars (Goals tab), `/gp rollen` shows missing roles and fitting guild members online.
 - **Self test and performance monitor** – `/gp selbsttest` checks in-game what the client provides, `/gp leistung` shows the most expensive calculations.
-- **Crafting request to the server** (off by default), **guild dashboard** and **dungeon entrances** in the travel time calculator.
+- **Crafting request to the server** (off by default) and **guild dashboard**.
 
 ### NEW in 2.53
 
-- **Quest book** – quest chains of 50 zones as tiles (a click opens the chain) with a search box, reward icons (an arrow marks upgrades for you) and a tick box per quest; it opens in the zone you are in; filter and sort (available, dungeon, experience), and tiles show guild members on the same quest (done quests tick themselves, a finished zone gets a check), your own to-do list, an overview per character, and a click on a quest sets a waypoint to its start NPC; the tooltip shows experience, gold and reputation; dungeon quests are marked [D] with the dungeon name (`/gp questbuch`).
-- **Quest helpers** – `/gp questlog` lists grey and too hard quests to abandon, `/gp turnin` plans a short route to hand in finished quests, the best quest reward is marked, a hint appears near quest givers from your to-do list, and missing rewards are learned while you play and, if you agree, shared with all GuildPride players.
-- **Next level and characters** – `/gp nextlevel` shows spells, dungeons and quests of the next level, `/gp twinks` lists your characters with gold, rested XP, professions and expiring mail.
+- **Next level and characters** – `/gp nextlevel` shows spells and dungeons of the next level, `/gp twinks` lists your characters with gold, rested XP, professions and expiring mail.
 - **Dungeons** – all 30 dungeons with bosses, loot and quests, a class and slot filter, and a map that opens when you enter (`/gp dungeons`).
 - **Christmas decoration** – advent tree and garland in the window until 26 December.
 
@@ -50,7 +46,7 @@ World of Warcraft addon for WoW Forever only · Version 2.84.4 · Author: Rottga
 
 - **Whispers fully optional** – a new switch turns GuildPride's whisper handling off completely; whispers then stay in Blizzard's chat (Settings › Guild).
 - **Friendlier first run** – new players get a short, focused tour with a "what GuildPride can do" overview, a tier recommendation, a confirmation after choosing, and a warm closing page.
-- **"Play sounds" now covers everything** – price alerts, group finder, messenger, blocklist, bidding, applications, travel and crafting sounds respect the setting too.
+- **"Play sounds" now covers everything** – price alerts, group finder, messenger, blocklist, applications and crafting sounds respect the setting too.
 
 ### NEW in 2.46
 
@@ -75,7 +71,7 @@ World of Warcraft addon for WoW Forever only · Version 2.84.4 · Author: Rottga
 - **Guild & Chat** – guild chat, officer chat and your communities with server history, the members right next to the chat. Unread counts, highlighted mentions and a Discord filter.
 - **Member list** – search by name, rank, note or zone, sortable columns, "member since …" with joins, leaves and rank changes. Click a member to set a rank, remove them or transfer leadership. **Invite** opens Blizzard's invite dialog.
 - **Alts detected automatically** – everyone with GuildPride reports one player ID for all their characters; alts collapse under the main. **Your BattleTag stays private**: the guild only sees a code derived from it.
-- **For officers** – *Management* tab (applications, recruiting text, DKP, note templates, guild channel), *Activity* tab (who has been offline how long, event sign-ups, attendance), **Inactive** filter with removal in a few clicks, **promotion by time** ("Recruit → Member after 14 days"), automatic welcome.
+- **For officers** – *Management* tab (applications, recruiting text, note templates, guild channel), *Activity* tab (who has been offline how long, event sign-ups, attendance), **Inactive** filter with removal in a few clicks, **promotion by time** ("Recruit → Member after 14 days"), automatic welcome.
 - **Applications, even without the addon** – applicants whisper **!apply** to any member with GuildPride and answer four questions; **!info** sends your guild profile.
 - **Guild on the world map** – guild members with GuildPride as a dot in their class colour (only your guild sees it, can be turned off).
 - **Christmas decoration** – from the first Sunday of Advent until 26 December a small fir tree sits at the top left of the window, with one more burning candle each Advent Sunday, and a garland with twinkling lights and baubles hangs along the top.
@@ -86,7 +82,7 @@ World of Warcraft addon for WoW Forever only · Version 2.84.4 · Author: Rottga
 - **Group finder & quest help** – sign up as *Looking for group*, *Looking for members* or *Needs quest help* with a quest or dungeon and the roles you need. **Join** sends role, class and level, the leader invites with one click. Blizzard's Dungeon Finder groups can be pulled into the list.
 - **Server-wide group finder** – optionally show your listing to everyone on the server with GuildPride (own faction, no guild name). `/gp server` turns it off.
 - **Polls** – up to 6 answers and an optional duration.
-- **Wishlist** – mark items as normal, high or BiS; the item tooltip shows who in the guild wants it (with DKP), and an epic drop shows who in the group wants it.
+- **Wishlist** – mark items as normal, high or BiS; the item tooltip shows who in the guild wants it.
 
 ### Dungeons
 
@@ -115,15 +111,10 @@ World of Warcraft addon for WoW Forever only · Version 2.84.4 · Author: Rottga
 - **Prices for everyone** – prices are shared server-wide (own faction, goblin auction houses separate) and only count as confirmed when at least two players report them. Works alongside Auctionator.
 - **Profession window** – *AH: Reagents* searches only the reagents of a recipe, *To shopping list*, and shows reagent cost, sale value and profit.
 
-### Travel, notes, buffs & rares
+### Notes & buffs
 
 - **Notes on the map** (`/gp zettel`) – pin a note where you stand, for the guild or for everyone; it opens when someone comes close.
 - **Buff reminder** – best buff food from your bags, sleeping bag and campfire while levelling; off by default, turn them on under Settings › Buffs.
-- **Departures** – stand at a dock (ship, zeppelin, airship) or a Deeprun Tram platform and a small window shows a countdown per connection: whether it is **at the dock and when it leaves**, when the next one arrives and the one after. Times are measured when someone rides along and are **shared with everyone using GuildPride**.
-- **Your own time first** – your own measurement wins; otherwise the time most players measured themselves (*confirmed 3×*). A single differing report does not replace it. Since Blizzard's hotfix of 2026-11-20 layers can no longer be detected, so no layer numbers are shown.
-- **Reminder** – click the clock icon on a connection: raid warning and sound 1 minute before departure, even when you have left the dock.
-- **After the weekly reset** – until someone measures again, last week's time shows as *guessed*.
-- **Rare scanner & world bosses** (`/gp rares`) – rares are detected via target, mouse and nameplates and shared with everyone on the server using GuildPride, with alert and sound. The world map shows known spawn points of over 300 rares.
 
 ### Scales
 
@@ -131,16 +122,15 @@ World of Warcraft addon for WoW Forever only · Version 2.84.4 · Author: Rottga
 - **Upgrade arrows** – green and red arrows in your bags and a line in the tooltip, gold for another ticked spec, plus a weapon comparison. Switches under Settings › Comfort.
 - **Character simulation** – the Scales window next to the character window shows DPS, HPS or mitigation; the button sits next to the character window tabs.
 
-### Discord & DKP
+### Discord
 
-- **Discord sync** – uses Blizzard's own guild chat Discord link. Events (with dungeon/raid and group size), sign-ups with role and class, declines, DKP, polls, milestones, guild orders and prices show up in your Discord – no extra program. Sign-ups of players without a linked Discord are relayed by the event creator.
-- **DKP** – `/gp dkp`: officers award points to the raid, a group or a target with one click, deduct loot and undo any entry in the log. Everyone sees DKP in the player tooltip.
+- **Discord sync** – uses Blizzard's own guild chat Discord link. Events (with dungeon/raid and group size), sign-ups with role and class, declines, polls, milestones, guild orders and prices show up in your Discord – no extra program. Sign-ups of players without a linked Discord are relayed by the event creator.
 - **Setup:** the guild leader links the guild to a Discord channel (Guild & Communities → Guild Settings → Discord Settings, ideally with *Separate Discord chat*) and invites **GameBot** (dashboard: https://gamerbot.duckdns.org – log in with Discord, add the bot, open *WoW Bridge*, pick an event channel). Everyone with a linked Discord types `/gp discord linked` once in game and `/wow link Name` in Discord.
 
 ### Security & sharing
 
-- **Guild data** (milestones, events, polls, DKP, chat, alts) is only exchanged with members of **your** guild, over a hidden channel protected by a random key of the guild leadership. A new key is created when someone leaves.
-- **Shared with everyone on the server using GuildPride, always:** ship timetables, rare sightings and auction house prices – no guild names, own faction only.
+- **Guild data** (milestones, events, polls, chat, alts) is only exchanged with members of **your** guild, over a hidden channel protected by a random key of the guild leadership. A new key is created when someone leaves.
+- **Shared with everyone on the server using GuildPride, always:** auction house prices – no guild names, own faction only.
 - **Only with the server-wide group finder switched on:** group finder listings.
 - **Can be turned off:** guild quests share only the numbers of your quests with your guild; raid readiness (durability, well fed, number of potions) goes only to the leader and assistants of your own group who are in your guild (Settings › General).
 - **Error reports only with your yes:** if GuildPride runs into a Lua error, you are asked once whether such errors may go to the developer inside the game. Sent are only the error text (may rarely contain a player name), the place in the code, versions, game language and circumstances (combat, instance type, open GuildPride windows) – never chat, notes, gold or your addon list. The developer does not store character names, only a counting code. Without a yes nothing is sent; you can change it at any time under Settings › General.
@@ -158,10 +148,8 @@ World of Warcraft addon for WoW Forever only · Version 2.84.4 · Author: Rottga
 | `/gp sound` · `/gp popup` | sounds or pop-ups on/off |
 | `/gp blizzard` | switch between GuildPride and Blizzard's guild window |
 | `/gp invite First Last` | invite a player to the guild |
-| `/gp rares` · `/gpr` | rare scanner |
 | `/scales` | Scales |
 | `/gp ah` | auction house (`on`/`off`, `status`, `scan`, `window`) |
-| `/gp dkp` | DKP window with log |
 | `/gp wish` | wishlist |
 | `/gp search [text]` | search members, events, settings, commands and recipes |
 | `/gp preset guild` · `raid` · `all` | turn on only what you need |
@@ -170,7 +158,7 @@ World of Warcraft addon for WoW Forever only · Version 2.84.4 · Author: Rottga
 | `/gp dungeons` · `/gp dkarte` | dungeons with bosses and loot · dungeon map |
 | `/gp talente` · `/gp talente diagnose` | talent planner · what the client provides for it |
 | `/gp heute` · `/gp vorrat` | what to do today · dungeon check |
-| `/gp route` · `/gp reise` · `/gp upgrades` | level route · travel time · upgrade finder |
+| `/gp upgrades` | upgrade finder |
 | `/gp rollen` | role check |
 | `/gp selbsttest` · `/gp leistung` | in-game self test · performance monitor |
 | `/gp board` | show the notice board |
@@ -207,37 +195,34 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 ## Deutsch
 
-**Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: Schiffs-, Zeppelin- und Tiefenbahnzeiten, einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster, Raid-Werkzeuge, Discord-Anbindung und DKP. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
+**Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: ein vollständiges Auktionshaus, ein Handwerk-Fenster mit Levelweg, einen Dungeon-Führer, Raid-Werkzeuge und Discord-Anbindung. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.84.4*
+*Version 2.85.0*
 
 ### NEU in 2.63 bis 2.78
 
-- **Ruf bei Rezepten** – der Handwerks-Guide zeigt „Ruf nötig: Fraktion – Stufe“ bei Rezepten, die Ruf brauchen; Questbuch-Daten aktualisiert (Ashenvale neu).
+- **Ruf bei Rezepten** – der Handwerks-Guide zeigt „Ruf nötig: Fraktion – Stufe“ bei Rezepten, die Ruf brauchen.
 - **Scales nach Talenten** – die Wertung mischt die gesetzten Talentpunkte mehrerer Bäume (31/20-Builds), `/scales blend`.
 - **Ausrüstung ansehen** (`/gp ausruestung`) – Eintrag im Rechtsklick-Menü bei Gildenmitgliedern, live in Reichweite, sonst der geteilte Stand mit Datum.
 - **Namen über den Köpfen** (`/gp plaketten`) – Gildenrang hinter dem Namen, Schriftgröße, Umriss und Anzeigename, nur für dich.
 - **Attributsuche im Handwerk** – „Stärke“, „Ausdauer“, „Zaubermacht“ … findet Gildenrezepte mit dem Wert; Gold aller Charaktere im Rucksack-Tooltip.
 - **Handwerksanfragen beim Levelaufstieg** (`/gp handwerksanfragen`) – bei jeder 5. Stufe sucht GuildPride Ausrüstung, die ein Gildenmitglied herstellen kann und die dich wirklich verbessert (Scales). Jeder Handwerker mit dem Rezept bekommt eine persönliche Nachricht (auch offline) und kann annehmen oder ablehnen; die Anfrage steht mit Status in den Gildenaufträgen. GuildPride bewegt nie Gegenstände oder Gold. Beim Aufheben gebundene Items werden nie angefragt.
-- **Levelroute** (`/gp levelroute`) – dein Questweg als Fenster mit Schrittansicht, Richtungspfeil und optionaler Automatik (ab Werk aus).
 - **Teilen ohne Nachfrage** – alles, was GuildPride teilt, geht automatisch hinaus; ein kleiner Hinweis in den Einstellungen sagt es.
 - **Talentplaner** (`/gp talente`) – mehrere Talentbuilds je Charakter speichern (Leveling, PvE DPS, Tank, PvP, Raid …) und einen als Ziel festlegen. Öffnest du das Talentfenster, markiert GuildPride jedes Talent: grün = wie geplant, gelb = es fehlen noch Punkte, rot = anders verteilt. Daneben Fortschritt und der nächste sinnvolle Punkt. Die Talentdaten kommen direkt aus deinem WoW-Forever-Client; GuildPride verteilt nie selbst Talentpunkte.
 
 ### NEU in 2.60
 
-- **Was mache ich heute?** (`/gp heute`) – eine Liste für deinen Charakter, das Dringendste zuerst: Events, Post, nächster Questbuch-Schritt, Dungeons, Berufs-Guide, Gildenziele und Rares. Ein Klick setzt einen Wegpunkt.
+- **Was mache ich heute?** (`/gp heute`) – eine Liste für deinen Charakter, das Dringendste zuerst: Events, Post, Dungeons, Berufs-Guide und Gildenziele.
 - **Dungeon-Check** – Warnung beim Betreten eines Dungeons bei kaputter Ausrüstung, vollen Taschen und fehlenden Tränken, Essen oder Reagenzien.
-- **Levelroute und Reisezeit** – das Questbuch schlägt zur Stufe die passendsten Gebiete vor (`/gp route`); `/gp reise` vergleicht Flug, Schiff, Zeppelin, Tiefenbahn, Ruhestein und zu Fuß.
 - **Upgrade-Finder** (`/gp upgrades`) – welcher Dungeon-Boss echte Verbesserungen für dich droppt, bewertet mit Scales.
 - **Preisverlauf** im Auktionshaus – 14 Tage mit Median-Strich, Hinweise bei ungewöhnlich billigen Angeboten.
 - **Wochenziele, Rollenabgleich** – Gildenziele pro Woche mit Fortschrittsbalken (Reiter Ziele), `/gp rollen` zeigt fehlende Rollen und passende Gildenmitglieder online.
 - **Selbsttest und Leistungs-Monitor** – `/gp selbsttest` prüft im Spiel, was der Client liefert, `/gp leistung` zeigt die teuersten Rechnungen.
-- **Handwerksanfrage an den Server** (ab Werk aus), **Gilden-Dashboard** und **Dungeon-Eingänge** im Reisezeit-Rechner.
+- **Handwerksanfrage an den Server** (ab Werk aus) und **Gilden-Dashboard**.
 
 ### NEU in 2.53
 
-- **Quest-Helfer** – `/gp questlog` zeigt graue und zu schwere Quests zum Abbrechen, `/gp abgabe` plant eine kurze Runde für fertige Quests, die beste Questbelohnung wird markiert, ein Hinweis kommt bei Questgebern von deiner To-Do-Liste, und fehlende Belohnungen lernt GuildPride beim Spielen und teilt sie mit deiner Zustimmung mit allen GuildPride-Spielern.
-- **Nächste Stufe und Charaktere** – `/gp aufstieg` zeigt Zauber, Dungeons und Quests der nächsten Stufe, `/gp twinks` deine Charaktere mit Gold, Ruhebonus, Berufen und ablaufender Post.
+- **Nächste Stufe und Charaktere** – `/gp aufstieg` zeigt Zauber und Dungeons der nächsten Stufe, `/gp twinks` deine Charaktere mit Gold, Ruhebonus, Berufen und ablaufender Post.
 - **Dungeons** – alle 30 Dungeons mit Bossen, Beute und Quests, Filter nach Klasse und Slot und eine Karte, die beim Betreten aufgeht (`/gp dungeons`).
 - **Weihnachtsschmuck** – Adventsbaum und Girlande im Fenster bis zum 26. Dezember.
 
@@ -250,7 +235,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 - **Flüstern ganz abschaltbar** – ein neuer Schalter legt GuildPrides Flüster-Behandlung komplett still; Flüstern bleibt dann in Blizzards Chat (Einstellungen › Gilde).
 - **Freundlicherer Erststart** – neue Spieler bekommen eine kurze, fokussierte Tour mit „Was GuildPride kann"-Übersicht, Stufen-Empfehlung, Bestätigung nach der Wahl und warmem Abschluss.
-- **„Sounds abspielen" gilt jetzt überall** – Preisalarm, Gruppensuche, Messenger, Blockliste, Gebote, Bewerbungen, Reisen und Handwerk achten jetzt auch auf den Schalter.
+- **„Sounds abspielen" gilt jetzt überall** – Preisalarm, Gruppensuche, Messenger, Blockliste, Bewerbungen und Handwerk achten jetzt auch auf den Schalter.
 
 ### NEU in 2.46
 
@@ -276,7 +261,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 - **Gilde & Chat** – Gildenchat, Offizierschat und eure Communities mit Verlauf vom Server, die Mitglieder direkt daneben. Ungelesen-Zähler, hervorgehobene Erwähnungen und ein Discord-Filter.
 - **Mitgliederliste** – Suche nach Name, Rang, Notiz oder Zone, sortierbare Spalten, „Mitglied seit …“ mit Beitritten, Austritten und Rangwechseln. Klick auf ein Mitglied: Rang und Notizen in Blizzards Mitglieds-Fenster ändern (im GuildPride-Look), entfernen oder Gildenleitung übergeben. **Einladen** öffnet Blizzards Einladedialog.
 - **Twinks automatisch erkannt** – jeder mit GuildPride meldet für alle seine Charaktere denselben Ausweis; Twinks klappen unter dem Main zusammen. **Dein BattleTag bleibt privat**: Die Gilde sieht nur einen daraus berechneten Code.
-- **Für Offiziere** – Reiter *Verwaltung* (Bewerbungen, Werbetext, DKP, Notiz-Vorlagen, Gildenkanal), Reiter *Aktivität* (wer wie lange offline ist, Event-Anmeldungen, Anwesenheit), Filter **Inaktive** mit Entfernen in wenigen Klicks, **Beförderung nach Zeit** („Rekrut → Mitglied nach 14 Tagen“), automatische Begrüßung.
+- **Für Offiziere** – Reiter *Verwaltung* (Bewerbungen, Werbetext, Notiz-Vorlagen, Gildenkanal), Reiter *Aktivität* (wer wie lange offline ist, Event-Anmeldungen, Anwesenheit), Filter **Inaktive** mit Entfernen in wenigen Klicks, **Beförderung nach Zeit** („Rekrut → Mitglied nach 14 Tagen“), automatische Begrüßung.
 - **Bewerbungen, auch ohne Addon** – Bewerber flüstern einem Mitglied mit GuildPride **!bewerben** und beantworten vier Fragen; **!info** schickt euren Steckbrief.
 - **Gilde auf der Weltkarte** – Gildenmitglieder mit GuildPride als Punkt in ihrer Klassenfarbe (sieht nur eure Gilde, abschaltbar).
 - **Weihnachtsschmuck** – vom 1. Advent bis zum 26. Dezember steht oben links im Fenster ein kleiner Tannenbaum, jeden Adventssonntag brennt eine Kerze mehr, und am oberen Rand hängt eine Girlande mit funkelnden Lichtern und Kugeln.
@@ -287,7 +272,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 - **Gruppensuche & Quest-Hilfe** – als *Sucht Gruppe*, *Sucht Mitspieler* oder *Braucht Quest-Hilfe* eintragen, mit Quest oder Dungeon und den fehlenden Rollen. **Beitreten** schickt Rolle, Klasse und Stufe, der Gruppenleiter lädt mit einem Klick ein. Gruppen aus Blizzards Dungeonbrowser lassen sich in die Liste holen.
 - **Serverweite Gruppensuche** – auf Wunsch sehen alle auf dem Server mit GuildPride deinen Eintrag (eigene Fraktion, ohne Gildennamen). `/gp server` schaltet es ab.
 - **Umfragen** – bis zu 6 Antworten und wahlweise Laufzeit.
-- **Wunschliste** – Items als normal, hoch oder BiS markieren; im Item-Tooltip steht, wer in der Gilde es sucht (mit DKP), bei einem epischen Drop, wer in der Gruppe es sich wünscht.
+- **Wunschliste** – Items als normal, hoch oder BiS markieren; im Item-Tooltip steht, wer in der Gilde es sucht.
 
 ### Dungeons
 
@@ -315,15 +300,10 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 - **Preise für alle** – Preise werden serverweit geteilt (eigene Fraktion, Goblin-Auktionshäuser getrennt) und gelten erst als bestätigt, wenn mindestens zwei Spieler sie melden. Läuft auch zusammen mit Auctionator.
 - **Berufsfenster** – *AH: Zutaten* sucht nur die Zutaten eines Rezepts, *Zur Einkaufsliste*, dazu Kosten der Zutaten, Verkaufswert und Gewinn.
 
-### Reisen, Zettel, Buffs & Rares
+### Zettel & Buffs
 
 - **Notizzettel auf der Karte** (`/gp zettel`) – Zettel dort aufhängen, wo du stehst, für die Gilde oder für alle; er geht auf, wenn jemand nahe kommt.
 - **Buff-Erinnerung** – bestes Buff-Food aus den Taschen, beim Leveln Schlafsack und Lagerfeuer; ab Werk aus, einschalten unter Einstellungen › Buffs & Erholung.
-- **Abfahrten** – stehst du an einem Anleger (Schiff, Zeppelin, Luftschiff) oder am Bahnsteig der Tiefenbahn, zeigt ein kleines Fenster je Verbindung einen Countdown: ob es **am Steg liegt und wann es ablegt**, wann das nächste kommt und das danach. Gemessen wird, wenn jemand mitfährt – und **mit allen GuildPride-Spielern geteilt**.
-- **Deine Zeit zuerst** – deine eigene Messung gilt; sonst die Zeit, die die meisten selbst gemessen haben (*3× bestätigt*). Eine einzelne abweichende Meldung verdrängt sie nicht. Seit Blizzards Hotfix vom 20.11.2026 lassen sich Layer nicht mehr erkennen, darum gibt es keine Layer-Nummern.
-- **Erinnerung** – Uhr-Symbol an einer Verbindung anklicken: Raid-Warnung und Ton 1 Minute vor der Abfahrt, auch wenn du nicht mehr am Anleger bist.
-- **Nach dem wöchentlichen Reset** – bis wieder jemand misst, steht die Zeit der letzten Woche als *vermutet* da.
-- **Rare-Scanner & Weltbosse** (`/gp rares`) – Rares werden über Ziel, Maus und Namensplaketten erkannt und mit allen GuildPride-Spielern auf dem Server geteilt, mit Alarm und Ton. Die Weltkarte zeigt bekannte Fundorte von über 300 Rares.
 
 ### Scales
 
@@ -331,16 +311,15 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 - **Upgrade-Pfeile** – grüne und rote Pfeile in den Taschen und eine Zeile im Tooltip, gold für eine andere angehakte Spezialisierung, dazu ein Waffenvergleich. Schalter unter Einstellungen › Komfort.
 - **Charakter-Simulation** – das Scales-Fenster neben dem Charakterfenster zeigt DPS, HPS oder Mitigation; der Knopf sitzt neben den Reitern des Charakterfensters.
 
-### Discord & DKP
+### Discord
 
-- **Discord-Anbindung** – nutzt Blizzards eigene Gildenchat-Discord-Verknüpfung. Events (mit Dungeon/Raid und Gruppengröße), Anmeldungen mit Rolle und Klasse, Absagen, DKP, Umfragen, Meilensteine, Gildenaufträge und Preise erscheinen in eurem Discord – ohne Zusatzprogramm. Anmeldungen von Spielern ohne verknüpftes Discord gibt der Event-Ersteller weiter.
-- **DKP** – `/gp dkp`: Offiziere buchen Punkte mit einem Klick an den Raid, die Gruppe oder ein Ziel, ziehen Loot ab und nehmen jede Buchung im Protokoll zurück. Alle sehen die DKP im Spieler-Tooltip.
+- **Discord-Anbindung** – nutzt Blizzards eigene Gildenchat-Discord-Verknüpfung. Events (mit Dungeon/Raid und Gruppengröße), Anmeldungen mit Rolle und Klasse, Absagen, Umfragen, Meilensteine, Gildenaufträge und Preise erscheinen in eurem Discord – ohne Zusatzprogramm. Anmeldungen von Spielern ohne verknüpftes Discord gibt der Event-Ersteller weiter.
 - **Einrichtung:** Die Gildenleitung verknüpft die Gilde mit einem Discord-Kanal (Gilde & Communitys → Gildeneinstellungen → Discord-Einstellungen, am besten mit *Discord-Chat getrennt*) und lädt **GameBot** ein (Dashboard: https://gamerbot.duckdns.org – mit Discord anmelden, Bot hinzufügen, *WoW-Brücke* öffnen, Event-Kanal wählen). Wer Discord verknüpft hat, gibt im Spiel einmal `/gp discord verknuepft` und in Discord `/wow link Name` ein.
 
 ### Sicherheit & Teilen
 
-- **Gildendaten** (Meilensteine, Events, Umfragen, DKP, Chat, Twinks) gehen nur an Mitglieder **eurer** Gilde, über einen versteckten Kanal, geschützt durch einen zufälligen Schlüssel der Gildenleitung. Verlässt jemand die Gilde, wird ein neuer Schlüssel erzeugt.
-- **Serverweit, für alle GuildPride-Spieler:** Schiffs-Fahrpläne, Rare-Sichtungen und Auktionshauspreise – ohne Gildennamen, nur eigene Fraktion.
+- **Gildendaten** (Meilensteine, Events, Umfragen, Chat, Twinks) gehen nur an Mitglieder **eurer** Gilde, über einen versteckten Kanal, geschützt durch einen zufälligen Schlüssel der Gildenleitung. Verlässt jemand die Gilde, wird ein neuer Schlüssel erzeugt.
+- **Serverweit, für alle GuildPride-Spieler:** Auktionshauspreise – ohne Gildennamen, nur eigene Fraktion.
 - **Nur mit eingeschalteter serverweiter Gruppensuche:** Gruppensuche-Einträge.
 - **Gilde und Gruppe:** „Quests der Gilde“ nutzt nur die Nummern deiner Quests; die Raid-Bereitschaft (Haltbarkeit, satt, Zahl der Tränke) geht nur an Leiter und Assistenten deiner eigenen Gruppe, die in deiner Gilde sind.
 - **Fehlerberichte nur mit deinem Ja:** Hat GuildPride einen Lua-Fehler, wirst du einmal gefragt, ob solche Fehler im Spiel an den Entwickler gehen dürfen. Gesendet werden nur Fehlertext (kann selten einen Spielernamen enthalten), Stelle im Code, Versionen, Spielsprache und Umstände (Kampf, Instanzart, offene GuildPride-Fenster) – nie Chat, Notizen, Gold oder deine Addon-Liste. Der Entwickler speichert keine Charakternamen, nur einen Zählcode. Ohne Ja wird nichts gesendet; ändern kannst du das jederzeit unter Einstellungen › Allgemein.
@@ -358,10 +337,8 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 | `/gp sound` · `/gp popup` | Sounds oder Popups an/aus |
 | `/gp blizzard` | zwischen GuildPride und dem Blizzard-Gildenfenster wechseln |
 | `/gp einladen Vorname Nachname` | Spieler in die Gilde einladen |
-| `/gp rares` · `/gpr` | Rare-Scanner |
 | `/scales` | Scales |
 | `/gp ah` | Auktionshaus (`an`/`aus`, `status`, `scan`, `fenster`) |
-| `/gp dkp` | DKP-Fenster mit Protokoll |
 | `/gp wunsch` | Wunschliste |
 | `/gp suche [Text]` | Mitglieder, Events, Einstellungen, Befehle und Rezepte suchen |
 | `/gp paket gilde` · `raid` · `alles` | nur anschalten, was du brauchst |
@@ -370,7 +347,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 | `/gp dungeons` · `/gp dkarte` | Dungeons mit Bossen und Beute · Dungeonkarte |
 | `/gp talente` · `/gp talente diagnose` | Talentplaner · was der Client dafür liefert |
 | `/gp heute` · `/gp vorrat` | Was mache ich heute? · Dungeon-Check |
-| `/gp route` · `/gp reise` · `/gp upgrades` | Levelroute · Reisezeit · Upgrade-Finder |
+| `/gp upgrades` | Upgrade-Finder |
 | `/gp rollen` | Rollenabgleich |
 | `/gp selbsttest` · `/gp leistung` | Selbsttest im Spiel · Leistungs-Monitor |
 | `/gp brett` | Schwarzes Brett zeigen |
@@ -429,11 +406,7 @@ Den Ordner `GuildPrideForever` nach `World of Warcraft/_forever_/Interface/AddOn
 GuildPride steht unter der **GNU General Public License v3.0** (siehe `LICENSE.txt`).
 GuildPride is licensed under the **GNU General Public License v3.0** (see `LICENSE.txt`).
 
-- Flugzeiten und Flugsymbol / flight times and flight icon: aus / from Polestar (GPL-3.0-only), Flugdaten dort nach / flight data there after Shortest Path Forever von / by Cillian Berragan (GPL-3.0-or-later, mit Erlaubnis / with permission)
-- Schiffs-Fahrpläne / ship timetables: aus / from Polestar (GPL-3.0-only), dort aus / based on Shortest Path Forever von / by Cillian Berragan (GPL-3.0-or-later, mit Erlaubnis / with permission)
-- Rare-Fundorte / rare spawn points: aus / from [ForeverMapNotes](https://www.curseforge.com/wow/addons/forevermapnotes-bysiberiano12) (GPL-3.0), dort aus / based on QuestieDB Forever data ([github.com/Questie/QuestieDB](https://github.com/Questie/QuestieDB)) – danke an das Questie-Team / thanks to the Questie team – und / and CMaNGOS classic-db ([github.com/cmangos/classic-db](https://github.com/cmangos/classic-db), GPL-3.0)
 - Dungeon-Bosse und Beute / dungeon bosses and loot: Nummern und Namen nach dem / ids and names after the [Wowhead Forever Dungeon Journal](https://www.wowhead.com/forever/dungeon-journal)
 - Dungeon-Quests (Vorquests, Startpunkte) / dungeon quests (prior quests, start points): aus / from Polestar Quest Database, dort aus / based on pfQuest (MIT) und / and QuestieDB; Questlisten je Dungeon / quest lists per dungeon: Wowhead Forever
-- Questbuch / quest book: Questketten, Stufen und Fraktionen aus / quest chains, levels and factions from BtWQuestsClassic (Breen), nur Quests, die es in Forever laut Wowhead gibt; Stufen und Belohnungen abgeglichen mit / only quests available in Forever according to Wowhead; levels and rewards checked against Wowhead and pfQuest, names, missing quest givers and gear rewards from Polestar (Questie/pfQuest data); neue Forever-Quests mit [F] markiert / new Forever quests marked [F]; Dungeonquests mit [D] markiert / dungeon quests marked [D]; Questgeber als Ausrufezeichen auf der Karte (/gp questkarte) / quest givers as ! on the map; nur Tatsachen, keine Texte / facts only, no text (`.github/build-quests.lua`).
 - Boss-Beute / boss drops: ergänzt aus / completed from Polestar Codex (GPL-3.0), dort aus / based on pfQuest (MIT), QuestieDB, Forever-TrinityCore-Daten und Polestars eigenen Aufzeichnungen / and Polestar's own recordings (CC BY 4.0)
 - Schriften / fonts: DejaVu (`Media/Fonts/LICENSE-DejaVu.txt`), Inter (SIL OFL 1.1, `Media/Fonts/LICENSE-Inter.txt`)

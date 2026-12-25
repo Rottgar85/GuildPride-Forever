@@ -235,7 +235,7 @@ local function SendChat(text, kind, lang, target) return ns.SendChat(text, kind,
 ns.publicStats = { sent = 0, received = 0, echo = 0 }
 
 -- Offener Kanal: für die Gruppensuche (Schalter) und in WoW Forever immer für die
--- Schiffs-Zähler. Gruppensuche und Layer-Wechsel prüfen den Schalter selbst (PublicLFGOn).
+-- Gruppensuche und Layer-Wechsel prüfen den Schalter selbst (PublicLFGOn).
 function ns.PublicChannelId()
     if not ns.PublicChannelWanted() then return end
     local id = GetChannelName(PublicChannel())
@@ -275,12 +275,8 @@ function ns.UpdatePublicChannel(farewell)
         SendFarewell()
         if LeaveChannelByName then LeaveChannelByName(name) end
     elseif joined and not ns.PublicLFGOn() then
-        -- Gruppensuche aus, Kanal bleibt für die Schiffs-Zähler: nur Gruppensuche-Einträge
-        -- aus der Warteschlange nehmen und den eigenen Eintrag zurückziehen
-        for i = #publicQueue, 1, -1 do
-            local art = publicQueue[i].kind:sub(1, 2)
-            if art ~= "TP" and art ~= "QR" then table.remove(publicQueue, i) end
-        end
+        -- Gruppensuche aus: wartende Einträge verwerfen und den eigenen Eintrag zurückziehen
+        for i = #publicQueue, 1, -1 do table.remove(publicQueue, i) end
         SendFarewell()
     end
 end
@@ -338,8 +334,8 @@ end)
 -- done() läuft, wenn die Kanäle wieder da sein sollten.
 function ns.RejoinChannels(done)
     if not joinReady or not LeaveChannelByName then return false end
-    local names = { (DataChannel()) or false, PublicChannel(), ns.AH and ns.AH.CHANNEL or false, ns.Rares and ns.Rares.CHANNEL or false }
-    for i = 1, 4 do
+    local names = { (DataChannel()) or false, PublicChannel(), ns.AH and ns.AH.CHANNEL or false }
+    for i = 1, 3 do
         local n = names[i]
         if n and GetChannelName(n) > 0 then LeaveChannelByName(n) end
     end
@@ -348,7 +344,6 @@ function ns.RejoinChannels(done)
         JoinDataChannel()
         ns.UpdatePublicChannel()
         if ns.AH and ns.AH.UpdateChannel then ns.AH.UpdateChannel() end
-        if ns.Rares and ns.Rares.Join then ns.Rares.Join() end
         if done then C_Timer.After(4, done) end
     end)
     return true

@@ -106,7 +106,6 @@ local options = {
     { key = "helpAlerts",    label = L["Hinweis, wenn jemand Gruppe / Quest-Hilfe sucht"] },
     { key = "publicAlerts",  label = L["Hinweis auch bei Einträgen vom Server"], public = true },
     { key = "wishTooltip",   label = L["Im Item-Tooltip zeigen, wer in der Gilde das Item sucht"] },
-    { key = "wishDropHint",  label = L["Bei einem Drop zeigen, wer in der Gruppe ihn sich wünscht"] },
     { header = L["Gilde"] },
     { key = "weeklyGoals",   label = L["Gilden-Wochenziele: eigene Dungeonläufe und besiegte Bosse der Woche zählen und mit der Gilde teilen"],
       changed = function() if ns.RefreshUI then ns.RefreshUI() end end },
@@ -127,7 +126,7 @@ local options = {
     { key = "whisperCombat", label = L["… auch im Kampf (sonst erst danach)"], show = function() return not GuildPrideDB or GuildPrideDB.whisperEnabled ~= false end },
     { key = "whisperOutgoing", label = L["Selbst flüstern (/w, R, Namensmenü) im Messenger-Fenster"], show = function() return not GuildPrideDB or GuildPrideDB.whisperEnabled ~= false end },
     { key = "whisperKnownOnly", label = L["… nur bei Gilde, Freunden und Gruppe"], show = function() return not GuildPrideDB or GuildPrideDB.whisperEnabled ~= false end },
-    { key = "discordBridge", label = L["Discord-Anbindung nutzen (Events, Anmeldungen, DKP an Discord)"] },
+    { key = "discordBridge", label = L["Discord-Anbindung nutzen (Events, Anmeldungen an Discord)"] },
     { key = "discordLinked", label = L["Mein Discord ist mit WoW verknüpft (Optionen > Soziales)"] },
     { key = "discordViaGuild", label = L["Discord-Zeilen immer in den Gildenchat (sonst eigener Discord-Kanal der Gilde)"] },
     { key = "discordShowRaw", label = L["Discord-Zeilen im Chat anzeigen"] },
@@ -196,22 +195,6 @@ local options = {
     { key = "buffFoodReady", label = L["… beim Bereitschaftscheck erinnern, wenn „Satt“ fehlt oder unter 5 Min. hat"] },
     { key = "restReminder",  label = L["Schlafsack-/Lagerfeuer-Fenster, wenn „Gut erholt“ oder „Lagervorteile“ fehlt (beim Leveln)"],
       changed = function() if ns.Buffs then ns.Buffs.Check() end end },
-    { key = "transitUI",     label = L["Abfahrten an Anlegern und Bahnsteigen zeigen (wann Schiff, Zeppelin oder Bahn kommt)"],
-      changed = function() if ns.Transit and ns.Transit.SetWindow then ns.Transit.SetWindow(GuildPrideDB.transitUI) end end },
-    { key = "flightTimes",   label = L["Flugzeit am Flugmeister im Tooltip zeigen (lernt echte Zeiten beim Fliegen)"] },
-    { key = "flightUI",      label = L["Flug-Zähler im Flug zeigen (Restzeit bis zur Landung)"],
-      changed = function() if ns.Flight and ns.Flight.SetWindow then ns.Flight.SetWindow(GuildPrideDB.flightUI) end end },
-    { key = "travelTime",    label = L["Reisezeit-Rechner: schnellster Weg mit Flug, Schiff, Ruhestein oder zu Fuß (/gp reise)"] },
-    { key = "levelRoute",    label = L["Levelroute im Questbuch: passende Gebiete und nächste Questgeber zur Stufe (/gp route)"],
-      changed = function() if ns.QuestBook and ns.QuestBook.Refresh then ns.Try(ns.QuestBook.Refresh) end end },
-    { key = "routeAuto",     label = L["Levelroute-Automatik: Quests der Route beim Ansprechen des Questgebers annehmen und fertige abgeben (Umschalt halten: nichts automatisch)"],
-      changed = function() if ns.RouteUI and ns.RouteUI.Refresh then ns.Try(ns.RouteUI.Refresh) end end },
-    { key = "routeAutoAccept", label = L["… Quests annehmen"] },
-    { key = "routeAutoTurnin", label = L["… fertige Quests abgeben"] },
-    { key = "routeAutoReward", label = L["… bei mehreren Belohnungen die beste wählen (Upgrade-Finder oder Händlerpreis)"] },
-    { key = "routeTaxi",     label = L["Levelroute: Zielflugpunkt auf der Flugkarte markieren (geflogen wird nie automatisch)"] },
-    { key = "questNear",     label = L["Questbuch: Hinweis, wenn ein Questgeber von deiner To-Do-Liste in der Nähe steht"] },
-    { key = "questReward",   label = L["Questfenster: beste Belohnung markieren (Pfeil: Verbesserung, Münze: bester Verkaufspreis)"] },
     { key = "questTip",      label = L["Tooltip von Gegnern: Fortschritt deiner Quests zeigen, wenn das Spiel es nicht selbst tut"] },
     { key = "nextLevel",     label = L["Beim Stufenaufstieg zeigen, was die Stufe bringt (/gp aufstieg)"] },
     { key = "upgradeFinder", label = L["Upgrade-Finder: welcher Dungeon-Boss Verbesserungen für deine Ausrüstung droppt (Dungeon-Fenster, Tagesplaner, /gp upgrades)"],
@@ -304,7 +287,7 @@ end
 local TOP = {}
 for key in ([[replaceGuildFrame easyRead minimap helpAlerts raidReady whisperEnabled discordBridge
     usageShare errorShare testFeatures mapShow publicLFG weeklyGoals roleCheck
-    ahTooltip craftCard transitUI buffFood levelInfo autoRepair scalesTooltip]]):gmatch("%a+") do TOP[key] = true end
+    ahTooltip craftCard buffFood levelInfo autoRepair scalesTooltip]]):gmatch("%a+") do TOP[key] = true end
 -- → sichtbare Zeilen in Reihenfolge, verborgene je Überschrift, verborgene insgesamt
 function ns.SettingsRows(list, all, open)
     local rows, more, hidden, head = {}, {}, 0, nil

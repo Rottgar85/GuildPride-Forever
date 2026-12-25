@@ -85,9 +85,9 @@ function Q.Who(questID, online)
     return out, n
 end
 
--- Alles auf einmal für das Questbuch: [Questnummer] = { Mitglieder wie bei Q.Who }; 3 Sekunden gemerkt.
+-- Alles auf einmal: [Questnummer] = { Mitglieder wie bei Q.Who }; 3 Sekunden gemerkt.
 -- Wer selbst nicht teilt, sieht auch nichts.
-Q.onChange = nil   -- function(): neue Listen da (Quests/GuildPrideQuestBookUI.lua)
+Q.onChange = nil   -- function(): neue Listen da
 local byQuest, byAt
 function Q.ByQuest()
     if not Q.Enabled() then return {} end

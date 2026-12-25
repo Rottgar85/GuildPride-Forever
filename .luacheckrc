@@ -16,9 +16,9 @@ exclude_files = { ".github/**" }
 -- Eigene Globale: SavedVariables, Slash-Befehle, Schriften und benannte Fenster.
 -- GuildPrideDB & Co. werden ueberall veraendert (Tabellenfelder), daher "globals".
 globals = {
-    "GuildPrideDB", "GuildPrideBackupDB", "GuildPrideRaresDB", "GuildPrideAHDB",
+    "GuildPrideDB", "GuildPrideBackupDB", "GuildPrideAHDB",
     "ScalesDB", "ScalesCharDB",
-    "SLASH_GUILDPRIDE1", "SLASH_GUILDPRIDE2", "SLASH_GPRARES1", "SLASH_GPRARES2", "SLASH_SCALES1",
+    "SLASH_GUILDPRIDE1", "SLASH_GUILDPRIDE2", "SLASH_SCALES1",
     "SlashCmdList", "StaticPopupDialogs", "BINDING_HEADER_GUILDPRIDE",
     -- Blizzard-Objekte, an denen das Addon bewusst Felder setzt (Farbwaehler, Chat-Namen)
     "ColorPickerFrame", "ChatFrameUtil",

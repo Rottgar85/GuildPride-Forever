@@ -57,16 +57,16 @@ return function(test, eq, W, ns)
         local ok, err = pcall(function()
             M.Reset(); M.ResetWarnings()
             GuildPrideDB.perfWarn = false
-            M.Record("Reisezeit", 80); eq(#said, 0, "abgeschaltet")
+            M.Record("Testwert", 80); eq(#said, 0, "abgeschaltet")
             M.ResetWarnings(); M.Reset()
             GuildPrideDB.perfWarn = true
-            M.Record("Reisezeit", 30); eq(#said, 0, "unter 50 ms")
-            M.Record("Reisezeit", 51); eq(#said, 1)
-            eq(said[1]:find(L["Reisezeit"], 1, true) ~= nil, true); eq(said[1]:find("51", 1, true) ~= nil, true)
-            M.Record("Reisezeit", 90); M.Record("Preisverlauf", 70); M.Record("Tagesplaner", 2)
+            M.Record("Testwert", 30); eq(#said, 0, "unter 50 ms")
+            M.Record("Testwert", 51); eq(#said, 1)
+            eq(said[1]:find(L["Testwert"], 1, true) ~= nil, true); eq(said[1]:find("51", 1, true) ~= nil, true)
+            M.Record("Testwert", 90); M.Record("Preisverlauf", 70); M.Record("Tagesplaner", 2)
             eq(#said, 1, "kein Spam")
             local list = M.CalcList()
-            eq(list[1].key, "Reisezeit"); eq(list[2].key, "Preisverlauf"); eq(list[3].key, "Tagesplaner")
+            eq(list[1].key, "Testwert"); eq(list[2].key, "Preisverlauf"); eq(list[3].key, "Tagesplaner")
             local lines = M.CalcLines()
             eq(lines[1]:sub(1, 4), "(!) "); eq(lines[3]:find("(!)", 1, true), nil)
             eq(#M.CalcLines(2), 2)
@@ -81,7 +81,7 @@ return function(test, eq, W, ns)
         if not ok then error(err, 0) end
     end)
 
-    test("Leistung: alle teuren Rechnungen (Upgrade-Finder, Reisezeit, Preisverlauf, Planer, Route) werden gemessen", function()
+    test("Leistung: alle teuren Rechnungen (Upgrade-Finder, Preisverlauf, Tagesplaner, Nächste Stufe) werden gemessen", function()
         local missing = M.WatchAll()
         eq(table.concat(missing, ", "), "")
         for _, w in ipairs(M.WATCH) do
@@ -90,7 +90,7 @@ return function(test, eq, W, ns)
         end
         local keys = {}
         for _, w in ipairs(M.WATCH) do keys[w[1]] = true end
-        for _, k in ipairs({ "Upgrades", "Travel", "AH", "Planner", "LevelRoute" }) do eq(keys[k], true, k) end
+        for _, k in ipairs({ "Upgrades", "AH", "Planner", "NextLevel" }) do eq(keys[k], true, k) end
         -- Ergebnisse bleiben gleich (Planer rechnet mit Hülle wie ohne)
         eq(type(ns.Planner.Collect(ns.Planner.Context())), "table")
         eq(#M.WatchAll(), 0, "zweites Mal: nichts doppelt")
@@ -183,10 +183,10 @@ return function(test, eq, W, ns)
     ---------------------------------------------------------------------
     test("Selbsttest: Prüfpunkte als Tabelle { id, text, fn }, anhängbar; Fehler in einer Prüfung = UNSICHER", function()
         local n = #ST.checks
-        eq(n >= 10, true)
+        eq(n >= 9, true)
         local ids = {}
         for _, c in ipairs(ST.checks) do ids[#ids + 1] = c[1]; eq(type(c[2]), "string"); eq(type(c[3]), "function") end
-        eq(table.concat(ids, ","), "items,bags,weekly,hearth,map,taxi,group,chat,modules,saved")
+        eq(table.concat(ids, ","), "items,bags,weekly,hearth,map,group,chat,modules,saved")
         eq(ST.Add("probe", "Probe", function() return ST.OK, "gut" end), true)
         eq(#ST.checks, n + 1)
         eq(ST.Add("probe", "Probe 2", function() error("kaputt") end), true)
@@ -322,7 +322,7 @@ return function(test, eq, W, ns)
             local s, d = Run("map")
             eq(s, ST.OK, table.concat(d, " | ")); eq(Has(d, L["Achsen wie angenommen"]), true)
             ux, uy = 425, -8950
-            s, d = Run("map"); eq(s, ST.MISSING); eq(Has(d, L["Achsen vertauscht – Reisezeit und Dungeon-Position rechnen falsch"]), true)
+            s, d = Run("map"); eq(s, ST.MISSING); eq(Has(d, L["Achsen vertauscht – die Dungeon-Position rechnet falsch"]), true)
             ux, uy = 0, 0
             s = Run("map"); eq(s, ST.UNSURE)
             pos = nil
@@ -331,28 +331,6 @@ return function(test, eq, W, ns)
         with({ C_Map = map, CreateVector2D = false }, function()
             eq((Run("map")), ST.MISSING)
         end)
-    end)
-
-    test("Selbsttest f): Flugkarte – Funktionen da; offen: Flugpunkte erkannt; zu: UNSICHER", function()
-        local num = 0
-        local oldFlight, oldData = ns.Flight, ns.FlightData
-        ns.FlightData = { nodes = { [2] = { 0, 1, 1, "Stormwind" }, [6] = { 0, 2, 2, "Ironforge" } } }
-        ns.Flight = { SlotIDs = function() return { [1] = 2, [2] = 6 } end, Chain = function() return { 2, 6 } end }
-        local ok, err = pcall(with, { NumTaxiNodes = function() return num end, TaxiNodeName = function() return "Stormwind" end,
-            TaxiNodeGetType = function(slot) return slot == 1 and "CURRENT" or "REACHABLE" end, GetNumRoutes = function() return 1 end,
-            TaxiGetNodeSlot = function() return 1 end, UnitOnTaxi = function() return false end, TakeTaxiNode = function() error("nie fliegen") end,
-            GetTaxiMapID = function() return 1415 end, C_TaxiMap = { GetAllTaxiNodes = function() return {} end } }, function()
-            local s, d = Run("taxi")
-            eq(s, ST.UNSURE); eq(Has(d, L["Flugkarte nicht offen – am Flugmeister wiederholen für den vollen Test"]), true)
-            num = 2
-            s, d = Run("taxi"); eq(s, ST.OK, table.concat(d, " | ")); eq(Has(d, (L["%d von %d Flugpunkten erkannt"]):format(2, 2)), true)
-            ns.Flight.SlotIDs = function() return {} end
-            s = Run("taxi"); eq(s, ST.MISSING, "kein Flugpunkt erkannt")
-            TaxiNodeName = nil
-            s, d = Run("taxi"); eq(s, ST.MISSING); eq(Has(d, "TaxiNodeName"), true)
-        end)
-        ns.Flight, ns.FlightData = oldFlight, oldData
-        if not ok then error(err, 0) end
     end)
 
     test("Selbsttest g): Gruppe, Rollen, Talente – beide Formen von GetTalentTabInfo", function()
@@ -404,20 +382,13 @@ return function(test, eq, W, ns)
     test("Selbsttest i): neue Funktionen geladen, Einstiegsfunktionen da, Lese-Probe läuft", function()
         local s, d = Run("modules")
         eq(s, ST.OK, table.concat(d, " | "))
-        for _, name in ipairs({ "Planner", "LevelRoute", "Travel", "Upgrades", "AH-Verlauf", "Weekly", "RoleCheck" }) do
+        for _, name in ipairs({ "Planner", "Upgrades", "AH-Verlauf", "Weekly", "RoleCheck" }) do
             eq(Has(d, name .. ": ok"), true, name)
         end
-        local oldWeekly, oldRoute = ns.Weekly, ns.LevelRoute.Plan
+        local oldWeekly = ns.Weekly
         ns.Weekly = nil
         s, d = Run("modules"); eq(s, ST.MISSING); eq(Has(d, (L["%s: nicht geladen"]):format("Weekly")), true)
         ns.Weekly = oldWeekly
-        ns.LevelRoute.Plan = nil
-        s, d = Run("modules"); eq(s, ST.MISSING); eq(Has(d, (L["%s: fehlt %s"]):format("LevelRoute", "Plan")), true)
-        ns.LevelRoute.Plan = oldRoute
-        local oldColors = ns.Travel.Colors
-        ns.Travel.Colors = function() error("kaputt") end
-        s, d = Run("modules"); eq(s, ST.MISSING); eq(Has(d, "kaputt"), true)
-        ns.Travel.Colors = oldColors
     end)
 
     test("Selbsttest j): gespeicherte Daten – Schlüssel von GuildPrideDB und GuildPrideAHDB, ungewöhnlich groß = UNSICHER", function()

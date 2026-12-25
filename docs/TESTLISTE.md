@@ -39,13 +39,6 @@ Bei einem Fehler: `/gp diag` und `/gp fehler` kopieren und schicken.
 - [ ] Anderer Offizier sieht den Eintrag nach kurzer Zeit auch
 - [ ] `/gp unblock Testname` entfernt ihn wieder
 
-## Abfahrten (Schiffe, Zeppeline, Tiefenbahn)
-- [ ] Tiefenbahn: Lok-Symbol, Titel „GuildPride – Tiefenbahn“, „steht am Bahnsteig“ / „fährt ab“
-- [ ] Tiefenbahn-Erinnerung (Uhr-Symbol): kommt 15 Sekunden vorher
-- [ ] Schiff mit zwei verschiedenen Zeiten: „unsicher – oder ab in …“
-- [ ] Minimap-Knopf: Tooltip zeigt „Abfahrten in der Nähe“
-- [ ] Einstellungen: „Abfahrten an Anlegern und Bahnsteigen zeigen“
-
 ## Auktionshaus
 - [ ] Item-Tooltip (auch mit Auctionator): eigener Abschnitt „GuildPride“ mit Preis
 - [ ] Darunter: „von N Spielern gemeldet“ und „Woche: teurer/günstiger/gleich“, sobald bekannt
@@ -77,7 +70,6 @@ Bei einem Fehler: `/gp diag` und `/gp fehler` kopieren und schicken.
 - [ ] Twink tritt der Gilde bei: Willkommensfenster erscheint; `/gp willkommen` öffnet es; Frage senden → Offizier sieht „Frage von …“
 - [ ] Planen › „Offene Dungeons“: „Was ich noch brauche …“ anhaken, andere sehen es; Klick auf Zeile lädt Online-Mitglieder ein
 - [ ] Gruppensuche anmelden: Chatzeile „Passend online: …“; Maus über deinem Status zeigt die Vorschläge
-- [ ] Abfahrten: „Ankunft ~14:32“ in der Abfahrtsliste und im Minimap-Tooltip
 - [ ] `/gp export` zeigt Text, `/gp import` übernimmt ihn (z. B. auf einem Twink)
 
 ## Messenger (am besten zu zweit testen)

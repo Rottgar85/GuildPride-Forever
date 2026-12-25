@@ -1,213 +1,34 @@
--- GuildPride: Bieterrunde für Loot und Raid-Zusammenfassung
--- Bieterrunde: ein Offizier startet sie im DKP-Fenster (Item als Grund, Mindestgebot
--- als Punkte). Alle in der Gruppe sehen ein Bieterfenster, Gebote gehen per
--- Addon-Nachricht an den Offizier. Nach 30 Sekunden zahlt der Höchstbietende
--- sein Gebot (DKP-Abzug wie "Loot an Ziel"). Gleichstand: das frühere Gebot gewinnt.
--- Raid-Zusammenfassung: Instanz, Dauer, Bosse und Spieler werden mitgeschrieben;
--- "Raid-Zusammenfassung senden" schickt sie an Discord (GameBot rechnet DKP und Loot dazu).
+-- GuildPride: Raid-Zusammenfassung (/gp raid)
+-- Instanz, Dauer, Bosse und Spieler werden mitgeschrieben; "/gp raid" schickt die Zeile an Discord.
+-- Wer in der Gruppe ist, steht in Raid.GroupNames (auch für die Wunschliste).
 local ADDON, ns = ...
 local L = ns.L
-local SEP = ns.SEP or "\031"
-local DURATION = 30
 
 local Raid = {}
 ns.Raid = Raid
 
 local Secret = ns.IsSecret
 local function CanManage() return CanEditMOTD and CanEditMOTD() end
-local function Short(n) return Ambiguate(n or "", "guild") end
 local function Clean(s, max) return (tostring(s or ""):gsub("[%c|]", "")):sub(1, max or 60) end
 
--- "|cff...|Hitem:...|h[Name]|h|r" -> "Name"
-local function ItemName(text)
-    text = tostring(text or "")
-    return Clean(text:match("%[(.-)%]") or text, 50)
-end
-
----------------------------------------------------------------------
--- Bieterfenster (für alle)
----------------------------------------------------------------------
-local cur          -- laufende Auktion: { id, item, min, ends, by, high, highBy }
-local bidWin
-function Raid.Current() return cur end
--- Läuft gerade eine Runde? Ihr Ende kann verloren gehen (Auktionator offline): kurz nach Ablauf zählt sie nicht mehr
-local function Running() return cur ~= nil and GetServerTime() <= cur.ends + 5 end
-
-local function UpdateBidWin()
-    if not bidWin or not cur then return end
-    bidWin.item:SetText(cur.item)
-    bidWin.high:SetText(cur.high and (L["Höchstgebot: %d (%s)"]):format(cur.high, Short(cur.highBy))
-        or (L["Mindestgebot: %d"]):format(cur.min))
-    local mine = ns.DKP and ns.DKP.Of(ns.Me()) or 0
-    bidWin.mine:SetText((L["Deine DKP: %d"]):format(mine or 0))
-end
-
-local function BuildBidWin()
-    bidWin = CreateFrame("Frame", "GuildPrideBidFrame", UIParent, "BasicFrameTemplateWithInset")
-    bidWin:SetSize(300, 170)
-    bidWin:SetPoint("TOP", 0, -140)
-    bidWin:SetFrameStrata("DIALOG")
-    bidWin:SetMovable(true); bidWin:EnableMouse(true)
-    bidWin:RegisterForDrag("LeftButton")
-    bidWin:SetScript("OnDragStart", bidWin.StartMoving)
-    ns.Kit.KeepPosition(bidWin, "GuildPrideBidFrame")
-    local t = bidWin:CreateFontString(nil, "OVERLAY", "GPFont_Text")
-    t:SetPoint("TOP", 0, -5); t:SetText(L["Bieterrunde"])
-    bidWin.item = bidWin:CreateFontString(nil, "OVERLAY", "GPFont_Large")
-    bidWin.item:SetPoint("TOP", 0, -34); bidWin.item:SetWidth(270)
-    bidWin.high = bidWin:CreateFontString(nil, "OVERLAY", "GPFont_Text")
-    bidWin.high:SetPoint("TOP", 0, -60)
-    bidWin.mine = bidWin:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
-    bidWin.mine:SetPoint("TOP", 0, -78)
-    bidWin.time = bidWin:CreateFontString(nil, "OVERLAY", "GPFont_TextBold")
-    bidWin.time:SetPoint("TOPRIGHT", -14, -30)
-
-    bidWin.edit = CreateFrame("EditBox", nil, bidWin, "InputBoxTemplate")
-    bidWin.edit:SetSize(70, 22); bidWin.edit:SetPoint("BOTTOMLEFT", 22, 18)
-    bidWin.edit:SetAutoFocus(false); bidWin.edit:SetNumeric(true)
-    local function Bid()
-        local n = tonumber(bidWin.edit:GetText())
-        if n then Raid.Bid(n) end
-        bidWin.edit:ClearFocus()
+-- Alle im Raid bzw. in der Gruppe (inkl. mir)
+function Raid.GroupNames()
+    local names = {}
+    local function add(unit)
+        if not UnitExists(unit) then return end
+        local n, s = UnitFullName(unit)
+        if not n or Secret(n) then return end
+        if Secret(s) then s = nil end
+        names[#names + 1] = ns.Normalize((s and s ~= "") and (n .. "-" .. s) or n)
     end
-    bidWin.edit:SetScript("OnEnterPressed", Bid)
-    local b = CreateFrame("Button", nil, bidWin, "UIPanelButtonTemplate")
-    b:SetSize(80, 22); b:SetPoint("LEFT", bidWin.edit, "RIGHT", 6, 0); b:SetText(L["Bieten"])
-    b:SetScript("OnClick", Bid)
-    local plus = CreateFrame("Button", nil, bidWin, "UIPanelButtonTemplate")
-    plus:SetSize(70, 22); plus:SetPoint("LEFT", b, "RIGHT", 6, 0); plus:SetText("+10")
-    plus:SetScript("OnClick", function()
-        if not cur then return end
-        Raid.Bid((cur.high or (cur.min - 10)) + 10)
-    end)
-    bidWin:SetScript("OnUpdate", function(self, el)
-        self.acc = (self.acc or 0) + el
-        if self.acc < 0.25 then return end
-        self.acc = 0
-        if not cur then return end
-        local left = math.max(0, cur.ends - GetServerTime())
-        self.time:SetText(("%d s"):format(left))
-    end)
-    if ns.SkinWindow then ns.Try(ns.SkinWindow, bidWin) end
-end
-
-local function ShowBidWin()
-    if not bidWin then BuildBidWin() end
-    bidWin.edit:SetText("")
-    bidWin:Show()
-    UpdateBidWin()
-end
-
----------------------------------------------------------------------
--- Ablauf
----------------------------------------------------------------------
-local bids   -- beim Auktionator: [name] = { amount, t }
-
-function Raid.Start(item, min)
-    if not CanManage() then ns.Print(L["Nur Offiziere dürfen DKP buchen."]); return end
-    if Running() then ns.Print(L["Es läuft schon eine Bieterrunde."]); return end
-    item = ItemName(item)
-    if item == "" then ns.Print(L["Bitte das Item als Grund eintragen."]); return end
-    min = math.max(0, math.floor(tonumber(min) or 0))
-    local id = tostring(math.random(100000, 999999))
-    cur = { id = id, item = item, min = min, ends = GetServerTime() + DURATION, by = ns.Me(), drop = ns.DKP and ns.DKP.selectedDrop }
-    bids = {}
-    ns.Queue("AUC", nil, id, item, min, cur.ends, cur.by)
-    ShowBidWin()
-    C_Timer.After(DURATION, function() Raid.Finish(id) end)
-end
-
-function Raid.Bid(amount)
-    if not cur then return end
-    amount = math.floor(amount)
-    if amount < cur.min or (cur.high and amount <= cur.high) then
-        ns.Print(L["Gebot zu niedrig."]); return
-    end
-    local mine = ns.DKP and ns.DKP.Of(ns.Me()) or 0
-    if amount > (mine or 0) then ns.Print(L["So viele DKP hast du nicht."]); return end
-    if cur.by == ns.Me() then
-        Raid.OnBid(cur.id, amount, ns.Me())
+    if IsInRaid() then
+        for i = 1, GetNumGroupMembers() do add("raid" .. i) end
     else
-        ns.Queue("BID", cur.by, cur.id, amount)
+        add("player")
+        for i = 1, GetNumSubgroupMembers() do add("party" .. i) end
     end
+    return names
 end
-
--- Beim Auktionator: Gebot prüfen und das neue Höchstgebot bekannt geben
-function Raid.OnBid(id, amount, who)
-    if not cur or cur.id ~= id or cur.by ~= ns.Me() or not bids then return end
-    if GetServerTime() > cur.ends then return end
-    local have = ns.DKP and ns.DKP.Of(who) or 0
-    if amount < cur.min or amount > (have or 0) or (cur.high and amount <= cur.high) then return end
-    bids[who] = { amount, GetTime() }
-    cur.high, cur.highBy = amount, who
-    ns.Queue("AUH", nil, id, amount, who)
-    UpdateBidWin()
-end
-
-function Raid.Finish(id)
-    if not cur or cur.id ~= id then return end
-    local a = cur
-    cur, bids = nil, nil
-    if a.high and a.highBy then
-        ns.DKP.Award({ a.highBy }, -a.high, L["Loot"] .. " " .. a.item, a.drop)
-        ns.Queue("AUE", nil, id, a.highBy, a.high, a.item)
-        ns.Print((L["%s geht an %s für %d DKP."]):format(a.item, Short(a.highBy), a.high))
-    else
-        ns.Queue("AUE", nil, id, "", 0, a.item)
-        ns.Print((L["Keine Gebote für %s."]):format(a.item))
-    end
-    if bidWin then bidWin:Hide() end
-end
-
--- Darf der Absender eine Bieterrunde starten? Offizier, Gruppenleitung oder Assistent
-local function MayAuction(sender)
-    if ns.IsOfficerName and ns.IsOfficerName(sender) then return true end
-    local short = Ambiguate(sender, "none")
-    local ok, lead = pcall(UnitIsGroupLeader, short)
-    if ok and lead then return true end
-    local ok2, assist = pcall(UnitIsGroupAssistant, short)
-    return ok2 and assist and true or false
-end
-
--- Ist der Absender in meiner Gruppe? (Die Nachricht geht an die ganze Gilde, auch an andere Raids)
-local function InMyGroup(sender)
-    for _, n in ipairs(ns.DKP and ns.DKP.GroupNames() or {}) do if n == sender then return true end end
-    return false
-end
-
-ns.On("AUC", function(payload, sender)
-    if sender == ns.Me() or not IsInGroup() or not InMyGroup(sender) or not MayAuction(sender) then return end
-    if Running() and cur.by == ns.Me() then return end   -- die eigene Runde nicht überschreiben
-    local p = { strsplit(SEP, payload) }
-    local ends = ns.Num(p[4], 0, GetServerTime() + 120)
-    if not ends or ends < GetServerTime() then return end
-    cur = { id = Clean(p[1], 10), item = ItemName(p[2]), min = ns.Num(p[3], 0, 100000) or 0, ends = ends, by = sender }
-    ShowBidWin()
-    if GuildPrideDB.sound and PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.RAID_WARNING) end
-end)
-ns.On("BID", function(payload, sender)
-    local p = { strsplit(SEP, payload) }
-    local amount = ns.Num(p[2], 0, 100000)
-    if amount then Raid.OnBid(Clean(p[1], 10), amount, sender) end
-end)
-ns.On("AUH", function(payload, sender)
-    local p = { strsplit(SEP, payload) }
-    if not cur or cur.id ~= p[1] or cur.by ~= sender then return end
-    cur.high, cur.highBy = ns.Num(p[2], 0, 100000), Clean(p[3], 60)
-    UpdateBidWin()
-end)
-ns.On("AUE", function(payload, sender)
-    local p = { strsplit(SEP, payload) }
-    if not cur or cur.id ~= p[1] or cur.by ~= sender then return end
-    local winner, price = Clean(p[2], 60), ns.Num(p[3], 0, 100000) or 0
-    if winner ~= "" then
-        ns.Print((L["%s geht an %s für %d DKP."]):format(cur.item, Short(winner), price))
-    else
-        ns.Print((L["Keine Gebote für %s."]):format(cur.item))
-    end
-    cur = nil
-    if bidWin then bidWin:Hide() end
-end)
 
 ---------------------------------------------------------------------
 -- Raid-Zusammenfassung
@@ -229,8 +50,8 @@ end
 
 local function AddPlayers()
     local s = Session()
-    if not s or not ns.DKP then return end
-    for _, n in ipairs(ns.DKP.GroupNames()) do s.players[n] = true end
+    if not s then return end
+    for _, n in ipairs(Raid.GroupNames()) do s.players[n] = true end
 end
 
 local rf = CreateFrame("Frame")
@@ -257,7 +78,7 @@ rf:SetScript("OnEvent", function(_, event, ...)
 end)
 
 function Raid.SendSummary()
-    if not CanManage() then ns.Print(L["Nur Offiziere dürfen DKP buchen."]); return end
+    if not CanManage() then ns.Print(L["Nur Offiziere dürfen die Zusammenfassung senden."]); return end
     local s = Session()
     if not s then ns.Print(L["Kein Raid mitgeschrieben. Die Zusammenfassung beginnt beim Betreten einer Raid-Instanz."]); return end
     AddPlayers()

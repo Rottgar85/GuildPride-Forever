@@ -9,9 +9,9 @@ local MAX = 40
 
 -- Befehle mit kurzer Erklärung (auch die Übersicht, wenn man nach „gp“ sucht)
 local COMMANDS = {
-    { "handwerk", L["Handwerk & Guides"] }, { "tracker", L["Tracker"] }, { "luecken", L["Rezept-Lücken der Gilde"] }, { "fische", L["Wo beißt was?"] }, { "dkp", "DKP" }, { "bank", L["Gildenbank-Verlauf"] },
-    { "bereit", L["Raid-Bereitschaft"] }, { "quests", L["Quests der Gilde"] }, { "questbuch", L["Questbuch: Questketten zum Abhaken"] }, { "questkarte", L["Questgeber auf der Karte ein/aus"] }, { "dungeons", L["Dungeons: Bosse, Beute, Karten"] }, { "dkarte", L["Dungeonkarte"] },
-    { "nachrichten", L["Messenger"] }, { "rares", L["Rares"] },
+    { "handwerk", L["Handwerk & Guides"] }, { "tracker", L["Tracker"] }, { "luecken", L["Rezept-Lücken der Gilde"] }, { "fische", L["Wo beißt was?"] }, { "bank", L["Gildenbank-Verlauf"] },
+    { "bereit", L["Raid-Bereitschaft"] }, { "quests", L["Quests der Gilde"] }, { "dungeons", L["Dungeons: Bosse, Beute, Karten"] }, { "dkarte", L["Dungeonkarte"] },
+    { "nachrichten", L["Messenger"] },
     { "zettel", L["Notizzettel"] }, { "brett", L["Schwarzes Brett"] }, { "buff", L["Buff-Food"] }, { "ah", L["Auktionshaus"] },
     { "melden", L["Fehler melden"] }, { "sicherung", L["Datensicherung"] }, { "export", L["Einstellungen sichern"] },
     { "intro", L["Einführung"] }, { "stufe", L["Stufe wählen: Light, Medium oder Max"] },
@@ -19,7 +19,7 @@ local COMMANDS = {
     { "qol", L["Komfort-Schalter"] }, { "leveln", L["Leveln"] }, { "berufsleiste", L["Berufsleiste"] }, { "sammelleiste", L["Sammelleiste"] }, { "funkeln", L["Kräuter, Erze und Questobjekte funkeln lassen"] }, { "links", L["Links aus dem Chat"] }, { "chat", L["Chatverlauf"] },
     { "heute", L["Tagesplaner: Was mache ich heute?"] }, { "vorrat", L["Dungeon-Check: Vorrat und Reparatur"] },
     { "questlog", L["Questlog aufräumen"] }, { "abgabe", L["Abgabe-Runde"] }, { "aufstieg", L["Was bringt die nächste Stufe?"] }, { "twinks", L["Meine Charaktere"] }, { "allianz", L["Gildenallianz"] },
-    { "route", L["Levelroute: wo geht es weiter?"] }, { "reise", L["Reisezeit-Rechner"] },
+    
     { "upgrades", L["Upgrade-Finder: beste Dungeon-Beute für dich"] },
     { "rollen", L["Rollenabgleich: wer fehlt der Gruppe?"] },
     { "selbsttest", L["Selbsttest: liefert das Spiel, was GuildPride braucht?"] }, { "leistung", L["Leistung: die teuersten Rechnungen und gespeicherten Daten"] },

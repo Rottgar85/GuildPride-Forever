@@ -1,10 +1,10 @@
 ## Interface: 16001
 ## Title: GuildPride Forever
-## Notes: Guild window, events, raid tools, crafting, auction house, departures and rares for your guild
-## Notes-deDE: Gildenfenster, Events, Raid-Werkzeuge, Handwerk, Auktionshaus, Abfahrten und Rares für deine Gilde
+## Notes: Guild window, events, raid tools, crafting and auction house for your guild
+## Notes-deDE: Gildenfenster, Events, Raid-Werkzeuge, Handwerk und Auktionshaus für deine Gilde
 ## Author: Rottgar85
-## Version: 2.84.4
-## SavedVariables: GuildPrideDB, GuildPrideBackupDB, GuildPrideRaresDB, ScalesDB, GuildPrideAHDB
+## Version: 2.85.0
+## SavedVariables: GuildPrideDB, GuildPrideBackupDB, ScalesDB, GuildPrideAHDB
 ## SavedVariablesPerCharacter: ScalesCharDB
 ## OptionalDeps: EllesmereUIBags, BagBrother, Bagnon, Bagnonium, Combuctor, ElvUI, Baganator, AdiBags, BetterBags
 ## IconTexture: Interface\AddOns\GuildPrideForever\Media\logo_small
@@ -51,7 +51,6 @@ Guild\GuildPrideAusweis.lua
 Guild\GuildPrideHistory.lua
 Core\GuildPrideBackup.lua
 Guild\GuildPrideDiscord.lua
-Raid\GuildPrideDKP.lua
 Raid\GuildPrideRaid.lua
 UI\GuildPrideIntro.lua
 Guild\GuildPrideMembers.lua
@@ -122,22 +121,6 @@ Dungeons\GuildPrideDungeonQuestData.lua
 Dungeons\GuildPrideDungeonQuests.lua
 Dungeons\GuildPrideDungeonPos.lua
 Dungeons\GuildPrideDungeonUI.lua
-Quests\GuildPrideQuestData.lua
-Quests\GuildPrideQuestNames_deDE.lua
-Quests\GuildPrideQuestNames_frFR.lua
-Quests\GuildPrideQuestNames_esES.lua
-Quests\GuildPrideQuestNames_esMX.lua
-Quests\GuildPrideQuestNames_ruRU.lua
-Quests\GuildPrideQuestBook.lua
-Quests\GuildPrideLevelRoute.lua
-Quests\GuildPrideQuestBookUI.lua
-Quests\GuildPrideQuestMap.lua
-Quests\GuildPrideQuestHelp.lua
-Quests\GuildPrideRouteGuide.lua
-Quests\GuildPrideRouteUI.lua
-Quests\GuildPrideRouteStep.lua
-Quests\GuildPrideRouteTaxi.lua
-Quests\GuildPrideQuestShare.lua
 UI\GuildPrideSearch.lua
 UI\GuildPrideDashboard.lua
 UI\GuildPrideLayout.lua
@@ -147,15 +130,6 @@ UI\GuildPrideChristmas.lua
 UI\GuildPrideCrest.lua
 UI\GuildPrideNewsData.lua
 UI\GuildPrideNews.lua
-Rares\GuildPrideRaresData.lua
-Rares\GuildPrideRaresSpawns.lua
-Rares\GuildPrideRaresCore.lua
-Rares\GuildPrideRaresSkin.lua
-Rares\GuildPrideRaresComm.lua
-Rares\GuildPrideRaresScanner.lua
-Rares\GuildPrideRaresAlert.lua
-Rares\GuildPrideRaresMap.lua
-Rares\GuildPrideRaresUI.lua
 AuctionHouse\GuildPrideAHData.lua
 AuctionHouse\GuildPrideAHHistory.lua
 AuctionHouse\GuildPrideAHComm.lua
@@ -197,14 +171,6 @@ Crafting\GuildPrideCraftGaps.lua
 Crafting\GuildPrideCraftFavor.lua
 Crafting\GuildPrideCraftReq.lua
 Crafting\GuildPrideCraftReqUI.lua
-Travel\GuildPrideTransitData.lua
-Travel\GuildPrideTransit.lua
-Travel\GuildPrideTransitUI.lua
-Travel\GuildPrideFlightData.lua
-Travel\GuildPrideFlight.lua
-Travel\GuildPrideFlightUI.lua
-Travel\GuildPrideDungeonEntrances.lua
-Travel\GuildPrideTravelTime.lua
 Comfort\GuildPrideBuffs.lua
 Comfort\GuildPrideLeveling.lua
 Comfort\GuildPrideProfBar.lua

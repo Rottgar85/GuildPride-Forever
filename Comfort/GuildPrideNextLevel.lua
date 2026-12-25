@@ -1,6 +1,6 @@
 -- GuildPride: Was bringt die nächste Stufe? (/gp aufstieg [Stufe]; beim Aufstieg eine Zeile im Chat, Schalter nextLevel)
 -- Zauber: lernt GuildPride beim Besuch deines Lehrers (Name, Stufe, Preis); vorher gibt es dazu nur einen Hinweis.
--- Dungeons (Dungeons/GuildPrideDungeonData.lua) und Quests (Questbuch) kommen aus den eigenen Daten.
+-- Dungeons kommen aus den eigenen Daten (Dungeons/GuildPrideDungeonData.lua).
 -- Gespeichert: GuildPrideDB.trainerSpells[Klasse][Name] = { Stufe, Kupfer }. Nichts wird gesendet.
 local _, ns = ...
 local L = ns.L
@@ -78,32 +78,11 @@ function N.Dungeons(level)
     return out
 end
 
--- Quests, die mit genau dieser Stufe annehmbar werden
-function N.Quests(level, me)
-    local B, out, seen = ns.QuestBook, {}, {}
-    if not (B and ns.QuestData) then return out end
-    local who = {}
-    for k, v in pairs(me or B.Me()) do who[k] = v end
-    who.level = level
-    for _, z in ipairs(B.Zones(who)) do
-        for _, c in ipairs(z.chains) do
-            for _, id in ipairs(c.ids) do
-                local q = ns.QuestData.q[id]
-                if q and q[3] == level and not seen[id] and B.Available(id, who) then
-                    seen[id] = true
-                    out[#out + 1] = { id = id, zone = z.name }
-                end
-            end
-        end
-    end
-    return out
-end
-
-function N.Summary(level, class, me)
+function N.Summary(level, class)
     local spells, known = N.Spells(level, class)
     local cost = 0
     for _, s in ipairs(spells) do cost = cost + s.cost end
-    return { level = level, spells = spells, known = known, cost = cost, dungeons = N.Dungeons(level), quests = N.Quests(level, me) }
+    return { level = level, spells = spells, known = known, cost = cost, dungeons = N.Dungeons(level) }
 end
 
 -- Eine Zeile für den Chat; nil, wenn es nichts Neues gibt
@@ -111,7 +90,6 @@ function N.Line(s)
     local parts = {}
     if #s.spells > 0 then parts[#parts + 1] = (L["%d Zauber beim Lehrer (%s)"]):format(#s.spells, Money(s.cost)) end
     if #s.dungeons > 0 then parts[#parts + 1] = (L["Dungeons: %s"]):format(table.concat(s.dungeons, ", ")) end
-    if #s.quests > 0 then parts[#parts + 1] = (L["%d neue Quests"]):format(#s.quests) end
     if #parts == 0 then return nil end
     return (L["Stufe %d bringt: %s"]):format(s.level, table.concat(parts, " · "))
 end
@@ -121,12 +99,12 @@ end
 ---------------------------------------------------------------------
 local win
 function N.Open(level)
-    local me = ns.QuestBook.Me()
+    local me = ns.CharInfo()
     level = level or (me.level + 1)
     if not win then
         win = ns.ListWindow({ name = "GuildPrideNextLevel", rows = 18, width = 520, empty = L["Diese Stufe bringt nichts Neues, das GuildPride kennt."] })
     end
-    local s = N.Summary(level, me.class, me)
+    local s = N.Summary(level, me.class)
     local lines = {}
     local function head(text) lines[#lines + 1] = "|cffffd100" .. text .. "|r" end
     if #s.spells > 0 then
@@ -138,10 +116,6 @@ function N.Open(level)
     if #s.dungeons > 0 then
         head(L["Neue Dungeons"])
         for _, name in ipairs(s.dungeons) do lines[#lines + 1] = "  " .. name end
-    end
-    if #s.quests > 0 then
-        head((L["%d neue Quests"]):format(#s.quests))
-        for _, q in ipairs(s.quests) do lines[#lines + 1] = "  " .. ns.QuestBook.Name(q.id) .. "  |cff999999" .. q.zone .. "|r" end
     end
     win.title:SetText((L["Was bringt Stufe %d?"]):format(level))
     win.offset = 0
@@ -156,14 +130,14 @@ ev:SetScript("OnEvent", function(_, event, level)
         if not Opt() or type(level) ~= "number" then return end
         C_Timer.After(4, function()
             ns.Try(function()
-                local me = ns.QuestBook.Me()
-                local line = N.Line(N.Summary(level, me.class, me))
+                local me = ns.CharInfo()
+                local line = N.Line(N.Summary(level, me.class))
                 if line then ns.Print(line .. "  |cff888888(/gp aufstieg " .. level .. ")|r") end
             end)
         end)
         return
     end
-    ns.Debounce("trainerLearn", 0.5, function() ns.Try(N.LearnTrainer, ns.QuestBook.Me().class) end)
+    ns.Debounce("trainerLearn", 0.5, function() ns.Try(N.LearnTrainer, ns.CharInfo().class) end)
 end)
 
 ns.Command({ "aufstieg", "nextlevel" }, function(rest)

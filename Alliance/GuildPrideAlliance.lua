@@ -1,5 +1,5 @@
 -- GuildPride: Gildenallianz – Namensraum, Grenzwerte und Speicher
--- Mehrere Gilden tauschen Events und Nachrichten aus; jede behält Mitglieder, Ränge und DKP für sich.
+-- Mehrere Gilden tauschen Events und Nachrichten aus; jede behält Mitglieder und Ränge für sich.
 -- Plan und Begründungen: docs/superpowers/plans/2026-12-11-alliance.md
 --   GuildPrideAlliance.lua          Speicher (diese Datei)
 --   GuildPrideAllianceRules.lua     wer darf was, Prüfung fremder Werte

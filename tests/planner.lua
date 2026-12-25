@@ -17,8 +17,8 @@ return function(test, eq, W, ns)
     local function plantest(name, keys, fn)
         test(name, function()
             local oldSources, saved = P.SOURCES, {}
-            for _, k in ipairs({ "QuestBook", "DungeonData", "Dungeons", "DungeonQuests", "Craft", "CraftGuides", "CraftNPC",
-                "CraftTrack", "Goals", "Rares", "TierAllows" }) do saved[k] = { ns[k] } end
+            for _, k in ipairs({ "DungeonData", "Dungeons", "DungeonQuests", "Craft", "CraftGuides", "CraftNPC",
+                "CraftTrack", "Goals", "TierAllows" }) do saved[k] = { ns[k] } end
             local events = ns.GuildTable("events")
             local keepE = {}
             for k, v in pairs(events) do keepE[k] = v end
@@ -73,38 +73,6 @@ return function(test, eq, W, ns)
         eq(type(list[1].click), "function")
         -- die Heute-Zeilen selbst enthalten das Event, der Planer nicht doppelt
         eq(#ns.Today.Lines(), 2); eq(#ns.Today.Lines({ events = true }), 0)
-    end)
-
-    plantest("Tagesplaner: Questbuch – gemerkte Kette vor dem Gebiet, im Log weitermachen, nicht verfügbare fehlen",
-        { quests = true }, function(ctx)
-        local done, log, avail, shown = { [1] = true }, { [2] = true }, { [11] = true, [21] = true, [22] = true }, nil
-        local chainA = { key = "A", name = 1, ids = { 1, 2, 3 } }
-        local chainB = { key = "B", name = 10, ids = { 10, 11 } }
-        local chainC = { key = "C", name = 20, ids = { 21 } }
-        local chainHigh = { key = "H", name = 30, ids = { 31 }, high = true }
-        ns.QuestBook = {
-            Done = function(id) return done[id] == true or id == 10 end,
-            InLog = function(id) return log[id] == true end,
-            Available = function(id) return avail[id] == true end,
-            Name = function(id) return "Q" .. id end,
-            LevelFits = function(c) return not c.high end,
-            ShowStart = function(id) shown = id end,
-            Rows = function(view)
-                eq(view, "todo")
-                return { { t = "chain", c = chainA }, { t = "quest", id = 2, c = chainA },   -- Zeile der Kette selbst: übersprungen
-                         { t = "quest", id = 22, c = chainC, zone = "Wald" } }               -- einzelne gemerkte Quest
-            end,
-            Zones = function() return { { map = 1436, chains = { chainA, chainB, chainC, chainHigh } }, { map = 1, chains = { { ids = { 99 } } } } } end,
-        }
-        local list = P.Collect(ctx)
-        eq(#list, 3, "höchstens drei Quests")
-        eq(list[1].text, (L["Quest weitermachen: %s"]):format("Q2")); eq(list[1].prio, 25)
-        eq(list[2].text, (L["Quest annehmen: %s"]):format("Q22")); eq(list[2].prio, 25)
-        eq(list[3].text, (L["Quest annehmen: %s"]):format("Q11")); eq(list[3].prio, 30, "Gebiet nach der eigenen Liste")
-        eq(list[1].sub, (L["Kette: %s"]):format("Q1"))
-        list[3].click(); eq(shown, 11, "Klick setzt den Wegpunkt zum Start")
-        ctx.map = nil
-        eq(#P.Collect(ctx), 2, "ohne Gebiet nur die eigene Liste")
     end)
 
     plantest("Tagesplaner: Dungeons zur Stufe – mit Quests im Log zuerst, höchstens zwei", { dungeons = true }, function(ctx)
@@ -163,32 +131,6 @@ return function(test, eq, W, ns)
         }
         local list = P.Collect(ctx)
         eq(#list, 2); eq(list[1].text, (L["Gildenziel: %s – %d/%d"]):format("Eins", 3, 10)); eq(list[2].text:find("Zwei", 1, true) ~= nil, true)
-    end)
-
-    plantest("Tagesplaner: Rares – frische Sichtung oben, bekannte Fundorte zur Stufe, Getötete fehlen", { rares = true }, function(ctx)
-        local wp
-        ns.CraftNPC = { Waypoint = function(map, x, y) wp = { map, x, y } end }
-        local db = { seen = {
-                [1] = { name = "Frisch", map = 1436, x = 0.5, y = 0.4, t = ctx.now - 120 },
-                [2] = { name = "Alt", map = 1436, x = 0.1, y = 0.1, t = ctx.now - 3 * 3600 },
-                [3] = { name = "Tot", map = 1436, x = 0.1, y = 0.1, t = ctx.now - 60, dead = ctx.now - 30 },
-                [4] = { name = "Woanders", map = 1, x = 0.1, y = 0.1, t = ctx.now - 60 } },
-            killed = { [12] = ctx.now - 60 } }
-        ns.Rares = { DB = function() return db end, Enabled = function() return true end,
-            RARE_SPAWNS = { [10] = { "Passt", 0, 21, { [1436] = "x" } }, [11] = { "Elite", 1, 19, { [1436] = "x" } },
-                            [12] = { "Gerade getötet", 0, 20, { [1436] = "x" } }, [13] = { "Zu hoch", 0, 30, { [1436] = "x" } },
-                            [14] = { "Anderes Gebiet", 0, 20, { [1] = "x" } }, [1] = { "Frisch", 0, 20, { [1436] = "x" } } },
-            StaticPoints = function() return { [10] = { { 1, 0.9, 0.9 }, { 1436, 0.25, 0.75 } }, [11] = {} } end }
-        local list = P.Collect(ctx)
-        eq(#list, 3)
-        eq(list[1].text, (L["Rare gesehen: %s (vor %d Min.)"]):format("Frisch", 2)); eq(list[1].prio, 18)
-        eq(list[2].text, (L["Rare im Gebiet: %s (Stufe %d)"]):format("Passt", 21), "gleich weit weg: kleinere Nummer zuerst")
-        eq(list[3].text, (L["Rare-Elite im Gebiet: %s (Stufe %d)"]):format("Elite", 19))
-        list[1].click(); eq(wp[1], 1436); eq(wp[2], 0.5)
-        list[2].click(); eq(wp[2], 0.25, "Fundort auf dieser Karte")
-        wp = nil; list[3].click(); eq(wp, nil, "ohne Fundort kein Wegpunkt")
-        ns.Rares.Enabled = function() return false end
-        eq(#P.Collect(ctx), 0, "Rare-Scanner aus: nichts")
     end)
 
     test("Tagesplaner: /gp heute öffnet und schließt das Fenster, leer ohne Absturz", function()

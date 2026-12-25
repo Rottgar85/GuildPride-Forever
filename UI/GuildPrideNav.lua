@@ -22,8 +22,7 @@ Nav.GROUPS = {
     { key = "komm",   label = L["Kommunikation"], open = true, items = { "20", "messenger", "22" } },
     { key = "aktiv",  label = L["Aktivitäten"],   open = true, items = { "30", "56", "57", "45", "40" } },
     { key = "handel", label = L["Handel"],        items = { "55", "orders", "ah" } },
-    { key = "welt",   label = L["Welt"],          items = { "54", "travel", "rares" } },
-    { key = "werk",   label = L["Werkzeuge"],     items = { "dkp", "50", "85", "58" } },
+    { key = "werk",   label = L["Werkzeuge"],     items = { "50", "85", "58" } },
 }
 local byGroup = {}
 for _, g in ipairs(Nav.GROUPS) do byGroup[g.key] = g end
@@ -42,15 +41,6 @@ Nav.EXTRA = {
               ns.Print(L["Das geht nur beim Auktionator: Öffne zuerst das Auktionshaus."])
           end
       end },
-    { key = "travel", label = L["Reisezeit"], cmd = "reise", run = function() ns.Travel.Toggle() end },
-    { key = "rares", label = L["Rares"], cmd = "rares", run = function()
-        local win = _G.GPRaresWindow
-        if win then
-            win:SetFrameStrata("DIALOG")   -- über das Gildenfenster
-            win:SetShown(not win:IsShown())
-        end
-    end },
-    { key = "dkp", label = L["DKP"], run = function() ns.DKP.Toggle() end },
 }
 
 ---------------------------------------------------------------------

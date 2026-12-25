@@ -1,4 +1,4 @@
--- Tests: Funde der Gesamtprüfung vom 19.12.2026 (Angel-Einstellungen, Berufe, Bieterrunde, Links …)
+-- Tests: Funde der Gesamtprüfung vom 19.12.2026 (Angel-Einstellungen, Berufe, Links …)
 return function(test, eq, W, ns)
     test("Angeln: geliehene Spieleinstellungen kommen beim Ausloggen zurück", function()
         local F = ns.CraftFish
@@ -45,26 +45,6 @@ return function(test, eq, W, ns)
         eq(profs[129] and profs[129].skill, 10, "Erste Hilfe")
         eq(#ns.Crafts.ReadProfessions(), 3, "Gildenliste der Berufe")
         GetProfessions, GetProfessionInfo, GuildPrideDB = oldP, oldPI, oldDB
-    end)
-
-    test("Bieterrunde: nur aus der eigenen Gruppe, eine laufende eigene bleibt", function()
-        if not ns.Raid then W.Load("GuildPrideRaid.lua") end
-        local R, oldIn, oldDKP, oldOff = ns.Raid, IsInGroup, ns.DKP, ns.IsOfficerName
-        local group = { ns.Me() }
-        IsInGroup = function() return true end
-        ns.IsOfficerName = function() return true end
-        ns.DKP = { GroupNames = function() return group end, Of = function() return 100 end }
-        -- 61 s: W.Receive stellt die Uhr 31 s vor
-        local function Auc(id) W.Receive("Anna", table.concat({ "AUC:" .. id, "Schwert", "10", tostring(GetServerTime() + 61), "Anna" }, "\031")) end
-        Auc("111110"); eq(R.Current(), nil, "Offizier aus einem anderen Raid")
-        group[2] = ns.Normalize("Anna")
-        Auc("111111"); eq(R.Current() and R.Current().id, "111111")
-        R.Current().by, R.Current().id = ns.Me(), "222222"
-        Auc("333332"); eq(R.Current().id, "222222", "eigene Runde läuft")
-        R.Current().ends = GetServerTime() - 60
-        Auc("333333"); eq(R.Current().id, "333333", "abgelaufene blockiert nicht")
-        W.Receive("Anna", table.concat({ "AUE:333333", "", "0", "Schwert" }, "\031")); eq(R.Current(), nil)
-        IsInGroup, ns.DKP, ns.IsOfficerName = oldIn, oldDKP, oldOff
     end)
 
     test("Ausrüstung: Rechtsklick-Menü behält das Leerzeichen zwischen Vor- und Nachname", function()

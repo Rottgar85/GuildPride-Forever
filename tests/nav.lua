@@ -23,7 +23,7 @@ return function(test, eq, W, ns)
                 seen[k] = true
             end
         end
-        for _, k in ipairs({ "10", "20", "22", "24", "30", "40", "45", "50", "54", "55", "56", "57", "58", "60", "65", "70", "80", "85" }) do
+        for _, k in ipairs({ "10", "20", "22", "24", "30", "40", "45", "50", "55", "56", "57", "58", "60", "65", "70", "80", "85" }) do
             eq(seen[k], true, "Reiter " .. k)
         end
         for _, e in ipairs(Nav.EXTRA) do eq(seen[e.key], true, "Aufruf " .. e.key) end

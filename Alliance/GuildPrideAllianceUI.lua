@@ -351,7 +351,7 @@ function page:Refresh()
         cards.start:Show()
         cards.start.more:SetShown(officer and db ~= nil)
         cards.start:SetBody(not db and (why == "neuer" and L["Die Allianz-Daten stammen von einer neueren GuildPride-Version."] or L["Dafür musst du in einer Gilde sein."])
-            or L["Verbündet euch mit anderen Gilden: gemeinsame Events mit Anmeldung und ein gemeinsamer Chat. Jede Gilde bleibt eigenständig; Mitglieder, Ränge und DKP werden nie geteilt."]
+            or L["Verbündet euch mit anderen Gilden: gemeinsame Events mit Anmeldung und ein gemeinsamer Chat. Jede Gilde bleibt eigenständig; Mitglieder und Ränge werden nie geteilt."]
             .. "\n\n" .. (officer and L["Gründe eine Allianz, oder lass dich vom Offizier einer anderen Gilde einladen."] or L["Deine Gilde ist in keiner Allianz."]))
         grid:Layout()
         return

@@ -1,12 +1,12 @@
 -- GuildPride: Stufen Light, Medium und Max (früher „Pakete“, /gp paket bleibt)
 --
 --   light   nur Gilde: Gildenfenster, Chat, Events, Raid-Werkzeuge, Messenger, Hinweise
---   medium  dazu alles für unterwegs allein: Handwerk, Buffs, Leveln, Komfort, Reisen, Zettel, Rares, Item-Vergleich
+--   medium  dazu alles für unterwegs allein: Handwerk, Buffs, Leveln, Komfort, Zettel, Item-Vergleich
 --   max     alles, dazu Auktionshaus und Verkaufs-Berater
 --
 -- Was die Stufe nicht enthält, ist nicht nur aus, sondern auch aus den Menüs verschwunden:
 -- Reiter (ns.TabHidden), Abschnitte der Einstellungen (tier an der Überschrift), Werkzeuge,
--- Suche, /gp-Befehle, Rare-Knopf auf der Karte und Scales-Knöpfe. Ohne Wahl (nil) gilt Max:
+-- Suche, /gp-Befehle und Scales-Knöpfe. Ohne Wahl (nil) gilt Max:
 -- für alle, die vor 2.46 schon spielten, ändert sich nichts, bis sie wählen.
 -- Nie angefasst werden Zustimmungen (errorShare, usageShare), Discord, Größen und Schriften.
 local ADDON, ns = ...
@@ -42,24 +42,19 @@ end
 -- Schalter je Stufe
 ---------------------------------------------------------------------
 local GUILD = { "memberAlerts", "popup", "welcomePack", "mapShow",
-    "raidReady", "readyWindow", "wishTooltip", "wishDropHint", "plateColors", "whisperWindow", "whisperEnabled", "dayPlanner",
+    "raidReady", "readyWindow", "wishTooltip", "plateColors", "whisperWindow", "whisperEnabled", "dayPlanner",
     "weeklyGoals", "roleCheck", "roleCheckAuto", "guildDashboard" }
 local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "profBar", "gatherBar", "repTrack", "supplyWarn", "bagWarn", "dungeonCheck",
     "hearthInfo", "dungeonMapAuto", "dungeonLivePos", "chatLinks", "chatLog", "chatLogKeep", "mapNotes", "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips",
-    "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI", "levelRoute", "questNear", "questReward", "questTip", "nodeGlow", "nextLevel", "travelTime", "upgradeFinder" }
+    "craftNodes", "craftFish", "questTip", "nodeGlow", "nextLevel", "upgradeFinder" }
 local MAX = { "ahTab", "ahTooltip", "ahSellHint", "ahMailSummary", "craftTrade", "craftSell", "ahPriceHints" }
 local GROUPS = { light = { GUILD }, medium = { GUILD, SOLO }, max = { GUILD, SOLO, MAX } }
 ns.TIER_KEYS = { guild = GUILD, solo = SOLO, max = MAX }
 -- Reiter im Gildenfenster, die erst ab einer Stufe da sind (Schlüssel = Ordnung aus ns.AddTab)
-ns.TIER_TABS = { ["54"] = "solo", ["55"] = "solo" }
+ns.TIER_TABS = { ["55"] = "solo" }
 
--- Rare-Scanner und Item-Vergleich haben eigene Daten: ab Medium an
+-- Item-Vergleich hat eigene Daten: ab Medium an
 local function ApplyModules(solo)
-    local R = ns.Rares
-    if R and R.SetEnabled and R.DB then ns.Try(R.SetEnabled, solo)
-    elseif type(GuildPrideRaresDB) == "table" and type(GuildPrideRaresDB.opts) == "table" then GuildPrideRaresDB.opts.enabled = solo end
-    if R and R.UpdateMapToggle then ns.Try(R.UpdateMapToggle) end
-    if R and R.UpdateToggleShown then ns.Try(R.UpdateToggleShown) end
     if type(ScalesDB) == "table" then
         ScalesDB.tooltip, ScalesDB.bagArrows, ScalesDB.bagDown, ScalesDB.bagOther = solo, solo, solo, solo
         ScalesDB.charButtonHide = not solo
@@ -105,7 +100,7 @@ function ns.ApplyPreset(word, full)
         end
     end
     GuildPrideDB.tierOff = next(off) and off or nil
-    -- Rare-Scanner und Item-Vergleich nur umschalten, wenn Light dazukommt oder wegfällt
+    -- Item-Vergleich nur umschalten, wenn Light dazukommt oder wegfällt
     if full or wasLight ~= (key == "light") then ApplyModules(key ~= "light") end
     if ns.MenuChanged then ns.Try(ns.MenuChanged) end
     if ns.RefreshUI then ns.RefreshUI() end
@@ -151,8 +146,8 @@ end
 ---------------------------------------------------------------------
 local CMDS = {}
 for w in ([[handwerk crafting guide track tracker luecken lücken gaps comfort komfort qol ep xp level leveln link links chat chatlog verlauf
-    buff essen food lagerfeuer rast rest schlafsack rares scales zettel gunst favor berufsleiste profbar sammelleiste gatherbar funkeln sparkle
-    vorrat supplies dungeoncheck route levelroute lvlroute reise reisezeit travel
+    buff essen food lagerfeuer rast rest schlafsack scales zettel gunst favor berufsleiste profbar sammelleiste gatherbar funkeln sparkle
+    vorrat supplies dungeoncheck
     upgrades upgrade verbesserungen]]):gmatch("%S+") do CMDS[w] = "solo" end
 CMDS.ah = "max"
 ns.TIER_CMDS = CMDS
@@ -201,8 +196,7 @@ f:SetScript("OnEvent", function()
         if ns.TierSlash(arg) then return end
         return orig(arg, ...)
     end
-    Wrap("GPRARES", "solo")
     Wrap("SCALES", "solo")
-    -- Rare-Knopf und Scales-Knöpfe nach der Stufe richten (ohne Wahl bleibt alles, wie es ist)
+    -- Scales-Knöpfe nach der Stufe richten (ohne Wahl bleibt alles, wie es ist)
     if ns.TierChosen() and not ns.TierAllows("solo") then C_Timer.After(2, function() ApplyModules(false) end) end
 end)

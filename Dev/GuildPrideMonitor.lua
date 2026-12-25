@@ -2,7 +2,7 @@
 --
 -- Teure Rechnungen werden immer mitgemessen: zwei Zeitstempel (debugprofilestop) je Aufruf, nie in
 -- OnUpdate oder Ereignissen, die jedes Bild kommen. Gemessen wird nur, was in M.WATCH steht
--- (Upgrade-Finder, Reisezeit, Preisverlauf, Tagesplaner, Quest-Route);
+-- (Upgrade-Finder, Preisverlauf, Tagesplaner, Nächste Stufe);
 -- die Funktion bekommt beim Einloggen eine Hülle, Ergebnis und Fehler bleiben gleich.
 -- Andere Teile hängen eigene Rechnungen mit ns.Monitor.Watch(tabelle, "Feld", "Name") an.
 --   M.calc[Name] = { n = Aufrufe, ms = zusammen, last = zuletzt, max = am längsten }
@@ -28,13 +28,8 @@ M.calc = {}
 -- { Tabelle in ns, Funktion, Name (deutscher Schlüssel für L) }
 M.WATCH = {
     { "Upgrades", "Compute", "Upgrade-Finder" },
-    { "Travel", "Compare", "Reisezeit" },
     { "AH", "HistoryStats", "Preisverlauf" },
     { "Planner", "Collect", "Tagesplaner" },
-    { "LevelRoute", "Plan", "Quest-Route" },
-    { "QuestBook", "Search", "Questbuch: Suche" },
-    { "QuestBook", "Tiles", "Questbuch: Kacheln" },
-    { "QuestHelp", "Pinned", "Questgeber in der Nähe" },
     { "NextLevel", "Summary", "Nächste Stufe" },
 }
 
@@ -175,7 +170,7 @@ local function KeyList(t)
     return out
 end
 
-M.OTHER = { "GuildPrideAHDB", "GuildPrideRaresDB", "GuildPrideBackupDB", "ScalesDB", "ScalesCharDB" }
+M.OTHER = { "GuildPrideAHDB", "GuildPrideBackupDB", "ScalesDB", "ScalesCharDB" }
 
 -- { total, capped, dbKeys, ahKeys, parts = { { name, n } … } (größte zuerst) }
 function M.Sizes(yield)

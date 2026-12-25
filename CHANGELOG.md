@@ -1,5 +1,21 @@
 # GuildPride Changelog
 
+## 2.85.0
+
+**Deutsch**
+- **Nur noch ein Gildenaddon:** Questbuch, Levelroute, Reisezeit mit Schiffs- und Flugzeiten, Rare-Scanner und DKP sind entfernt, dazu die Bieterrunde (sie buchte DKP). Gespeicherte Daten bleiben auf deinem Rechner liegen.
+- **Befehle entfallen:** `/gp questbuch`, `/gp questlog`, `/gp questkarte`, `/gp todo`, `/gp route`, `/gp reise`, `/gp abgabe`, `/gp rares`, `/gpr` und `/gp dkp`.
+- **Bleibt:** Dungeon-Quests, Quests der Gilde, die Raid-Zusammenfassung, die Ruhestein-Info und das Überspringen des Flugmeister-Dialogs.
+- **Wunschliste:** der Hinweis „Gewünscht: …“ bei Beute entfällt; er hing am DKP-Beutelog. Der zugehörige Schalter ist ebenfalls weg.
+- **Einstellungen:** die Schalter für Reisen, Questbuch und Rare-Scanner sind entfernt.
+
+**English**
+- **Only a guild addon now:** quest book, level route, travel times with ship and flight departures, rare scanner and DKP are removed, along with the bidding round (it spent DKP). Saved data stays on your computer.
+- **Commands removed:** `/gp questbuch`, `/gp questlog`, `/gp questkarte`, `/gp todo`, `/gp route`, `/gp reise`, `/gp abgabe`, `/gp rares`, `/gpr` and `/gp dkp`.
+- **Kept:** dungeon quests, guild quests, the raid summary, hearthstone info and skipping the flight master dialogue.
+- **Wish list:** the "Wanted: …" hint for loot is gone; it relied on the DKP loot log. Its setting is gone too.
+- **Settings:** the switches for travel, quest book and rare scanner are removed.
+
 ## 2.84.4
 
 **Deutsch**

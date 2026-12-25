@@ -218,7 +218,7 @@ local function CheckWeekly()
 end
 
 ---------------------------------------------------------------------
--- d) Ruhestein (Travel/GuildPrideTravelTime.lua, Comfort/GuildPrideQoL.lua)
+-- d) Ruhestein (Comfort/GuildPrideQoL.lua)
 ---------------------------------------------------------------------
 local function CheckHearth()
     local out, status = {}, ST.OK
@@ -245,7 +245,7 @@ local function CheckHearth()
         status = ST.MISSING
         out[#out + 1] = L["Abklingzeit nicht lesbar"]
     end
-    -- Zauber des Ruhesteins: Reisezeit lernt den Ort, wenn UNIT_SPELLCAST_SUCCEEDED Zauber 8690 meldet
+    -- Zauber des Ruhesteins: der Ort wird gelernt, wenn UNIT_SPELLCAST_SUCCEEDED Zauber 8690 meldet
     local getSpell = (C_Item and C_Item.GetItemSpell) or rawget(_G, "GetItemSpell")
     local okS, _, spellID = Call(getSpell, HEARTHSTONE)
     if okS and spellID ~= nil and not Secret(spellID) then
@@ -261,7 +261,7 @@ local function CheckHearth()
 end
 
 ---------------------------------------------------------------------
--- e) Karte und Weltkoordinaten (Travel/GuildPrideTravelTime.lua, Dungeons/GuildPrideDungeonPos.lua):
+-- e) Karte und Weltkoordinaten (Dungeons/GuildPrideDungeonPos.lua):
 -- GetWorldPosFromMapPos(...):GetXY() hat dieselbe Reihenfolge wie UnitPosition (erste Zahl zuerst)
 ---------------------------------------------------------------------
 local TOL = 5   -- Meter
@@ -291,7 +291,7 @@ local function CheckMap()
     local same = math.abs(wx - ux) <= TOL and math.abs(wy - uy) <= TOL
     local swapped = math.abs(wx - uy) <= TOL and math.abs(wy - ux) <= TOL
     if same then status = ST.OK; out[#out + 1] = L["Achsen wie angenommen"]
-    elseif swapped then status = ST.MISSING; out[#out + 1] = L["Achsen vertauscht – Reisezeit und Dungeon-Position rechnen falsch"]
+    elseif swapped then status = ST.MISSING; out[#out + 1] = L["Achsen vertauscht – die Dungeon-Position rechnet falsch"]
     else status = ST.UNSURE; out[#out + 1] = L["Weltkoordinaten passen nicht zur Position"] end
     if inst ~= nil and not Secret(inst) and cont ~= inst then
         status = ST.Worst(status, ST.MISSING)
@@ -304,45 +304,6 @@ local function CheckMap()
         status = ST.Worst(status, ST.UNSURE)
         out[#out + 1] = L["Rückrechnung Welt → Karte weicht ab"]
     end
-    return status, out
-end
-
----------------------------------------------------------------------
--- f) Flugkarte (Travel/GuildPrideFlight.lua, Travel/GuildPrideTravelTime.lua)
----------------------------------------------------------------------
-local TAXI = { "NumTaxiNodes", "TaxiNodeName", "TaxiNodeGetType", "GetNumRoutes", "TaxiGetNodeSlot", "UnitOnTaxi", "TakeTaxiNode" }
-local TYPES = { CURRENT = true, REACHABLE = true, DISTANT = true, NONE = true }
-local function CheckTaxi()
-    local gone = Missing(TAXI)
-    if #gone > 0 then return ST.MISSING, (L["fehlt: %s"]):format(table.concat(gone, ", ")) end
-    local out, status = {}, ST.OK
-    local extra = Missing({ "GetTaxiMapID", "C_TaxiMap.GetAllTaxiNodes" })
-    if #extra > 0 then out[#out + 1] = (L["fehlt: %s"]):format(table.concat(extra, ", ")) .. " – " .. L["Flugpunkte werden am englischen Namen erkannt"] end
-    local okN, num = pcall(NumTaxiNodes)
-    num = okN and tonumber(num) or 0
-    if num <= 0 then
-        out[#out + 1] = L["Flugkarte nicht offen – am Flugmeister wiederholen für den vollen Test"]
-        return ST.UNSURE, out
-    end
-    local F = ns.Flight
-    local ids = F and F.SlotIDs and select(2, pcall(F.SlotIDs)) or {}
-    local known, badType, chained = 0, 0, 0
-    local data = ns.FlightData and ns.FlightData.nodes or {}
-    for slot = 1, num do
-        local id = type(ids) == "table" and ids[slot]
-        if id and data[id] then known = known + 1 end
-        local okT, kind = pcall(TaxiNodeGetType, slot)
-        if not okT or not TYPES[kind] then badType = badType + 1 end
-        if okT and kind == "REACHABLE" and F and F.Chain then
-            local okC, chain = pcall(F.Chain, slot, ids)
-            if okC and type(chain) == "table" then chained = chained + 1 end
-        end
-    end
-    local okName, name = pcall(TaxiNodeName, 1)
-    out[#out + 1] = (L["%d von %d Flugpunkten erkannt"]):format(known, num)
-    out[#out + 1] = ("TaxiNodeName(1): %s · %s: %d"):format(okName and Show(name) or "?", L["Strecken gelesen"], chained)
-    if badType > 0 then status = ST.MISSING; out[#out + 1] = ("TaxiNodeGetType: %d ?"):format(badType) end
-    if known < num then status = ST.Worst(status, known == 0 and ST.MISSING or ST.UNSURE) end
     return status, out
 end
 
@@ -437,8 +398,6 @@ end
 -- (Wanted) aus, steht „aus“ dabei
 ST.MODULES = {
     { "Planner", "Planner", { "Toggle", "Collect", "Context" }, function(m) return type(m.Context()) == "table" end },
-    { "LevelRoute", "LevelRoute", { "Next", "Plan", "Here" }, function(m) local h = m.Here(); return h == nil or type(h) == "table" end },
-    { "Travel", "Travel", { "Toggle", "Compare", "Plan" }, function(m) return type(m.Colors()) == "table" end },
     { "Upgrades", "Upgrades", { "Result", "Compute", "PrintList" }, function(m) local c = m.Context(); return c == nil or type(c) == "table" end },
     { "AH-Verlauf", "AH", { "HistoryStats", "HistoryChart", "OfferHint", "PriceHint" }, function(m) return type(m.HistoryChart(nil)) == "table" end },
     { "Weekly", "Weekly", { "WeekId", "Total", "Rollover" }, function(m) return type(m.WeekId()) == "number" end },
@@ -486,9 +445,8 @@ end
 ST.Add("items", L["Tränke, Elixiere, Essen: Gegenstandsklasse und Unterklasse (Dungeon-Check, Raid-Bereitschaft)"], CheckItems)
 ST.Add("bags", L["Taschen und Bank: C_Container und C_Item.GetItemCount mit Bank (Taschen aufräumen, Upgrade-Finder)"], CheckBags)
 ST.Add("weekly", L["Wochenreset: C_DateAndTime.GetSecondsUntilWeeklyReset (Wochenziele)"], CheckWeekly)
-ST.Add("hearth", L["Ruhestein: Ereignis, Bindeort, Abklingzeit, Zauber 8690 (Reisezeit, Komfort)"], CheckHearth)
-ST.Add("map", L["Karte: Spielerposition und Achsen der Weltkoordinaten (Reisezeit, Dungeon-Position)"], CheckMap)
-ST.Add("taxi", L["Flugkarte: TaxiNodeName und Co. (Flugzeiten, Reisezeit)"], CheckTaxi)
+ST.Add("hearth", L["Ruhestein: Ereignis, Bindeort, Abklingzeit, Zauber 8690 (Komfort)"], CheckHearth)
+ST.Add("map", L["Karte: Spielerposition und Achsen der Weltkoordinaten (Dungeon-Position)"], CheckMap)
 ST.Add("group", L["Gruppe, Rollen, Talente (Rollenabgleich, Raid-Bereitschaft)"], CheckGroup)
 ST.Add("chat", L["Addon-Nachrichten im Chat-Kanal (nur Abfrage, nichts gesendet)"], CheckChat)
 ST.Add("modules", L["Neue Funktionen geladen und aufrufbar"], CheckModules)

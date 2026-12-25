@@ -110,7 +110,7 @@ local hinted = false
 local SIGN_HOLD = 10
 
 -- Zeilen, die nur von Offizieren angenommen werden (GameBot prüft das)
-local OFFICER_LINES = { "DKP ", "Raid: ", "Ankündigung: ", "Announcement: ", "Umfrage #", "Poll #", "Meilenstein: ", "Milestone: " }
+local OFFICER_LINES = { "Raid: ", "Ankündigung: ", "Announcement: ", "Umfrage #", "Poll #", "Meilenstein: ", "Milestone: " }
 local function OfficerLine(text)
     local body = text:sub(1, #TAG + 1) == TAG .. " " and text:sub(#TAG + 2) or text
     for _, p in ipairs(OFFICER_LINES) do if body:sub(1, #p) == p then return true end end
@@ -295,7 +295,7 @@ Discord.Pending = function() return queue end
 function Discord.Flush()
     if #queue == 0 or InCombatLockdown() or ns.ChatLocked() then return end
     if not IsInGuild() then wipe(queue); wipe(notBefore); wipe(tries); return end
-    -- Bis zu drei Zeilen pro Aktion (lange DKP-Buchungen sind mehrteilig);
+    -- Bis zu drei Zeilen pro Aktion (lange Zeilen sind mehrteilig);
     -- zurückgehaltene Anmeldungen bleiben liegen, bis ihre Zeit um ist
     local now, sent, i = GetTime(), 0, 1
     while i <= #queue and sent < 3 do
@@ -353,7 +353,7 @@ function Discord.Post(text, now)
         -- zu verknüpfen
         if OfficerLine(text) and not officerHinted then
             officerHinted = true
-            ns.Print(L["Dein Discord ist nicht verknüpft: DKP, Ankündigungen und Umfragen kommen nur in Discord an, wenn gerade ein verknüpfter Offizier online ist. Verknüpfe Discord (Optionen > Soziales) und gib /gp discord verknuepft ein."])
+            ns.Print(L["Dein Discord ist nicht verknüpft: Ankündigungen und Umfragen kommen nur in Discord an, wenn gerade ein verknüpfter Offizier online ist. Verknüpfe Discord (Optionen > Soziales) und gib /gp discord verknuepft ein."])
         end
         ns.SendAddonMsg(PREFIX, "DRL:" .. text, "GUILD")
         if not o.hinted then

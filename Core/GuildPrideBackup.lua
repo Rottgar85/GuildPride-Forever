@@ -1,13 +1,13 @@
 -- GuildPride: Datensicherung per Knopfdruck
 --
 -- Sichert ALLE GuildPride-Daten dieses Accounts (Einstellungen, alle Gilden mit
--- DKP, Events, Umfragen, Verlauf, Ausweise …) als Kopie in GuildPrideBackupDB.
+-- Events, Umfragen, Verlauf, Ausweise …) als Kopie in GuildPrideBackupDB.
 -- Bis zu MAX_SNAPSHOTS Sicherungen; die älteste fliegt raus. Zusätzlich einmal
 -- pro Woche automatisch beim Login.
 --
 -- Ehrlich: Beide liegen in derselben Datei (WTF\Account\…\SavedVariables\
 -- GuildPrideForever.lua). Die Sicherung schützt vor Fehlern im Spiel (falsche
--- DKP-Buchung, versehentlich gelöscht, kaputtes Update), nicht davor, dass die
+-- versehentlich gelöscht, kaputtes Update), nicht davor, dass die
 -- Datei selbst verloren geht. Dafür die Datei zusätzlich kopieren.
 local ADDON, ns = ...
 local L = ns.L
@@ -105,7 +105,7 @@ local function Build()
     local hint = win:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
     hint:SetPoint("BOTTOMLEFT", 18, 14); hint:SetPoint("BOTTOMRIGHT", -18, 14)
     hint:SetJustifyH("LEFT"); hint:SetWordWrap(true)
-    hint:SetText(L["Sichert alles (Einstellungen, DKP, Events, Umfragen, Verlauf, Twinks). Wöchentlich automatisch. Gegen Datenverlust zusätzlich die Datei WTF\\Account\\…\\SavedVariables\\GuildPrideForever.lua kopieren."])
+    hint:SetText(L["Sichert alles (Einstellungen, Events, Umfragen, Verlauf, Twinks). Wöchentlich automatisch. Gegen Datenverlust zusätzlich die Datei WTF\\Account\\…\\SavedVariables\\GuildPrideForever.lua kopieren."])
 
     win.rows = {}
     for i = 1, MAX_SNAPSHOTS do

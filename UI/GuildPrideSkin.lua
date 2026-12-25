@@ -126,7 +126,7 @@ end
 -- Eine Seite des Hauptfensters (ruft SelectTab)
 function ns.SkinPage(page) Walk(page) end
 
--- Eigene Zusatzfenster (Sicherung, DKP-Protokoll, Aufstellung, Bewerbungen):
+-- Eigene Zusatzfenster (Sicherung, Aufstellung, Bewerbungen):
 -- Knöpfe und Eingabefelder im GuildPride-Design
 function ns.SkinWindow(f)
     if not f then return end

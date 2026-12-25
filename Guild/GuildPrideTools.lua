@@ -11,8 +11,6 @@ local TOOLS = {
       open = function() ns.GuildQuests.Open() end },
     { key = "inv_misc_spyglass_03", icon = "INV_Misc_Spyglass_03", label = L["Suche über alles"], text = L["Mitglieder, Events, Einstellungen, Befehle und Rezepte finden (/gp suche)."], open = function() ns.Search.Open() end },
     { key = "luecken", tier = "solo", icon = "INV_Scroll_03", label = L["Rezept-Lücken"], text = L["Welche Rezepte niemand in der Gilde kann und wer den Beruf hat."], open = function() ns.CraftGaps.Open() end },
-    { key = "levelroute", tier = "solo", icon = "INV_Misc_Map_01", label = L["Levelroute"], text = L["Dein Weg durch die Quests – die nächste zuerst."],
-      open = function() ns.LevelRoute.Open() end, ok = function() return ns.RouteUI ~= nil and ns.LevelRoute ~= nil and ns.LevelRoute.Wanted() end },
     { key = "talente", tier = "solo", icon = "Ability_Marksmanship", label = L["Talentplaner"], text = L["Builds planen, im Talentfenster markieren."],
       open = function() ns.TalentPlan.OpenPlanner(true) end, ok = function() return ns.TalentPlan ~= nil and ns.TalentPlan.OpenPlanner ~= nil end },
 }

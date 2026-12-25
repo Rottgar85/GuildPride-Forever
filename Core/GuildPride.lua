@@ -229,9 +229,9 @@ ns.PUBLIC_VIA_CHAT = ns.IS_CLASSIC
 function ns.PublicLFGOn()
     return ns.HAS_PUBLIC_LFG and GuildPrideDB and GuildPrideDB.publicLFG and true or false
 end
--- Offener Kanal für Daten (Schiffs-Zähler): in WoW Forever immer, unabhängig von der
--- Gruppensuche – der Schalter betrifft nur Gruppensuche und Layer-Wechsel. (Rares und
--- Auktionshaus haben eigene Kanäle und teilen ebenfalls immer.)
+-- Offener Kanal für Daten (Zettel, Handwerksanfragen): in WoW Forever immer, unabhängig von der
+-- Gruppensuche – der Schalter betrifft nur Gruppensuche und Layer-Wechsel. (Auktionshaus hat einen
+-- eigenen Kanal und teilt ebenfalls immer.)
 function ns.PublicDataOn()
     return ns.HAS_PUBLIC_LFG and ns.IS_FOREVER and not ns.PUBLIC_VIA_CHAT and true or false
 end
@@ -276,18 +276,18 @@ local defaults = { sound = true, popup = true,
                    minimap = true, chatFont = 12, scale = 1, alpha = 1, welcome = false,
                    publicLFG = true, publicAlerts = false, lfgPublic = false, lfgScope = "all",
                    mapShow = true, groupAlts = true,
-                   guildTab = true, wishTooltip = true, wishDropHint = true,
+                   guildTab = true, wishTooltip = true,
                    remindMin = 15,
                    ahTab = true, ahTooltip = true, ahShare = true, ahReadAuctionator = true,
                    ahTooltipWithAuctionator = true, ahTipSenders = true, ahTipTrend = true, ahTipHistory = true,
-                   ahTipVendor = true, ahTipCraft = true, ahSellHint = true, ahMailSummary = true, transitUI = true,
-                   flightTimes = true, flightUI = true, showItemID = false, tipDetails = false, bagMarks = false,
+                   ahTipVendor = true, ahTipCraft = true, ahSellHint = true, ahMailSummary = true,
+                   showItemID = false, tipDetails = false, bagMarks = false,
                    plateColors = true, plateColorBar = false, welcomePack = true,
                    raidReady = true, readyWindow = true,
                    easyRead = false, colorSafe = false,
                    buffFood = false, buffFoodGroupOnly = false, buffFoodReady = true, restReminder = false,
                    dungeonMapAuto = true, dungeonLivePos = true, levelInfo = true, levelBar = true, profBar = false, gatherBar = false, repTrack = true, supplyWarn = true, bagWarn = true,
-                   dayPlanner = true, dungeonCheck = true, levelRoute = true, routeAuto = false, routeAutoAccept = true, routeAutoTurnin = true, routeAutoReward = true, routeTaxi = true, questNear = true, questReward = true, questTip = true, nextLevel = true, travelTime = true,
+                   dayPlanner = true, dungeonCheck = true, questTip = true, nextLevel = true,
                    weeklyGoals = true, roleCheck = true, roleCheckAuto = true, guildDashboard = true,
                    craftAskServer = false, craftAskServerAlways = false,
                    upgradeFinder = true, ahPriceHints = true, perfWarn = true,
@@ -374,6 +374,20 @@ function ns.BrowserDungeonMatch(acts, filter)
     if not filter then return true end
     for _, n in ipairs(acts or {}) do if filter[n] then return true end end
     return false
+end
+
+-- Volk, Klasse, Stufe und Fraktion des Charakters (Tagesplaner, Stufen-Vorschau, Filter)
+function ns.CharInfo()
+    local faction = UnitFactionGroup and UnitFactionGroup("player")
+    local _, race, class
+    if UnitRace then _, race = UnitRace("player") end
+    if UnitClass then _, class = UnitClass("player") end
+    return {
+        faction = faction == "Alliance" and "A" or (faction == "Horde" and "H" or nil),
+        race = type(race) == "string" and race or nil,
+        class = type(class) == "string" and class:upper() or nil,
+        level = tonumber(UnitLevel and UnitLevel("player")) or 1,
+    }
 end
 
 function ns.Me()
@@ -611,7 +625,7 @@ function ns.RankIndexOf(name)
     return guildMembers[Normalize(name)] - 1
 end
 -- Welche Ränge sind "Offiziere"? Wer die Gildennachricht ändern darf (Rangrecht 9,
--- "Set MOTD") – dasselbe Recht, das GuildPride für DKP und Verwaltung verlangt.
+-- "Set MOTD") – dasselbe Recht, das GuildPride für die Verwaltung verlangt.
 -- Liefert das Spiel die Rechte nicht (gesperrt oder fehlt), gelten Rang 0 und 1.
 local officerRanks, officerRanksAt = nil, 0
 local function OfficerRanks()
@@ -1049,10 +1063,10 @@ local IsSecret = ns.IsSecret
 ---------------------------------------------------------------------
 local multipart = {}   -- ["Sender:id"] = { n, got, parts, t }
 -- Arten, die Rechte voraussetzen oder Identität beweisen: nie per Weiterleitung
-local NO_RELAY = { DKP = true, DRW = true, ALT = true, AUS = true, AUSX = true, AUSL = true,
+local NO_RELAY = { ALT = true, AUS = true, AUSX = true, AUSL = true,
                    AUC = true, AUH = true, AUE = true, CKY = true, DEL = true, JHL = true, LAY = true, RCP = true, APK = true,
                    CRF = true, CRR = true, GOL = true, BRD = true, LFJ = true, LFJA = true, WSH = true, GPS = true,
-                   ORD = true, ORA = true, TRS = true, RDQ = true, RDY = true, GQL = true,
+                   ORD = true, ORA = true, RDQ = true, RDY = true, GQL = true,
                    RLN = true,
                    GWC = true, GRL = true }
 local recent, recentSweep = {}, 0   -- zuletzt empfangene Nachrichten (gegen Doppelte)
@@ -1062,7 +1076,7 @@ local MP_MAX = 100
 -- Anfragen, auf die alle antworten: pro Absender höchstens eine alle 10 s,
 -- sonst könnte einer mit Dauer-Anfragen die Addon-Nachrichten der Gilde lahmlegen
 local ASKS = { REQ = true, EVQ = true, PLQ = true, LFGQ = true, KEYQ = true, MSQ = true, MHQ = true, MHO = true, BLQ = true, CKQ = true, AUSQ = true, JHQ = true, RCPQ = true,
-               CRQ = true, CRRQ = true, GOQ = true, BRQ = true, WSQ = true, LYGQ = true, ORQ = true, TRQ = true, DNQ = true, RDQ = true, GQQ = true, NMQ = true, GLQ = true, FQQ = true, RLQ = true,
+               CRQ = true, CRRQ = true, GOQ = true, BRQ = true, WSQ = true, LYGQ = true, ORQ = true, DNQ = true, RDQ = true, GQQ = true, NMQ = true, GLQ = true, FQQ = true, RLQ = true,
                GWQ = true, GRQ = true, GEARQ = true }
 local askedAt, askSweep = {}, 0
 local function TooManyAsks(kind, sender)
@@ -1284,18 +1298,12 @@ f:SetScript("OnEvent", function(_, event, ...)
                 -- GuildPride-Spieler (GuildPridePlayers.lua): LYS/LYP
                 if message:sub(1, 2) == "LY" then
                     if ns.OnPlayersMessage then ns.OnPlayersMessage(message, sender) end
-                -- Schiffs-Zähler (GuildPrideTransit.lua): TPS/TPQ
-                elseif message:sub(1, 2) == "TP" then
-                    if ns.OnTransitPublic then ns.OnTransitPublic(message, sender, false) end
                 -- Notizzettel für alle (GuildPrideZettel.lua): ZTP/ZTD
                 elseif message:sub(1, 2) == "ZT" then
                     if ns.OnZettelPublic then ns.OnZettelPublic(message, sender) end
                 -- Serverweite Handwerksanfrage (Crafting/GuildPrideCraftAsk.lua): nur CXQ, prüft selbst
                 elseif message:sub(1, 2) == "CX" then
                     if ns.OnCraftAskPublic then ns.OnCraftAskPublic(message, sender, "CHANNEL") end
-                -- Questbelohnungen (Quests/GuildPrideQuestShare.lua): QRS/QRQ, prüft selbst
-                elseif message:sub(1, 2) == "QR" then
-                    if ns.OnQuestSharePublic then ns.OnQuestSharePublic(message, sender) end
                 elseif ns.OnPublicMessage then ns.OnPublicMessage(message, sender) end
                 return
             end
@@ -1304,11 +1312,6 @@ f:SetScript("OnEvent", function(_, event, ...)
         -- Fremden – ebenfalls nur an die Gruppensuche, und nur Einträge (PLFG)
         if channel == "WHISPER" and message:sub(1, 5) == "PLFG:" then
             if ns.OnPublicMessage then ns.OnPublicMessage(message, sender, true) end
-            return
-        end
-        -- Schiffs-Zähler: Antwort auf eine serverweite Anfrage, per Flüstern, auch von Fremden
-        if channel == "WHISPER" and message:sub(1, 4) == "TPS:" then
-            if ns.OnTransitPublic then ns.OnTransitPublic(message, sender, true) end
             return
         end
         -- Serverweite Handwerksanfrage: Antwort (CXA) per Flüstern, auch von Fremden – nur an
@@ -1407,6 +1410,6 @@ SlashCmdList.GUILDPRIDE = function(arg)
             InterfaceOptionsFrame_OpenToCategory(ns.SettingsPanel)   -- zweimal: alter Blizzard-Fehler
         end
     else
-        Print(L["Befehle: /gp (Fenster) · suche · bereit · quests · boss · material · loot · handwerk · tracker · dkp · zettel · nachrichten · rares · ah · buff · paket · optionen · sicherung · fehler. Alle mit Erklärung: |cffffd100/gp hilfe|r"])
+        Print(L["Befehle: /gp (Fenster) · suche · bereit · quests · boss · material · loot · handwerk · tracker · zettel · nachrichten · ah · buff · paket · optionen · sicherung · fehler. Alle mit Erklärung: |cffffd100/gp hilfe|r"])
     end
 end

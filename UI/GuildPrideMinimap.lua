@@ -103,15 +103,6 @@ local function FillTooltip(tip, drag)
             end
         end
     end
-    -- Abfahrten in der Nähe (Schiffe, Zeppeline, Tiefenbahn), wenn schon gemessen
-    local T = ns.Transit
-    local ok, lines = pcall(function() return T and T.NearbyLines and (not ns.TierAllows or ns.TierAllows("solo")) and T.NearbyLines(4) or {} end)
-    if ok and #lines > 0 then
-        tip:AddLine(" ")
-        tip:AddLine(L["Abfahrten in der Nähe"], 1, 0.82, 0)
-        for _, l in ipairs(lines) do tip:AddLine(l[1], l[2], l[3], l[4]) end
-        tip:AddLine(" ")
-    end
     -- ungelesene Nachrichten (GuildPrideMessenger.lua)
     local unread = ns.Messenger and ns.Messenger.AllUnread and ns.Messenger.AllUnread() or 0
     if unread > 0 then

@@ -8,7 +8,7 @@ local A = ns.Alliance
 local R = {}
 A.Rules = R
 
--- Erlaubte Nachrichten zwischen Gilden; alles andere wird verworfen. Für DKP, Ränge, Notizen und
+-- Erlaubte Nachrichten zwischen Gilden; alles andere wird verworfen. Für Ränge, Notizen und
 -- Mitglieder gibt es mit Absicht keine Art.
 --   pri  1 zuerst … 3 zuletzt
 --   who  "any" jeder · "relay" Relay einer verbundenen Gilde · "invited" Gegenüber einer offenen

@@ -823,7 +823,7 @@ end
 C_Timer.NewTicker(0.2, function() Z.UpdateMinimap() end)
 
 ---------------------------------------------------------------------
--- Ein/Aus und Knopf auf der Weltkarte (wie bei den Rares)
+-- Ein/Aus und Knopf auf der Weltkarte
 ---------------------------------------------------------------------
 local button
 
@@ -892,12 +892,9 @@ local function MakeButton()
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave", GameTooltip_Hide)
-    -- unter den Rare-Knopf, wenn der zu sehen ist
     local function Place()
         button:ClearAllPoints()
-        local rare = _G.GPRaresMapToggle
-        if rare and rare:IsShown() then button:SetPoint("TOP", rare, "BOTTOM", 0, -4)
-        else button:SetPoint("TOPLEFT", sc, "TOPLEFT", 8, -8) end
+        button:SetPoint("TOPLEFT", sc, "TOPLEFT", 8, -8)
     end
     Place()
     WorldMapFrame:HookScript("OnShow", Place)

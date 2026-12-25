@@ -1,6 +1,6 @@
 -- GuildPride: Wunschliste
 -- Jedes Mitglied markiert Items, die es haben möchte (normal, hoch, BiS).
--- Im Item-Tooltip steht dann, wer in der Gilde das Item sucht (mit DKP-Stand),
+-- Im Item-Tooltip steht dann, wer in der Gilde das Item sucht,
 -- und bei einem Drop im Raid sieht man sofort, wer in der Gruppe es will.
 -- Abgleich: jeder schickt nur seine EIGENE Liste (WSH), nie über Weiterleitung.
 local ADDON, ns = ...
@@ -159,7 +159,7 @@ end
 ---------------------------------------------------------------------
 -- Wer sucht was?
 ---------------------------------------------------------------------
--- Liste { name, prio, dkp } für ein Item, Wichtigste zuerst
+-- Liste { name, prio } für ein Item, Wichtigste zuerst
 function Wish.Who(item, onlyNames)
     local id = ItemID(item)
     local out = {}
@@ -167,12 +167,11 @@ function Wish.Who(item, onlyNames)
     for name, e in pairs(DB()) do
         local p = e.i and e.i[id]
         if p and (not onlyNames or onlyNames[name]) and (name == Me() or ns.IsGuildMember(name)) then
-            out[#out + 1] = { name = name, prio = p, dkp = ns.DKP and ns.DKP.Of(name) or nil }
+            out[#out + 1] = { name = name, prio = p }
         end
     end
     table.sort(out, function(a, b)
         if a.prio ~= b.prio then return a.prio > b.prio end
-        if (a.dkp or 0) ~= (b.dkp or 0) then return (a.dkp or 0) > (b.dkp or 0) end
         return a.name < b.name
     end)
     return out
@@ -260,41 +259,6 @@ ns.On("WSQ", function(_, sender)
 end)
 
 ---------------------------------------------------------------------
--- Drop im Raid: wer in der Gruppe will das Item? (aufgerufen aus GuildPrideDKP.lua)
----------------------------------------------------------------------
-local function GroupSet()
-    local set = { [Me()] = true }
-    if ns.DKP and ns.DKP.GroupNames then
-        for _, n in ipairs(ns.DKP.GroupNames()) do set[n] = true end
-    end
-    return set
-end
-
-function Wish.DropText(link)
-    local who = Wish.Who(link, GroupSet())
-    if #who == 0 then return nil end
-    local parts = {}
-    for i, w in ipairs(who) do
-        if i > 6 then parts[#parts + 1] = ("+%d"):format(#who - 6) break end
-        parts[#parts + 1] = ("%s%s|r (%s%s)"):format(PRIO_COLOR[w.prio], Ambiguate(w.name, "guild"), PrioName(w.prio),
-            w.dkp and (", " .. w.dkp .. " DKP") or "")
-    end
-    return table.concat(parts, ", ")
-end
-
-local announced = {}
-function ns.WishDrop(link)
-    if not GuildPrideDB or GuildPrideDB.wishDropHint == false then return end
-    local text = Wish.DropText(link)
-    if not text then return end
-    local id = ItemID(link)
-    local key = id .. ":" .. math.floor(Now() / 120)
-    if announced[key] then return end
-    announced[key] = true
-    ns.Print((L["Gewünscht: %s – %s"]):format(link, text))
-end
-
----------------------------------------------------------------------
 -- Item-Tooltip: "Gesucht in der Gilde"
 ---------------------------------------------------------------------
 function Wish.TooltipLines(id)
@@ -314,7 +278,7 @@ function Wish.TooltipLines(id)
             break
         end
         out[#out + 1] = { "   " .. PRIO_COLOR[w.prio] .. Ambiguate(w.name, "guild") .. "|r",
-            PrioName(w.prio) .. (w.dkp and ("  ·  " .. w.dkp .. " DKP") or ""), more = true }
+            PrioName(w.prio), more = true }
     end
     return out
 end
