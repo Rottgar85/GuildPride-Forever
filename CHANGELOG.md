@@ -1,5 +1,21 @@
 # GuildPride Changelog
 
+## 2.86.0
+
+**Deutsch**
+- **Reisezeit zurück:** Der Reisezeit-Rechner (`/gp reise`) ist wieder da. Er vergleicht Flug, Schiff, Zeppelin und Tiefenbahn mit der Wartezeit aus dem Fahrplan, dazu Ruhestein mit Abklingzeit und Fußweg. Der schnellste Weg steht oben, alle Zeiten sind Schätzungen.
+- **Schiffe und Zeppelin:** Steht man an einem Anleger oder Bahnsteig, zeigt ein kleines Fenster die nächste Abfahrt je Verbindung. Die Minikarte zeigt im Tooltip die Abfahrten in der Nähe.
+- **Flugzeiten:** Die Flugzeit steht am Flugmeister im Tooltip, der Flug-Zähler zeigt die Restzeit bis zur Landung. Dazu die Dungeon-Eingänge im Rechner (`/gp reise onyxia`) und der Knopf „Reisezeit dorthin“ im Dungeon-Reiter.
+- **Mitgliederliste:** Bei Online-Mitgliedern steht in der Seitenliste rechts die Zone statt der Stufe; die Stufe bleibt im Tooltip. Ist die Zone geschützt, steht dort die Stufe.
+- **Bleibt entfernt:** Questbuch, Levelroute, Rare-Scanner und DKP. Die Schalter für Reisen stehen wieder unter Einstellungen › Komfort.
+
+**English**
+- **Travel times are back:** the travel time calculator (`/gp reise`) compares flight, ship, zeppelin and tram with the wait from the timetable, plus hearthstone with its cooldown and walking. The fastest route comes first; all times are estimates.
+- **Ships and zeppelins:** at a dock or tram platform a small movable window shows the next departure for each connection. The minimap tooltip lists the departures nearby.
+- **Flight times:** the flight time shows on the flight master's tooltip, and the flight counter shows the time left until landing. Also back: dungeon entrances in the calculator (`/gp reise onyxia`) and the "Travel time there" button on the Dungeons tab.
+- **Member list:** for online members the side list shows the zone on the right instead of the level; the level stays in the tooltip. If the zone is protected, the level is shown there.
+- **Still removed:** quest book, level route, rare scanner and DKP. The travel switches are back under Settings › Comfort.
+
 ## 2.85.0
 
 **Deutsch**

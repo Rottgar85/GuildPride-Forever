@@ -1,0 +1,469 @@
+-- Tests für den Schiffs-Zähler (aus tests/run.lua aufgerufen)
+return function(test, eq, W, ns)
+    W.Load("GuildPrideTransitData.lua")
+    W.Load("GuildPrideTransit.lua")
+    W.Load("GuildPrideTransitUI.lua")
+    local T = ns.Transit
+    local ID, ROUTE = "boat-menethil-theramore", "path-292"
+    local function msg(kind, ...) return kind .. ":" .. table.concat({ ... }, "\031") end
+    local function near(a, b, tol) return math.abs(a - b) <= (tol or 0.01) end
+
+    test("Schiffe: Fahrplandaten aus Polestar sind da", function()
+        local s = T.Services()[ID]
+        eq(s ~= nil, true); eq(s.kind, "boat")
+        eq(T.Routes()[ROUTE].period, 329313)
+        local kinds = {}
+        for _, v in pairs(T.Services()) do kinds[v.kind] = true end
+        eq(kinds.boat and kinds.zeppelin and kinds.airship and true, true)
+        eq(kinds.lift, nil, "keine Aufzüge")
+    end)
+
+    test("Schiffe: ungemessen nur die mittlere Wartezeit, gemessen der Zähler", function()
+        GuildPrideDB.transit = nil
+        local b = T.Board(ID, "a")
+        eq(b.timed, false); eq(b.wait, 174.7)
+        -- Schiff liegt seit 10 s am Steg in Menethil (Halt 1: 54297–114325 ms)
+        local now = T.Now()
+        eq(T.Sighted(ROUTE, { epoch = now * 1000 - 54297 - 10000, seen = math.floor(now), source = "player" }), true)
+        b = T.Board(ID, "a", now)
+        eq(b.timed, true); eq(b.arriveIn, 0)
+        eq(near(b.departIn, 50.028), true, "legt ab in ~50 s")
+        eq(near(b.nextIn, 329.313 - 10), true, "nächstes eine Runde später")
+        eq(T.StatusText(b):find("liegt am Steg", 1, true) ~= nil, true)
+        local clock, label, color, fill = T.Clock(b)
+        eq(clock, "0:51"); eq(label, "legt ab"); eq(color[2] > color[1], true, "grün")
+        eq(near(fill, 50.028 / 60.028, 0.001), true, "Balken: Rest der Liegezeit")
+        eq(b.others, 0, "keine abweichende Zeit")
+        -- eine zweite, abweichende Zeit (z. B. anderer Layer): Fenster sagt „unsicher“
+        T.Sighted(ROUTE, { epoch = now * 1000 - 54297 - 150000, seen = math.floor(now), source = "player" })
+        local b2 = T.Board(ID, "a", now)
+        eq(b2.others, 1, "eine andere Zeit gemeldet")
+        eq(T.SourceText(b2):find("unsicher", 1, true) ~= nil, true)
+        eq(b2.altDepartIn ~= nil, true, "zweite Zeit dabei"); eq(b2.altDepartIn ~= b2.departIn, true)
+        eq(T.SourceText(b2):find("oder ab in", 1, true) ~= nil, true)
+        -- 30 s bevor es ankommt
+        T.Forget()
+        T.Sighted(ROUTE, { epoch = now * 1000 - 54297 + 30000, seen = math.floor(now), source = "player" })
+        b = T.Board(ID, "a", now)
+        eq(near(b.arriveIn, 30), true); eq(near(b.nextIn, 30 + 329.313), true)
+        eq(T.StatusText(b):find("kommt in", 1, true) ~= nil, true)
+        clock, label = T.Clock(b)
+        eq(clock, "0:30"); eq(label, "kommt an")
+        eq(select(1, T.Clock({ timed = false, wait = 174.7 })), "–")
+        eq(T.Countdown(65.2), "1:06")
+        -- gilt länger als 6 Stunden, mit Alter der Messung …
+        local late = T.Board(ID, "a", now + 6 * 3600 + 10)
+        eq(late.timed, true, "nach 6 Std. noch gültig")
+        eq(T.AgeText(late), "vor 6 Std.")
+        eq(T.AgeText(T.Board(ID, "a", now + 2 * 86400 + 5)), "vor 2 Tag(en)")
+        -- … verfällt aber nach 7 Tagen
+        eq(T.Board(ID, "a", now + 7 * 86400 + 10).timed, false, "nach 7 Tagen verfallen")
+        -- … und mit dem wöchentlichen Reset (Wartung startet die Server neu)
+        C_DateAndTime = { GetSecondsUntilWeeklyReset = function() return 3600 end }   -- Reset vor 6 Tagen 23 Std.
+        eq(T.Board(ID, "a", now).timed, true, "nach dem Reset gemessen")
+        C_DateAndTime = { GetSecondsUntilWeeklyReset = function() return 7 * 86400 - 60 end }   -- Reset vor 1 Min.
+        local guess = T.Board(ID, "a", now + 120)
+        eq(guess.guess, true, "vor dem Reset gemessen: nur noch Vermutung")
+        -- eine Woche weitergerückt (gleicher Abstand zum Reset)
+        local b0 = T.Board(ID, "a", now + 120 - 7 * 86400)
+        eq(near(guess.arriveIn, b0.arriveIn) and near(guess.departIn, b0.departIn), true, "gleicher Abstand zum Reset")
+        C_DateAndTime = { GetSecondsUntilWeeklyReset = function() return 60 end }   -- vorletzter Reset: zu alt
+        eq(T.Board(ID, "a", now + 15 * 86400).timed, false, "vor dem vorletzten Reset: weg")
+        C_DateAndTime = nil
+        T.Forget()
+    end)
+
+    test("Schiffe: Anleger in der Nähe", function()
+        local docks = T.DocksNear(0, -3905.2, -585.8)
+        local found
+        for _, d in ipairs(docks) do if d.id == ID then found = d end end
+        eq(found ~= nil, true); eq(found.side, "a"); eq(found.to, "Theramore")
+        eq(#T.DocksNear(1, -3905.2, -585.8), 0, "anderer Kontinent")
+        eq(#T.DocksNear(0, -3905.2 + 500, -585.8), 0, "zu weit weg")
+    end)
+
+    test("Tiefenbahn: Bahnsteige in Sturmwind und Eisenschmiede, Zeit nach Messung", function()
+        T.Forget()
+        local TRAM = "tram-stormwind-ironforge"
+        eq(T.Services()[TRAM] ~= nil, true, "Tiefenbahn in den Daten"); eq(T.Services()[TRAM].kind, "tram")
+        local function dock(x, y)
+            for _, d in ipairs(T.DocksNear(369, x, y)) do if d.id == TRAM then return d end end
+        end
+        local sw, ifo = dock(-20, 2500), dock(-20, 20)
+        eq(sw ~= nil and sw.side, "a", "Bahnsteig Sturmwind"); eq(sw.kind, "tram")
+        eq(ifo ~= nil and ifo.side, "b", "Bahnsteig Eisenschmiede")
+        eq(dock(-20, 1250), nil, "mitten im Tunnel kein Bahnsteig")
+        eq(T.Board(TRAM, "a").timed, false, "ungemessen")
+        eq(T.LeadOf("tram"), 15, "Bahn: kurze Erinnerung"); eq(T.LeadOf("boat"), 60, "Schiff: 1 Minute")
+        local halt = { timed = true, arriveIn = 0, departIn = 10, nextIn = 80, stay = 15, period = 143 }
+        eq(T.StatusText(halt, "tram"):find("Bahnsteig", 1, true) ~= nil, true, "Bahn: Bahnsteig statt Steg")
+        eq(T.StatusText(halt, "tram"):find("Steg", 1, true), nil)
+        eq(select(2, T.Clock(halt, "tram")), "fährt ab"); eq(select(2, T.Clock(halt)), "legt ab")
+        local now = T.Now()
+        T.Sighted("tram-176080", { epoch = now * 1000 - 58633, seen = math.floor(now), source = "you" })
+        local b = T.Board(TRAM, "a", now)
+        eq(b.timed, true, "gemessen"); eq(b.own, true)
+        eq(b.departIn > 0 and b.departIn <= 143.333 + 15, true, "Abfahrt innerhalb einer Runde")
+        -- Minimap-Tooltip: Abfahrten in der Nähe (am Bahnsteig in Sturmwind)
+        local oldPos = T.Position
+        T.Position = function() return -20, 2500, 0, 369 end
+        local lines = T.NearbyLines(4, now)
+        local tram = false
+        for _, l in ipairs(lines) do if l[1]:find("Tiefenbahn nach", 1, true) then tram = true end end
+        eq(tram, true, "Tiefenbahn steht im Tooltip")
+        T.Position = function() return nil end
+        eq(#T.NearbyLines(4, now), 0, "ohne Position nichts")
+        T.Position = oldPos
+        T.Forget()
+    end)
+
+    test("Schiffe: Mitfahren misst den Fahrplan und teilt ihn mit der Gilde", function()
+        T.Forget()
+        local route = T.Routes()[ROUTE]
+        local start = T.Now() * 1000
+        local epoch = start - 128093
+        local function at(phase)
+            local f = route.frames
+            for i = 1, #f - 1 do
+                local a, b = f[i], f[i + 1]
+                if phase >= a[2] and phase <= b[1] and a[3] == b[3] then
+                    local t = (phase - a[2]) / math.max(1, b[1] - a[2])
+                    return a[4] + t * (b[4] - a[4]), a[5] + t * (b[5] - a[5]), a[3]
+                end
+            end
+        end
+        local x, y, map
+        UnitPosition = function() return x, y, 0, map end
+        UnitOnTaxi = function() return false end
+        W.sent = {}
+        for _ = 1, 80 do
+            x, y, map = at(T.Now() * 1000 - epoch)
+            T.Sample()
+            W.Advance(1)
+        end
+        UnitPosition, UnitOnTaxi = nil, nil
+        local a = GuildPrideDB.transit.Realm[ROUTE][1]
+        eq(a ~= nil, true, "gemessen"); eq(a.source, "you")
+        local d = (a.epoch - epoch + route.period / 2) % route.period - route.period / 2
+        eq(math.abs(d) < 4000, true, "Epoche stimmt")
+        local trs
+        for _, m in ipairs(W.sent) do if m.kind == "TRS" then trs = m end end
+        eq(trs ~= nil, true, "an die Gilde"); eq(trs.target, nil)
+        eq(trs.msg:find("Realm\031" .. ROUTE .. ":", 1, true) ~= nil, true)
+        T.Forget()
+    end)
+
+    test("Schiffe: Messungen der Gilde – nur Mitglieder, gleicher Realm, nicht weitergeleitet", function()
+        T.Forget()
+        W.roster = { { W.me, 3 }, { "Anna", 2 }, { "Bert", 2 } }
+        W.Fire("GUILD_ROSTER_UPDATE")
+        W.Receive("Fremd", msg("TRS", "Realm", ROUTE .. ":" .. W.server .. ":1000"), "WHISPER")
+        eq(T.Board(ID, "a").timed, false, "kein Mitglied")
+        W.Receive("Anna", msg("TRS", "Anderer", ROUTE .. ":" .. W.server .. ":1000"))
+        eq(T.Board(ID, "a").timed, false, "anderer Realm")
+        W.Receive("Bert", msg("FWD", "Anna", "9", msg("TRS", "Realm", ROUTE .. ":" .. W.server .. ":1000")))
+        eq(T.Board(ID, "a").timed, false, "weitergeleitet")
+        W.Receive("Anna", msg("TRS", "Realm", ROUTE .. ":" .. (W.server + 999) .. ":1000"))
+        eq(T.Board(ID, "a").timed, false, "aus der Zukunft")
+        W.Receive("Anna", msg("TRS", "Realm", ROUTE .. ":" .. W.server .. ":999999999"))
+        eq(T.Board(ID, "a").timed, false, "Phase außerhalb der Runde")
+        W.Receive("Anna", msg("TRS", "Realm", ROUTE .. ":" .. W.server .. ":1000;unbekannt:1:1"))
+        eq(T.Board(ID, "a").timed, true, "gültig")
+        eq(GuildPrideDB.transit.Realm[ROUTE][1].source, "player")
+        -- Anfrage: eigene Messungen werden per Flüstern beantwortet, fremde nicht
+        W.sent = {}
+        W.Receive("Bert", msg("TRQ", "1"))
+        local any = false
+        for _, m in ipairs(W.sent) do if m.kind == "TRS" then any = true end end
+        eq(any, false, "nur eigene Messungen werden weitergegeben")
+        local now = T.Now()
+        T.Sighted(ROUTE, { epoch = now * 1000 - 5000, seen = math.floor(now), source = "you" })
+        W.sent = {}
+        W.Receive("Anna", msg("TRQ", "1"))
+        local reply
+        for _, m in ipairs(W.sent) do if m.kind == "TRS" then reply = m end end
+        eq(reply ~= nil, true); eq(reply.target, "Anna")
+        -- Teilen ist Pflicht: auch mit dem alten Schalter aus wird übernommen
+        GuildPrideDB.transitShare = false
+        T.Forget()
+        W.Receive("Bert", msg("TRS", "Realm", ROUTE .. ":" .. W.server .. ":1000"))
+        eq(T.Board(ID, "a").timed, true, "alter Schalter wirkt nicht mehr")
+        GuildPrideDB.transitShare = nil
+        T.Forget()
+    end)
+
+    -- serverweiten Kanal nachbilden
+    local pubSent = {}
+    local oldPub, oldTo, oldF, oldChat = ns.PublicChannelId, ns.QueuePublicTo, ns.IS_FOREVER, ns.PUBLIC_VIA_CHAT
+    local oldIsPub = ns.IsPublicChannel
+    local function publicOn()
+        ns.IS_FOREVER, ns.PUBLIC_VIA_CHAT = true, false
+        -- GuildPrideEvents.lua wird im Test nicht geladen: offener Kanal = Nummer 7
+        ns.IsPublicChannel = function(localID) return ns.PublicChannelId and ns.PublicChannelId() == localID end
+        GuildPrideDB.publicLFG = true
+        ns.PublicChannelId = function() return 7 end
+        ns.QueuePublicTo = function(to, kind, ...) pubSent[#pubSent + 1] = { to = to, kind = kind, msg = kind .. ":" .. table.concat({ ... }, "\031") } end
+    end
+    local function publicOff()
+        ns.PublicChannelId, ns.QueuePublicTo = oldPub, oldTo
+        ns.IS_FOREVER, ns.PUBLIC_VIA_CHAT = oldF, oldChat
+        ns.IsPublicChannel = oldIsPub
+        GuildPrideDB.publicLFG = nil
+    end
+    local function chan(sender, m)
+        W.Advance(31)
+        W.Fire("CHAT_MSG_ADDON", "GuildPride", m, "CHANNEL", sender, "", 0, 7, "GuildPrideF")
+    end
+
+    test("Schiffe: ohne Layer – eigene Messung zuerst, sonst die neueste bzw. meistbestätigte", function()
+        T.Forget()
+        local now = T.Now()
+        local e1 = now * 1000 - 54297 - 10000          -- liegt seit 10 s am Steg
+        local e2 = now * 1000 - 54297 + 30000          -- kommt in 30 s
+        T.Sighted(ROUTE, { epoch = e1, seen = math.floor(now), source = "player" })
+        T.Sighted(ROUTE, { epoch = e2, seen = math.floor(now) - 60, source = "player" })
+        eq(#GuildPrideDB.transit.Realm[ROUTE], 2, "zwei Phasen = zwei Gruppen")
+        local b = T.Board(ID, "a", now)
+        eq(b.timed, true); eq(b.arriveIn, 0, "die neueste gilt"); eq(b.layer, nil); eq(b.layerKnown, nil)
+        eq(T.SourceText(b):find("unsicher", 1, true) ~= nil, true, "zwei Zeiten gemeldet: unsicher")
+        eq(T.StatusText(b):find("Layer", 1, true), nil, "keine Layer-Angabe")
+        -- eigene Messung gewinnt
+        T.Sighted(ROUTE, { epoch = e2, seen = math.floor(now) - 60, source = "you" })
+        b = T.Board(ID, "a", now)
+        eq(near(b.arriveIn, 30), true, "deine eigene Zeit"); eq(b.own, true)
+        eq(T.SourceText(b):find("von dir gemessen", 1, true) ~= nil, true)
+        -- gleiche Phase mit Layer einer älteren Version: kommt in dieselbe Gruppe, Layer wird nicht gemerkt
+        T.Sighted(ROUTE, { epoch = e1 + 2000, seen = math.floor(now), source = "player", tags = { "1437.444" } })
+        eq(#GuildPrideDB.transit.Realm[ROUTE], 2, "zusammengeführt")
+        for _, g in ipairs(GuildPrideDB.transit.Realm[ROUTE]) do eq(g.tags, nil, "keine Layer gespeichert") end
+        -- alte Speicherform (eine Messung) wird übernommen
+        GuildPrideDB.transit.Realm[ROUTE] = { epoch = e1, seen = math.floor(now), source = "you" }
+        eq(T.Board(ID, "a", now).timed, true, "alte Speicherform")
+        eq(#GuildPrideDB.transit.Realm[ROUTE], 1)
+        -- Kodieren ohne Layer; Nachrichten älterer Versionen mit Layern werden weiter gelesen
+        local enc = T._Encode(ROUTE, { epoch = e1, seen = math.floor(now), source = "player" })
+        eq(enc:match("^[%w%-]+:%d+:%d+:$") ~= nil, true, "leeres Layer-Feld")
+        local dec = T._Decode(enc .. ";" .. ROUTE .. ":" .. math.floor(now) .. ":5000:1437.111,1445.999:o", now)
+        eq(#dec, 2); eq(dec[1].anchor.own, false); eq(dec[2].anchor.own, true, "alte Form mit Layer und :o")
+        eq(dec[2].anchor.tags, nil)
+        T.Forget()
+    end)
+
+    test("Schiffe: serverweit – empfangen, am Anleger fragen, per Flüstern antworten", function()
+        T.Forget()
+        publicOn()
+        local now = T.Now()
+        -- Messung eines Fremden im offenen Kanal (ältere Version mit Layer)
+        chan("Fremd", msg("TPS", "F", "Realm", ROUTE .. ":" .. W.server .. ":1000:1437.111"))
+        local b = T.Board(ID, "a")
+        eq(b.timed, true, "von allen mit GuildPride")
+        eq(GuildPrideDB.transit.Realm[ROUTE][1].source, "public")
+        T.Forget()
+        chan("Fremd", msg("TPS", "R", "Realm", ROUTE .. ":" .. W.server .. ":1000:"))
+        eq(T.Board(ID, "a").timed, false, "andere Spielversion")
+        chan("Fremd", msg("TPS", "F", "Anderer", ROUTE .. ":" .. W.server .. ":1000:"))
+        eq(T.Board(ID, "a").timed, false, "anderer Realm")
+        -- Antwort per Flüstern (auch von Fremden)
+        W.Receive("Fremd2", msg("TPS", "F", "Realm", ROUTE .. ":" .. W.server .. ":2000:"), "WHISPER")
+        eq(T.Board(ID, "a").timed, true, "geflüsterte Antwort")
+        T.Forget()
+        -- am Anleger fragen: höchstens alle 5 Minuten, ohne Layer
+        W.sent = {}
+        eq(T.RequestPublic({ ROUTE }), true)
+        local q
+        for _, m in ipairs(W.sent) do if m.kind == "TPQ" then q = m end end
+        eq(q ~= nil, true, "Anfrage gesendet"); eq(q.target, "@PUBLIC")
+        eq(q.msg, msg("TPQ", "F", "Realm", "", ROUTE))
+        eq(T.RequestPublic({ ROUTE }), false, "nicht gleich noch einmal")
+        -- Anfrage beantworten: nur eigene Messung (auch auf Anfragen älterer Versionen mit Layer)
+        T.Sighted(ROUTE, { epoch = now * 1000 - 5000, seen = math.floor(now), source = "you" })
+        chan("Anna2", msg("TPQ", "F", "Realm", "1437.111", ROUTE))
+        eq(#pubSent, 1, "geantwortet"); eq(pubSent[1].kind, "TPS")
+        eq(pubSent[1].msg:find(":o", 1, true) ~= nil, true, "selbst gemessen")
+        eq(pubSent[1].to, "Anna2", "per Flüstern an den Fragenden")
+        chan("Anna2", msg("TPQ", "F", "Realm", "", ROUTE))
+        eq(#pubSent, 1, "derselbe Fragende nicht gleich noch einmal")
+        T.Forget()
+        T.Sighted(ROUTE, { epoch = now * 1000 - 5000, seen = math.floor(now), source = "player" })
+        chan("Anna3", msg("TPQ", "F", "Realm", "", ROUTE))
+        eq(#pubSent, 1, "fremde Messungen werden nicht weitergegeben")
+        -- Gruppensuche aus: Schiffszeiten gehen trotzdem (Teilen ist Pflicht)
+        GuildPrideDB.publicLFG = nil
+        T.Forget()
+        chan("Fremd", msg("TPS", "F", "Realm", ROUTE .. ":" .. W.server .. ":1000:"))
+        eq(T.Board(ID, "a").timed, true, "auch ohne Gruppensuche")
+        T.Forget()
+        publicOff()
+        chan("Fremd", msg("TPS", "F", "Realm", ROUTE .. ":" .. W.server .. ":1000:"))
+        eq(T.Board(ID, "a").timed, false, "serverweite Gruppensuche aus")
+        T.Forget()
+    end)
+
+    test("Schiffe: Fahrt wird gemessen und geht an alle", function()
+        -- offene Fahrt aus dem vorigen Test abschließen
+        W.Advance(40); T.Sample()
+        T.Forget()
+        W.Advance(700)   -- keine „Routine“-Wiederholung
+        publicOn()
+        local route = T.Routes()[ROUTE]
+        local start = T.Now() * 1000
+        local epoch = start - 128093
+        local function at(phase)
+            local f = route.frames
+            for i = 1, #f - 1 do
+                local a, b = f[i], f[i + 1]
+                if phase >= a[2] and phase <= b[1] and a[3] == b[3] then
+                    local t = (phase - a[2]) / math.max(1, b[1] - a[2])
+                    return a[4] + t * (b[4] - a[4]), a[5] + t * (b[5] - a[5]), a[3]
+                end
+            end
+        end
+        local x, y, map
+        UnitPosition = function() return x, y, 0, map end
+        UnitOnTaxi = function() return false end
+        W.sent = {}
+        for _ = 1, 80 do
+            x, y, map = at(T.Now() * 1000 - epoch)
+            T.Sample()
+            W.Advance(1)
+        end
+        -- angekommen: stehen bleiben, bis die Fahrt endet
+        for _ = 1, 35 do T.Sample(); W.Advance(1) end
+        local g = GuildPrideDB.transit.Realm[ROUTE][1]
+        eq(g.source, "you"); eq(g.tags, nil, "ohne Layer")
+        local tps
+        for _, m in ipairs(W.sent) do if m.kind == "TPS" and m.target == "@PUBLIC" then tps = m end end
+        eq(tps ~= nil, true, "an alle im offenen Kanal")
+        eq(tps.msg:find("::o", 1, true) ~= nil, true, "leeres Layer-Feld, selbst gemessen")
+        UnitPosition, UnitOnTaxi = nil, nil
+        publicOff()
+        T.Forget()
+    end)
+
+    test("Schiffe: weitab vom Anleger wird nur alle 2 s geschaut, am Fenster weiter jede halbe", function()
+        T.Forget()
+        local looks, x, y = 0, 9000, 9000
+        UnitPosition = function() looks = looks + 1; return x, y, 0, 0 end
+        T.UpdateWindow()   -- Fenster zu
+        looks = 0
+        for _ = 1, 8 do T.Tick() end
+        eq(looks, 2, "weitab")
+        x, y = -3905.2, -585.8
+        for _ = 1, 4 do T.Tick() end
+        eq(T._Window():IsShown(), true, "spätestens nach 2 s da")
+        looks = 0
+        for _ = 1, 4 do T.Tick() end
+        eq(looks, 4, "am Anleger")
+        x, y = 9000, 9000
+        T.Tick()
+        eq(T._Window():IsShown(), false)
+        UnitPosition = nil
+        T.Forget()
+    end)
+
+    test("Schiffe: Fenster am Anleger", function()
+        T.Forget()
+        local x, y = -3905.2, -585.8
+        UnitPosition = function() return x, y, 0, 0 end
+        T.UpdateWindow()
+        local f = T._Window()
+        eq(f:IsShown(), true)
+        local row
+        for _, r in ipairs(f.rows) do if r:IsShown() and r.dock and r.dock.to == "Theramore" then row = r end end
+        eq(row ~= nil, true, "Verbindung nach Theramore")
+        eq(row.board.timed, false, "noch nicht gemessen")
+        eq(f.untimed, true, "Hinweis: einmal mitfahren")
+        -- X: bleibt weg, solange du am Anleger bist
+        f.close.scripts.OnClick(f.close)
+        T.UpdateWindow()
+        eq(f:IsShown(), false)
+        -- weggehen und wiederkommen: wieder da
+        x = x + 1000
+        T.UpdateWindow()
+        eq(f:IsShown(), false)
+        x = x - 1000
+        T.UpdateWindow()
+        eq(f:IsShown(), true)
+        -- ausschalten
+        T.SetWindow(false)
+        eq(f:IsShown(), false); eq(GuildPrideDB.transitUI, false)
+        T.SetWindow(true)
+        eq(f:IsShown(), true)
+        UnitPosition = nil
+        T.UpdateWindow()
+        eq(f:IsShown(), false)
+    end)
+
+    test("Schiffe: Bestätigungen – mehrfach gemessene Zeit schlägt einzelne abweichende", function()
+        T.Forget()
+        local now = T.Now()
+        local e1 = now * 1000 - 54297 - 10000          -- liegt seit 10 s am Steg
+        local e2 = now * 1000 - 54297 + 60000          -- abweichend: kommt in 60 s
+        for i, who in ipairs({ "Anna", "Bert", "Carl" }) do
+            T.Sighted(ROUTE, { epoch = e1 + i * 100, seen = math.floor(now) - 300, source = "player",
+                from = who, own = true })
+        end
+        T.Sighted(ROUTE, { epoch = e2, seen = math.floor(now), source = "player", from = "Fremd", own = true })
+        eq(#GuildPrideDB.transit.Realm[ROUTE], 2, "abweichende Phase = eigene Gruppe")
+        local b = T.Board(ID, "a", now)
+        eq(b.arriveIn, 0, "die dreifach bestätigte Zeit gilt"); eq(b.confirmed, 3)
+        eq(T.ConfirmText(b):find("3", 1, true) ~= nil, true)
+        -- dieselbe Person zählt nur einmal; weitergereichte (ohne ":o") zählen nicht
+        T.Sighted(ROUTE, { epoch = e1, seen = math.floor(now), source = "player", from = "Anna", own = true })
+        T.Sighted(ROUTE, { epoch = e1, seen = math.floor(now), source = "player", from = "Dora" })
+        eq(T.Board(ID, "a", now).confirmed, 3)
+        -- Kennzeichen ":o" nur für selbst gemessene, ältere Einträge ohne werden gelesen
+        local own = T._Encode(ROUTE, { epoch = e1, seen = math.floor(now), source = "you" })
+        local other = T._Encode(ROUTE, { epoch = e1, seen = math.floor(now), source = "public" })
+        eq(own:sub(-2), ":o"); eq(other:find(":o", 1, true), nil)
+        local dec = T._Decode(own .. ";" .. other .. ";" .. ROUTE .. ":" .. math.floor(now) .. ":5000", now)
+        eq(#dec, 3); eq(dec[1].anchor.own, true); eq(dec[2].anchor.own, false); eq(dec[3].anchor.own, false)
+        -- über die Gilde: der Absender zählt als Bestätiger
+        T.Forget()
+        W.Receive("Anna", msg("TRS", "Realm", T._Encode(ROUTE, { epoch = e1, seen = W.server, source = "you" })))
+        W.Receive("Bert", msg("TRS", "Realm", T._Encode(ROUTE, { epoch = e1 + 500, seen = W.server, source = "you" })))
+        eq(T.Board(ID, "a").confirmed, 2, "zwei Gildenmitglieder")
+        T.Forget()
+    end)
+
+    test("Schiffe: Erinnerung 1 Minute vor der Abfahrt", function()
+        T.Forget()
+        local now = T.Now()
+        -- liegt seit 10 s am Steg, legt in ~50 s ab
+        T.Sighted(ROUTE, { epoch = now * 1000 - 54297 - 10000, seen = math.floor(now), source = "player" })
+        local warned = {}
+        local oldRN, oldRW = RaidNotice_AddMessage, RaidWarningFrame
+        RaidNotice_AddMessage = function(_, text) warned[#warned + 1] = text end
+        RaidWarningFrame = {}
+        local d = { id = ID, side = "a", kind = "boat", to = "Theramore" }
+        eq(T.ToggleReminder(d, now), true)
+        T.CheckReminders(now)
+        eq(#warned, 0, "legt gleich ab: an die nächste Abfahrt erinnern")
+        T.CheckReminders(now + 200)
+        eq(#warned, 0, "noch zu früh")
+        T.CheckReminders(now + 329.313 + 1)
+        eq(#warned, 1, "1 Min. vor der nächsten Abfahrt"); eq(warned[1]:find("Theramore", 1, true) ~= nil, true)
+        T.CheckReminders(now + 329.313 + 2)
+        eq(#warned, 1, "nur einmal")
+        eq(T.ToggleReminder(d, now), true); eq(T.ToggleReminder(d, now), false, "zweiter Klick: aus")
+        eq(next(T.reminders), nil)
+        RaidNotice_AddMessage, RaidWarningFrame = oldRN, oldRW
+        T.Forget()
+    end)
+
+    test("Teilen ohne Ausnahme: Kanal für Schiffe auch ohne Gruppensuche, Rares teilen immer", function()
+        local oldF, oldH, oldC = ns.IS_FOREVER, ns.HAS_PUBLIC_LFG, ns.PUBLIC_VIA_CHAT
+        ns.IS_FOREVER, ns.HAS_PUBLIC_LFG, ns.PUBLIC_VIA_CHAT = true, true, false
+        GuildPrideDB.publicLFG = false
+        eq(ns.PublicLFGOn(), false); eq(ns.PublicDataOn(), true); eq(ns.PublicChannelWanted(), true)
+        ns.IS_FOREVER = false
+        eq(ns.PublicChannelWanted(), false, "andere Spielversion: nur mit Gruppensuche")
+        ns.IS_FOREVER, ns.HAS_PUBLIC_LFG, ns.PUBLIC_VIA_CHAT = oldF, oldH, oldC
+        GuildPrideDB.publicLFG = nil
+        if ns.Rares and ns.Rares.Opt and ns.Rares.DB and ns.Rares.DB() then
+            ns.Rares.DB().opts.share = false
+            eq(ns.Rares.Opt("share"), true, "Rares: Teilen ist Pflicht")
+        end
+    end)
+
+end

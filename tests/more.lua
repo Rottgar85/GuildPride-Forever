@@ -685,4 +685,10 @@ return function(test, eq, W, ns)
     -----------------------------------------------------------------
     -- Ankunftszeit
     -----------------------------------------------------------------
+    test("Abfahrten: Ankunft am Ziel = Abfahrt + Fahrzeit", function()
+        local T = ns.Transit
+        eq(T.ArrivalText(nil), "")
+        eq(T.ArrivalText({ timed = true }), "", "ohne Fahrzeit keine Angabe")
+        eq(T.ArrivalText({ timed = true, arriveThereIn = 600 }, 0), "Ankunft ~" .. os.date("%H:%M", 600))
+    end)
 end

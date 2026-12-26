@@ -1,7 +1,7 @@
 -- GuildPride: Stufen Light, Medium und Max (früher „Pakete“, /gp paket bleibt)
 --
 --   light   nur Gilde: Gildenfenster, Chat, Events, Raid-Werkzeuge, Messenger, Hinweise
---   medium  dazu alles für unterwegs allein: Handwerk, Buffs, Leveln, Komfort, Zettel, Item-Vergleich
+--   medium  dazu alles für unterwegs allein: Handwerk, Buffs, Leveln, Komfort, Reisen, Zettel, Item-Vergleich
 --   max     alles, dazu Auktionshaus und Verkaufs-Berater
 --
 -- Was die Stufe nicht enthält, ist nicht nur aus, sondern auch aus den Menüs verschwunden:
@@ -46,7 +46,7 @@ local GUILD = { "memberAlerts", "popup", "welcomePack", "mapShow",
     "weeklyGoals", "roleCheck", "roleCheckAuto", "guildDashboard" }
 local SOLO = { "buffFood", "buffFoodReady", "restReminder", "levelInfo", "levelBar", "profBar", "gatherBar", "repTrack", "supplyWarn", "bagWarn", "dungeonCheck",
     "hearthInfo", "dungeonMapAuto", "dungeonLivePos", "chatLinks", "chatLog", "chatLogKeep", "mapNotes", "craftCard", "craftHints", "craftTooltip", "craftBank", "craftNPCMap", "craftTips",
-    "craftNodes", "craftFish", "questTip", "nodeGlow", "nextLevel", "upgradeFinder" }
+    "craftNodes", "craftFish", "transitUI", "flightTimes", "flightUI", "questTip", "nodeGlow", "nextLevel", "travelTime", "upgradeFinder" }
 local MAX = { "ahTab", "ahTooltip", "ahSellHint", "ahMailSummary", "craftTrade", "craftSell", "ahPriceHints" }
 local GROUPS = { light = { GUILD }, medium = { GUILD, SOLO }, max = { GUILD, SOLO, MAX } }
 ns.TIER_KEYS = { guild = GUILD, solo = SOLO, max = MAX }
@@ -147,7 +147,7 @@ end
 local CMDS = {}
 for w in ([[handwerk crafting guide track tracker luecken lücken gaps comfort komfort qol ep xp level leveln link links chat chatlog verlauf
     buff essen food lagerfeuer rast rest schlafsack scales zettel gunst favor berufsleiste profbar sammelleiste gatherbar funkeln sparkle
-    vorrat supplies dungeoncheck
+    vorrat supplies dungeoncheck reise reisezeit travel
     upgrades upgrade verbesserungen]]):gmatch("%S+") do CMDS[w] = "solo" end
 CMDS.ah = "max"
 ns.TIER_CMDS = CMDS

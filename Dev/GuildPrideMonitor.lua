@@ -28,6 +28,7 @@ M.calc = {}
 -- { Tabelle in ns, Funktion, Name (deutscher Schlüssel für L) }
 M.WATCH = {
     { "Upgrades", "Compute", "Upgrade-Finder" },
+    { "Travel", "Compare", "Reisezeit" },
     { "AH", "HistoryStats", "Preisverlauf" },
     { "Planner", "Collect", "Tagesplaner" },
     { "NextLevel", "Summary", "Nächste Stufe" },

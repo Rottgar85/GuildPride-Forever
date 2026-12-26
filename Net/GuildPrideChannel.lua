@@ -235,7 +235,7 @@ local function SendChat(text, kind, lang, target) return ns.SendChat(text, kind,
 ns.publicStats = { sent = 0, received = 0, echo = 0 }
 
 -- Offener Kanal: für die Gruppensuche (Schalter) und in WoW Forever immer für die
--- Gruppensuche und Layer-Wechsel prüfen den Schalter selbst (PublicLFGOn).
+-- Schiffs-Zähler. Gruppensuche und Layer-Wechsel prüfen den Schalter selbst (PublicLFGOn).
 function ns.PublicChannelId()
     if not ns.PublicChannelWanted() then return end
     local id = GetChannelName(PublicChannel())
@@ -275,8 +275,12 @@ function ns.UpdatePublicChannel(farewell)
         SendFarewell()
         if LeaveChannelByName then LeaveChannelByName(name) end
     elseif joined and not ns.PublicLFGOn() then
-        -- Gruppensuche aus: wartende Einträge verwerfen und den eigenen Eintrag zurückziehen
-        for i = #publicQueue, 1, -1 do table.remove(publicQueue, i) end
+        -- Gruppensuche aus, Kanal bleibt für die Schiffs-Zähler: nur Gruppensuche-Einträge
+        -- aus der Warteschlange nehmen und den eigenen Eintrag zurückziehen
+        for i = #publicQueue, 1, -1 do
+            local art = publicQueue[i].kind:sub(1, 2)
+            if art ~= "TP" then table.remove(publicQueue, i) end
+        end
         SendFarewell()
     end
 end

@@ -229,7 +229,7 @@ ns.PUBLIC_VIA_CHAT = ns.IS_CLASSIC
 function ns.PublicLFGOn()
     return ns.HAS_PUBLIC_LFG and GuildPrideDB and GuildPrideDB.publicLFG and true or false
 end
--- Offener Kanal für Daten (Zettel, Handwerksanfragen): in WoW Forever immer, unabhängig von der
+-- Offener Kanal für Daten (Zettel, Handwerksanfragen, Schiffs-Zähler): in WoW Forever immer, unabhängig von der
 -- Gruppensuche – der Schalter betrifft nur Gruppensuche und Layer-Wechsel. (Auktionshaus hat einen
 -- eigenen Kanal und teilt ebenfalls immer.)
 function ns.PublicDataOn()
@@ -280,14 +280,14 @@ local defaults = { sound = true, popup = true,
                    remindMin = 15,
                    ahTab = true, ahTooltip = true, ahShare = true, ahReadAuctionator = true,
                    ahTooltipWithAuctionator = true, ahTipSenders = true, ahTipTrend = true, ahTipHistory = true,
-                   ahTipVendor = true, ahTipCraft = true, ahSellHint = true, ahMailSummary = true,
-                   showItemID = false, tipDetails = false, bagMarks = false,
+                   ahTipVendor = true, ahTipCraft = true, ahSellHint = true, ahMailSummary = true, transitUI = true,
+                   flightTimes = true, flightUI = true, showItemID = false, tipDetails = false, bagMarks = false,
                    plateColors = true, plateColorBar = false, welcomePack = true,
                    raidReady = true, readyWindow = true,
                    easyRead = false, colorSafe = false,
                    buffFood = false, buffFoodGroupOnly = false, buffFoodReady = true, restReminder = false,
                    dungeonMapAuto = true, dungeonLivePos = true, levelInfo = true, levelBar = true, profBar = false, gatherBar = false, repTrack = true, supplyWarn = true, bagWarn = true,
-                   dayPlanner = true, dungeonCheck = true, questTip = true, nextLevel = true,
+                   dayPlanner = true, dungeonCheck = true, questTip = true, nextLevel = true, travelTime = true,
                    weeklyGoals = true, roleCheck = true, roleCheckAuto = true, guildDashboard = true,
                    craftAskServer = false, craftAskServerAlways = false,
                    upgradeFinder = true, ahPriceHints = true, perfWarn = true,
@@ -1066,7 +1066,7 @@ local multipart = {}   -- ["Sender:id"] = { n, got, parts, t }
 local NO_RELAY = { ALT = true, AUS = true, AUSX = true, AUSL = true,
                    AUC = true, AUH = true, AUE = true, CKY = true, DEL = true, JHL = true, LAY = true, RCP = true, APK = true,
                    CRF = true, CRR = true, GOL = true, BRD = true, LFJ = true, LFJA = true, WSH = true, GPS = true,
-                   ORD = true, ORA = true, RDQ = true, RDY = true, GQL = true,
+                   ORD = true, ORA = true, TRS = true, RDQ = true, RDY = true, GQL = true,
                    RLN = true,
                    GWC = true, GRL = true }
 local recent, recentSweep = {}, 0   -- zuletzt empfangene Nachrichten (gegen Doppelte)
@@ -1076,7 +1076,7 @@ local MP_MAX = 100
 -- Anfragen, auf die alle antworten: pro Absender höchstens eine alle 10 s,
 -- sonst könnte einer mit Dauer-Anfragen die Addon-Nachrichten der Gilde lahmlegen
 local ASKS = { REQ = true, EVQ = true, PLQ = true, LFGQ = true, KEYQ = true, MSQ = true, MHQ = true, MHO = true, BLQ = true, CKQ = true, AUSQ = true, JHQ = true, RCPQ = true,
-               CRQ = true, CRRQ = true, GOQ = true, BRQ = true, WSQ = true, LYGQ = true, ORQ = true, DNQ = true, RDQ = true, GQQ = true, NMQ = true, GLQ = true, FQQ = true, RLQ = true,
+               CRQ = true, CRRQ = true, GOQ = true, BRQ = true, WSQ = true, LYGQ = true, ORQ = true, TRQ = true, DNQ = true, RDQ = true, GQQ = true, NMQ = true, GLQ = true, FQQ = true, RLQ = true,
                GWQ = true, GRQ = true, GEARQ = true }
 local askedAt, askSweep = {}, 0
 local function TooManyAsks(kind, sender)
@@ -1298,6 +1298,9 @@ f:SetScript("OnEvent", function(_, event, ...)
                 -- GuildPride-Spieler (GuildPridePlayers.lua): LYS/LYP
                 if message:sub(1, 2) == "LY" then
                     if ns.OnPlayersMessage then ns.OnPlayersMessage(message, sender) end
+                -- Schiffs-Zähler (GuildPrideTransit.lua): TPS/TPQ
+                elseif message:sub(1, 2) == "TP" then
+                    if ns.OnTransitPublic then ns.OnTransitPublic(message, sender, false) end
                 -- Notizzettel für alle (GuildPrideZettel.lua): ZTP/ZTD
                 elseif message:sub(1, 2) == "ZT" then
                     if ns.OnZettelPublic then ns.OnZettelPublic(message, sender) end
@@ -1312,6 +1315,11 @@ f:SetScript("OnEvent", function(_, event, ...)
         -- Fremden – ebenfalls nur an die Gruppensuche, und nur Einträge (PLFG)
         if channel == "WHISPER" and message:sub(1, 5) == "PLFG:" then
             if ns.OnPublicMessage then ns.OnPublicMessage(message, sender, true) end
+            return
+        end
+        -- Schiffs-Zähler: Antwort auf eine serverweite Anfrage, per Flüstern, auch von Fremden
+        if channel == "WHISPER" and message:sub(1, 4) == "TPS:" then
+            if ns.OnTransitPublic then ns.OnTransitPublic(message, sender, true) end
             return
         end
         -- Serverweite Handwerksanfrage: Antwort (CXA) per Flüstern, auch von Fremden – nur an

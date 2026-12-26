@@ -32,6 +32,7 @@ On first start you pick a tier. You can change it at any time, and most features
 - **Dungeons** (`/gp dungeons`) – filter loot by class and slot, see every dungeon quest with its prior quests and where it starts.
 - **Crafting** (`/gp handwerk`) – materials, stock and cost to your goal, trainers and vendors on the map, a fishing bar with one key.
 - **Item rating** (`/scales`) – values for every class and talent tree, right in the tooltip.
+- **Travel times** (`/gp reise`) – flight, ship, zeppelin and hearthstone compared, with departures and dungeon entrances; the times are estimates.
 - **Comfort** (`/gp qol`) – XP per hour, buff food reminder, quest progress in enemy tooltips; if you like also auto repair, sell grey items, skip the flight master dialogue and make herbs and ore sparkle.
 - **Chat history** (`/gp chat`) – copy, search and read back messages, click web addresses; saved only on your computer.
 
@@ -88,6 +89,7 @@ Beim ersten Start wählst du eine Stufe. Du kannst sie jederzeit wechseln, und d
 - **Dungeons** (`/gp dungeons`) – Beute nach Klasse und Platz filtern, alle Dungeon-Quests mit Vorquests und Startpunkt.
 - **Handwerk** (`/gp handwerk`) – Material, Bestand und Kosten bis zum Ziel, Lehrer und Händler auf der Karte, Angel-Leiste mit einer Taste.
 - **Item-Bewertung** (`/scales`) – Werte für jede Klasse und jeden Talentbaum, direkt im Tooltip.
+- **Reisezeit** (`/gp reise`) – Flug, Schiff, Zeppelin und Ruhestein im Vergleich, mit Abfahrten und Dungeon-Eingängen; die Zeiten sind Schätzungen.
 - **Komfort** (`/gp qol`) – EP pro Stunde, Erinnerung ans Buff-Food, Questfortschritt im Tooltip von Gegnern; auf Wunsch auch automatisch reparieren, Graues verkaufen, das Flugmeister-Gespräch überspringen und Kräuter und Erze funkeln lassen.
 - **Chatverlauf** (`/gp chat`) – Nachrichten kopieren, suchen und nachlesen, Webadressen anklicken; gespeichert nur auf deinem Rechner.
 

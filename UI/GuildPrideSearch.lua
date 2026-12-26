@@ -20,6 +20,7 @@ local COMMANDS = {
     { "heute", L["Tagesplaner: Was mache ich heute?"] }, { "vorrat", L["Dungeon-Check: Vorrat und Reparatur"] },
     { "questlog", L["Questlog aufräumen"] }, { "abgabe", L["Abgabe-Runde"] }, { "aufstieg", L["Was bringt die nächste Stufe?"] }, { "twinks", L["Meine Charaktere"] }, { "allianz", L["Gildenallianz"] },
     
+    { "reise", L["Reisezeit-Rechner"] },
     { "upgrades", L["Upgrade-Finder: beste Dungeon-Beute für dich"] },
     { "rollen", L["Rollenabgleich: wer fehlt der Gruppe?"] },
     { "selbsttest", L["Selbsttest: liefert das Spiel, was GuildPride braucht?"] }, { "leistung", L["Leistung: die teuersten Rechnungen und gespeicherten Daten"] },

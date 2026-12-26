@@ -2,7 +2,7 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.85.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.86.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
@@ -96,6 +96,7 @@ World of Warcraft addon for WoW Forever only · Version 2.85.0 · Author: Rottga
 
 - **Raid readiness** (`/gp ready`) – leader and assistants see durability, well fed, potions and elixirs of the group, problems first. On a ready check everyone with GuildPride answers by itself.
 - **Guild quests** (`/gp quests`) – who is online and has the same quest, your zone first; a click invites up to four.
+- **Travel times** (`/gp reise`) – flight, ship, zeppelin and hearthstone compared, departures at docks and dungeon entrances; all times are estimates.
 - **Anniversaries** of members show on the overview.
 
 ### Crafting & auction house
@@ -197,7 +198,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 **Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: ein vollständiges Auktionshaus, ein Handwerk-Fenster mit Levelweg, einen Dungeon-Führer, Raid-Werkzeuge und Discord-Anbindung. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.85.0*
+*Version 2.86.0*
 
 ### NEU in 2.63 bis 2.78
 
@@ -285,6 +286,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 - **Raid-Bereitschaft** (`/gp bereit`) – Leiter und Assistenten sehen Haltbarkeit, „Satt“, Tränke und Elixiere der Gruppe, Probleme zuerst. Beim Bereitschaftscheck antworten alle mit GuildPride von selbst.
 - **Quests der Gilde** (`/gp quests`) – wer online ist und dieselbe Quest hat, deine Zone zuerst; ein Klick lädt bis zu vier ein.
+- **Reisezeit** (`/gp reise`) – Flug, Schiff, Zeppelin und Ruhestein im Vergleich, Abfahrten an Anlegern und Dungeon-Eingänge; alle Zeiten sind Schätzungen.
 - **Jubiläen** der Mitglieder stehen in der Übersicht.
 
 ### Handwerk & Auktionshaus

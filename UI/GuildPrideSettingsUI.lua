@@ -195,6 +195,12 @@ local options = {
     { key = "buffFoodReady", label = L["… beim Bereitschaftscheck erinnern, wenn „Satt“ fehlt oder unter 5 Min. hat"] },
     { key = "restReminder",  label = L["Schlafsack-/Lagerfeuer-Fenster, wenn „Gut erholt“ oder „Lagervorteile“ fehlt (beim Leveln)"],
       changed = function() if ns.Buffs then ns.Buffs.Check() end end },
+    { key = "transitUI",     label = L["Abfahrten an Anlegern und Bahnsteigen zeigen (wann Schiff, Zeppelin oder Bahn kommt)"],
+      changed = function() if ns.Transit and ns.Transit.SetWindow then ns.Transit.SetWindow(GuildPrideDB.transitUI) end end },
+    { key = "flightTimes",   label = L["Flugzeit am Flugmeister im Tooltip zeigen (lernt echte Zeiten beim Fliegen)"] },
+    { key = "flightUI",      label = L["Flug-Zähler im Flug zeigen (Restzeit bis zur Landung)"],
+      changed = function() if ns.Flight and ns.Flight.SetWindow then ns.Flight.SetWindow(GuildPrideDB.flightUI) end end },
+    { key = "travelTime",    label = L["Reisezeit-Rechner: schnellster Weg mit Flug, Schiff, Ruhestein oder zu Fuß (/gp reise)"] },
     { key = "questTip",      label = L["Tooltip von Gegnern: Fortschritt deiner Quests zeigen, wenn das Spiel es nicht selbst tut"] },
     { key = "nextLevel",     label = L["Beim Stufenaufstieg zeigen, was die Stufe bringt (/gp aufstieg)"] },
     { key = "upgradeFinder", label = L["Upgrade-Finder: welcher Dungeon-Boss Verbesserungen für deine Ausrüstung droppt (Dungeon-Fenster, Tagesplaner, /gp upgrades)"],
@@ -287,7 +293,7 @@ end
 local TOP = {}
 for key in ([[replaceGuildFrame easyRead minimap helpAlerts raidReady whisperEnabled discordBridge
     usageShare errorShare testFeatures mapShow publicLFG weeklyGoals roleCheck
-    ahTooltip craftCard buffFood levelInfo autoRepair scalesTooltip]]):gmatch("%a+") do TOP[key] = true end
+    ahTooltip craftCard transitUI buffFood levelInfo autoRepair scalesTooltip]]):gmatch("%a+") do TOP[key] = true end
 -- → sichtbare Zeilen in Reihenfolge, verborgene je Überschrift, verborgene insgesamt
 function ns.SettingsRows(list, all, open)
     local rows, more, hidden, head = {}, {}, 0, nil

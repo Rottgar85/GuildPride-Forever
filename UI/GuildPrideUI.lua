@@ -1603,6 +1603,7 @@ roster.Draw = members.Virtual(rosterList, 20, function(row, m)
     if not row.gpMenu then
         row.gpMenu = true
         row.mid:Hide()
+        row.right:SetWidth(90); row.right:SetJustifyH("RIGHT"); row.right:SetWordWrap(false)
         row.left:SetPoint("RIGHT", row.right, "LEFT", -4, 0)
         row.left:SetWordWrap(false)
         RowClicks(row)
@@ -1615,7 +1616,13 @@ roster.Draw = members.Virtual(rosterList, 20, function(row, m)
     row.left:SetText((active and "|cff40ff40●|r " or "|cff555555●|r ") .. CrownedName(who)
         .. ((m.alts and #m.alts > 0) and (" |cff999999+" .. #m.alts .. "|r") or ""))
     row.left:SetAlpha(active and 1 or 0.55)
-    row.right:SetText((who.level and who.level > 0) and who.level or "")
+    -- Online: die Zone (wie in der großen Liste); offline: die Stufe. Geschützte Zonen nicht anzeigen.
+    local zone = who.zone
+    if who.online and not ns.IsSecret(zone) and zone and zone ~= "" then
+        row.right:SetText(zone)
+    else
+        row.right:SetText((who.level and who.level > 0) and who.level or "")
+    end
 end)
 
 function roster:Refresh()

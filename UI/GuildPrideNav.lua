@@ -22,6 +22,7 @@ Nav.GROUPS = {
     { key = "komm",   label = L["Kommunikation"], open = true, items = { "20", "messenger", "22" } },
     { key = "aktiv",  label = L["Aktivitäten"],   open = true, items = { "30", "56", "57", "45", "40" } },
     { key = "handel", label = L["Handel"],        items = { "55", "orders", "ah" } },
+    { key = "welt",   label = L["Welt"],          items = { "travel" } },
     { key = "werk",   label = L["Werkzeuge"],     items = { "50", "85", "58" } },
 }
 local byGroup = {}
@@ -41,6 +42,7 @@ Nav.EXTRA = {
               ns.Print(L["Das geht nur beim Auktionator: Öffne zuerst das Auktionshaus."])
           end
       end },
+    { key = "travel", label = L["Reisezeit"], cmd = "reise", run = function() ns.Travel.Toggle() end },
 }
 
 ---------------------------------------------------------------------

@@ -584,6 +584,7 @@ call("Dungeons.Filter", "MAGE", "head"); call("Dungeons.Filter", nil, "trinket")
 call("Dungeons.OpenUpgrades"); call("Upgrades.PrintList"); call("Upgrades.Invalidate"); call("Dungeons.Open", "dm")
 call("RoleCheck.Open"); call("RoleCheck.Refresh"); call("RoleCheck.Toggle"); call("RoleCheck.Open", { name = "Die Todesminen", min = 16, max = 21 })
 call("Goals.Presets")
+call("Travel.OpenToDungeon", "brd"); call("Travel.OpenToDungeon", "ony"); call("Travel.Toggle", false)
 call("TalentPlan.OpenPlanner", true); call("TalentPlan.OpenPlanner", false)
 guard("Talentplaner: Fenster mit Daten – Punkte setzen, zurücknehmen, speichern, Vergleich, Diagnose", function()
     local TP = ns.TalentPlan
