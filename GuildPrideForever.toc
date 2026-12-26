@@ -3,7 +3,7 @@
 ## Notes: Guild window, events, raid tools, crafting and auction house for your guild
 ## Notes-deDE: Gildenfenster, Events, Raid-Werkzeuge, Handwerk und Auktionshaus für deine Gilde
 ## Author: Rottgar85
-## Version: 2.86.0
+## Version: 2.86.1
 ## SavedVariables: GuildPrideDB, GuildPrideBackupDB, ScalesDB, GuildPrideAHDB
 ## SavedVariablesPerCharacter: ScalesCharDB
 ## OptionalDeps: EllesmereUIBags, BagBrother, Bagnon, Bagnonium, Combuctor, ElvUI, Baganator, AdiBags, BetterBags

@@ -776,6 +776,22 @@ guard("Mitgliederliste: nur sichtbare Zeilen, auch bei 500 Mitgliedern", functio
     W.roster = oldRoster
     ns.ShowMembers(oldList)
 end)
+guard("Mitgliederliste: lange Zone wird gekürzt, nie mitten im Zeichen", function()
+    local fs = CreateFrame("Frame"):CreateFontString()
+    ns.FitZone(fs, "Ein sehr langer Gebietsname im Osten", 60)
+    assert(fs:GetStringWidth() <= 60, "zu breit: " .. fs:GetStringWidth())
+    assert(fs:GetText() ~= "Ein sehr langer Gebietsname im Osten", "nicht gekürzt")
+    ns.FitZone(fs, "Kurz", 60)
+    assert(fs:GetText() == "Kurz", "kurzer Text geändert: " .. tostring(fs:GetText()))
+    ns.FitZone(fs, "Ärg", 20)   -- das Ä hat zwei Bytes: es darf nicht halb stehen bleiben
+    assert(fs:GetText() == "Ä.", "Umlaut zerschnitten: " .. tostring(fs:GetText()))
+end)
+guard("Mitgliederliste: Breite verstellbar, zwischen 180 und 300", function()
+    assert(ns.SetRosterWidth(400) == 300, "obere Grenze")
+    assert(ns.SetRosterWidth(100) == 180, "untere Grenze")
+    assert(ns.SetRosterWidth(240) == 240, "Mitte")
+    ns.SetRosterWidth(210)
+end)
 guard("Einkleiden: Seite bekommt ihre neuen Knöpfe beim Wählen", function()
     local page = ns.SettingsPage
     local b = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")

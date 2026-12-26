@@ -1,5 +1,15 @@
 # GuildPride Changelog
 
+## 2.86.1
+
+**Deutsch**
+- **Mitgliederliste:** Die Namen werden nicht mehr abgeschnitten. Die Zone steht rechts daneben und wird gekürzt, wenn sie nicht mehr passt.
+- **Breite verstellbar:** Am linken Rand der Mitgliederliste neben dem Chat ziehst du die Breite zwischen 180 und 300 Pixeln. Sie wird gespeichert.
+
+**English**
+- **Member list:** names are no longer cut off. The zone sits to the right and is shortened when it no longer fits.
+- **Adjustable width:** drag the left edge of the member list next to the chat to set its width between 180 and 300 pixels. It is saved.
+
 ## 2.86.0
 
 **Deutsch**

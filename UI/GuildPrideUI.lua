@@ -499,7 +499,7 @@ local function CreateList(parent, rowHeight, width)
         local row = self.rows[i]
         if not row then
             row = CreateFrame("Frame", nil, self)
-            row:SetSize(width, rowHeight)
+            row:SetSize(self:GetWidth(), rowHeight)
             row:SetPoint("TOPLEFT", 0, -(i - 1) * rowHeight)
             row.bg = row:CreateTexture(nil, "BACKGROUND")
             row.bg:SetAllPoints()
@@ -519,6 +519,11 @@ local function CreateList(parent, rowHeight, width)
         end
         row:Show()
         return row
+    end
+    -- Breite nachträglich ändern (Ziehgriff der Seitenliste), auch für schon gebaute Zeilen
+    function child:SetListWidth(w)
+        self:SetWidth(w)
+        for _, row in ipairs(self.rows) do row:SetWidth(w) end
     end
     function child:Finish(count)
         for i = count + 1, #self.rows do self.rows[i]:Hide() end
@@ -542,7 +547,7 @@ ns.OverviewPage = AddTab(L["Übersicht"], 10)   -- Inhalt: UI/GuildPrideOverview
 --    Mitglieder angezeigt werden (Gilde oder eine Community).
 ---------------------------------------------------------------------
 local community = AddTab(L["Chat"], 20)
-local ROSTER_W = 210
+local rosterW = 210   -- Breite der Mitgliederliste neben dem Chat (Ziehgriff, siehe unten)
 
 local bViewList = CreateFrame("Button", nil, community, "UIPanelButtonTemplate")
 bViewList:SetSize(130, 24); bViewList:SetPoint("TOPRIGHT", 0, 0); bViewList:SetText(L["Mitgliederliste"])
@@ -552,13 +557,13 @@ bViewChat:SetSize(70, 24); bViewChat:SetPoint("RIGHT", bViewList, "LEFT", -6, 0)
 -- Chat-Bereich (wird von GuildPrideChat.lua gefüllt)
 local chatPane = CreateFrame("Frame", nil, community)
 chatPane:SetPoint("TOPLEFT", 0, -32)
-chatPane:SetPoint("BOTTOMRIGHT", -(ROSTER_W + 10), 0)
+chatPane:SetPoint("BOTTOMRIGHT", -(rosterW + 10), 0)
 
 -- Kompakte Mitgliederliste neben dem Chat
 local roster = CreateFrame("Frame", nil, community)
 roster:SetPoint("TOPRIGHT", 0, -32)
 roster:SetPoint("BOTTOMRIGHT", 0, 0)
-roster:SetWidth(ROSTER_W)
+roster:SetWidth(rosterW)
 
 -- Sicherer Knopf, der beim Klick einen Makrotext ausführt (/gremove, /gpromote …):
 -- Befördern, Degradieren und Entfernen sind für Addons gesperrt, ein Makro nicht.
@@ -829,7 +834,49 @@ rosterOfflineText:SetPoint("RIGHT", rosterOffline, "LEFT", -2, 0); rosterOffline
 local rosterHolder = CreateFrame("Frame", nil, roster)
 rosterHolder:SetPoint("TOPLEFT", 6, -24)
 rosterHolder:SetPoint("BOTTOMRIGHT", -2, 4)
-local rosterList = CreateList(rosterHolder, 20, ROSTER_W - 34)
+local rosterList = CreateList(rosterHolder, 20, rosterW - 34)
+
+-- Mitgliederliste neben dem Chat: die Breite verstellt man mit dem Ziehgriff am linken Rand (wird gespeichert)
+do
+    local MIN_W, MAX_W = 180, 300
+    local function Apply(w)
+        w = math.max(MIN_W, math.min(MAX_W, math.floor(w + 0.5)))
+        rosterW = w
+        roster:SetWidth(w)
+        chatPane:SetPoint("BOTTOMRIGHT", -(w + 10), 0)
+        rosterList:SetListWidth(w - 34)
+        return w
+    end
+    ns.SetRosterWidth = Apply
+
+    local grip = CreateFrame("Frame", nil, roster)
+    grip:SetPoint("TOPLEFT", roster, "TOPLEFT", -8, 0)
+    grip:SetPoint("BOTTOMLEFT", roster, "BOTTOMLEFT", -8, 0)
+    grip:SetWidth(10)
+    grip:EnableMouse(true)
+    local line = grip:CreateTexture(nil, "ARTWORK")
+    line:SetPoint("TOP")
+    line:SetPoint("BOTTOM")
+    line:SetWidth(2)
+    ns.Paint(line, "edge", 0.5)
+    grip:SetScript("OnEnter", function() line:SetAlpha(1) end)
+    grip:SetScript("OnLeave", function() line:SetAlpha(0.5) end)
+
+    -- Solange die Maustaste unten ist, folgt die Breite dem Zeiger; der rechte Rand bleibt stehen
+    local function Stop(self)
+        self:SetScript("OnUpdate", nil)
+        GuildPrideDB.rosterWidth = rosterW
+        roster:Refresh()
+        if ns.ChatRefresh then ns.ChatRefresh() end   -- Chat neu umbrechen
+    end
+    local function Track(self)
+        if not IsMouseButtonDown("LeftButton") then return Stop(self) end
+        Apply(roster:GetRight() - GetCursorPosition() / roster:GetEffectiveScale())
+    end
+    grip:SetScript("OnMouseDown", function(self, button)
+        if button == "LeftButton" and not InCombatLockdown() then self:SetScript("OnUpdate", Track) end
+    end)
+end
 
 -- Fußzeile: Name eingeben + Einladen, rechts die Anzahl
 local inviteBox = CreateFrame("EditBox", nil, members, "InputBoxTemplate")
@@ -1141,6 +1188,7 @@ end
 local function SetView(list)
     GuildPrideDB.listView = list
     chatPane:SetShown(not list); roster:SetShown(not list); members:SetShown(list)
+    if not list then ns.SetRosterWidth(GuildPrideDB.rosterWidth or rosterW) end
     if bViewChat.gpBg then bViewChat.gpBg:SetTexture(MEDIA .. (list and "nav" or "nav_active")) end
     if bViewList.gpBg then bViewList.gpBg:SetTexture(MEDIA .. (list and "nav_active" or "nav")) end
     if frame.selected == community.tabId then MarkTabs() end
@@ -1599,12 +1647,23 @@ local function RosterTooltip(row)
 end
 members.PlayingTooltip = RosterTooltip
 
+do
+-- Text in ein Feld setzen; ist er zu breit, wird er hinten gekürzt (mit „.“), nie mitten im Zeichen
+local function FitZone(fs, text, room)
+    fs:SetText(text)
+    local s = text
+    while s ~= "" and fs:GetStringWidth() > room do
+        s = s:gsub("[%z\1-\127\194-\244][\128-\191]*$", "")
+        fs:SetText(s ~= "" and (s .. ".") or "")
+    end
+end
+ns.FitZone = FitZone
+
 roster.Draw = members.Virtual(rosterList, 20, function(row, m)
     if not row.gpMenu then
         row.gpMenu = true
         row.mid:Hide()
-        row.right:SetWidth(90); row.right:SetJustifyH("RIGHT"); row.right:SetWordWrap(false)
-        row.left:SetPoint("RIGHT", row.right, "LEFT", -4, 0)
+        row.right:SetWordWrap(false)
         row.left:SetWordWrap(false)
         RowClicks(row)
         row:SetScript("OnEnter", RosterTooltip)
@@ -1616,14 +1675,16 @@ roster.Draw = members.Virtual(rosterList, 20, function(row, m)
     row.left:SetText((active and "|cff40ff40●|r " or "|cff555555●|r ") .. CrownedName(who)
         .. ((m.alts and #m.alts > 0) and (" |cff999999+" .. #m.alts .. "|r") or ""))
     row.left:SetAlpha(active and 1 or 0.55)
-    -- Online: die Zone (wie in der großen Liste); offline: die Stufe. Geschützte Zonen nicht anzeigen.
+    -- Online: die Zone rechts, gekürzt wenn der Name Platz braucht (der Name bleibt ganz);
+    -- offline: die Stufe. Geschützte Zonen nicht anzeigen.
     local zone = who.zone
     if who.online and not ns.IsSecret(zone) and zone and zone ~= "" then
-        row.right:SetText(zone)
+        FitZone(row.right, zone, row:GetWidth() - row.left:GetStringWidth() - 24)
     else
         row.right:SetText((who.level and who.level > 0) and who.level or "")
     end
 end)
+end
 
 function roster:Refresh()
     rosterOffline:SetChecked(showOffline)
