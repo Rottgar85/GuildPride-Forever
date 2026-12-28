@@ -383,13 +383,14 @@ end
 
 -- Rang geändert (befördert/degradiert): Reiter ein- oder ausblenden
 local was
-local f = CreateFrame("Frame")
-f:RegisterEvent("GUILD_ROSTER_UPDATE")
-f:RegisterEvent("PLAYER_GUILD_UPDATE")
-f:SetScript("OnEvent", function()
+local function CheckRankMenu()
     local now = (CanEditMOTD and CanEditMOTD()) and true or false
     if now ~= was then
         was = now
         if ns.MenuChanged then ns.MenuChanged() end
     end
-end)
+end
+local f = CreateFrame("Frame")
+f:RegisterEvent("PLAYER_GUILD_UPDATE")
+f:SetScript("OnEvent", CheckRankMenu)
+ns.OnRoster(CheckRankMenu)

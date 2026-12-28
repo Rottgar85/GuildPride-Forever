@@ -284,7 +284,6 @@ end
 ---------------------------------------------------------------------
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("PLAYER_ENTERING_WORLD")
-ev:RegisterEvent("GUILD_ROSTER_UPDATE")
 local started, lastCheck = false, 0
 ev:SetScript("OnEvent", function(_, event)
     if not GuildPrideDB or not IsInGuild() then return end
@@ -292,7 +291,12 @@ ev:SetScript("OnEvent", function(_, event)
         if started then return end
         started = true
         C_Timer.After(45, function() if IsInGuild() then ns.Queue("GOQ", nil, "1") end end)
-    elseif GetTime() - lastCheck > 30 then
+    end
+end)
+-- Ziele prüfen, höchstens alle 30 Sekunden (über ns.OnRoster gebremst)
+ns.OnRoster(function()
+    if not GuildPrideDB or not IsInGuild() then return end
+    if GetTime() - lastCheck > 30 then
         lastCheck = GetTime()
         CheckDone()
     end

@@ -424,10 +424,7 @@ end
 ---------------------------------------------------------------------
 -- Aktuell halten
 ---------------------------------------------------------------------
-local ev = CreateFrame("Frame")
-ev:RegisterEvent("GUILD_ROSTER_UPDATE")
-ev:RegisterEvent("GUILD_RANKS_UPDATE")
-ev:SetScript("OnEvent", function()
+local function RefreshCurrentMember()
     if not panel:IsShown() or not current or InCombatLockdown() then return end
     local fresh = GuildMember(current.full)
     if fresh then
@@ -436,6 +433,10 @@ ev:SetScript("OnEvent", function()
     else
         panel:Hide()   -- nicht mehr in der Gilde
     end
-end)
+end
+local ev = CreateFrame("Frame")
+ev:RegisterEvent("GUILD_RANKS_UPDATE")
+ev:SetScript("OnEvent", RefreshCurrentMember)
+ns.OnRoster(RefreshCurrentMember)
 
 page:HookScript("OnHide", function() if not InCombatLockdown() then panel:Hide() end end)

@@ -410,7 +410,6 @@ end
 local started, lastClean = false, 0
 local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_ENTERING_WORLD")
-f:RegisterEvent("GUILD_ROSTER_UPDATE")
 pcall(f.RegisterEvent, f, "PLAYER_GUILD_UPDATE")
 f:SetScript("OnEvent", function(_, event, isLogin, isReload)
     if not GuildPrideDB then return end
@@ -425,9 +424,11 @@ f:SetScript("OnEvent", function(_, event, isLogin, isReload)
     elseif event == "PLAYER_GUILD_UPDATE" then
         -- frisch beigetreten: gleich melden
         if started and IsInGuild() then C_Timer.After(5, Announce) end
-    elseif event == "GUILD_ROSTER_UPDATE" then
-        if GetTime() - lastClean > 60 then lastClean = GetTime(); Cleanup() end
     end
+end)
+-- Aufräumen höchstens jede Minute, wenn die Gildenliste neu kommt
+ns.OnRoster(function()
+    if GuildPrideDB and GetTime() - lastClean > 60 then lastClean = GetTime(); Cleanup() end
 end)
 
 -- /gp ausweis: nur den Code zeigen, nie den BattleTag

@@ -263,7 +263,6 @@ end
 local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_LOGIN")
 f:RegisterEvent("ADDON_LOADED")
-f:RegisterEvent("GUILD_ROSTER_UPDATE")
 local textPending = false
 f:SetScript("OnEvent", function(_, event, name)
     if event == "PLAYER_LOGIN" then
@@ -273,7 +272,11 @@ f:SetScript("OnEvent", function(_, event, name)
     elseif event == "ADDON_LOADED" then
         -- Blizzards Gildenfenster wird bei Bedarf nachgeladen
         if type(name) == "string" and name:find("^Blizzard_") then ns.UpdateGuildTab() end
-    elseif broker and not textPending then
+    end
+end)
+-- Anzeigetext des Broker-Knopfs folgt der Gildenliste, höchstens alle 2 Sekunden
+ns.OnRoster(function()
+    if broker and not textPending then
         textPending = true
         C_Timer.After(2, function() textPending = false; broker.text = BrokerText() end)
     end

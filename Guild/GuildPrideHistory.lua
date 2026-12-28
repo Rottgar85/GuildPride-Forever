@@ -261,14 +261,12 @@ end
 -- Events
 ---------------------------------------------------------------------
 local f = CreateFrame("Frame")
-f:RegisterEvent("GUILD_ROSTER_UPDATE")
 f:RegisterEvent("PLAYER_ENTERING_WORLD")
 pcall(f.RegisterEvent, f, "GUILD_EVENT_LOG_UPDATE")
 local asked = false
 f:SetScript("OnEvent", function(_, event, isLogin, isReload)
     if not GuildPrideDB then return end
-    if event == "GUILD_ROSTER_UPDATE" then ScanRoster()
-    elseif event == "GUILD_EVENT_LOG_UPDATE" then ReadEventLog()
+    if event == "GUILD_EVENT_LOG_UPDATE" then ReadEventLog()
     elseif event == "PLAYER_ENTERING_WORLD" and (isLogin or isReload) and not asked then
         asked = true
         C_Timer.After(35, function()
@@ -276,3 +274,5 @@ f:SetScript("OnEvent", function(_, event, isLogin, isReload)
         end)
     end
 end)
+-- Gildenliste neu: Beitritte und Austritte festhalten (über ns.OnRoster gebremst)
+ns.OnRoster(function() if GuildPrideDB then ScanRoster() end end)

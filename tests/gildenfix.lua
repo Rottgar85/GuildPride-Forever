@@ -9,8 +9,11 @@ return function(test, eq, W, ns)
         over.L = over.L or realNs.L
         over.GuildTable = over.GuildTable or function(k) stores[k] = stores[k] or {}; return stores[k] end
         over.On = over.On or function() end
-        over.OnRoster = over.OnRoster or function() end
+        -- Gildenlisten-Hooks sammeln: stores.Roster() ruft sie so auf, wie Core es bei einer Änderung täte
+        local rosterHooks = {}
+        over.OnRoster = over.OnRoster or function(fn) rosterHooks[#rosterHooks + 1] = fn end
         over.Print = over.Print or function() end
+        stores.Roster = function() W.Fire("GUILD_ROSTER_UPDATE"); for _, fn in ipairs(rosterHooks) do fn({}) end end
         local box = setmetatable(over, { __index = function(_, k)
             local v = realNs[k]
             if v == nil then return magic end
@@ -107,7 +110,7 @@ return function(test, eq, W, ns)
             GetGuildRosterInfo = function(i) local m = list[i]; if m then return m[1], m[2], m[3] end end,
         }, function(box, stores)
             W.Load("GuildPrideHistory.lua")
-            local function Scan() W.Advance(31); W.Fire("GUILD_ROSTER_UPDATE") end
+            local function Scan() W.Advance(31); stores.Roster() end
             fn(box, list, Scan, stores)
         end)
     end
@@ -255,18 +258,18 @@ return function(test, eq, W, ns)
             function(_, stores)
                 W.Load("GuildPrideRules.lua")
                 prints = 0
-                W.Fire("GUILD_ROSTER_UPDATE")
+                stores.Roster()
                 page:Refresh()
                 info = "Raid am Mittwoch"
-                W.Fire("GUILD_ROSTER_UPDATE"); W.Fire("GUILD_ROSTER_UPDATE")
+                stores.Roster(); stores.Roster()
                 eq(prints, 0, "Text kam nur später an")
                 info = "Raid am Freitag"
-                W.Fire("GUILD_ROSTER_UPDATE")
+                stores.Roster()
                 eq(prints, 1, "echte Änderung")
                 -- früher gespeicherter leerer Stand: ebenfalls kein Fehlalarm
                 stores.info.seen = "0:0"
                 page.scripts.OnShow()
-                W.Fire("GUILD_ROSTER_UPDATE")
+                stores.Roster()
                 eq(prints, 1, "alter leerer Stand")
             end)
     end)

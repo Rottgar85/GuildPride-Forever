@@ -139,6 +139,5 @@ bSort:SetScript("OnClick", function()
     page:Refresh()
 end)
 
-local watch = CreateFrame("Frame")
-watch:RegisterEvent("GUILD_ROSTER_UPDATE")
-watch:SetScript("OnEvent", function() if page:IsVisible() then page:Refresh() end end)
+-- Gildenliste neu geladen: Seite aktualisieren, wenn sie offen ist (über ns.OnRoster gebremst)
+ns.OnRoster(function() if page:IsVisible() then page:Refresh() end end)

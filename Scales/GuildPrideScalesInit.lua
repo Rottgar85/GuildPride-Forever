@@ -100,7 +100,7 @@ SlashCmdList.SCALES = function(msg)
   elseif cmd == "blend" or cmd == "mix" then
     ScalesDB.talentBlend = ScalesDB.talentBlend == false
     Resim()
-    print("|cff33ccffScales|r: " .. (ScalesDB.talentBlend == false and "Talentmischung aus (nur der größte Baum zählt)" or "Talentmischung an (gesetzte Punkte aller Bäume zählen)"))
+    print("|cff33ccffScales|r: " .. (ScalesDB.talentBlend == false and L.BLEND_OFF or L.BLEND_ON))
   elseif cmd == "arrows" then
     ScalesDB.bagArrows = not ScalesDB.bagArrows
     ScalesDB.bagDown = ScalesDB.bagArrows

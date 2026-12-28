@@ -771,6 +771,7 @@ end)
 local MM_OUT = { [0] = 466.67, 400, 333.33, 266.67, 200, 133.33 }
 local MM_IN  = { [0] = 300, 240, 180, 120, 80, 50 }
 local mmPins = {}
+local mmShown = 0   -- wie viele Punkte am Minimap-Rand gerade zu sehen sind
 local function MinimapPin(i)
     local b = mmPins[i]
     if b then return b end
@@ -819,8 +820,12 @@ function Z.UpdateMinimap()
         end
     end
     for i = n + 1, #mmPins do mmPins[i]:Hide(); mmPins[i].note = nil end
+    mmShown = n
 end
-C_Timer.NewTicker(0.2, function() Z.UpdateMinimap() end)
+-- Nur wenn Punkte da sind oder aufgeräumt werden muss (sonst 5 Mal pro Sekunde ohne Wirkung)
+C_Timer.NewTicker(0.2, function()
+    if mmShown > 0 or (Z.Enabled() and Z.ShowMinimap() and next(Z.Near())) then Z.UpdateMinimap() end
+end)
 
 ---------------------------------------------------------------------
 -- Ein/Aus und Knopf auf der Weltkarte

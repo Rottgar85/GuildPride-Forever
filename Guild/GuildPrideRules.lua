@@ -156,9 +156,7 @@ function page:Refresh()
 end
 
 -- Nach dem Bearbeiten im Blizzard-Fenster sofort den neuen Text zeigen
-local refresh = CreateFrame("Frame")
-refresh:RegisterEvent("GUILD_ROSTER_UPDATE")
-refresh:SetScript("OnEvent", function() if page:IsVisible() then page:Refresh() end end)
+ns.OnRoster(function() if page:IsVisible() then page:Refresh() end end)
 
 ---------------------------------------------------------------------
 -- Geänderte Gildeninfo melden und beim Öffnen zuerst zeigen
@@ -172,9 +170,7 @@ local function Changed()
     return seen ~= nil and seen ~= Hash(t)
 end
 
-local ev = CreateFrame("Frame")
-ev:RegisterEvent("GUILD_ROSTER_UPDATE")
-ev:SetScript("OnEvent", function()
+ns.OnRoster(function()
     if not GuildPrideDB then return end
     if SeenHash() == nil then
         -- Erster Start mit dieser Version: aktuellen Stand als gelesen merken

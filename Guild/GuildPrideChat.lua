@@ -1070,16 +1070,17 @@ end
 -- Kronen aktuell halten: Die Gildenliste kommt nach dem Öffnen oft erst später an,
 -- und Ränge ändern sich. Neu zeichnen nur bei echter Änderung, denn das springt
 -- im Verlauf nach unten und die Liste meldet sich sehr oft.
-local crownWatch = CreateFrame("Frame")
-crownWatch:RegisterEvent("GUILD_ROSTER_UPDATE")
-crownWatch:RegisterEvent("GUILD_RANKS_UPDATE")
-crownWatch:SetScript("OnEvent", function()
+local function CrownsChanged()
     if not pane:IsVisible() or channel.kind == "CLUB" then
         crownsDirty = true
     elseif LoadCrowns() then
         SafeRedraw()
     end
-end)
+end
+local crownWatch = CreateFrame("Frame")
+crownWatch:RegisterEvent("GUILD_RANKS_UPDATE")
+crownWatch:SetScript("OnEvent", CrownsChanged)
+ns.OnRoster(CrownsChanged)
 -- Style gewechselt: Kronen in der neuen Farbe zeigen
 ns.OnThemeChanged(function()
     if pane:IsVisible() then SafeRedraw() end
