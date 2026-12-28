@@ -440,15 +440,18 @@ local function ReadAuras()
 end
 Buffs.ReadAuras = ReadAuras
 
--- Vorwarnung: so viele Sekunden vor dem Ablauf von „Satt“ kommt das Fenster schon
-Buffs.WARN = 120
+-- Vorwarnung: 1, 2 (Standard) oder 5 Minuten vor dem Ablauf von „Satt“ (Menü am Zahnrad)
+function Buffs.WarnSecs()
+    local m = type(GuildPrideDB) == "table" and tonumber(GuildPrideDB.buffWarnMin)
+    return (m or 2) * 60
+end
 Buffs.READY_WARN = 300       -- beim Bereitschaftscheck: weniger als 5 Min. übrig
 
 -- Essen nötig? fed = nil (unbekannt, Kampf) heißt nein
 function Buffs.NeedFood(fed, left, warn)
     if fed == nil then return false end
     if not fed then return true end
-    return left ~= nil and left <= (warn or Buffs.WARN)
+    return left ~= nil and left <= (warn or Buffs.WarnSecs())
 end
 
 -- Schalter „nur in Instanzen und Gruppen“ (aus = überall erinnern)
@@ -483,8 +486,12 @@ local SLOT_W, ICON = 84, 44
 local ICON_FOOD = "Interface\\Icons\\INV_Misc_Food_14"
 local ICON_FIRE = "Interface\\Icons\\Spell_Fire_Fire"
 local ICON_BAG = "Interface\\Icons\\INV_Misc_Bag_08"
-local win, slots
-local SNOOZE = 30 * 60
+local win, slots, mini
+-- Ruhe nach dem Schließen (X), in Minuten: 10, 30 (Standard) oder 60
+local function SnoozeSecs()
+    local m = type(GuildPrideDB) == "table" and tonumber(GuildPrideDB.buffSnoozeMin)
+    return (m or 30) * 60
+end
 local snoozeFood, snoozeBag, snoozeFire = 0, 0, 0 -- GetTime(), bis wann nicht gefragt wird
 local warnLeft    -- Sekunden bis „Satt“ ausläuft, solange das Fenster vorwarnt
 -- Von Hand (/gp buff, Bereitschaftscheck) geöffnet: bleibt offen, bis X, Benutzen,
@@ -494,8 +501,24 @@ local Check
 
 local function SavePos(f)
     if type(GuildPrideDB) ~= "table" then return end
-    local point, _, _, x, y = f:GetPoint(1)
-    GuildPrideDB.buffWinPos = { point = point, x = x, y = y }
+    local point, _, rel, x, y = f:GetPoint(1)
+    GuildPrideDB.buffWinPos = { point = point, rel = rel, x = x, y = y }
+end
+
+local function WinLocked() return type(GuildPrideDB) == "table" and GuildPrideDB.buffWinLocked == true end
+
+local function Compact() return type(GuildPrideDB) == "table" and GuildPrideDB.buffCompact == true end
+
+-- Größe, Deckkraft und Lage aus den Einstellungen setzen (Größe und Deckkraft nur, wenn gespeichert)
+local function PlaceFrame(f)
+    local s = type(GuildPrideDB) == "table" and tonumber(GuildPrideDB.buffWinScale)
+    if s then f:SetScale(math.max(0.6, math.min(2, s))) end
+    local a = type(GuildPrideDB) == "table" and tonumber(GuildPrideDB.buffWinAlpha)
+    if a then f:SetAlpha(a) end
+    local p = type(GuildPrideDB) == "table" and GuildPrideDB.buffWinPos
+    f:ClearAllPoints()
+    if type(p) == "table" and p.point then f:SetPoint(p.point, UIParent, p.rel or p.point, p.x or 0, p.y or 0)
+    else f:SetPoint("CENTER", UIParent, "CENTER", 0, 120) end
 end
 
 local function BagLeft()
@@ -543,6 +566,7 @@ end
 -- Symbol belegen: c = benutzbare Wahl oder nil (dann grau mit Grund)
 local function SetSlot(b, c, icon, status, why)
     b.choice, b.why = c, why
+    b.tex = c and (c.icon or icon) or icon   -- Bild, das auch das Kompakt-Symbol zeigt
     if c then
         if c.place then
             -- Schlafsack und Lagerfeuer werden auf den Boden gelegt:
@@ -584,16 +608,14 @@ end
 local function Build()
     if win then return end
     win = CreateFrame("Frame", "GuildPrideBuffFrame", UIParent, "BackdropTemplate")
-    win:SetSize(SLOT_W * 3 + 20, 140)
-    local p = type(GuildPrideDB) == "table" and GuildPrideDB.buffWinPos
-    if type(p) == "table" and p.point then win:SetPoint(p.point, UIParent, p.point, p.x or 0, p.y or 0)
-    else win:SetPoint("CENTER", UIParent, "CENTER", 0, 120) end
+    win:SetSize(SLOT_W * 3 + 20, 148)
+    PlaceFrame(win)   -- Größe zuerst: die gespeicherte Lage gilt in dieser Größe
     if ns.SkinDialog then ns.SkinDialog(win) end   -- Goldrahmen wie das Gildenfenster
     win:SetFrameStrata("DIALOG")
     win:SetClampedToScreen(true)
     win:SetMovable(true); win:EnableMouse(true)
     win:RegisterForDrag("LeftButton")
-    win:SetScript("OnDragStart", win.StartMoving)
+    win:SetScript("OnDragStart", function() if not WinLocked() then win:StartMoving() end end)
     win:SetScript("OnDragStop", function() win:StopMovingOrSizing(); SavePos(win) end)
     win.title = win:CreateFontString(nil, "OVERLAY", "GPFont_Normal")
     win.title:SetPoint("TOPLEFT", 14, -12); win.title:SetText(L["GuildPride – Buffs"])
@@ -605,9 +627,9 @@ local function Build()
         local now = GetTime()
         manual = false
         -- Vorwarnung weggeklickt: Ruhe, bis „Satt“ wirklich ausgelaufen ist
-        if slots.food:IsShown() then snoozeFood = now + (warnLeft and warnLeft + 2 or SNOOZE) end
-        if slots.bag:IsShown() then snoozeBag = now + SNOOZE end
-        if slots.fire:IsShown() then snoozeFire = now + SNOOZE end
+        if slots.food:IsShown() then snoozeFood = now + (warnLeft and warnLeft + 2 or SnoozeSecs()) end
+        if slots.bag:IsShown() then snoozeBag = now + SnoozeSecs() end
+        if slots.fire:IsShown() then snoozeFire = now + SnoozeSecs() end
         win:Hide()
         Check()
     end
@@ -621,7 +643,7 @@ local function Build()
     end)
     gear:SetScript("OnLeave", GameTooltip_Hide)
     local menu = CreateFrame("Frame", nil, win, "BackdropTemplate")
-    menu:SetPoint("TOPRIGHT", win, "BOTTOMRIGHT", 0, -2); menu:SetSize(250, 116)
+    menu:SetPoint("TOPRIGHT", win, "BOTTOMRIGHT", 0, -2); menu:SetSize(250, 298)
     if ns.SkinDialog then ns.SkinDialog(menu) end
     menu:SetFrameStrata("DIALOG"); menu:SetFrameLevel(win:GetFrameLevel() + 10)
     menu:EnableMouse(true); menu:Hide()
@@ -647,6 +669,44 @@ local function Build()
     Toggle(-34, "buffFoodGroupOnly", L["… nur in Instanzen und Gruppen"], true)
     Toggle(-60, "buffFoodReady", L["… beim Bereitschaftscheck"])
     Toggle(-86, "restReminder", L["Schlafsack-/Lagerfeuer-Erinnerung"])
+    Toggle(-112, "restBag", L["… Schlafsack"])
+    Toggle(-138, "restFire", L["… Lagerfeuer"])
+    Toggle(-164, "buffCompact", L["Nur ein Symbol (Klick öffnet das Fenster)"])
+    -- Zeilen, die beim Klick den nächsten Wert aus der Liste nehmen
+    local function MenuRow(y)
+        local b = CreateFrame("Button", nil, menu)
+        b:SetSize(234, 22); b:SetPoint("TOPLEFT", 8, y)
+        b:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+        b.text = b:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
+        b.text:SetPoint("LEFT", b, "LEFT", 4, 0)
+        return b
+    end
+    local function Cycler(y, key, default, values, label, onChange)
+        local b = MenuRow(y)
+        local function Current()
+            local v = type(GuildPrideDB) == "table" and tonumber(GuildPrideDB[key])
+            return v or default
+        end
+        local function Refresh() b.text:SetText(label(Current())) end
+        b:SetScript("OnClick", function()
+            if type(GuildPrideDB) ~= "table" then return end
+            local cur, nxt = Current(), values[1]
+            for i, v in ipairs(values) do if v == cur then nxt = values[i % #values + 1] end end
+            GuildPrideDB[key] = nxt
+            if onChange then onChange(nxt) end
+            Refresh()
+        end)
+        menu:HookScript("OnShow", Refresh)
+        Refresh()
+    end
+    Cycler(-190, "buffWarnMin", 2, { 1, 2, 5 }, function(m) return (L["Vorwarnung: %d Min."]):format(m) end)
+    Cycler(-216, "buffSnoozeMin", 30, { 10, 30, 60 }, function(m) return (L["Ruhe nach dem Schließen: %d Min."]):format(m) end)
+    Cycler(-242, "buffWinAlpha", 1, { 0.4, 0.6, 0.8, 1 },
+        function(v) return (L["Deckkraft: %d %%"]):format(math.floor(v * 100 + 0.5)) end,
+        function(v) Buffs.SetAlpha(v) end)
+    local reset = MenuRow(-268)
+    reset.text:SetText(L["Position zurücksetzen"])
+    reset:SetScript("OnClick", function() Buffs.ResetPos() end)
     gear:SetScript("OnClick", function() menu:SetShown(not menu:IsShown()) end)
     win:HookScript("OnHide", function() menu:Hide() end)
     slots = { food = MakeSlot(1, L["Buff-Food"]), bag = MakeSlot(2, L["Schlafsack"]), fire = MakeSlot(3, L["Lagerfeuer"]) }
@@ -660,8 +720,127 @@ local function Build()
         end)
     end
     Hook(slots.food, "food"); Hook(slots.bag, "bag"); Hook(slots.fire, "fire")
+    -- Ecke unten rechts: ziehen macht das Fenster größer oder kleiner (60–200 %),
+    -- Rechtsklick: zurück auf 100 %. Wie beim Gildenfenster; die Größe wird gemerkt.
+    local grip = CreateFrame("Button", nil, win)
+    grip:SetSize(16, 16); grip:SetPoint("BOTTOMRIGHT", -3, 3)
+    grip:SetFrameLevel(win:GetFrameLevel() + 50)
+    grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+    grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+    grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+    grip:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine(L["Ziehen: Fenster größer oder kleiner"])
+        GameTooltip:AddLine(L["Rechtsklick: zurück auf 100 %"], 0.7, 0.7, 0.7)
+        GameTooltip:Show()
+    end)
+    grip:SetScript("OnLeave", GameTooltip_Hide)
+    grip:RegisterForClicks("RightButtonUp")
+    grip:SetScript("OnClick", function()
+        if InCombatLockdown() then ns.Print(L["Im Kampf nicht möglich."]); return end
+        Buffs.SetScale(1); SavePos(win)
+    end)
+    grip:SetScript("OnMouseDown", function(self, button)
+        if button ~= "LeftButton" then return end
+        if InCombatLockdown() then ns.Print(L["Im Kampf nicht möglich."]); return end
+        local uiScale = UIParent:GetEffectiveScale()
+        self:SetScript("OnUpdate", function()
+            if InCombatLockdown() then return end
+            -- obere linke Ecke in Bildschirm-Einheiten; Breite ohne Skalierung
+            local sc = win:GetScale()
+            local left, top = win:GetLeft() * sc, win:GetTop() * sc
+            local cx, cy = GetCursorPosition()
+            cx, cy = cx / uiScale, cy / uiScale
+            local new = math.max((cx - left) / win:GetWidth(), (top - cy) / win:GetHeight())
+            if math.abs(new - sc) > 0.005 then Buffs.SetScale(new) end
+        end)
+    end)
+    grip:SetScript("OnMouseUp", function(self)
+        self:SetScript("OnUpdate", nil)
+        SavePos(win)
+    end)
+    -- Schloss links neben dem Zahnrad: fixiert Lage und Größe
+    local lock = CreateFrame("Button", nil, win)
+    lock:SetSize(16, 16); lock:SetPoint("RIGHT", gear, "LEFT", -4, 0)
+    lock:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+    lock:SetScript("OnClick", function() Buffs.SetLocked(not WinLocked()) end)
+    lock:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(WinLocked() and L["Fenster entsperren"] or L["Fenster fixieren"])
+        GameTooltip:Show()
+    end)
+    lock:SetScript("OnLeave", GameTooltip_Hide)
+    win.grip, win.lock = grip, lock
+    Buffs.SetLocked(WinLocked())
+    -- Kompakt: nur ein Symbol; Klick öffnet das ganze Fenster, ziehen wie das Fenster
+    mini = CreateFrame("Button", "GuildPrideBuffMini", UIParent)
+    mini:SetSize(40, 40)
+    mini:SetFrameStrata("DIALOG")
+    mini:SetClampedToScreen(true)
+    mini:SetMovable(true)
+    mini:RegisterForDrag("LeftButton")
+    mini:RegisterForClicks("LeftButtonUp")
+    mini.icon = mini:CreateTexture(nil, "ARTWORK"); mini.icon:SetAllPoints()
+    mini.count = mini:CreateFontString(nil, "OVERLAY", "NumberFontNormal")
+    mini.count:SetPoint("BOTTOMRIGHT", -2, 2)
+    mini:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    mini:SetScript("OnClick", function() Buffs.Open("food") end)
+    mini:SetScript("OnDragStart", function() if not WinLocked() then mini:StartMoving() end end)
+    mini:SetScript("OnDragStop", function() mini:StopMovingOrSizing(); SavePos(mini) end)
+    mini:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L["GuildPride – Buffs"])
+        GameTooltip:AddLine(L["Klick öffnet das Fenster"], 0.7, 0.7, 0.7)
+        GameTooltip:Show()
+    end)
+    mini:SetScript("OnLeave", GameTooltip_Hide)
+    PlaceFrame(mini)
+    mini:Hide()
     win:Hide()
 end
+
+-- Größe setzen (60–200 %). Die obere linke Ecke bleibt stehen, wie beim Gildenfenster.
+function Buffs.SetScale(s)
+    if not win or WinLocked() or type(s) ~= "number" then return end
+    s = math.max(0.6, math.min(2, s))
+    local old = win:GetScale()
+    local left, top = win:GetLeft() * old, win:GetTop() * old
+    win:SetScale(s)
+    win:ClearAllPoints()
+    win:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left / s, top / s)
+    if type(GuildPrideDB) == "table" then GuildPrideDB.buffWinScale = math.floor(s * 100 + 0.5) / 100 end
+end
+
+-- Fixieren an/aus: Schloss-Symbol, Griff unten rechts und Ziehen passen sich an
+function Buffs.SetLocked(on)
+    if type(GuildPrideDB) ~= "table" then return end
+    GuildPrideDB.buffWinLocked = on and true or nil
+    local locked = WinLocked()
+    if win and win.lock then
+        win.lock:SetNormalTexture(locked and "Interface\\Buttons\\LockButton-Locked-Up" or "Interface\\Buttons\\LockButton-Unlocked-Up")
+    end
+    if win and win.grip then win.grip:SetShown(not locked) end
+end
+
+-- Schaltfläche eines Symbols (für Tests und Anzeige): "food", "bag" oder "fire"
+function Buffs.Slot(kind) return slots and slots[kind] end
+
+-- Deckkraft (40–100 %) für Fenster und Symbol
+function Buffs.SetAlpha(a)
+    if type(GuildPrideDB) == "table" then GuildPrideDB.buffWinAlpha = a end
+    if win then win:SetAlpha(a) end
+    if mini then mini:SetAlpha(a) end
+end
+
+-- Lage vergessen: wieder in die Mitte (Größe und Deckkraft bleiben)
+function Buffs.ResetPos()
+    if type(GuildPrideDB) == "table" then GuildPrideDB.buffWinPos = nil end
+    if win then PlaceFrame(win) end
+    if mini then PlaceFrame(mini) end
+end
+
+-- Das Kompakt-Symbol (für Tests)
+function Buffs.Mini() return mini end
 
 -- Kein Buff-Food in den Taschen: was kannst du kochen, was haben deine Twinks?
 -- → Text unter dem Symbol, Tooltip-Text
@@ -726,14 +905,31 @@ local function Show(needFood, needBag, needFire, fedLeft)
         order[#order + 1] = slots.fire
     end
     for _, b in pairs(slots) do b:Hide(); b.label:Hide(); b.status:Hide() end
-    if #order == 0 then win:Hide(); return end
+    if #order == 0 then win:Hide(); mini:Hide(); return end
     for i, b in ipairs(order) do
         b:ClearAllPoints()
         b:SetPoint("TOP", win, "TOPLEFT", 10 + (i - 0.5) * SLOT_W, -36)
         b:Show(); b.label:Show(); b.status:Show()
     end
-    win:SetSize(math.max(SLOT_W * #order + 20, 180), 36 + ICON + 52)
-    win:Show()
+    local was = win:IsShown() or mini:IsShown()
+    if Compact() and not manual then
+        -- nur ein Symbol; Klick öffnet das ganze Fenster
+        win:Hide()
+        if not mini:IsShown() then PlaceFrame(mini) end
+        mini.icon:SetTexture(order[1].tex)
+        mini.count:SetText(#order > 1 and #order or "")
+        mini:Show()
+    else
+        mini:Hide()
+        -- unten 16 Pixel Platz: der Griff zum Ändern der Größe läge sonst über dem Text
+    win:SetSize(math.max(SLOT_W * #order + 20, 180), 36 + ICON + 68)
+        if not win:IsShown() then PlaceFrame(win) end
+        win:Show()
+    end
+    -- neu erschienen, nicht von Hand geöffnet: Ton (nur wenn „Sounds abspielen“ an ist)
+    if not was and not manual and type(GuildPrideDB) == "table" and GuildPrideDB.sound and PlaySound and SOUNDKIT then
+        PlaySound(SOUNDKIT.READY_CHECK)
+    end
 end
 
 ---------------------------------------------------------------------
@@ -755,7 +951,7 @@ Check = function()
     if fed and not needFood then snoozeFood = 0 end
     if rested then snoozeBag = 0 end
     if rest then snoozeFire = 0 end
-    if Blocked() then manual = false; win:Hide(); return end
+    if Blocked() then manual = false; win:Hide(); mini:Hide(); return end
     -- von Hand geöffnet: nur auffrischen (z. B. neues Essen in den Taschen), nicht schließen
     if manual and win:IsShown() then
         Show(true, not rested, not rest, fed and fedLeft or nil)
@@ -765,8 +961,8 @@ Check = function()
     local resting = Opt("restReminder") and Leveling()
     -- Schlafsack weg, sobald „Gut erholt“ aktiv ist; Lagerfeuer weg bei „Lagervorteile“
     Show(needFood and Opt("buffFood") and Buffs.FoodHere() and now >= snoozeFood,
-         not rested and resting and now >= snoozeBag,
-         not rest and resting and now >= snoozeFire, warnLeft)
+         not rested and resting and Opt("restBag") and now >= snoozeBag,
+         not rest and resting and Opt("restFire") and now >= snoozeFire, warnLeft)
 end
 Buffs.Check = function() Check() end
 
@@ -797,6 +993,10 @@ function Buffs.Info()
     local max = (GetMaxPlayerLevel and GetMaxPlayerLevel()) or MAX_PLAYER_LEVEL or 60
     ns.Print((L["Satt: %s · Lagervorteile: %s · Stufe %d/%d · Schalter Essen %s, Erholung %s"]):format(
         yn(fed), yn(rest), UnitLevel("player") or 0, max, yn(Opt("buffFood")), yn(Opt("restReminder"))))
+    local alpha = type(GuildPrideDB) == "table" and tonumber(GuildPrideDB.buffWinAlpha) or 1
+    ns.Print((L["Schalter Schlafsack %s, Lagerfeuer %s, nur Symbol %s · Vorwarnung %d Min. · Ruhe %d Min. · Deckkraft %d %%"]):format(
+        yn(Opt("restBag")), yn(Opt("restFire")), yn(Compact()), Buffs.WarnSecs() / 60, SnoozeSecs() / 60,
+        math.floor(alpha * 100 + 0.5)))
     ns.Print((L["Schlafsack: %d dabei, bereit: %s · Gut erholt: %s"]):format(ItemCount(Buffs.BAG_ITEM),
         yn(ItemReady(Buffs.BAG_ITEM)), yn(rested)))
     for _, c in ipairs(Buffs.CAMPFIRES) do

@@ -1,5 +1,29 @@
 # GuildPride Changelog
 
+## 2.87.0
+
+**Deutsch**
+- **Buff-Fenster, Größe:** Die Ecke unten rechts ziehen macht das Fenster größer oder kleiner (60 bis 200 %). Rechtsklick setzt auf 100 % zurück. Die Größe wird gespeichert.
+- **Buff-Fenster, fixieren:** Das Schloss neben dem Zahnrad fixiert Lage und Größe. Fixiert lässt sich das Fenster nicht verschieben oder in der Größe ändern.
+- **Buff-Fenster, Schalter:** Schlafsack und Lagerfeuer lassen sich getrennt abschalten, im Zahnrad-Menü und unter Einstellungen › Komfort.
+- **Buff-Fenster, Einstellungen:** Vorwarnung 1, 2 oder 5 Minuten (Standard 2), Ruhe nach dem Schließen 10, 30 oder 60 Minuten (Standard 30), Deckkraft 40 bis 100 % und „Position zurücksetzen“.
+- **Buff-Fenster, Ton und Symbol:** Erscheint das Fenster von selbst, ertönt ein Ton, wenn „Sounds abspielen“ an ist. „Nur ein Symbol“ zeigt statt des Fensters ein kleines Symbol; ein Klick öffnet das Fenster.
+- **Buff-Fenster, Befehl:** `/gp rast info` zeigt die neuen Schalter und Werte.
+- **Chat:** Blizzards Chatfunktionen werden nicht mehr ersetzt. Nachrichten kommen dadurch wieder vollständig an (Fehler „geschützter Wert“ behoben).
+- **Leistung:** Gildenliste, Zettel auf der Minimap und Ziele werden seltener neu berechnet. Das ruckelt weniger.
+- **Item-Vergleich:** Die Meldung zur Talentmischung ist jetzt auch auf Englisch übersetzt.
+
+**English**
+- **Buff window, size:** drag the bottom-right corner to make the window larger or smaller (60 to 200 %). Right-click resets to 100 %. The size is saved.
+- **Buff window, lock:** the padlock next to the gear fixes position and size. A locked window cannot be moved or resized.
+- **Buff window, switches:** the sleeping bag and the campfire can be switched off separately, in the gear menu and under Settings › Comfort.
+- **Buff window, settings:** warning 1, 2 or 5 minutes (default 2), quiet after closing 10, 30 or 60 minutes (default 30), opacity 40 to 100 % and "Reset position".
+- **Buff window, sound and icon:** when the window appears by itself, a sound plays if "Play sounds" is on. "Icon only" shows a small icon instead of the window; a click opens the window.
+- **Buff window, command:** `/gp rast info` shows the new switches and values.
+- **Chat:** Blizzard's chat functions are no longer replaced. Messages arrive complete again (fixed the "protected value" error).
+- **Performance:** the guild list, the notes on the minimap and the goals are recalculated less often. Less stutter.
+- **Item comparison:** the talent blend message is now translated into English.
+
 ## 2.86.1
 
 **Deutsch**

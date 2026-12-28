@@ -6,7 +6,7 @@ Bei einem Fehler: `/gp diag` und `/gp fehler` kopieren und schicken.
 ## Vorbereitung
 - [ ] `/reload` – kein roter Fehler beim Laden
 - [ ] Chat: Gilde, Flüstern und Gruppe kommen bei anderen an (Fehler aus 2.37.0)
-- [ ] Chat: Symbol steht vor dem **Namen**, nicht vor der Nachricht
+- [ ] Chat: Nachrichten kommen vollständig an (kein Fehler „geschützter Wert“ mehr), Namen unverändert
 
 ## Gildenfenster
 - [ ] Menü: „Gruppensuche“ hat einen eigenen Punkt, „Planen“ enthält Events, Wünsche, Umfragen, Berufe
