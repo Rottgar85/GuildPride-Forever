@@ -2,13 +2,13 @@
 
 [English](#english) · [Deutsch](#deutsch) · [Screenshots](#screenshots)
 
-World of Warcraft addon for WoW Forever only · Version 2.87.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
+World of Warcraft addon for WoW Forever only · Version 2.88.0 · Author: Rottgar85 · CurseForge project 1788777. For Retail and Classic, use [GuildPride](https://github.com/Rottgar85/GuildPride)
 
 ---
 
 ## English
 
-**Your guild, front and center.** GuildPride replaces the default guild window with a fully styled guild hub – and adds what WoW Forever is missing: a full auction house, a crafting window with a levelling path, a dungeon guide, raid tools and Discord sync. Works for any guild and is made **only for WoW Forever**. For Retail and Classic, use the regular GuildPride addon.
+**Your guild, front and center.** GuildPride replaces the default guild window with a fully styled guild hub – and adds what WoW Forever is missing: a rare scanner, a full auction house, a crafting window with a levelling path, a dungeon guide, raid tools and Discord sync. Works for any guild and is made **only for WoW Forever**. For Retail and Classic, use the regular GuildPride addon.
 
 ### NEW in 2.63 to 2.78
 
@@ -23,7 +23,7 @@ World of Warcraft addon for WoW Forever only · Version 2.87.0 · Author: Rottga
 
 ### NEW in 2.60
 
-- **What should I do today?** (`/gp heute`) – a list for your character, most urgent first: events, mail, dungeons, profession guide and guild goals.
+- **What should I do today?** (`/gp heute`) – a list for your character, most urgent first: events, mail, dungeons, profession guide, guild goals and rares.
 - **Dungeon check** – a warning on entering a dungeon about broken gear, full bags and missing potions, food or reagents.
 - **Upgrade finder** (`/gp upgrades`) – which dungeon boss drops real upgrades for you, rated with Scales.
 - **Price history** in the auction house – 14 days with a median mark, hints for unusually cheap offers.
@@ -97,6 +97,7 @@ World of Warcraft addon for WoW Forever only · Version 2.87.0 · Author: Rottga
 - **Raid readiness** (`/gp ready`) – leader and assistants see durability, well fed, potions and elixirs of the group, problems first. On a ready check everyone with GuildPride answers by itself.
 - **Guild quests** (`/gp quests`) – who is online and has the same quest, your zone first; a click invites up to four.
 - **Travel times** (`/gp reise`) – flight, ship, zeppelin and hearthstone compared, departures at docks and dungeon entrances; all times are estimates.
+- **Rare scanner & world bosses** (`/gp rares`) – rares are detected via target, mouse and nameplates and shared with everyone on the server using GuildPride, with alert and sound. The world map shows known spawn points of over 300 rares.
 - **Anniversaries** of members show on the overview.
 
 ### Crafting & auction house
@@ -131,7 +132,7 @@ World of Warcraft addon for WoW Forever only · Version 2.87.0 · Author: Rottga
 ### Security & sharing
 
 - **Guild data** (milestones, events, polls, chat, alts) is only exchanged with members of **your** guild, over a hidden channel protected by a random key of the guild leadership. A new key is created when someone leaves.
-- **Shared with everyone on the server using GuildPride, always:** auction house prices – no guild names, own faction only.
+- **Shared with everyone on the server using GuildPride, always:** ship timetables, rare sightings and auction house prices – no guild names, own faction only.
 - **Only with the server-wide group finder switched on:** group finder listings.
 - **Can be turned off:** guild quests share only the numbers of your quests with your guild; raid readiness (durability, well fed, number of potions) goes only to the leader and assistants of your own group who are in your guild (Settings › General).
 - **Error reports only with your yes:** if GuildPride runs into a Lua error, you are asked once whether such errors may go to the developer inside the game. Sent are only the error text (may rarely contain a player name), the place in the code, versions, game language and circumstances (combat, instance type, open GuildPride windows) – never chat, notes, gold or your addon list. The developer does not store character names, only a counting code. Without a yes nothing is sent; you can change it at any time under Settings › General.
@@ -185,6 +186,7 @@ World of Warcraft addon for WoW Forever only · Version 2.87.0 · Author: Rottga
 | `/gp tracker` | gathering and crafting tracker |
 | `/gp gaps` | recipes nobody in the guild knows |
 | `/gp zettel` | notes on the map (`write`, `on`/`off`, `clear`) |
+| `/gp rares` · `/gpr` | rare scanner |
 | `/gp price <item> <price>` | price alert without the auction house window (`off` removes it, without arguments: list) |
 | `/gp options` | GuildPride page in the WoW options |
 
@@ -196,9 +198,9 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 ## Deutsch
 
-**Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: ein vollständiges Auktionshaus, ein Handwerk-Fenster mit Levelweg, einen Dungeon-Führer, Raid-Werkzeuge und Discord-Anbindung. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
+**Deine Gilde im Mittelpunkt.** GuildPride ersetzt das normale Gildenfenster durch einen komplett gestalteten Gilden-Treffpunkt – und bringt mit, was WoW Forever fehlt: einen Rare-Scanner, ein vollständiges Auktionshaus, ein Handwerk-Fenster mit Levelweg, einen Dungeon-Führer, Raid-Werkzeuge und Discord-Anbindung. Funktioniert für jede Gilde und ist **nur für WoW Forever** gemacht. Für Retail und Classic gibt es das normale GuildPride.
 
-*Version 2.87.0*
+*Version 2.88.0*
 
 ### NEU in 2.63 bis 2.78
 
@@ -213,7 +215,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 
 ### NEU in 2.60
 
-- **Was mache ich heute?** (`/gp heute`) – eine Liste für deinen Charakter, das Dringendste zuerst: Events, Post, Dungeons, Berufs-Guide und Gildenziele.
+- **Was mache ich heute?** (`/gp heute`) – eine Liste für deinen Charakter, das Dringendste zuerst: Events, Post, Dungeons, Berufs-Guide, Gildenziele und Rares.
 - **Dungeon-Check** – Warnung beim Betreten eines Dungeons bei kaputter Ausrüstung, vollen Taschen und fehlenden Tränken, Essen oder Reagenzien.
 - **Upgrade-Finder** (`/gp upgrades`) – welcher Dungeon-Boss echte Verbesserungen für dich droppt, bewertet mit Scales.
 - **Preisverlauf** im Auktionshaus – 14 Tage mit Median-Strich, Hinweise bei ungewöhnlich billigen Angeboten.
@@ -287,6 +289,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 - **Raid-Bereitschaft** (`/gp bereit`) – Leiter und Assistenten sehen Haltbarkeit, „Satt“, Tränke und Elixiere der Gruppe, Probleme zuerst. Beim Bereitschaftscheck antworten alle mit GuildPride von selbst.
 - **Quests der Gilde** (`/gp quests`) – wer online ist und dieselbe Quest hat, deine Zone zuerst; ein Klick lädt bis zu vier ein.
 - **Reisezeit** (`/gp reise`) – Flug, Schiff, Zeppelin und Ruhestein im Vergleich, Abfahrten an Anlegern und Dungeon-Eingänge; alle Zeiten sind Schätzungen.
+- **Rare-Scanner & Weltbosse** (`/gp rares`) – Rares werden über Ziel, Maus und Namensplaketten erkannt und mit allen GuildPride-Spielern auf dem Server geteilt, mit Alarm und Ton. Die Weltkarte zeigt bekannte Fundorte von über 300 Rares.
 - **Jubiläen** der Mitglieder stehen in der Übersicht.
 
 ### Handwerk & Auktionshaus
@@ -321,7 +324,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 ### Sicherheit & Teilen
 
 - **Gildendaten** (Meilensteine, Events, Umfragen, Chat, Twinks) gehen nur an Mitglieder **eurer** Gilde, über einen versteckten Kanal, geschützt durch einen zufälligen Schlüssel der Gildenleitung. Verlässt jemand die Gilde, wird ein neuer Schlüssel erzeugt.
-- **Serverweit, für alle GuildPride-Spieler:** Auktionshauspreise – ohne Gildennamen, nur eigene Fraktion.
+- **Serverweit, für alle GuildPride-Spieler:** Schiffs-Fahrpläne, Rare-Sichtungen und Auktionshauspreise – ohne Gildennamen, nur eigene Fraktion.
 - **Nur mit eingeschalteter serverweiter Gruppensuche:** Gruppensuche-Einträge.
 - **Gilde und Gruppe:** „Quests der Gilde“ nutzt nur die Nummern deiner Quests; die Raid-Bereitschaft (Haltbarkeit, satt, Zahl der Tränke) geht nur an Leiter und Assistenten deiner eigenen Gruppe, die in deiner Gilde sind.
 - **Fehlerberichte nur mit deinem Ja:** Hat GuildPride einen Lua-Fehler, wirst du einmal gefragt, ob solche Fehler im Spiel an den Entwickler gehen dürfen. Gesendet werden nur Fehlertext (kann selten einen Spielernamen enthalten), Stelle im Code, Versionen, Spielsprache und Umstände (Kampf, Instanzart, offene GuildPride-Fenster) – nie Chat, Notizen, Gold oder deine Addon-Liste. Der Entwickler speichert keine Charakternamen, nur einen Zählcode. Ohne Ja wird nichts gesendet; ändern kannst du das jederzeit unter Einstellungen › Allgemein.
@@ -375,6 +378,7 @@ Bug reports and ideas are very welcome in the comments. `/gp report` creates a r
 | `/gp tracker` | Sammel- und Herstell-Tracker |
 | `/gp luecken` | Rezepte, die niemand in der Gilde kann |
 | `/gp zettel` | Notizzettel auf der Karte (`schreiben`, `an`/`aus`, `weg`) |
+| `/gp rares` · `/gpr` | Rare-Scanner |
 | `/gp preis <Gegenstand> <Preis>` | Preisalarm ohne Auktionshaus-Fenster (`aus` entfernt ihn, ohne Angaben: Liste) |
 | `/gp optionen` | GuildPride-Seite in den WoW-Optionen |
 
@@ -409,6 +413,7 @@ GuildPride steht unter der **GNU General Public License v3.0** (siehe `LICENSE.t
 GuildPride is licensed under the **GNU General Public License v3.0** (see `LICENSE.txt`).
 
 - Dungeon-Bosse und Beute / dungeon bosses and loot: Nummern und Namen nach dem / ids and names after the [Wowhead Forever Dungeon Journal](https://www.wowhead.com/forever/dungeon-journal)
+- Rare-Fundorte / rare spawn points: aus / from [ForeverMapNotes](https://www.curseforge.com/wow/addons/forevermapnotes-bysiberiano12) (GPL-3.0), dort aus / based on QuestieDB Forever data ([github.com/Questie/QuestieDB](https://github.com/Questie/QuestieDB)) – danke an das Questie-Team / thanks to the Questie team – und / and CMaNGOS classic-db ([github.com/cmangos/classic-db](https://github.com/cmangos/classic-db), GPL-3.0)
 - Dungeon-Quests (Vorquests, Startpunkte) / dungeon quests (prior quests, start points): aus / from Polestar Quest Database, dort aus / based on pfQuest (MIT) und / and QuestieDB; Questlisten je Dungeon / quest lists per dungeon: Wowhead Forever
 - Boss-Beute / boss drops: ergänzt aus / completed from Polestar Codex (GPL-3.0), dort aus / based on pfQuest (MIT), QuestieDB, Forever-TrinityCore-Daten und Polestars eigenen Aufzeichnungen / and Polestar's own recordings (CC BY 4.0)
 - Schriften / fonts: DejaVu (`Media/Fonts/LICENSE-DejaVu.txt`), Inter (SIL OFL 1.1, `Media/Fonts/LICENSE-Inter.txt`)

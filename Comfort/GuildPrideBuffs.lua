@@ -927,7 +927,7 @@ local function Show(needFood, needBag, needFire, fedLeft)
         win:Show()
     end
     -- neu erschienen, nicht von Hand geöffnet: Ton (nur wenn „Sounds abspielen“ an ist)
-    if not was and not manual and type(GuildPrideDB) == "table" and GuildPrideDB.sound and PlaySound and SOUNDKIT then
+    if not was and not manual and type(GuildPrideDB) == "table" and ns.SoundOn() and PlaySound and SOUNDKIT then
         PlaySound(SOUNDKIT.READY_CHECK)
     end
 end

@@ -171,7 +171,7 @@ local function KeyList(t)
     return out
 end
 
-M.OTHER = { "GuildPrideAHDB", "GuildPrideBackupDB", "ScalesDB", "ScalesCharDB" }
+M.OTHER = { "GuildPrideAHDB", "GuildPrideRaresDB", "GuildPrideBackupDB", "ScalesDB", "ScalesCharDB" }
 
 -- { total, capped, dbKeys, ahKeys, parts = { { name, n } … } (größte zuerst) }
 function M.Sizes(yield)

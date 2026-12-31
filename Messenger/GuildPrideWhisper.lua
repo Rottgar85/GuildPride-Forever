@@ -129,6 +129,24 @@ function Wh.Delete(key)
     Changed()
 end
 
+-- Alle Flüsterunterhaltungen dieses Charakters auf einmal (Gildennachrichten bleiben). Rückgabe: Anzahl
+function Wh.DeleteAll()
+    local db, n = DB(), 0
+    for key in pairs(db.convs) do
+        n = n + 1
+        revs[key] = Wh.Rev(key) + 1
+    end
+    db.convs, db.unread, db.target = {}, {}, {}
+    Changed()
+    return n
+end
+
+-- Ob es überhaupt Flüsterunterhaltungen gibt (für den Knopf)
+function Wh.HasAny()
+    for _, c in pairs(DB().convs) do if #c > 0 then return true end end
+    return false
+end
+
 -- { { key = "W:Name", name, last, unread, whisper = true } }
 function Wh.Conversations()
     if not WhisperOn() then return {} end

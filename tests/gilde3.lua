@@ -141,6 +141,34 @@ return function(test, eq, W, ns)
         for k, v in pairs(keep) do GuildPrideDB[k] = v end
     end)
 
+    test("Stufe hoch: Schalter, die eine tiefere Stufe abschaltete, kommen zurück (auch wenn du sie nie gesetzt hattest)", function()
+        local keep, oldScales = {}, ScalesDB
+        for k, v in pairs(GuildPrideDB) do keep[k] = v end
+        ScalesDB = {}
+        GuildPrideDB.preset, GuildPrideDB.tierOff, GuildPrideDB.tierMarked = nil, nil, nil
+        GuildPrideDB.ahTab, GuildPrideDB.ahTooltip, GuildPrideDB.craftSell = nil, nil, nil
+        ns.ApplyPreset("light")
+        eq(GuildPrideDB.ahTab, false, "Light schaltet Auktionshaus ab")
+        ns.ApplyPreset("max")
+        eq(GuildPrideDB.ahTab, true, "Max bringt es zurück"); eq(GuildPrideDB.ahTooltip, true); eq(GuildPrideDB.craftSell, true)
+        -- Stand aus der Zeit vor dem Fix: Medium hat Max-Schalter schon auf „aus“ gesetzt, ohne Merkzettel
+        GuildPrideDB.preset, GuildPrideDB.tierOff, GuildPrideDB.tierMarked = "medium", nil, nil
+        GuildPrideDB.ahTab = false
+        ns.MigrateTierOff()
+        eq(GuildPrideDB.tierMarked, true); eq(GuildPrideDB.tierOff.ahTab, true, "nachgetragen")
+        eq(GuildPrideDB.tierOff.buffFood, nil, "Medium-Schalter bleiben unberührt")
+        ns.ApplyPreset("max")
+        eq(GuildPrideDB.ahTab, true, "nach dem Nachtragen kommt es zurück")
+        -- einmal genügt: danach zählt die Wahl wieder
+        GuildPrideDB.preset, GuildPrideDB.tierMarked = "medium", true
+        GuildPrideDB.ahTab = false
+        ns.MigrateTierOff()
+        eq(GuildPrideDB.tierOff, nil, "kein zweites Mal")
+        ScalesDB = oldScales
+        for k in pairs(GuildPrideDB) do GuildPrideDB[k] = nil end
+        for k, v in pairs(keep) do GuildPrideDB[k] = v end
+    end)
+
     test("Neue Spieler: ohne Wahl startet das schlanke Medium, Umsteiger bleiben bei Max", function()
         local keep = {}
         for k, v in pairs(GuildPrideDB) do keep[k] = v end

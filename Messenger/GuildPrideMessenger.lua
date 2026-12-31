@@ -214,7 +214,7 @@ local function Notify(fromMain, text, via, q)
     if M.IsOpenOn and M.IsOpenOn(fromMain) then return end
     if GetTime() - notifyAt > 2 then
         notifyAt = GetTime()
-        if GuildPrideDB.sound and PlaySound and SOUNDKIT and SOUNDKIT.TELL_MESSAGE then PlaySound(SOUNDKIT.TELL_MESSAGE) end
+        if ns.SoundOn() and PlaySound and SOUNDKIT and SOUNDKIT.TELL_MESSAGE then PlaySound(SOUNDKIT.TELL_MESSAGE) end
     end
     text = M.Shown(text, fromMain)
     local short = #text > 60 and (text:sub(1, 60) .. " …") or text

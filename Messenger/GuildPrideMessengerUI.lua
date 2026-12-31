@@ -7,6 +7,7 @@ local L = ns.L
 local M = ns.Messenger
 if not M then return end
 
+local QUICK_MAX = 4          -- höchstens so viele Schnellantworten über dem Eingabefeld
 local ROWS = 14            -- höchstens so viele Zeilen in der Liste; je nach Höhe weniger sichtbar
 local MIN_W, MIN_H, MAX_W, MAX_H = 480, 300, 1100, 800
 local win, current
@@ -17,6 +18,18 @@ local function Short(main) return Ambiguate(main or "", "guild") end
 local function IsWhisper(key) return type(key) == "string" and key:sub(1, 2) == "W:" end
 local function WhisperName(key) return key:sub(3) end
 local function Wh() return ns.Whisper end
+
+-- Rückfrage: alle Flüsterunterhaltungen löschen (Gildennachrichten bleiben)
+StaticPopupDialogs["GUILDPRIDE_WHISPER_CLEAR"] = {
+    text = L["Alle Flüsterunterhaltungen im Messenger löschen? Das lässt sich nicht rückgängig machen. Gildennachrichten bleiben."],
+    button1 = L["Löschen"], button2 = L["Abbrechen"],
+    OnAccept = function()
+        if Wh() then Wh().DeleteAll() end
+        if IsWhisper(current) then current = nil end
+        M.Refresh()
+    end,
+    timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+}
 local function ConvOf(key)
     if IsWhisper(key) then return Wh() and Wh().Conv(WhisperName(key)) or {} end
     return M.Conv(key)
@@ -168,6 +181,30 @@ local function Build()
     end)
     win.del = del
 
+    -- alle Flüsterunterhaltungen auf einmal, mit Rückfrage (unten links, unter der Liste)
+    local clearWh = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+    if ns.SkinButton then ns.SkinButton(clearWh) end
+    clearWh:SetSize(180, 22); clearWh:SetPoint("BOTTOMLEFT", 14, 12); clearWh:SetText(L["Alle Flüstern löschen"])
+    clearWh:SetScript("OnClick", function()
+        if not (Wh() and Wh().HasAny()) then ns.Print(L["Keine Flüsternachrichten zum Löschen."]); return end
+        ns.Popup("GUILDPRIDE_WHISPER_CLEAR")
+    end)
+    win.clearWh = clearWh
+    -- Schnellantworten: ein Klick fügt den Text ins Eingabefeld, abgeschickt wird mit Senden oder Enter
+    win.quick = {}
+    for i = 1, QUICK_MAX do
+        local qb = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
+        if ns.SkinButton then ns.SkinButton(qb) end
+        qb:SetHeight(22); qb:Hide()
+        qb:SetScript("OnClick", function(self)
+            if not current then ns.Print(L["Erst einen Eintrag im Messenger wählen."]); return end
+            local cur = win.box and win.box:GetText() or ""
+            win.box:SetText(cur == "" and self.quickText or (cur .. " " .. self.quickText))
+            win.box:SetFocus()
+        end)
+        win.quick[i] = qb
+    end
+
     local hist = CreateFrame("ScrollingMessageFrame", nil, win)
     hist:SetPoint("TOPLEFT", 224, -96); hist:SetPoint("BOTTOMRIGHT", -16, 52)
     hist:SetFontObject(GPFont_Text or GameFontHighlight)
@@ -243,13 +280,80 @@ end
 
 local lastFill
 -- Nach Größenänderung: Eingabe so breit wie Platz ist, so viele Listenzeilen wie passen
+-- Schnellantworten (Schalter „quickReply“): eigene Standardtexte als Knöpfe über dem Eingabefeld
+function ns.QuickReplies()
+    local db = type(GuildPrideDB) == "table" and GuildPrideDB.quickReplies
+    if type(db) == "table" then return db end
+    return { L["Bin gleich zurück."], L["Im Kampf, ich melde mich gleich."], L["Gerade keine Zeit, ich schreibe später."] }
+end
+function M.QuickRows()
+    if not (type(GuildPrideDB) == "table" and GuildPrideDB.quickReply == true) then return 0 end
+    return math.min(#ns.QuickReplies(), QUICK_MAX)
+end
+function M.LayoutQuick(w)
+    if not win or not win.quick then return end
+    local n = M.QuickRows()
+    local gap = 6
+    local bw = n > 0 and math.max(60, math.floor((math.max(120, w - 246) - gap * (n - 1)) / n)) or 0
+    local list = n > 0 and ns.QuickReplies() or {}
+    for i, qb in ipairs(win.quick) do
+        if i <= n then
+            qb.quickText = list[i]
+            qb:SetText(list[i]); qb:SetWidth(bw)
+            qb:ClearAllPoints(); qb:SetPoint("BOTTOMLEFT", 230 + (i - 1) * (bw + gap), 46)
+            qb:Show()
+        else
+            qb:Hide()
+        end
+    end
+    if win.hist then
+        win.hist:ClearAllPoints()
+        win.hist:SetPoint("TOPLEFT", 224, -96)
+        win.hist:SetPoint("BOTTOMRIGHT", -16, n > 0 and 74 or 52)
+    end
+end
+
+-- /gp antwort: anzeigen, hinzufügen (/gp antwort Text) oder entfernen (/gp antwort weg Nummer)
+ns.Command({ "antwort" }, function(rest)
+    if type(GuildPrideDB) ~= "table" then return end
+    rest = strtrim(rest or "")
+    local list = ns.QuickReplies()
+    if rest == "" then
+        ns.Print(L["Schnellantworten:"])
+        for i, t in ipairs(list) do ns.Print(("%d. %s"):format(i, t)) end
+        ns.Print(L["Neu: /gp antwort Text · entfernen: /gp antwort weg Nummer"])
+        return
+    end
+    local copy = {}
+    for i, t in ipairs(list) do copy[i] = t end
+    local num = rest:match("^[Ww][Ee][Gg]%s+(%d+)$")
+    if num then
+        local n = tonumber(num)
+        if not copy[n] then ns.Print(L["Keine Schnellantwort mit dieser Nummer."]); return end
+        local gone = table.remove(copy, n)
+        GuildPrideDB.quickReplies = copy
+        ns.Print((L["„%s“ ist weg."]):format(gone))
+    else
+        if #copy >= QUICK_MAX then
+            ns.Print((L["Höchstens %d Schnellantworten. Erst eine mit /gp antwort weg Nummer entfernen."]):format(QUICK_MAX))
+            return
+        end
+        if #rest > 60 then ns.Print(L["Eine Schnellantwort darf höchstens 60 Zeichen haben."]); return end
+        copy[#copy + 1] = rest
+        GuildPrideDB.quickReplies = copy
+        ns.Print((L["Neu: „%s“."]):format(rest))
+    end
+    M.Layout()
+end)
+
 function M.Layout()
     if not win then return end
     local w = tonumber(win:GetWidth()) or 660
     local h = tonumber(win:GetHeight()) or 460
     if win.box then win.box:SetWidth(math.max(120, w - 230 - 16 - 88 - 8)) end
-    win.visibleRows = math.max(1, math.min(ROWS, math.floor((h - 86 - 16) / 24)))
+    win.visibleRows = math.max(1, math.min(ROWS, math.floor((h - 86 - 40 - (M.QuickRows() > 0 and 26 or 0)) / 24)))   -- unten Platz für „Alle Flüstern löschen“
     if win.sub then win.sub:SetShown(w >= 560) end
+    M.LayoutQuick(w)
     if win:IsShown() then M.Refresh() end
 end
 

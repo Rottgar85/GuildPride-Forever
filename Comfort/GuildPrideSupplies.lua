@@ -252,6 +252,33 @@ local function FreeSlots()
     end
     return free
 end
+-- Taschen aufräumen (sortieren und stapeln): nur auf Befehl oder Knopf, nie im Kampf
+function S.SortBags()
+    if type(InCombatLockdown) == "function" and InCombatLockdown() then
+        ns.Print(L["Im Kampf nicht aufräumen. Nach dem Kampf noch einmal."]); return false
+    end
+    if not (C_Container and type(C_Container.SortBags) == "function") then
+        ns.Print(L["Taschen aufräumen ist in diesem Spiel nicht verfügbar."]); return false
+    end
+    C_Container.SortBags()
+    ns.Print(L["Taschen werden aufgeräumt."])
+    return true
+end
+ns.Command({ "aufraeumen" }, S.SortBags)
+-- Knopf-Hinweis, wenn die Taschen knapp werden (Schalter „bagSort“, Standard aus)
+function S.OfferSort(free)
+    if not (type(GuildPrideDB) == "table" and GuildPrideDB.bagSort == true) then return false end
+    if type(InCombatLockdown) == "function" and InCombatLockdown() then return false end
+    if not (C_Container and type(C_Container.SortBags) == "function") then return false end
+    StaticPopupDialogs["GUILDPRIDE_BAG_SORT"] = {
+        text = "%s", button1 = L["Aufräumen"], button2 = L["Später"],
+        OnAccept = function() S.SortBags() end,
+        timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+    }
+    ns.Popup("GUILDPRIDE_BAG_SORT", (L["Nur noch %d Taschenplätze frei. Taschen jetzt aufräumen?"]):format(free))
+    return true
+end
+
 local function CheckBags()
     if not Opt("bagWarn") then return end
     local free = FreeSlots()
@@ -262,6 +289,7 @@ local function CheckBags()
         local text = (L["Nur noch %d Taschenplätze frei."]):format(free)
         if #names > 0 then text = text .. " " .. (L["Am ehesten verzichtbar: %s"]):format(table.concat(names, ", ")) end
         ns.Print(text)
+        S.OfferSort(free)
     end
     lastFree = free
 end

@@ -73,6 +73,7 @@ T.ITEMS = {
     { "gruppe", "Unterwegs", "Gruppensuche: anmelden, Browser durchsuchen, Filter", "2.43.1" },
     { "karte", "Unterwegs", "Karte und Minimap: Gildenmitglieder und Zettel in der Nähe", "2.41.0" },
     { "schiff", "Unterwegs", "Anleger und Tiefenbahn: Zeiten und Erinnerung", "2.39.0" },
+    { "rares", "Unterwegs", "/gp rares: Rare gesehen, Meldung kommt beim zweiten Spieler an", "2.41.0" },
     { "tester", "Entwickler", "/gp dev › Tester: Haken vor einen Namen, er sagt Ja, sieht die Probe-Zeile unter Heute; Haken weg kommt an", "2.45.0" },
     { "fehler", "Entwickler", "Mit Haupt einloggen: Fehler und Nutzung von Spielern kommen an", "2.43.0" },
     { "buffwarn", "Buffs", "Buff-Food-Erinnerung an: 2 Min. vor Ablauf von „Satt“ kommt das Fenster mit „Satt noch … Min.“", "2.46.0" },

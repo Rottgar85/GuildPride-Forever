@@ -98,7 +98,7 @@ pop:SetScript("OnMouseUp", function() fadeOutAg:Play() end) -- Klick schließt
 -- Classic-Clients nicht (bliebe stumm), daher dort die Schlachtzugswarnung.
 -- "Master", damit er auch bei leisen Effekt-Sounds zu hören ist.
 function ns.PlayMilestoneSound()
-    if not GuildPrideDB.sound then return end
+    if not ns.SoundOn() then return end
     local first = (not ns.IS_CLASSIC and SOUNDKIT.UI_LEGENDARY_LOOT_TOAST) or SOUNDKIT.RAID_WARNING
     if not PlaySound(first, "Master") and first ~= SOUNDKIT.RAID_WARNING then
         PlaySound(SOUNDKIT.RAID_WARNING, "Master")

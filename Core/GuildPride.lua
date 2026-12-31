@@ -94,6 +94,26 @@ local function PerfFrame(frame, src)
     if type(cur) == "function" then orig(frame, "OnEvent", Wrap(cur)) end
 end
 
+-- Ruhezeit: zu festen Stunden keine Warntöne und keine Meilenstein-Popups (Standard 22 bis 7 Uhr).
+-- Die Stunden stehen in quietFrom und quietTo, /gp ruhe Von Bis ändert sie. Über Mitternacht geht auch.
+function ns.QuietAt(hour, from, to)
+    from, to, hour = tonumber(from) or 22, tonumber(to) or 7, tonumber(hour)
+    if not hour or from == to then return false end
+    if from < to then return hour >= from and hour < to end
+    return hour >= from or hour < to
+end
+function ns.NowHour()
+    return tonumber(date("%H")) or 12
+end
+function ns.InQuiet(hour)
+    if type(GuildPrideDB) ~= "table" or GuildPrideDB.quietHours ~= true then return false end
+    return ns.QuietAt(hour or ns.NowHour(), GuildPrideDB.quietFrom, GuildPrideDB.quietTo)
+end
+-- Darf jetzt ein Warnton kommen? Schalter „Sounds abspielen“ an und nicht in der Ruhezeit.
+function ns.SoundOn()
+    return type(GuildPrideDB) == "table" and GuildPrideDB.sound ~= false and not ns.InQuiet()
+end
+
 -- Häufige Ereignisse bündeln: fn läuft höchstens einmal je delay Sekunden (nach der ersten
 -- Meldung; weitere Meldungen in der Wartezeit lösen nichts zusätzlich aus).
 local debouncing = {}
@@ -294,7 +314,7 @@ local defaults = { sound = true, popup = true,
                    upgradeFinder = true, ahPriceHints = true, perfWarn = true,
                    autoRepair = false, autoRepairGuild = false,
                    craftReqAuto = true, craftReqUpgrades = true, craftReqReceive = true, craftReqSound = true, craftReqTellDecline = true,
-                   sellJunk = false, bindConfirm = false, fastLoot = false, acceptSummon = false, acceptRes = false, cameraFar = false, chatTime = false, chatColors = false, levelTime = false, taxiSkip = false, nodeGlow = false, autoQuest = false, acceptInvites = false, declineDuels = false, duelAllowKnown = true,
+                   sellJunk = false, playBreak = false, nameAlert = false, itemFind = false, quietHours = false, quietFrom = 22, quietTo = 7, quickReply = false, levelShot = false, lockInfo = true, bagSort = false, bindConfirm = false, fastLoot = false, acceptSummon = false, acceptRes = false, cameraFar = false, chatTime = false, chatColors = false, levelTime = false, taxiSkip = false, nodeGlow = false, autoQuest = false, acceptInvites = false, declineDuels = false, duelAllowKnown = true,
                    hearthInfo = true, resetInfo = true, missedOnLogin = true, mentorInfo = true, matGoals = false, chatLinks = true, chatLog = true, chatLogKeep = true, chatLogWhisper = false, mapNotes = true, mapNotesPublic = true, mapNotesMinimap = true, craftCard = true, craftHints = true, craftTooltip = true, craftBank = true, craftNPCMap = true, craftTips = true, craftTrade = true, craftNodes = true, craftFish = true, craftSell = true,
                    whisperEnabled = true, whisperWindow = true, whisperCombat = true, whisperKnownOnly = false, whisperOutgoing = true, christmasGreet = true, christmasSnow = true, christmasIcons = true, christmasNews = true }
 ns.DEFAULTS = defaults   -- für /gp export und /gp import
@@ -893,7 +913,7 @@ function ShowMilestone(sender, kind, value, silent)
     local text = DescribeMilestone(kind, value)
     local line = ("%s |cff00ff00%s|r %s"):format(IconString(20), who, text)
     if ns.PlayMilestoneSound then ns.PlayMilestoneSound() end
-    if GuildPrideDB.popup then
+    if GuildPrideDB.popup and not ns.InQuiet() then
         if ns.ShowMilestonePopup then
             ns.ShowMilestonePopup(who, text, kind, value)
         else
@@ -1419,6 +1439,6 @@ SlashCmdList.GUILDPRIDE = function(arg)
             InterfaceOptionsFrame_OpenToCategory(ns.SettingsPanel)   -- zweimal: alter Blizzard-Fehler
         end
     else
-        Print(L["Befehle: /gp (Fenster) · suche · bereit · quests · boss · material · loot · handwerk · tracker · zettel · nachrichten · ah · buff · paket · optionen · sicherung · fehler. Alle mit Erklärung: |cffffd100/gp hilfe|r"])
+        Print(L["Befehle: /gp (Fenster) · suche · bereit · quests · boss · material · loot · handwerk · tracker · zettel · nachrichten · rares · ah · buff · paket · optionen · sicherung · fehler. Alle mit Erklärung: |cffffd100/gp hilfe|r"])
     end
 end

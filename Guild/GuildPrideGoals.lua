@@ -135,7 +135,7 @@ local function Reward(g, week, loud)
         or L["Wochenziel geschafft!"]
     ns.Print(("|cff40ff40%s|r %s – %s"):format(L["Gildenziel erreicht:"], g.title, text))
     if GuildPrideDB.popup and ns.ShowMilestonePopup then ns.ShowMilestonePopup(g.title, text, "WGOAL", 0) end
-    if ns.PlayMilestoneSound then ns.PlayMilestoneSound() elseif GuildPrideDB.sound then PlaySound(SOUNDKIT.READY_CHECK) end
+    if ns.PlayMilestoneSound then ns.PlayMilestoneSound() elseif ns.SoundOn() then PlaySound(SOUNDKIT.READY_CHECK) end
     if CanManage() and ns.Discord then
         ns.Discord.Post((ns.IS_GERMAN and "Meilenstein: Wochenziel erreicht – %s" or "Milestone: weekly goal reached – %s"):format(g.title))
     end
@@ -166,7 +166,7 @@ local function CheckDone()
             g.doneAt = Now()
             if seenOpen[g.id] then
                 ns.Print((L["|cff40ff40Gildenziel erreicht:|r %s"]):format(g.title))
-                if GuildPrideDB.sound then PlaySound(SOUNDKIT.READY_CHECK) end
+                if ns.SoundOn() then PlaySound(SOUNDKIT.READY_CHECK) end
                 if CanManage() and ns.Discord then
                     ns.Discord.Post((ns.IS_GERMAN and "Meilenstein: Gildenziel erreicht – %s" or "Milestone: guild goal reached – %s"):format(g.title))
                 end

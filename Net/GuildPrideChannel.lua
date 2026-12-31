@@ -338,8 +338,8 @@ end)
 -- done() läuft, wenn die Kanäle wieder da sein sollten.
 function ns.RejoinChannels(done)
     if not joinReady or not LeaveChannelByName then return false end
-    local names = { (DataChannel()) or false, PublicChannel(), ns.AH and ns.AH.CHANNEL or false }
-    for i = 1, 3 do
+    local names = { (DataChannel()) or false, PublicChannel(), ns.AH and ns.AH.CHANNEL or false, ns.Rares and ns.Rares.CHANNEL or false }
+    for i = 1, 4 do
         local n = names[i]
         if n and GetChannelName(n) > 0 then LeaveChannelByName(n) end
     end
@@ -348,6 +348,7 @@ function ns.RejoinChannels(done)
         JoinDataChannel()
         ns.UpdatePublicChannel()
         if ns.AH and ns.AH.UpdateChannel then ns.AH.UpdateChannel() end
+        if ns.Rares and ns.Rares.Join then ns.Rares.Join() end
         if done then C_Timer.After(4, done) end
     end)
     return true

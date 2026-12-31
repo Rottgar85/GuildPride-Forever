@@ -47,6 +47,11 @@ function ns.ListWindow(o)
         r.text = r:CreateFontString(nil, "OVERLAY", "GPFont_TextSmall")
         r.text:SetPoint("LEFT", 4, 0); r.text:SetPoint("RIGHT", -4, 0)
         r.text:SetJustifyH("LEFT"); r.text:SetWordWrap(false)
+        -- o.onRow(Nummer): Klick auf eine Zeile (nur wo das Fenster es braucht)
+        if o.onRow then
+            r:EnableMouse(true)
+            r:SetScript("OnMouseUp", function() local idx = win.offset + i; if win.lines[idx] then o.onRow(idx) end end)
+        end
         win.rows[i] = r
     end
     win.empty = win:CreateFontString(nil, "OVERLAY", "GPFont_Muted")

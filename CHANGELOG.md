@@ -1,5 +1,41 @@
 # GuildPride Changelog
 
+## 2.88.0
+
+**Deutsch**
+- **Rare-Scanner zurück:** `/gp rares` zeigt bekannte Fundorte seltener Gegner und meldet, wenn jemand einen entdeckt.
+- **Stufen-Schalter:** Schalter, die ein Wechsel auf eine niedrigere Stufe abgeschaltet hat, kommen beim Wechsel auf eine höhere Stufe wieder an. Das gilt auch, wenn du sie nie selbst gesetzt hattest.
+- **Ruhezeit:** `/gp ruhe Von Bis`, Standard 22 bis 7 Uhr. Nachts keine Warntöne und keine Meilenstein-Popups. Schalter „Ruhezeit“, ab Werk aus.
+- **Schnellantworten im Messenger:** bis zu vier eigene Texte als Knöpfe über dem Eingabefeld. Ein Klick fügt den Text ein, gesendet wird wie gewohnt. Verwalten mit `/gp antwort`.
+- **Messenger, Flüstern löschen:** Knopf „Alle Flüstern löschen“ mit Rückfrage. Gildennachrichten bleiben.
+- **Namens-Hinweis:** nennt dich jemand im Gilden-, Offiziers-, Gruppen-, Schlachtzug- oder Instanzchat, gibt es einen Ton und eine Zeile. Schalter, ab Werk aus.
+- **Ausnahmen fürs Verkaufen:** `/gp behalten [Gegenstand]` lässt Graues liegen, wenn „Graues verkaufen“ an ist. Die Liste ist ein Fenster; ein Klick nimmt einen Gegenstand wieder heraus.
+- **Pausen-Erinnerung:** nach zwei Stunden am Stück eine Zeile im Chat. Abwesend zählt als Pause. Schalter, ab Werk aus.
+- **Reittiere und Haustiere:** `/gp reittiere` zeigt, was dir fehlt, mit Quelle, wenn das Spiel eine nennt.
+- **Ausrüstungssets:** `/gp set` zeigt deine Sets, `/gp set Name` legt eines an.
+- **Wo liegt X?:** Schalter „Gegenstands-Merkliste“, ab Werk aus. Dann findet `/gp wo Name` einen Gegenstand in Taschen und Bank aller deiner Charaktere. Die Daten bleiben auf deinem Rechner.
+- **Instanzsperren unter „Heute“:** welche Instanzen gesperrt sind, wie viele Bosse übrig sind und wann der Reset kommt.
+- **Taschen aufräumen:** `/gp aufraeumen` sortiert die Taschen, nie im Kampf. Schalter „Taschen aufräumen anbieten“, ab Werk aus, zeigt bei wenig freiem Platz einen Knopf.
+- **Bildschirmfoto beim Stufenaufstieg:** Schalter, ab Werk aus, drei Sekunden nach dem Aufstieg.
+- **Errungenschaften und Aussehen:** `/gp erfolge` zeigt die Errungenschaften, die dir fehlen. `/gp aussehen` zeigt deinen Stand je Kategorie. Nur wo das Spiel die Listen liefert.
+
+**English**
+- **Rare scanner is back:** `/gp rares` shows known spawn points of rare monsters and reports when someone spots one.
+- **Tier switches:** switches that a move to a lower tier turned off come back when you move to a higher tier. This also applies if you never set them yourself.
+- **Quiet hours:** `/gp ruhe From To`, default 22 to 7 o'clock. No alert sounds and no milestone popups at night. Switch "Ruhezeit" (quiet hours), off by default.
+- **Quick replies in the messenger:** up to four of your own texts as buttons above the input box. A click inserts the text; you send it as usual. Manage with `/gp antwort`.
+- **Messenger, delete whispers:** button "Alle Flüstern löschen" (delete all whispers) with a confirmation. Guild messages stay.
+- **Name alert:** if someone names you in guild, officer, party, raid or instance chat, a sound plays and a line appears. Switch, off by default.
+- **Exceptions when selling:** `/gp behalten [item]` leaves grey items alone when "sell grey items" is on. The list is a window; a click removes an item.
+- **Break reminder:** after two hours in a row, a line in the chat. Away counts as a break. Switch, off by default.
+- **Mounts and pets:** `/gp reittiere` shows what you are missing, with the source when the game gives one.
+- **Equipment sets:** `/gp set` lists your sets, `/gp set Name` equips one.
+- **Where is X?:** switch "item index", off by default. Then `/gp wo Name` finds an item in the bags and bank of all your characters. The data stays on your computer.
+- **Instance lockouts under "Today":** which instances are locked, how many bosses are left and when the reset comes.
+- **Tidy bags:** `/gp aufraeumen` sorts the bags, never in combat. The switch "offer to tidy bags", off by default, shows a button when space runs low.
+- **Screenshot on level up:** switch, off by default, three seconds after the level up.
+- **Achievements and appearances:** `/gp erfolge` lists the achievements you are missing. `/gp aussehen` shows your count per category. Only where the game provides the lists.
+
 ## 2.87.0
 
 **Deutsch**

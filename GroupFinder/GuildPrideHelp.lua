@@ -228,7 +228,7 @@ local function Alert(sender, e)
     local who = e.public and (Ambiguate(sender, "none") .. " |cff8fb3ff[" .. L["Server"] .. "]|r") or Ambiguate(sender, "guild")
     ns.Print(("%s%s|r: |cffffd100%s|r (Lvl %d, %s)%s%s"):format(TYPES[e.kind].color, KindLabel(e.kind, e.size),
         who, e.level, e.zone, extra, e.note ~= "" and (" – " .. e.note) or ""))
-    if GuildPrideDB.sound then PlaySound(SOUNDKIT.TELL_MESSAGE) end
+    if ns.SoundOn() then PlaySound(SOUNDKIT.TELL_MESSAGE) end
 end
 
 -- Passt der Dungeon eines Eintrags zum Dungeon-Filter? Filter-Namen kommen aus dem Dungeonbrowser
@@ -251,7 +251,7 @@ local function FilterAlert(sender, e, alreadyShown)
     local f = GF and GF.DungeonFilter and GF.DungeonFilter()
     if not f or GuildPrideDB.lfgAlert == false or not DungeonInFilter(e.dungeon, f) then return end
     if not alreadyShown then Alert(sender, e) end
-    if GuildPrideDB.sound and PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.READY_CHECK or SOUNDKIT.RAID_WARNING) end
+    if ns.SoundOn() and PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.READY_CHECK or SOUNDKIT.RAID_WARNING) end
 end
 
 ns.On("LFG", function(payload, sender)
@@ -1061,7 +1061,7 @@ function Join.OnRequest(payload, sender, public)
     Join.inbox[sender] = { role = VALID_ROLE[role] and role or "D", class = Clean(class, 20):upper(),
                            level = ns.Num(level, 1, 999) or 0, t = now, public = public }
     ns.Print((L["|cffffd100%s|r möchte deiner Gruppe beitreten."]):format(Ambiguate(sender, public and "none" or "guild")))
-    if GuildPrideDB.sound then PlaySound(SOUNDKIT.TELL_MESSAGE) end
+    if ns.SoundOn() then PlaySound(SOUNDKIT.TELL_MESSAGE) end
     ShowJoinWindow()
 end
 

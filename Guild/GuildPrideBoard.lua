@@ -111,7 +111,7 @@ local function ShowIfNew()
     local id = ns.GuildId()
     if not id or Seen()[id] == b.id then return end
     if InCombatLockdown() then C_Timer.After(10, ShowIfNew) return end
-    if GuildPrideDB.sound then PlaySound(SOUNDKIT.RAID_WARNING) end
+    if ns.SoundOn() then PlaySound(SOUNDKIT.RAID_WARNING) end
     Board.Show()
 end
 

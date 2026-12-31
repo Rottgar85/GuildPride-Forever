@@ -4,7 +4,7 @@
 
 **Made only for WoW Forever.** Useful from the first minute, even if nobody else in your guild has it. No other addon required.
 
-*Version 2.87.0 · Deutsche Beschreibung weiter unten.*
+*Version 2.88.0 · Deutsche Beschreibung weiter unten.*
 
 ---
 
@@ -33,6 +33,7 @@ On first start you pick a tier. You can change it at any time, and most features
 - **Crafting** (`/gp handwerk`) – materials, stock and cost to your goal, trainers and vendors on the map, a fishing bar with one key.
 - **Item rating** (`/scales`) – values for every class and talent tree, right in the tooltip.
 - **Travel times** (`/gp reise`) – flight, ship, zeppelin and hearthstone compared, with departures and dungeon entrances; the times are estimates.
+- **Rare scanner** (`/gp rares`) – known spawn points of over 300 rares, with an alert when someone spots one.
 - **Comfort** (`/gp qol`) – XP per hour, buff food reminder, quest progress in enemy tooltips; if you like also auto repair, sell grey items, skip the flight master dialogue and make herbs and ore sparkle.
 - **Chat history** (`/gp chat`) – copy, search and read back messages, click web addresses; saved only on your computer.
 
@@ -50,10 +51,10 @@ The more guild members use GuildPride, the more you see of each other. Prefer Bl
 
 - **Getting started:** install, restart the game, press **J**. `/gp help` lists all commands, `/gp search` finds everything.
 - **Languages:** English and German; French, Spanish and Russian in part.
-- **What is shared:** sharing happens automatically. Guild data such as milestones, professions or your position on the map stays within your guild. Auction prices go to all GuildPride players of your faction on the server, without guild names. Error reports and usage counters go to the developer only if you say yes.
+- **What is shared:** sharing happens automatically. Guild data such as milestones, professions or your position on the map stays within your guild. Ship times, rare sightings and auction prices go to all GuildPride players of your faction on the server, without guild names. Error reports and usage counters go to the developer only if you say yes.
 - **No automation of your play:** GuildPride never spends talent points, never moves items or gold on its own. What sells, repairs or confirms for you is off until you switch it on.
 
-**New in 2.87.0:** Buff window, size · Buff window, lock · Buff window, switches · Buff window, settings
+**New in 2.88.0:** Rare scanner is back · Tier switches · Quiet hours · Quick replies in the messenger
 
 Questions, bugs or wishes? Write a comment here or open an issue on [GitHub](https://github.com/Rottgar85/GuildPride-Forever). Playing Retail or Classic? Use the regular GuildPride addon.
 
@@ -90,6 +91,7 @@ Beim ersten Start wählst du eine Stufe. Du kannst sie jederzeit wechseln, und d
 - **Handwerk** (`/gp handwerk`) – Material, Bestand und Kosten bis zum Ziel, Lehrer und Händler auf der Karte, Angel-Leiste mit einer Taste.
 - **Item-Bewertung** (`/scales`) – Werte für jede Klasse und jeden Talentbaum, direkt im Tooltip.
 - **Reisezeit** (`/gp reise`) – Flug, Schiff, Zeppelin und Ruhestein im Vergleich, mit Abfahrten und Dungeon-Eingängen; die Zeiten sind Schätzungen.
+- **Rare-Scanner** (`/gp rares`) – bekannte Fundorte von über 300 seltenen Gegnern, mit Alarm, wenn jemand einen entdeckt.
 - **Komfort** (`/gp qol`) – EP pro Stunde, Erinnerung ans Buff-Food, Questfortschritt im Tooltip von Gegnern; auf Wunsch auch automatisch reparieren, Graues verkaufen, das Flugmeister-Gespräch überspringen und Kräuter und Erze funkeln lassen.
 - **Chatverlauf** (`/gp chat`) – Nachrichten kopieren, suchen und nachlesen, Webadressen anklicken; gespeichert nur auf deinem Rechner.
 
@@ -107,13 +109,13 @@ Je mehr Gildenmitglieder GuildPride nutzen, desto mehr seht ihr voneinander. Lie
 
 - **Loslegen:** installieren, Spiel neu starten, **J** drücken. `/gp hilfe` zeigt alle Befehle, `/gp suche` findet alles.
 - **Sprachen:** Deutsch und Englisch; Französisch, Spanisch und Russisch teilweise.
-- **Was geteilt wird:** Das Teilen läuft automatisch. Gildendaten wie Meilensteine, Berufe oder deine Position auf der Karte bleiben in deiner Gilde. Auktionspreise gehen an alle GuildPride-Spieler deiner Fraktion auf dem Server, ohne Gildennamen. Fehlerberichte und Nutzungszähler bekommt der Entwickler nur mit deinem Ja.
+- **Was geteilt wird:** Das Teilen läuft automatisch. Gildendaten wie Meilensteine, Berufe oder deine Position auf der Karte bleiben in deiner Gilde. Abfahrtszeiten, Rare-Sichtungen und Auktionspreise gehen an alle GuildPride-Spieler deiner Fraktion auf dem Server, ohne Gildennamen. Fehlerberichte und Nutzungszähler bekommt der Entwickler nur mit deinem Ja.
 - **GuildPride spielt nicht für dich:** Es vergibt keine Talentpunkte und bewegt weder Items noch Gold von allein. Was für dich verkauft, repariert oder bestätigt, ist aus, bis du es einschaltest.
 
-**Neu in 2.87.0:** Buff-Fenster, Größe · Buff-Fenster, fixieren · Buff-Fenster, Schalter · Buff-Fenster, Einstellungen
+**Neu in 2.88.0:** Rare-Scanner zurück · Stufen-Schalter · Ruhezeit · Schnellantworten im Messenger
 
 Fragen, Fehler oder Wünsche? Schreib hier einen Kommentar oder melde dich auf [GitHub](https://github.com/Rottgar85/GuildPride-Forever). Du spielst Retail oder Classic? Nimm das normale GuildPride-Addon.
 
 ---
 
-*Dungeon data based on Wowhead Forever, Polestar, pfQuest (MIT) and QuestieDB. Fonts: DejaVu, Inter (SIL OFL 1.1). Artwork created for GuildPride.*
+*Dungeon data based on Wowhead Forever, Polestar, pfQuest (MIT) and QuestieDB. Rare spawn points from ForeverMapNotes / QuestieDB Forever and CMaNGOS classic-db (GPL-3.0). Fonts: DejaVu, Inter (SIL OFL 1.1). Artwork created for GuildPride.*

@@ -1,5 +1,8 @@
 -- GuildPride: kleine Helfer im Alltag (jeder einzeln in den Einstellungen › Komfort)
--- * sellJunk:      beim Händler Graues verkaufen, Erlös im Chat (Rückkauf beim Händler geht weiter)
+-- * sellJunk:      beim Händler Graues verkaufen, Erlös im Chat (Rückkauf beim Händler geht weiter);
+--                  /gp behalten [Gegenstand] nimmt einen Gegenstand davon aus (Liste: /gp behalten)
+-- * playBreak:     nach zwei Stunden am Stück eine Zeile im Chat (Abwesend zählt als Pause)
+-- * nameAlert:     nennt dich jemand im Gilden-, Offiziers-, Gruppen-, Schlachtzug- oder Instanzchat: Ton und Zeile
 -- * autoQuest:     Quests annehmen und abgeben; bei mehreren Belohnungen wählst du selbst,
 --                  Quests mit Goldkosten nie; Umschalt gedrückt halten = nichts automatisch
 -- * acceptInvites: Gruppen-Einladungen von Gildenmitgliedern und Freunden annehmen
@@ -30,11 +33,12 @@ local function On(key) return type(GuildPrideDB) == "table" and GuildPrideDB[key
 ---------------------------------------------------------------------
 -- Rechnen (rein, getestet)
 ---------------------------------------------------------------------
--- Graues mit Händlerpreis, nicht gesperrt → Liste, Summe in Kupfer
-function Q.JunkList(items)
+-- Graues mit Händlerpreis, nicht gesperrt und nicht auf der Ausnahmeliste (keep: itemID → Name) → Liste, Summe in Kupfer
+function Q.JunkList(items, keep)
     local out, total = {}, 0
     for _, it in ipairs(items) do
-        if it.quality == 0 and (it.price or 0) > 0 and not it.locked then
+        local kept = keep and it.itemID and keep[it.itemID]
+        if it.quality == 0 and (it.price or 0) > 0 and not it.locked and not kept then
             out[#out + 1] = it
             total = total + it.price * (it.count or 1)
         end
@@ -140,11 +144,12 @@ local function SellJunk()
             if type(info) == "table" and info.itemID and not info.hasNoValue then
                 local price = C_Item and C_Item.GetItemInfo and select(11, C_Item.GetItemInfo(info.itemID)) or 0
                 items[#items + 1] = { bag = bag, slot = slot, quality = info.quality, price = price or 0,
-                                      count = info.stackCount or 1, locked = info.isLocked }
+                                      count = info.stackCount or 1, locked = info.isLocked, itemID = info.itemID }
             end
         end
     end
-    local list, total = Q.JunkList(items)
+    local keep = type(GuildPrideDB) == "table" and GuildPrideDB.sellKeep or nil
+    local list, total = Q.JunkList(items, type(keep) == "table" and keep or nil)
     if #list == 0 then return end
     local i = 0
     local function Step()
@@ -439,7 +444,7 @@ end
 -- 6. Webadressen aus dem Chat merken (nur lesen)
 local links = {}
 local CHAT = { "CHAT_MSG_GUILD", "CHAT_MSG_OFFICER", "CHAT_MSG_WHISPER", "CHAT_MSG_BN_WHISPER", "CHAT_MSG_PARTY",
-    "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER", "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_CHANNEL",
+    "CHAT_MSG_PARTY_LEADER", "CHAT_MSG_RAID", "CHAT_MSG_RAID_LEADER", "CHAT_MSG_INSTANCE_CHAT", "CHAT_MSG_INSTANCE_CHAT_LEADER", "CHAT_MSG_CHANNEL",
     "CHAT_MSG_SAY", "CHAT_MSG_YELL", "CHAT_MSG_COMMUNITIES_CHANNEL" }
 local CHAT_SET = {}
 for _, e in ipairs(CHAT) do CHAT_SET[e] = true end
@@ -451,6 +456,161 @@ local function OnChat(text, sender)
     end
 end
 function Q.Links() return links end
+
+-- Namens-Hinweis: nennt dich jemand im Gilden-, Offiziers-, Gruppen-, Schlachtzug- oder Instanzchat,
+-- gibt es einen Ton (wenn „Sounds abspielen“ an ist) und eine Zeile, höchstens alle 10 Sekunden. Nur lesen.
+local NAME_EVENTS = { CHAT_MSG_GUILD = true, CHAT_MSG_OFFICER = true, CHAT_MSG_PARTY = true, CHAT_MSG_PARTY_LEADER = true,
+    CHAT_MSG_RAID = true, CHAT_MSG_RAID_LEADER = true, CHAT_MSG_INSTANCE_CHAT = true, CHAT_MSG_INSTANCE_CHAT_LEADER = true }
+-- Reine Rechnung (getestet): steht der Name als ganzes Wort im Text, ohne Groß und Klein?
+function Q.NameIn(text, name)
+    if type(text) ~= "string" or type(name) ~= "string" or name == "" then return false end
+    local low, needle = text:lower(), name:lower()
+    local from = 1
+    while true do
+        local s, e = low:find(needle, from, true)
+        if not s then return false end
+        if not low:sub(s - 1, s - 1):match("[%w_]") and not low:sub(e + 1, e + 1):match("[%w_]") then return true end
+        from = s + 1
+    end
+end
+local nameSince = -100
+local function NameHint(event, text, sender)
+    if not NAME_EVENTS[event] or not On("nameAlert") or Secret(text) or Secret(sender) then return end
+    if type(text) ~= "string" or type(sender) ~= "string" then return end
+    local me = ns.Me()
+    if ns.Normalize(sender) == me then return end   -- eigene Zeilen nie
+    local first = type(me) == "string" and me:match("^([^%s%-]+)") or nil
+    if not first or not Q.NameIn(text, first) then return end
+    local now = GetTime()
+    if now - nameSince < 10 then return end
+    nameSince = now
+    if ns.SoundOn() and PlaySound and SOUNDKIT and SOUNDKIT.TELL_MESSAGE then pcall(PlaySound, SOUNDKIT.TELL_MESSAGE) end
+    ns.Print((L["%s nennt dich im Chat: %s"]):format(Short(sender) or "?", text:sub(1, 120)))
+end
+Q.NameHint = NameHint
+
+-- Ausnahmeliste fürs Verkaufen: itemID → Name (der Name ist nur für die Liste da)
+function Q.KeepParse(text)
+    if type(text) ~= "string" then return nil end
+    return tonumber(text:match("item:(%d+)")), text:match("%[(.-)%]")
+end
+function Q.KeepCommand(rest)
+    if type(GuildPrideDB) ~= "table" then return end
+    rest = rest or ""
+    local keep = type(GuildPrideDB.sellKeep) == "table" and GuildPrideDB.sellKeep or {}
+    local word, tail = rest:match("^(%S*)%s*(.*)$")
+    local remove = (word or ""):lower() == "weg"
+    if rest == "" then Q.KeepShow(); return end
+    local id, name = Q.KeepParse(remove and tail or rest)
+    if not id then ns.Print(L["Ausnahme fürs Verkaufen: /gp behalten [Gegenstand] · wieder freigeben: /gp behalten weg [Gegenstand] · Liste: /gp behalten"]); return end
+    name = name or ("#" .. id)
+    if remove then
+        keep[id] = nil
+        ns.Print((L["%s wird wieder beim Händler verkauft."]):format(name))
+    else
+        keep[id] = name
+        ns.Print((L["%s bleibt beim Verkaufen von Grauem liegen."]):format(name))
+    end
+    GuildPrideDB.sellKeep = next(keep) and keep or nil
+end
+
+-- Die Ausnahmeliste als Fenster: Klick auf eine Zeile nimmt den Gegenstand wieder von der Liste
+local keepWin, keepIds = nil, {}
+local function KeepSorted()
+    local keep = type(GuildPrideDB) == "table" and GuildPrideDB.sellKeep or nil
+    if type(keep) ~= "table" then keep = {} end
+    local ids = {}
+    for id in pairs(keep) do ids[#ids + 1] = id end
+    table.sort(ids, function(a, b)
+        local na, nb = tostring(keep[a]), tostring(keep[b])
+        if na ~= nb then return na < nb end
+        return a < b
+    end)
+    return ids, keep
+end
+function Q.KeepRefresh()
+    local ids, keep = KeepSorted()
+    keepIds = ids
+    if not keepWin then return end
+    local lines = {}
+    for i, id in ipairs(ids) do lines[i] = tostring(keep[id]) end
+    keepWin:SetLines(lines)
+end
+function Q.KeepRemoveAt(idx)
+    local id = keepIds[idx]
+    local keep = type(GuildPrideDB) == "table" and GuildPrideDB.sellKeep or nil
+    if not id or type(keep) ~= "table" then return end
+    local name = keep[id]
+    keep[id] = nil
+    GuildPrideDB.sellKeep = next(keep) and keep or nil
+    ns.Print((L["%s wird wieder beim Händler verkauft."]):format(tostring(name)))
+    Q.KeepRefresh()
+end
+function Q.KeepShow()
+    if not ns.ListWindow then   -- ohne Fenster (Testgerüst): die Liste als Zeilen
+        local ids, keep = KeepSorted()
+        if #ids == 0 then ns.Print(L["Ausnahmeliste leer."]); return end
+        local names = {}
+        for _, id in ipairs(ids) do names[#names + 1] = tostring(keep[id]) end
+        ns.Print((L["Nicht verkaufen (Graues): %s"]):format(table.concat(names, ", ")))
+        return
+    end
+    if not keepWin then
+        keepWin = ns.ListWindow({ name = "GuildPrideKeepWin", title = L["Nicht verkaufen (Graues)"],
+            sub = L["Klick auf einen Gegenstand nimmt ihn von der Liste."], rows = 10, width = 420,
+            empty = L["Ausnahmeliste leer. Mit /gp behalten [Gegenstand] kommt etwas dazu."],
+            onRow = Q.KeepRemoveAt })
+    end
+    Q.KeepRefresh()
+    keepWin:Show()
+end
+
+-- Pausen-Erinnerung: läuft die Zeit am Stück, kommt nach Q.BREAK_SEC eine Zeile. Abwesend setzt sie zurück.
+Q.BREAK_SEC = 2 * 3600
+-- Reine Rechnung (getestet): ist die Pause fällig?
+function Q.BreakDue(now, since, every)
+    return type(now) == "number" and type(since) == "number" and type(every) == "number" and now - since >= every
+end
+local playSince
+local function BreakTick()
+    local now = GetTime()
+    local afk = UnitIsAFK and UnitIsAFK("player")
+    if Secret(afk) then afk = false end
+    if not On("playBreak") or afk or not playSince then playSince = now; return end
+    if Q.BreakDue(now, playSince, Q.BREAK_SEC) then
+        ns.Print((L["Du spielst seit %s am Stück. Zeit für eine Pause?"]):format(Q.Duration(now - playSince)))
+        playSince = now
+    end
+end
+Q.BreakTick = BreakTick
+
+-- Bildschirmfoto beim Stufenaufstieg (Schalter „levelShot“): drei Sekunden später, damit die Einblendung fertig ist
+function Q.LevelShot()
+    if not On("levelShot") or type(Screenshot) ~= "function" then return end
+    if C_Timer and C_Timer.After then C_Timer.After(3, function() ns.Try(Screenshot) end) end
+end
+
+-- /gp ruhe [Von Bis]: Ruhezeit anzeigen oder setzen (Stunden 0 bis 23, über Mitternacht geht auch)
+function Q.QuietCommand(rest)
+    if type(GuildPrideDB) ~= "table" then return end
+    rest = strtrim(rest or "")
+    local from, to = rest:match("^(%d%d?)%s+(%d%d?)$")
+    if rest ~= "" and not from then
+        ns.Print(L["Benutzung: /gp ruhe Von Bis, zum Beispiel /gp ruhe 23 6 (Stunden 0 bis 23)."])
+        return
+    end
+    if from then
+        from, to = tonumber(from), tonumber(to)
+        if from > 23 or to > 23 then ns.Print(L["Stunden sind 0 bis 23."]); return end
+        GuildPrideDB.quietFrom, GuildPrideDB.quietTo = from, to
+        ns.Print((L["Ruhezeit: von %02d bis %02d Uhr."]):format(from, to))
+        if GuildPrideDB.quietHours ~= true then ns.Print(L["Die Ruhezeit ist noch aus. Einschalten: Einstellungen, Komfort."]) end
+        return
+    end
+    ns.Print((L["Ruhezeit: von %02d bis %02d Uhr, %s."]):format(tonumber(GuildPrideDB.quietFrom) or 22,
+        tonumber(GuildPrideDB.quietTo) or 7, GuildPrideDB.quietHours == true and L["an"] or L["aus"]))
+end
+ns.Command({ "ruhe" }, Q.QuietCommand)
 
 local ev = CreateFrame("Frame")
 ns.RegisterEvents(ev, "MERCHANT_SHOW", "MERCHANT_CLOSED", "QUEST_DETAIL", "QUEST_PROGRESS", "QUEST_COMPLETE",
@@ -474,12 +634,13 @@ ev:SetScript("OnEvent", function(_, event, a1, a2, _, _, _, _, a7)
         ns.Try(Q.ApplyCamera)
         -- die Chat-Einstellungen kommen erst kurz nach dem Einloggen vom Server
         C_Timer.After(5, function() ns.Try(Q.ApplyChatTime); ns.Try(Q.ApplyChatColors) end)
-    elseif event == "PLAYER_LEVEL_UP" then ns.Try(Q.LevelUp, a1)
+        if C_Timer and C_Timer.NewTicker then C_Timer.NewTicker(60, function() ns.Try(BreakTick) end) end
+    elseif event == "PLAYER_LEVEL_UP" then ns.Try(Q.LevelUp, a1); ns.Try(Q.LevelShot)
     elseif event == "TIME_PLAYED_MSG" then ns.Try(Q.TimePlayed, a1, a2)
     elseif event == "QUEST_GREETING" then ns.Try(Greeting)
     elseif event == "PARTY_INVITE_REQUEST" then ns.Try(Invite, a1, a7)
     elseif event == "DUEL_REQUESTED" then ns.Try(Duel, a1)
-    elseif CHAT_SET[event] then ns.Try(OnChat, a1, a2)
+    elseif CHAT_SET[event] then ns.Try(OnChat, a1, a2); ns.Try(NameHint, event, a1, a2)
     end
 end)
 
@@ -578,6 +739,14 @@ SlashCmdList.GUILDPRIDE = function(arg)
         for _, e in ipairs(links) do lines[#lines + 1] = e.url .. "   (" .. e.who .. ")" end
         if ns.ShowCopy then ns.ShowCopy(L["Webadressen aus dem Chat – markieren und kopieren"], table.concat(lines, "\n"))
         else print(table.concat(lines, "\n")) end
+    elseif cmd == "behalten" or cmd:match("^behalten%s") then
+        Q.KeepCommand(strtrim(arg or ""):match("^%S+%s*(.*)$") or "")
+    elseif cmd == "reittiere" or cmd == "sammlung" then
+        if ns.Collection then ns.Try(ns.Collection.Show) end
+    elseif cmd == "set" or cmd:match("^set%s") then
+        if ns.Sets then ns.Try(ns.Sets.Command, strtrim(arg or ""):match("^%S+%s*(.*)$") or "") end
+    elseif cmd == "wo" or cmd:match("^wo%s") then
+        if ns.ItemFinder then ns.Try(ns.ItemFinder.Command, strtrim(arg or ""):match("^%S+%s*(.*)$") or "") end
     elseif orig then
         orig(arg)
     end

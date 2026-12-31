@@ -3,9 +3,9 @@
 -- Dringendste zuerst. Nichts wird gesendet oder gespeichert, alles wird beim Öffnen neu berechnet.
 --   Events (Gilde, 7 Tage) · „Heute“ (ns.Today: Post, Auktionen, Abklingzeiten, Leveln …)
 --   Dungeons zur Stufe mit Dungeon-Quests · Berufe: nächster Guide-Schritt, fehlendes Rezept, Rang-Limit
---   Gildenziele
+--   Gildenziele · Rares im Gebiet (frische Sichtungen, bekannte Fundorte zur Stufe)
 -- Klick auf eine Zeile setzt einen Wegpunkt oder öffnet die passende Seite.
--- Ab Light: Events, Ziele, „Heute“; ab Medium dazu Dungeons und Berufe.
+-- Ab Light: Events, Ziele, „Heute“; ab Medium dazu Dungeons, Berufe und Rares.
 -- Schalter: dayPlanner (Knopf auf der Übersicht).
 local ADDON, ns = ...
 local L = ns.L
@@ -21,6 +21,7 @@ local function Icon(name) return "|TInterface\\Icons\\" .. name .. ":14:14:0:0|t
 local ICON = {
     event = Icon("INV_Misc_PocketWatch_01"), today = Icon("INV_Letter_15"),
     dungeon = Icon("INV_Misc_Key_03"), craft = Icon("INV_Misc_Gear_01"), goal = Icon("INV_Misc_Tournaments_banner_Human"),
+    rare = Icon("INV_Misc_Head_Dragon_01"),
     upgrade = "|TInterface\\AddOns\\GuildPrideForever\\Media\\Scales\\ArrowUp:14:14:0:0|t ",
     rep = Icon("INV_Misc_Book_09"),
 }
@@ -32,6 +33,15 @@ local function OpenTabKey(key)
     end
 end
 P.OpenTabKey = OpenTabKey
+
+local function Waypoint(map, x, y, title)
+    local N = ns.CraftNPC
+    if not (map and x and y) then return end
+    if N and N.Waypoint then N.Waypoint(map, x, y, title) end
+    if N and N.OpenMap then N.OpenMap(map) end
+    ns.Print((L["Wegpunkt: %s"]):format(title or "?"))
+end
+
 
 local function Events(add, ctx)
     local T = ns.Today
@@ -154,10 +164,50 @@ local function Goals(add)
     end
 end
 
+local FRESH = 30 * 60
+local function Rares(add, ctx)
+    local R = ns.Rares
+    local db = R and R.DB and R.DB()
+    if type(db) ~= "table" or not ctx.map or (R.Enabled and not R.Enabled()) then return end
+    local fresh, n = {}, 0
+    for npc, e in pairs(type(db.seen) == "table" and db.seen or {}) do
+        if type(e) == "table" and e.map == ctx.map and e.t and ctx.now - e.t <= FRESH and not (e.dead and e.dead >= e.t) and n < 2 then
+            n = n + 1
+            fresh[npc] = true
+            local name = ns.Clean(e.name or "?", 40)
+            add({ prio = 18, kind = "rare", text = (L["Rare gesehen: %s (vor %d Min.)"]):format(name, math.max(1, math.floor((ctx.now - e.t) / 60))),
+                  click = function() Waypoint(e.map, e.x, e.y, name) end })
+        end
+    end
+    local lvl, list = ctx.me.level or 1, {}
+    local killed = type(db.killed) == "table" and db.killed or {}
+    for npc, r in pairs(type(R.RARE_SPAWNS) == "table" and R.RARE_SPAWNS or {}) do
+        local level = type(r) == "table" and tonumber(r[3])
+        if level and type(r[4]) == "table" and r[4][ctx.map] and not fresh[npc]
+            and level >= lvl - 3 and level <= lvl + 3 and ctx.now - (killed[npc] or 0) > FRESH then
+            list[#list + 1] = { npc = npc, name = r[1], level = level, elite = r[2] == 1 }
+        end
+    end
+    table.sort(list, function(a, b)
+        local da, db2 = math.abs(a.level - lvl), math.abs(b.level - lvl)
+        if da ~= db2 then return da < db2 end
+        return a.npc < b.npc
+    end)
+    local pts = #list > 0 and R.StaticPoints and R.StaticPoints() or {}
+    for i = 1, math.min(3, #list) do
+        local x = list[i]
+        local where
+        for _, p in ipairs(pts[x.npc] or {}) do if p[1] == ctx.map then where = p; break end end
+        add({ prio = 70, kind = "rare",
+              text = (x.elite and L["Rare-Elite im Gebiet: %s (Stufe %d)"] or L["Rare im Gebiet: %s (Stufe %d)"]):format(x.name, x.level),
+              click = function() if where then Waypoint(where[1], where[2], where[3], x.name) end end })
+    end
+end
+
 -- { Schlüssel, Funktion, braucht Stufe }
 P.SOURCES = {
     { "events", Events }, { "today", Today }, { "dungeons", Dungeons, "solo" },
-    { "craft", Craft, "solo" }, { "goals", Goals },
+    { "craft", Craft, "solo" }, { "goals", Goals }, { "rares", Rares, "solo" },
     -- Upgrade-Finder (Dungeons/GuildPrideUpgrades.lua): die zwei stärksten Boss-Drops für deine Ausrüstung
     { "upgrades", function(add, ctx) if ns.Upgrades and ns.Upgrades.PlannerRows then ns.Upgrades.PlannerRows(add, ctx) end end, "solo" },
 }

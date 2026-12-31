@@ -119,7 +119,7 @@ function R.Strip(text) return (tostring(text or ""):gsub("%s*{HW1:[%w:]*}", ""))
 
 local function Say(text, sound)
     ns.Print(text)
-    if sound and Opt("craftReqSound") and GuildPrideDB and GuildPrideDB.sound ~= false and PlaySound and SOUNDKIT and SOUNDKIT.TELL_MESSAGE then
+    if sound and Opt("craftReqSound") and GuildPrideDB and ns.SoundOn() and PlaySound and SOUNDKIT and SOUNDKIT.TELL_MESSAGE then
         PlaySound(SOUNDKIT.TELL_MESSAGE)
     end
 end

@@ -1,7 +1,7 @@
 -- GuildPride: Stufen Light, Medium und Max (früher „Pakete“, /gp paket bleibt)
 --
 --   light   nur Gilde: Gildenfenster, Chat, Events, Raid-Werkzeuge, Messenger, Hinweise
---   medium  dazu alles für unterwegs allein: Handwerk, Buffs, Leveln, Komfort, Reisen, Zettel, Item-Vergleich
+--   medium  dazu alles für unterwegs allein: Handwerk, Buffs, Leveln, Komfort, Reisen, Zettel, Rares, Item-Vergleich
 --   max     alles, dazu Auktionshaus und Verkaufs-Berater
 --
 -- Was die Stufe nicht enthält, ist nicht nur aus, sondern auch aus den Menüs verschwunden:
@@ -53,8 +53,13 @@ ns.TIER_KEYS = { guild = GUILD, solo = SOLO, max = MAX }
 -- Reiter im Gildenfenster, die erst ab einer Stufe da sind (Schlüssel = Ordnung aus ns.AddTab)
 ns.TIER_TABS = { ["55"] = "solo" }
 
--- Item-Vergleich hat eigene Daten: ab Medium an
+-- Rare-Scanner und Item-Vergleich haben eigene Daten: ab Medium an
 local function ApplyModules(solo)
+    local R = ns.Rares
+    if R and R.SetEnabled and R.DB then ns.Try(R.SetEnabled, solo)
+    elseif type(GuildPrideRaresDB) == "table" and type(GuildPrideRaresDB.opts) == "table" then GuildPrideRaresDB.opts.enabled = solo end
+    if R and R.UpdateMapToggle then ns.Try(R.UpdateMapToggle) end
+    if R and R.UpdateToggleShown then ns.Try(R.UpdateToggleShown) end
     if type(ScalesDB) == "table" then
         ScalesDB.tooltip, ScalesDB.bagArrows, ScalesDB.bagDown, ScalesDB.bagOther = solo, solo, solo, solo
         ScalesDB.charButtonHide = not solo
@@ -88,7 +93,8 @@ function ns.ApplyPreset(word, full)
     for k, v in pairs(want) do
         local new = v
         if not v then
-            if GuildPrideDB[k] == true then off[k] = true end   -- merken: die Stufe hat es abgeschaltet
+            -- merken: die Stufe hat es abgeschaltet (auch wenn du es nie gesetzt hattest, sonst bleibt es nach oben aus)
+            if GuildPrideDB[k] ~= false then off[k] = true end
         elseif full or off[k] or GuildPrideDB[k] == nil then   -- nie gesetzt: wie an
             off[k] = nil
         else
@@ -127,10 +133,29 @@ function ns.HealTier()
     GuildPrideDB.tierOff = next(off) and off or nil
     return n
 end
+-- Bis 2.87 hat eine Stufe Schalter, die sie abschaltete, nur auf „aus“ gesetzt und sich nicht gemerkt,
+-- dass sie es war. Beim Aufstieg blieben sie dann aus. Einmal nachtragen, was auf Light oder Medium
+-- schon „aus“ steht und zu einer höheren Stufe gehört: dort kommt es in deiner Hand nicht vor (versteckt).
+function ns.MigrateTierOff()
+    local db = GuildPrideDB
+    if type(db) ~= "table" or db.tierMarked then return end
+    db.tierMarked = true
+    local key = db.preset
+    local lists = key == "light" and { SOLO, MAX } or key == "medium" and { MAX } or nil
+    if not lists then return end
+    local off = type(db.tierOff) == "table" and db.tierOff or {}
+    for _, list in ipairs(lists) do
+        for _, k in ipairs(list) do
+            if db[k] == false then off[k] = true end
+        end
+    end
+    db.tierOff = next(off) and off or nil
+end
+
 do
     local f = CreateFrame("Frame")
     f:RegisterEvent("PLAYER_LOGIN")
-    f:SetScript("OnEvent", function() ns.Try(ns.HealTier) end)
+    f:SetScript("OnEvent", function() ns.Try(ns.MigrateTierOff); ns.Try(ns.HealTier) end)
 end
 
 -- Brandneu und die Tour ohne Wahl geschlossen: das schlanke Medium (mit Buff-Food und Erholung,
@@ -146,8 +171,8 @@ end
 ---------------------------------------------------------------------
 local CMDS = {}
 for w in ([[handwerk crafting guide track tracker luecken lücken gaps comfort komfort qol ep xp level leveln link links chat chatlog verlauf
-    buff essen food lagerfeuer rast rest schlafsack scales zettel gunst favor berufsleiste profbar sammelleiste gatherbar funkeln sparkle
-    vorrat supplies dungeoncheck reise reisezeit travel
+    buff essen food lagerfeuer rast rest schlafsack rares scales zettel gunst favor berufsleiste profbar sammelleiste gatherbar funkeln sparkle
+    vorrat supplies dungeoncheck reise reisezeit travel behalten reittiere sammlung set wo ruhe antwort erfolge aussehen aufraeumen
     upgrades upgrade verbesserungen]]):gmatch("%S+") do CMDS[w] = "solo" end
 CMDS.ah = "max"
 ns.TIER_CMDS = CMDS
@@ -196,7 +221,8 @@ f:SetScript("OnEvent", function()
         if ns.TierSlash(arg) then return end
         return orig(arg, ...)
     end
+    Wrap("GPRARES", "solo")
     Wrap("SCALES", "solo")
-    -- Scales-Knöpfe nach der Stufe richten (ohne Wahl bleibt alles, wie es ist)
+    -- Rare-Knopf und Scales-Knöpfe nach der Stufe richten (ohne Wahl bleibt alles, wie es ist)
     if ns.TierChosen() and not ns.TierAllows("solo") then C_Timer.After(2, function() ApplyModules(false) end) end
 end)

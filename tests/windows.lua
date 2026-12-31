@@ -117,7 +117,7 @@ MapCanvasPinMixin, MapCanvasDataProviderMixin = {}, {}
 -- Globale: GROSS_GESCHRIEBEN ist ein Text (Blizzards Textbausteine) oder eine Zahl, sonst das
 -- Alles-Objekt aus wow.lua; gespeicherte Daten und Addons, die es hier nicht gibt, sind nil
 local oldIndex = getmetatable(_G).__index
-local NONE = { ScalesDB = true, ScalesCharDB = true, LibStub = true, AuctionFrame = true, AuctionHouseFrame = true, ProfessionsFrame = true, TradeSkillFrame = true,
+local NONE = { GuildPrideRaresDB = true, ScalesDB = true, ScalesCharDB = true, LibStub = true, AuctionFrame = true, AuctionHouseFrame = true, ProfessionsFrame = true, TradeSkillFrame = true,
     MerchantFrame = true, MailFrame = true, BankFrame = true, LFGBrowseFrame = true, LFGParentFrame = true, TaxiFrame = true, FlightMapFrame = true, ElvUI = true, Bagnon = true,
     Baganator = true, WorldMapFrame = true, BattlefieldMapFrame = true, CommunitiesFrame = true, GuildFrame = true, FriendsFrame = true, CUSTOM_CLASS_COLORS = true,
     C_AddOnProfiler = true, ChatFrameUtil = true, TooltipDataProcessor = true, GetColoredName = true }
@@ -833,7 +833,7 @@ end)
 call("SelfTest.Open")
 
 for _, cmd in ipairs({ "", "bank", "spieler", "hilfe", "zettel", "zettel schreiben", "handwerk", "handwerk mini", "tracker", "fische",
-    "buff", "rast", "wunsch", "wishlist", "board", "abwesenheit", "block", "nachrichten", "willkommen", "diag", "melden",
+    "buff", "rast", "rares", "wunsch", "wishlist", "board", "abwesenheit", "block", "nachrichten", "willkommen", "diag", "melden",
     "fehler", "version", "sicherung", "bewerbungen", "intro", "neu", "ah", "export", "import", "heute", "vorrat",
     "upgrades", "upgrades liste",
     "rollen", "rolle heiler", "rolle auto",

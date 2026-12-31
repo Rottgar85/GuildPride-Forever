@@ -16,9 +16,9 @@ exclude_files = { ".github/**" }
 -- Eigene Globale: SavedVariables, Slash-Befehle, Schriften und benannte Fenster.
 -- GuildPrideDB & Co. werden ueberall veraendert (Tabellenfelder), daher "globals".
 globals = {
-    "GuildPrideDB", "GuildPrideBackupDB", "GuildPrideAHDB",
+    "GuildPrideDB", "GuildPrideBackupDB", "GuildPrideRaresDB", "GuildPrideAHDB",
     "ScalesDB", "ScalesCharDB",
-    "SLASH_GUILDPRIDE1", "SLASH_GUILDPRIDE2", "SLASH_SCALES1",
+    "SLASH_GUILDPRIDE1", "SLASH_GUILDPRIDE2", "SLASH_GPRARES1", "SLASH_GPRARES2", "SLASH_SCALES1",
     "SlashCmdList", "StaticPopupDialogs", "BINDING_HEADER_GUILDPRIDE",
     -- Blizzard-Objekte, an denen das Addon bewusst Felder setzt (Farbwaehler, Chat-Namen)
     "ColorPickerFrame", "ChatFrameUtil",
@@ -26,6 +26,7 @@ globals = {
 
 -- Von Blizzard bereitgestellt (WoW Forever, Retail, Classic) und ausgewertet von Addons
 read_globals = {
+    "GetAchievementInfo", "GetCategoryList", "GetCategoryNumAchievements", "GetNumSavedInstances", "GetSavedInstanceInfo", "C_TransmogCollection",
     "ConfirmLootSlot", "IsMouseButtonDown", "RequestTimePlayed", "SetChatColorNameByClass", "ChatFrame1", "UnitAffectingCombat", "LootSlot", "GetLootSlotInfo", "GetLootMethod", "C_SummonInfo", "PlayerCanTeleport", "AcceptResurrect", "ResurrectGetOfferer", "GetCorpseRecoveryDelay", "C_GameRules", "IsModifiedClick", "GetCVarBool", "QUEST_MONSTERS_KILLED", "CanInspect", "GetInventorySlotInfo", "InspectFrame", "UnitIsVisible", "CheckInteractDistance", "NotifyInspect", "GetUnitName",
     "ATTACHMENTS_MAX_SEND", "AUCTION_EXPIRED_MAIL_SUBJECT", "AUCTION_OUTBID_MAIL_SUBJECT",
     "AUCTION_REMOVED_MAIL_SUBJECT", "AcceptGroup", "AcceptQuest", "AuctionCategories", "AuctionFrame",
@@ -34,7 +35,7 @@ read_globals = {
     "BugGrabber", "BuyMerchantItem", "CANCEL", "CLOSE", "CR_VERSATILITY_DAMAGE_DONE", "C_AddOnProfiler",
     "C_AuctionHouse", "C_BattleNet", "C_CVar", "C_ChallengeMode", "C_Club", "C_Container", "C_CreatureInfo",
     "C_Cursor", "C_DateAndTime", "C_EventUtils", "C_GossipInfo", "C_LFGList", "C_MerchantFrame", "C_Minimap",
-    "C_MountJournal", "C_MythicPlus", "C_NamePlate", "C_Navigation", "C_PartyInfo", "C_PetJournal",
+    "C_EquipmentSet", "C_MountJournal", "C_MythicPlus", "C_NamePlate", "C_Navigation", "C_PartyInfo", "C_PetJournal",
     "C_Reputation", "C_RestrictedActions", "C_Spell", "C_SuperTrack", "C_TaxiMap", "C_TooltipInfo",
     "C_TradeSkillUI", "C_UnitAuras", "C_VignetteInfo", "CalculateAuctionDeposit", "CanEditGuildInfo",
     "CanEditOfficerNote", "CanEditPublicNote", "CanGuildBankRepair", "CanGuildDemote", "CanGuildInvite",
@@ -104,7 +105,7 @@ read_globals = {
     "ToggleBag", "ToggleGuildFrame", "ToggleWorldMap", "TomTom", "TooltipDataProcessor", "TradeSkillFrame",
     "UIErrorsFrame", "UIParent", "UNKNOWN", "UNKNOWNOBJECT", "UiMapPoint", "UnitArmor", "UnitAttackPower",
     "UnitAttackSpeed", "UnitBuff", "UnitChannelInfo", "UnitClassification", "UnitDamage", "UnitHealthMax",
-    "UnitInParty", "UnitInRaid", "UnitIsDead", "UnitIsDeadOrGhost", "UnitIsGroupAssistant",
+    "UnitInParty", "UnitInRaid", "UnitIsAFK", "UnitIsDead", "UnitIsDeadOrGhost", "UnitIsGroupAssistant",
     "UnitIsFriend", "UnitIsGroupLeader", "UnitIsPlayer", "UnitOnTaxi", "UnitSex", "UnitStat", "UnitXP", "UnitXPMax",
     "UpdateAddOnMemoryUsage", "UseContainerItem", "WOW_PROJECT_CAMELOT", "WOW_PROJECT_CLASSIC",
     "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "WorldFrame", "WorldMapFrame", "YES", "debugprofilestop",

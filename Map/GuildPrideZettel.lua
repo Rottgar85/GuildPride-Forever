@@ -479,7 +479,7 @@ local function Small(fs, size)
 end
 
 local function PaperSound()
-    if not (GuildPrideDB.sound and PlaySound and SOUNDKIT) then return end
+    if not (ns.SoundOn() and PlaySound and SOUNDKIT) then return end
     local id = SOUNDKIT.IG_SPELLBOOK_OPEN or SOUNDKIT.IG_QUEST_LOG_OPEN
     if id then PlaySound(id) end
 end
@@ -828,7 +828,7 @@ C_Timer.NewTicker(0.2, function()
 end)
 
 ---------------------------------------------------------------------
--- Ein/Aus und Knopf auf der Weltkarte
+-- Ein/Aus und Knopf auf der Weltkarte (wie bei den Rares)
 ---------------------------------------------------------------------
 local button
 
@@ -897,9 +897,12 @@ local function MakeButton()
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave", GameTooltip_Hide)
+    -- unter den Rare-Knopf, wenn der zu sehen ist
     local function Place()
         button:ClearAllPoints()
-        button:SetPoint("TOPLEFT", sc, "TOPLEFT", 8, -8)
+        local rare = _G.GPRaresMapToggle
+        if rare and rare:IsShown() then button:SetPoint("TOP", rare, "BOTTOM", 0, -4)
+        else button:SetPoint("TOPLEFT", sc, "TOPLEFT", 8, -8) end
     end
     Place()
     WorldMapFrame:HookScript("OnShow", Place)

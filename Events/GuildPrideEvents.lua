@@ -370,7 +370,7 @@ local function ShowFresh()
     end
     if #list > 3 then lines[#lines + 1] = (L["… und %d weitere"]):format(#list - 3) end
     local head = #list == 1 and L["Neues Gildenevent"] or (L["%d neue Gildenevents"]):format(#list)
-    if GuildPrideDB.sound then PlaySound(SOUNDKIT.RAID_WARNING, "Master") end
+    if ns.SoundOn() then PlaySound(SOUNDKIT.RAID_WARNING, "Master") end
     if GuildPrideDB.popup then
         ns.Popup("GUILDPRIDE_NEW_EVENT", head .. "\n\n" .. table.concat(lines, "\n"))
     end
@@ -930,7 +930,7 @@ C_Timer.NewTicker(30, function()
             RaidNotice_AddMessage(RaidWarningFrame,
                 (L["%s %s beginnt in %d Min.!"]):format(ns.IconString(20), e.title, math.ceil((e.t - now) / 60)),
                 ChatTypeInfo["GUILD"])
-            if GuildPrideDB.sound then PlaySound(SOUNDKIT.RAID_WARNING) end
+            if ns.SoundOn() then PlaySound(SOUNDKIT.RAID_WARNING) end
         end
     end
 end)

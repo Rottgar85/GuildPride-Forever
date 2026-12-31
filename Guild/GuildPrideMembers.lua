@@ -57,7 +57,7 @@ local function ShowToast(kind, name)
         icon:SetTexture("Interface\\Icons\\Ability_Rogue_FeignDeath")
     end
     toast:Show()
-    if GuildPrideDB.sound then
+    if ns.SoundOn() then
         PlaySound(kind == "join" and SOUNDKIT.READY_CHECK or SOUNDKIT.RAID_WARNING)
     end
     if hideTimer then hideTimer:Cancel() end

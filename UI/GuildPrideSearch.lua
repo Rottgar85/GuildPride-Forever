@@ -11,7 +11,9 @@ local MAX = 40
 local COMMANDS = {
     { "handwerk", L["Handwerk & Guides"] }, { "tracker", L["Tracker"] }, { "luecken", L["Rezept-Lücken der Gilde"] }, { "fische", L["Wo beißt was?"] }, { "bank", L["Gildenbank-Verlauf"] },
     { "bereit", L["Raid-Bereitschaft"] }, { "quests", L["Quests der Gilde"] }, { "dungeons", L["Dungeons: Bosse, Beute, Karten"] }, { "dkarte", L["Dungeonkarte"] },
-    { "nachrichten", L["Messenger"] },
+    { "nachrichten", L["Messenger"] }, { "rares", L["Rares"] }, { "reittiere", L["Reittiere und Haustiere"] }, { "erfolge", L["Errungenschaften, die dir fehlen"] },
+    { "aussehen", L["Aussehen-Sammlung"] }, { "ruhe", L["Ruhezeit"] }, { "antwort", L["Schnellantworten"] },
+    { "aufraeumen", L["Taschen aufräumen"] },
     { "zettel", L["Notizzettel"] }, { "brett", L["Schwarzes Brett"] }, { "buff", L["Buff-Food"] }, { "ah", L["Auktionshaus"] },
     { "melden", L["Fehler melden"] }, { "sicherung", L["Datensicherung"] }, { "export", L["Einstellungen sichern"] },
     { "intro", L["Einführung"] }, { "stufe", L["Stufe wählen: Light, Medium oder Max"] },

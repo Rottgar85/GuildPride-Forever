@@ -234,7 +234,7 @@ if BROWSER then
         end
         -- Gruppe ist weg: bietet derselbe Spieler später eine neue an, wieder melden
         for name in pairs(alerted) do if not here[name] then alerted[name] = nil end end
-        if shown > 0 and GuildPrideDB.sound and PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.READY_CHECK or SOUNDKIT.RAID_WARNING) end
+        if shown > 0 and ns.SoundOn() and PlaySound and SOUNDKIT then PlaySound(SOUNDKIT.READY_CHECK or SOUNDKIT.RAID_WARNING) end
     end
     GF.CheckAlerts = CheckAlerts
 
