@@ -48,6 +48,17 @@ function S.GetItemStats(link)
   return out
 end
 
+-- Gesamtwerte für die Deckel (Expertise, Treffer): Gegenstände und Talente zusammen. nil, wenn der Client
+-- den Wert nicht liefert oder er verborgen ist; dann gilt kein Deckel.
+function S.CapTotals()
+  local function Read(fn)
+    local v = fn and fn()
+    if type(v) == "number" and not C.IsSecret(v) then return v end
+    return nil
+  end
+  return { EXP = Read(GetExpertise), HIT = Read(GetHitModifier), SHIT = Read(GetSpellHitModifier) }
+end
+
 function S.Score(stats, weights)
   if not stats then return 0 end
   local sum = 0

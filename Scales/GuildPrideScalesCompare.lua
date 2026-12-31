@@ -14,6 +14,10 @@ local RANGED = { INVTYPE_RANGED = true, INVTYPE_RANGEDRIGHT = true, INVTYPE_THRO
 local OFFHAND_DPS = 0.5 -- Nebenhand-Waffen treffen nur mit halbem Schaden
 local GetInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 
+-- Deckel (Forever, Icy Veins): Expertise bis 6,5 % (Ausweichen), Nahkampf-Treffer bis 8 %, Zauber-Treffer bis 17 %.
+-- Darüber bringt ein weiterer Punkt nichts mehr. Kennt der Client den Gesamtwert nicht, gilt kein Deckel.
+local CAPS = { EXP = 6.5, HIT = 8, SHIT = 17 }
+
 -- Gewicht der Waffen-DPS: Nahkampf und Fernkampf getrennt (ein Jäger kämpft mit dem Bogen,
 -- ein Krieger mit der Nahkampfwaffe, Zauberer höchstens mit dem Zauberstab).
 local function DpsWeight(weights, equipLoc, subID)
@@ -34,23 +38,43 @@ local function DpsWeight(weights, equipLoc, subID)
   return w
 end
 
--- asOffhand: das Teil steckt (oder käme) in die Nebenhand.
-function Cmp.ItemScore(link, weights, asOffhand)
-  local stats = S.GetItemStats(link)
-  if not stats then return 0 end
-  local _, _, _, equipLoc, _, _, subID = C.GetItemInfoInstant(link)
-  local score = 0
-  for k, v in pairs(stats) do
-    if k == "WDPS" then
-      score = score + v * DpsWeight(weights, equipLoc, subID) * (asOffhand and OFFHAND_DPS or 1)
-    else
-      local w = weights[k]
-      if type(w) == "number" then score = score + v * w end
+-- Wert einer Liste von Teilen { link = ..., off = ... }. base: Gesamtwerte der Deckel ohne diese Teile
+-- (nil = ohne Deckel). Mit Deckel zählt nur der Teil, der unter dem Deckel landet.
+local function Contribution(list, weights, base)
+  local score, sums = 0, {}
+  for _, e in ipairs(list) do
+    local stats = e.link and S.GetItemStats(e.link)
+    if stats then
+      local _, _, _, equipLoc, _, _, subID = C.GetItemInfoInstant(e.link)
+      for k, v in pairs(stats) do
+        if k == "WDPS" then
+          score = score + v * DpsWeight(weights, equipLoc, subID) * (e.off and OFFHAND_DPS or 1)
+        else
+          sums[k] = (sums[k] or 0) + v
+        end
+      end
     end
   end
+  for k, sum in pairs(sums) do
+    local w = weights[k]
+    if type(w) == "number" then
+      local cap, b = CAPS[k], base and base[k]
+      if cap and b then
+        score = score + w * (math.min(b + sum, cap) - math.min(b, cap))
+      else
+        score = score + w * sum
+      end
+    end
+  end
+  return score
+end
+
+-- asOffhand: das Teil steckt (oder käme) in die Nebenhand.
+function Cmp.ItemScore(link, weights, asOffhand)
+  if not S.GetItemStats(link) then return 0 end
   -- Schmuck-Effekte (Benutzen/Anlegen-Procs) schätzt Scales nicht mehr aus der Itemstufe: das ließ
   -- schwache Schmuckstücke stark aussehen. Wie bei Pawn zählen nur die Werte, ein Urteil gibt es nicht.
-  return score
+  return Contribution({ { link = link, off = asOffhand } }, weights, nil)
 end
 
 function Cmp.EquippedScore(weights)
@@ -69,13 +93,38 @@ end
 
 local function itemID(link) return link and tonumber(link:match("item:(%d+)")) end
 
+-- Summen der Deckel-Werte (Expertise, Treffer) über eine Liste von Teilen
+local function CapSums(list)
+  local out = {}
+  for _, e in ipairs(list) do
+    local stats = e.link and S.GetItemStats(e.link)
+    if stats then
+      for k in pairs(CAPS) do
+        if stats[k] then out[k] = (out[k] or 0) + stats[k] end
+      end
+    end
+  end
+  return out
+end
+
+-- Gesamtwerte der Deckel ohne die ersetzten Teile; nil, wenn der Client keinen Gesamtwert kennt.
+local function BaseWithout(totals, removed)
+  if not totals then return nil end
+  local sums, base = CapSums(removed), {}
+  for k in pairs(CAPS) do
+    if totals[k] then base[k] = totals[k] - (sums[k] or 0) end
+  end
+  return base
+end
+
 -- Bestes tragbares Haupthand- bzw. Nebenhand-Teil in den Taschen (nicht das Kandidaten-Teil),
 -- um es mit einer Einhandwaffe zu kombinieren, wenn gerade eine Zweihandwaffe getragen wird.
+-- Gibt den Link zurück (nil, wenn keines passt).
 local function BagBest(weights, wantOff, except)
   local num = C_Container and C_Container.GetContainerNumSlots or GetContainerNumSlots
   local get = C_Container and C_Container.GetContainerItemLink or GetContainerItemLink
-  if not (num and get) then return 0 end
-  local dw, lvl, best = ns.Armor.CanDualWield(), UnitLevel("player"), 0
+  if not (num and get) then return nil end
+  local dw, lvl, bestLink, best = ns.Armor.CanDualWield(), UnitLevel("player"), nil, 0
   for bag = 0, 4 do
     for slot = 1, (num(bag) or 0) do
       local link = get(bag, slot)
@@ -91,12 +140,12 @@ local function BagBest(weights, wantOff, except)
         local minLevel = ok and GetInfo and select(5, GetInfo(link)) or 0
         if ok and (minLevel or 0) <= lvl and ns.Armor.Check(link) ~= "unusable" then
           local sc = Cmp.ItemScore(link, weights, wantOff)
-          if sc > best then best = sc end
+          if sc > best then best, bestLink = sc, link end
         end
       end
     end
   end
-  return best
+  return bestLink
 end
 
 -- Merkt sich die Variante mit dem größten Gewinn.
@@ -129,13 +178,21 @@ function Cmp.Evaluate(link, weights)
   local asOff = equipLoc == "INVTYPE_SHIELD" or equipLoc == "INVTYPE_HOLDABLE" or equipLoc == "INVTYPE_WEAPONOFFHAND"
   local score = Cmp.ItemScore(link, w, asOff)
   local best = {}
-  local mhLink, mh = equippedInfo(16, w)
-  local ohLink, oh = equippedInfo(17, w)
+  local mhLink = equippedInfo(16, w)
+  local ohLink = equippedInfo(17, w)
   local twoHander = mhLink and select(4, C.GetItemInfoInstant(mhLink)) == "INVTYPE_2HWEAPON"
+  local totals = S.CapTotals()
+  local cand = { link = link, off = asOff }
+
+  -- Ersetzte Teile gegen die neuen: beide mit den Deckeln, gegen die Werte ohne die ersetzten Teile
+  local function Swap(removed, added)
+    local base = BaseWithout(totals, removed)
+    return Contribution(removed, w, base), Contribution(added, w, base)
+  end
 
   if equipLoc == "INVTYPE_2HWEAPON" then
     -- Zweihänder ersetzt Haupt- und Nebenhand zusammen
-    Option(best, 16, mhLink, mh + oh, score)
+    Option(best, 16, mhLink, Swap({ { link = mhLink }, { link = ohLink } }, { cand }))
   elseif equipLoc == "INVTYPE_FINGER" or equipLoc == "INVTYPE_TRINKET" then
     local id = itemID(link)
     local a, b = slots[1], slots[2]
@@ -147,23 +204,30 @@ function Cmp.Evaluate(link, weights)
     elseif not la then slot = a                       -- freier Platz zuerst
     elseif not lb then slot = b
     else slot = sb < sa and b or a end                -- sonst das schwächere Teil
-    Option(best, slot, slot == a and la or lb, slot == a and sa or sb, score)
+    local eqLink = slot == a and la or lb
+    Option(best, slot, eqLink, Swap({ { link = eqLink } }, { cand }))
   elseif equipLoc == "INVTYPE_WEAPON" or equipLoc == "INVTYPE_WEAPONMAINHAND" or asOff then
     if not asOff then
       -- Einhänder statt Zweihänder: mit dem besten Nebenhand-Teil aus den Taschen kombinieren
-      Option(best, 16, mhLink, mh, score + (twoHander and BagBest(w, true, link) or 0))
+      local added = { cand }
+      local bagLink = twoHander and BagBest(w, true, link)
+      if bagLink then added[2] = { link = bagLink, off = true } end
+      Option(best, 16, mhLink, Swap({ { link = mhLink } }, added))
     end
     if asOff or (equipLoc == "INVTYPE_WEAPON" and ns.Armor.CanDualWield()) then
-      local offScore = asOff and score or Cmp.ItemScore(link, w, true)
+      local offCand = { link = link, off = true }
       if twoHander then
-        Option(best, 17, mhLink, mh, offScore + BagBest(w, false, link))
+        local added = { offCand }
+        local bagLink = BagBest(w, false, link)
+        if bagLink then added[2] = { link = bagLink, off = false } end
+        Option(best, 17, mhLink, Swap({ { link = mhLink } }, added))
       else
-        Option(best, 17, ohLink, oh, offScore)
+        Option(best, 17, ohLink, Swap({ { link = ohLink } }, { offCand }))
       end
     end
   else
-    local eqLink, eqScore = equippedInfo(slots[1], w)
-    Option(best, slots[1], eqLink, eqScore, score)
+    local eqLink = equippedInfo(slots[1], w)
+    Option(best, slots[1], eqLink, Swap({ { link = eqLink } }, { cand }))
   end
 
   best.armor = armor

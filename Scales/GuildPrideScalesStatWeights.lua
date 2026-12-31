@@ -46,8 +46,10 @@ local classic = {
   MAGE    = { "INT_DPS", "INT_DPS", "INT_DPS" },
   WARLOCK = { "INT_DPS", "INT_DPS", "INT_DPS" },
   MONK    = { "AGI_TANK", "INT_HEAL", "AGI_DPS" },
-  -- Mists has 4 druid specs; Forever has GetSpecialization (Midnight client) but only 3 classic trees.
-  DRUID   = (GetSpecialization and not C.isForever and { "INT_DPS", "AGI_DPS", "AGI_TANK", "INT_HEAL" }) or { "INT_DPS", "AGI_DPS", "INT_HEAL" },
+  -- Mists hat 4 Druiden-Spezialisierungen. Classic hat 3 Talentbäume (Forever hat zwar GetSpecialization,
+  -- aber nur 3 klassische Bäume). Der Bär-Tank steckt im Wildkampf-Baum (Baum 2): darum ist er die vierte
+  -- Spezialisierung, die nur von Hand gewählt wird (/scales spec 4). Die Talentpunkte zeigen immer den Baum.
+  DRUID   = (GetSpecialization and not C.isForever and { "INT_DPS", "AGI_DPS", "AGI_TANK", "INT_HEAL" }) or { "INT_DPS", "AGI_DPS", "INT_HEAL", "AGI_TANK" },
 }
 W.specMap = C.isRetail and retail or classic
 
@@ -72,11 +74,13 @@ local function spec(base, t)
 end
 local CASTER = { STA = .1, ARMOR = .005, RDPS = 1.5 }   -- Zauberstab
 local HEALER = { STA = .1, ARMOR = .005, RDPS = .8 }
-local TANK = { ARMOR = .02, STA = 1 }
+-- Forever (Method, Feral-Bär, Ausdauer = 1): Rüstung 0,24 je Punkt. Expertise ca. 23 je %; für Nahkampf
+-- gilt: Expertise je % ca. 41 Stärke bzw. 36 Beweglichkeit. Den Deckel (6,5 %) rechnet Scales noch nicht.
+local TANK = { ARMOR = .24, STA = 1, EXP = 23 }
 W.classicSpecs = {
   WARRIOR = {
-    spec(DPS, { role = "DAMAGER", primary = "STR", STR = 1, AGI = .65, AP = .5, CRIT = 9, HIT = 9, MDPS = 5.3, RDPS = .3 }),
-    spec(DPS, { role = "DAMAGER", primary = "STR", STR = 1, AGI = .6, AP = .5, CRIT = 8, HIT = 7, MDPS = 5.2, RDPS = .3 }),
+    spec(DPS, { role = "DAMAGER", primary = "STR", STR = 1, AGI = .65, AP = .5, CRIT = 10.7, HIT = 13.9, MDPS = 6.4, RDPS = .3, EXP = 41 }),
+    spec(DPS, { role = "DAMAGER", primary = "STR", STR = 1, AGI = .6, AP = .5, CRIT = 8, HIT = 7, MDPS = 5.2, RDPS = .3, EXP = 41 }),
     spec(TANK, { role = "TANK", primary = "STR", STR = .35, AGI = .6, AP = .1, DEF = 1.2, DODGE = 8, PARRY = 7, BLOCK = 5,
       BLOCKVAL = .2, HIT = 4, CRIT = 2, MDPS = 2.5, RDPS = .2 }),
   },
@@ -85,17 +89,19 @@ W.classicSpecs = {
     spec(TANK, { role = "TANK", primary = "STR", STR = .3, AGI = .5, INT = .4, DEF = 1.2, DODGE = 7, PARRY = 6, BLOCK = 5,
       BLOCKVAL = .2, SP = .4, HOLY = .4, MP5 = 1, MDPS = 2 }),
     spec(DPS, { role = "DAMAGER", primary = "STR", STR = 1, AGI = .6, INT = .3, AP = .45, CRIT = 7, HIT = 8, MDPS = 5.3,
-      SP = .2, HOLY = .2, MP5 = .8 }),
+      SP = .2, HOLY = .2, MP5 = .8, EXP = 41 }),
   },
   HUNTER = {
     spec(DPS, { role = "DAMAGER", primary = "AGI", AGI = 1, INT = .8, STR = .05, AP = .45, RAP = .5, CRIT = 7, HIT = 9, MP5 = 2.4, RDPS = 2.4, MDPS = .75 }),
     spec(DPS, { role = "DAMAGER", primary = "AGI", AGI = 1, INT = .9, STR = .05, AP = .5, RAP = .55, CRIT = 6, HIT = 9, MP5 = 2.4, RDPS = 2.6, MDPS = .75 }),
-    spec(DPS, { role = "DAMAGER", primary = "AGI", AGI = 1, INT = .8, STR = .05, AP = .5, RAP = .55, CRIT = 6, HIT = 9, MP5 = 2.4, RDPS = 2.4, MDPS = 1 }),
+    -- Überleben (Icy Veins): Waffen-DPS, Treffer, Kritisch, Beweglichkeit, Angriffskraft; Verhältnisse nach Method.
+    spec(DPS, { role = "DAMAGER", primary = "AGI", AGI = 1, INT = .8, STR = .05, AP = .5, RAP = .55, CRIT = 9.4, HIT = 12.2, MP5 = 2.4, RDPS = 5.6, MDPS = 1 }),
   },
   ROGUE = {
-    spec(DPS, { role = "DAMAGER", primary = "AGI", AGI = 1, STR = .5, AP = .45, CRIT = 8, HIT = 9, MDPS = 3, RDPS = .2 }),
-    spec(DPS, { role = "DAMAGER", primary = "AGI", AGI = 1, STR = .5, AP = .45, CRIT = 8, HIT = 9, MDPS = 3, RDPS = .2 }),
-    spec(DPS, { role = "DAMAGER", primary = "AGI", AGI = 1, STR = .5, AP = .45, CRIT = 8, HIT = 9, MDPS = 3, RDPS = .2 }),
+    -- Expertise je % 36 Beweglichkeit (Method). Feingefühl (Subtlety): Waffen-DPS, Expertise, Treffer (Icy Veins).
+    spec(DPS, { role = "DAMAGER", primary = "AGI", AGI = 1, STR = .5, AP = .45, CRIT = 8, HIT = 9, MDPS = 3, RDPS = .2, EXP = 36 }),
+    spec(DPS, { role = "DAMAGER", primary = "AGI", AGI = 1, STR = .5, AP = .45, CRIT = 8, HIT = 9, MDPS = 3, RDPS = .2, EXP = 36 }),
+    spec(DPS, { role = "DAMAGER", primary = "AGI", AGI = 1, STR = .5, AP = .45, CRIT = 8, HIT = 12.2, MDPS = 5.6, RDPS = .2, EXP = 36 }),
   },
   PRIEST = {
     spec(HEALER, { role = "HEALER", primary = "INT", INT = 1, SPI = .5, MP5 = 1.2, HEAL = .7, SCRIT = 3 }),
@@ -105,7 +111,7 @@ W.classicSpecs = {
   SHAMAN = {
     spec(CASTER, { role = "DAMAGER", primary = "INT", SP = 1, NATURE = 1, FIRE = .3, FROST = .2, INT = .3, SPI = .1, MP5 = 1.1, SCRIT = 8, SHIT = 8 }),
     spec(DPS, { role = "DAMAGER", primary = "STR", STR = 1, AGI = .85, INT = .3, AP = .5, CRIT = 9, HIT = 7, MDPS = 3,
-      SP = .3, NATURE = .3, MP5 = .8 }),
+      SP = .3, NATURE = .3, MP5 = .8, EXP = 41 }),
     spec(HEALER, { role = "HEALER", primary = "INT", INT = 1, SPI = .6, MP5 = 1.3, HEAL = .9, SCRIT = 4 }),
   },
   MAGE = {
@@ -121,8 +127,10 @@ W.classicSpecs = {
   DRUID = {
     spec(CASTER, { role = "DAMAGER", primary = "INT", SP = 1, ARCANE = .65, NATURE = .45, INT = .4, SPI = .35, MP5 = .6, SCRIT = 5.5, SHIT = 10 }),
     -- Katze: Waffen-DPS zählt in Gestalt nicht
-    spec(DPS, { role = "DAMAGER", primary = "AGI", STR = 1.45, AGI = 1, AP = .6, CRIT = 6, HIT = 6, INT = .1, ARMOR = .02, STA = .15, MDPS = 0 }),
-    spec(HEALER, { role = "HEALER", primary = "INT", INT = 1, SPI = .85, MP5 = 1.7, HEAL = 1.2, SCRIT = 3 }),
+    spec(DPS, { role = "DAMAGER", primary = "AGI", STR = 1.45, AGI = 1, AP = .6, CRIT = 6, HIT = 6, INT = .1, ARMOR = .02, STA = .15, MDPS = 0, EXP = 36 }),
+    spec(HEALER, { role = "HEALER", primary = "INT", INT = 1, SPI = .85, MP5 = .6, HEAL = 1.2, SCRIT = 3 }),
+    -- Bär (Forever, Method: EP des Feral-Bären, Ausdauer = 1). Waffen-DPS zählt laut Quelle; ohne Parieren und Blocken.
+    spec(TANK, { role = "TANK", primary = "AGI", STR = .56, AGI = .64, AP = .25, HIT = 7.8, CRIT = 6, HASTE = 5.1, DODGE = 2, DEF = 1.8, MDPS = 3.6 }),
   },
 }
 -- Prozentwerte („+1 % Krit“) liefern nur Classic Era und Forever; TBC bis Mists rechnen mit Wertungen.

@@ -131,6 +131,8 @@ SlashCmdList.SCALES = function(msg)
   elseif cmd == "debug" then
     local say = function(s) print("|cff33ccffScales|r " .. s) end
     ns.Bags.Debug(say)
+    local t = ns.Stats.CapTotals()
+    say("Deckel (Expertise / Treffer / Zauber-Treffer): " .. tostring(t.EXP) .. " / " .. tostring(t.HIT) .. " / " .. tostring(t.SHIT))
     if ns.lastTooltipError then say("Last tooltip error: " .. ns.lastTooltipError) end
   elseif cmd == "reset" then
     ScalesCharDB.specOverride = nil

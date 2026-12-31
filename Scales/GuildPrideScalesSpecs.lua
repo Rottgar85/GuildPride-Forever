@@ -74,7 +74,7 @@ function Sp.List()
     if icon == 0 or icon == "" then icon = nil end
     if name == "" then name = nil end
     cache[i] = { index = i, key = key, weights = weights, name = name or L["ARCH_" .. key],
-      icon = icon or (not C.isRetail and #list == 3 and TREE_ICONS[class] and TREE_ICONS[class][i])
+      icon = icon or (not C.isRetail and i <= 3 and TREE_ICONS[class] and TREE_ICONS[class][i])
         or ROLE_ICONS[key] or FALLBACK_ICON,
       active = i == active }
   end

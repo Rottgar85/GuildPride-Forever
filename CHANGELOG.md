@@ -1,5 +1,21 @@
 # GuildPride Changelog
 
+## 2.89.0
+
+**Deutsch**
+- **Mitgliederliste sortiert nach Stufe richtig:** Die Stufe in der Zeile zählt, auch wenn dort ein Twink steht. Unbekannte Stufen stehen immer ganz unten.
+- **Twinks direkt unter dem Main:** Die Twinks stehen immer unter ihrem Main. Der „+N“-Knopf ist weg. Die kompakte Liste neben dem Chat zeigt weiter nur die Mains.
+- **Scales, Druide Bär-Tank:** Druiden haben jetzt eine vierte Spezialisierung, den Bär-Tank. Wählen mit `/scales spec 4`.
+- **Scales, Werte für Forever:** Rüstung zählt für Tanks deutlich mehr, Expertise für Nahkämpfer. Überleben-Jäger, Feingefühl-Schurke und Heiler-Druide nach den Forever-Rangfolgen angepasst.
+- **Scales, Deckel:** Expertise zählt bis 6,5 %, Nahkampf-Treffer bis 8 %, Zauber-Treffer bis 17 %. Darüber bringt ein weiterer Punkt nichts mehr. `/scales debug` zeigt die Gesamtwerte.
+
+**English**
+- **Member list sorts levels correctly:** the level shown in the row counts, even when a twink is shown there. Unknown levels always stay at the bottom.
+- **Twinks right under their main:** twinks always sit under their main. The "+N" button is gone. The compact list beside the chat still shows only the mains.
+- **Scales, druid bear tank:** druids now have a fourth specialization, the bear tank. Choose it with `/scales spec 4`.
+- **Scales, weights for Forever:** armor counts much more for tanks, expertise for melee. Survival hunter, subtlety rogue and restoration druid adjusted to the Forever priorities.
+- **Scales, caps:** expertise counts up to 6.5 %, melee hit up to 8 %, spell hit up to 17 %. Beyond that one more point adds nothing. `/scales debug` shows the totals.
+
 ## 2.88.0
 
 **Deutsch**

@@ -24,6 +24,10 @@ return function(test, eq, W, ns)
     set("InCombatLockdown", function() return false end)
     set("C_TooltipInfo", nil)
     set("ScalesDB", { minUpgradePct = 0.5 })
+    -- Gesamtwerte für die Deckel (Expertise, Treffer): standardmäßig 0, Tests setzen eigene Werte
+    set("GetExpertise", function() return 0 end)
+    set("GetHitModifier", function() return 0 end)
+    set("GetSpellHitModifier", function() return 0 end)
     set("ScalesCharDB", {})
     local oldItem = C_Item
     C_Item = W.Item({
@@ -172,6 +176,83 @@ return function(test, eq, W, ns)
         end)
         ns.TalentTrees = oldTrees
         eq(ok, true, tostring(err))
+    end)
+
+    test("Scales: Druide – Bär-Tank ist die vierte Spezialisierung mit Tank-Werten", function()
+        -- Die Testumgebung kennt die neuen Talent-Abfragen nicht: ohne Baum-Ergebnis fiele GetSpecIndex
+        -- auf Abfragen zurück, die hier nur Ersatzwerte liefern.
+        set("GetSpecialization", function() return nil end); set("GetPrimaryTalentTree", function() return nil end)
+        As("DRUID", 2)   -- Punkte im Wildkampf-Baum; Bär ist die vierte Spezialisierung, nicht die Baum-Wahl
+        eq(S.Weights.GetArchetypeKey("DRUID", 4), "AGI_TANK", "vierte Spezialisierung ist der Bär-Tank")
+        eq(S.Specs.Count(), 4, "Druide hat vier Spezialisierungen")
+        local tank = S.Weights.Get("DRUID", 4)
+        eq(tank.role, "TANK")
+        eq((tank.DEF or 0) > 0 and (tank.DODGE or 0) > 0, true, "Verteidigung und Ausweichen zählen")
+        eq((tank.MDPS or 0) > 0, true, "Waffen-DPS zählt für den Bär (Method, Forever)")
+        eq((tank.EXP or 0) > 0, true, "Expertise zählt für den Bär (Method, Forever)")
+        eq(tank.PARRY or 0, 0, "Druiden parieren nicht")
+        eq(S.Specs.List()[2].key, "AGI_DPS", "Katze bleibt Spezialisierung 2")
+        eq(S.Specs.List()[4].key, "AGI_TANK", "Bär-Tank steht in der Liste")
+    end)
+
+    test("Scales: Forever – Expertise zählt für Nahkampf, nicht für Fernkampf", function()
+        As("WARRIOR", 1)
+        local exp = Item("INVTYPE_FEET", { ITEM_MOD_EXPERTISE_RATING_SHORT = 4 })
+        eq(S.Compare.ItemScore(exp, S.weights) > 0, true, "Krieger-Waffen: Expertise zählt")
+        As("HUNTER", 3)
+        local exp2 = Item("INVTYPE_FEET", { ITEM_MOD_EXPERTISE_RATING_SHORT = 4 }, 2, 2)
+        eq(S.Compare.ItemScore(exp2, S.weights), 0, "Jäger-Überleben: Fernkampf, keine Expertise")
+    end)
+
+    test("Scales: Forever – Heiler-Druide: Geist vor Mana pro 5 (Reihenfolge von Icy Veins)", function()
+        As("DRUID", 3)
+        eq(S.weights.SPI > S.weights.MP5, true, "Geist vor MP5")
+        eq(S.weights.HEAL > S.weights.INT, true, "Heilkraft vor Intelligenz")
+    end)
+
+    test("Scales: Forever – Überleben-Jäger: Fernkampf-DPS vor Angriffskraft (Icy Veins)", function()
+        As("HUNTER", 3)
+        eq(S.weights.RDPS > S.weights.AP, true, "Waffen-DPS vor Angriffskraft")
+        eq(S.weights.HIT > S.weights.CRIT, true, "Treffer vor Kritisch")
+    end)
+
+    test("Scales: Deckel – Expertise über 6,5 % bringt nichts mehr", function()
+        As("WARRIOR", 1)
+        set("GetExpertise", function() return 6 end)
+        local r = S.Compare.Evaluate((Item("INVTYPE_FINGER", { ITEM_MOD_EXPERTISE_RATING_SHORT = 2 })))
+        eq(math.abs(r.delta - 41 * 0.5) < 1e-6, true, "nur 0,5 % landen unter dem Deckel")
+        set("GetExpertise", function() return nil end)
+        local plain = S.Compare.Evaluate((Item("INVTYPE_FINGER", { ITEM_MOD_EXPERTISE_RATING_SHORT = 2 })))
+        eq(math.abs(plain.delta - 41 * 2) < 1e-6, true, "ohne bekannten Gesamtwert gilt kein Deckel")
+        set("GetExpertise", function() return 0 end)
+    end)
+
+    test("Scales: Deckel – Nahkampf-Treffer über 8 % zählt nicht", function()
+        As("WARRIOR", 1)
+        set("GetHitModifier", function() return 9 end)
+        local r = S.Compare.Evaluate((Item("INVTYPE_FINGER", { ITEM_MOD_HIT_MELEE_RATING_SHORT = 3 })))
+        eq(r.delta, 0, "über dem Deckel")
+        set("GetHitModifier", function() return 0 end)
+    end)
+
+    test("Scales: Deckel – Zauber-Treffer endet bei 17 %", function()
+        As("MAGE", 2)
+        set("GetSpellHitModifier", function() return 16 end)
+        local r = S.Compare.Evaluate((Item("INVTYPE_FINGER", { ITEM_MOD_HIT_SPELL_RATING_SHORT = 2 })))
+        eq(math.abs(r.delta - 9) < 1e-6, true, "nur 1 % liegt unter dem Deckel (Feuer: 9 je %)")
+        set("GetSpellHitModifier", function() return 0 end)
+    end)
+
+    test("Scales: Deckel – Ersatz wird gegen die Werte ohne das alte Teil gerechnet", function()
+        As("WARRIOR", 1)
+        set("GetExpertise", function() return 6 end)
+        local _, old = Item("INVTYPE_CHEST", { ITEM_MOD_EXPERTISE_RATING_SHORT = 4 }, 4, 4)
+        worn[5] = old
+        local better = Item("INVTYPE_CHEST", { ITEM_MOD_EXPERTISE_RATING_SHORT = 8 }, 4, 4)
+        local r = S.Compare.Evaluate(better)
+        eq(math.abs(r.delta - 41 * 0.5) < 1e-6, true, "alt 4, neu 8, Gesamt 6: nur 0,5 % Gewinn unter dem Deckel")
+        worn[5] = nil
+        set("GetExpertise", function() return 0 end)
     end)
 
     -- aufräumen

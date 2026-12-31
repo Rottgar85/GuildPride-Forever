@@ -1325,13 +1325,40 @@ local function Matches(m, q)
     return false
 end
 
--- Sortierwert je Spalte; "last": online zuerst, dann zuletzt online
-local function SortValue(m, key)
-    if key == "name" then return Plain(m.name):lower() end
-    if key == "level" then return -(m.level or 0) end
-    if key == "rank" then return m.rankIndex or m.role or 99 end
-    if m.alts then return m.groupOnline and -1 or (m.groupHours or 0) end
-    return m.online and -1 or (m.hours or 0)
+-- Sortierung der Mitgliederliste (Spalte und Richtung); Twinks werden mit ihrem Main sortiert
+local SortRows
+do
+    -- Der Charakter, der in der Zeile steht: ist der Main offline und ein Twink online, der Twink
+    local function Shown(m) return m.playing or m end
+
+    -- Sortierwert je Spalte. Name, Stufe und Rang gelten für den Charakter in der Zeile, sonst passt
+    -- die Reihenfolge nicht zu den Zahlen. Unbekannte Stufe = 0. "last": online zuerst, dann zuletzt online
+    local function SortValue(m, key)
+        local s = Shown(m)
+        if key == "name" then return Plain(s.name):lower() end
+        if key == "level" then return -(tonumber(s.level) or 0) end
+        if key == "rank" then return s.rankIndex or s.role or 99 end
+        if m.alts then return m.groupOnline and -1 or (m.groupHours or 0) end
+        return m.online and -1 or (m.hours or 0)
+    end
+
+    -- Reihenfolge zweier Zeilen: Spalte und Richtung; bei Gleichstand online zuerst, dann Name.
+    -- Eine unbekannte Stufe steht immer ganz unten, in beiden Richtungen.
+    local function MemberLess(a, b, key, desc)
+        local va, vb = SortValue(a, key), SortValue(b, key)
+        if va ~= vb then
+            if key == "level" and (va == 0 or vb == 0) then return vb == 0 end
+            if desc then return va > vb end
+            return va < vb
+        end
+        local ao, bo = (a.groupOnline or a.online) and true or false, (b.groupOnline or b.online) and true or false
+        if ao ~= bo then return ao end
+        return Plain(a.name):lower() < Plain(b.name):lower()
+    end
+
+    SortRows = function(list, key, desc)
+        table.sort(list, function(a, b) return MemberLess(a, b, key, desc) end)
+    end
 end
 
 ---------------------------------------------------------------------
@@ -1339,9 +1366,6 @@ end
 -- zusammenfassen. m.alts = Twinks, m.groupOnline = irgendein Charakter online,
 -- m.groupHours = kürzeste Abwesenheit, m.playing = online gespielter Twink.
 ---------------------------------------------------------------------
-local expanded = {}   -- [Main] = true: Twinks aufgeklappt
-ns.ExpandedAlts = expanded
-
 local GroupedMemberData
 local function GroupingOn() return ns.AltGroups and GuildPrideDB.groupAlts ~= false end
 
@@ -1408,22 +1432,20 @@ GroupedMemberData = function(opts, inactive, withOffline)
             keep[#keep + 1] = m
         end
     end
-    local key = opts.sort or "last"
-    table.sort(keep, function(a, b)
-        local va, vb = SortValue(a, key), SortValue(b, key)
-        if va ~= vb then if opts.desc then return va > vb end return va < vb end
-        if a.groupOnline ~= b.groupOnline then return a.groupOnline end
-        return Plain(a.name):lower() < Plain(b.name):lower()
-    end)
+    SortRows(keep, opts.sort or "last", opts.desc)
     local out = {}
     for _, m in ipairs(keep) do
         out[#out + 1] = m
-        if inactive > 0 then
+        -- Twinks stehen direkt unter dem Main, nach derselben Spalte sortiert. Der Twink, der in der
+        -- Zeile des Mains steht, kommt nicht noch einmal darunter. Nur die kompakte Liste neben dem
+        -- Chat (noExpand) zeigt keine Twinks.
+        if inactive > 0 or not opts.noExpand then
+            local alts = {}
             for _, a in ipairs(m.alts) do
-                if not (opts.skip and opts.skip[a.rank or ""]) then out[#out + 1] = a end
+                if a ~= m.playing and not (opts.skip and opts.skip[a.rank or ""]) then alts[#alts + 1] = a end
             end
-        elseif expanded[m.full] and not opts.noExpand then
-            for _, a in ipairs(m.alts) do out[#out + 1] = a end
+            SortRows(alts, opts.sort or "last", opts.desc)
+            for _, a in ipairs(alts) do out[#out + 1] = a end
         end
     end
     return out, total, online, #all
@@ -1431,7 +1453,7 @@ end
 
 -- Mitglieder der aktuellen Quelle
 -- opts: offline (auch Offline), query (Suche), inactive (Tage, nur Offline ab da),
---       sort/desc (Spalte und Richtung, Standard "last"), noExpand (Twinks nie aufklappen)
+--       sort/desc (Spalte und Richtung, Standard "last"), noExpand (kompakte Liste: nur die Mains)
 local function MemberData(opts)
     opts = opts or {}
     -- Community nicht mehr vorhanden (verlassen) -> zurück zur Gilde
@@ -1450,13 +1472,7 @@ local function MemberData(opts)
                 and not (opts.skip and opts.skip[m.rank or ""])))
                 and (not opts.filter or opts.filter(m)) then keep[#keep + 1] = m end
     end
-    local key = opts.sort or "last"
-    table.sort(keep, function(a, b)
-        local va, vb = SortValue(a, key), SortValue(b, key)
-        if va ~= vb then if opts.desc then return va > vb end return va < vb end
-        if a.online ~= b.online then return a.online end
-        return Plain(a.name):lower() < Plain(b.name):lower()
-    end)
+    SortRows(keep, opts.sort or "last", opts.desc)
     return keep, total, online
 end
 
@@ -1514,32 +1530,7 @@ function members.FillRow(row, m)
         row.left:SetText(CrownedName(who))
     end
     row.left:SetAlpha(alpha); row.mid:SetAlpha(alpha)
-    -- Knopf "+3" hinter dem Namen: Twinks auf- und zuklappen
-    if not row.gpToggle then
-        local t = CreateFrame("Button", nil, row)
-        t:SetSize(28, 16)
-        t:SetPoint("LEFT", row.left, "RIGHT", 6, 0)
-        t.text = t:CreateFontString(nil, "OVERLAY", "GPFont_MutedSmall")
-        t.text:SetAllPoints()
-        t:SetScript("OnClick", function(self)
-            local d = self:GetParent().data
-            if not d then return end
-            ns.ExpandedAlts[d.full] = not ns.ExpandedAlts[d.full] or nil
-            RefreshMembers()
-        end)
-        t:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:AddLine(ns.ExpandedAlts[self:GetParent().data.full] and L["Twinks zuklappen"] or L["Twinks zeigen"])
-            GameTooltip:Show()
-        end)
-        t:SetScript("OnLeave", GameTooltip_Hide)
-        row.gpToggle = t
-    end
-    local nAlts = m.alts and #m.alts or 0
-    row.gpToggle:SetShown(nAlts > 0 and inactiveDays == 0)
-    if nAlts > 0 then
-        row.gpToggle.text:SetText((expanded[m.full] and "−" or "+") .. nAlts)
-    end
+    -- Die Twinks stehen direkt unter dem Main (GroupedMemberData), darum kein Aufklapp-Knopf mehr
     row.lvl:SetText((who.level and who.level > 0) and who.level or "")
     row.lvl:SetAlpha(alpha)
     local mid = who.rank or ""

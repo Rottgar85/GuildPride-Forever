@@ -55,7 +55,7 @@ read_globals = {
     "GetBlockChance", "GetCameraZoom", "GetChannelList", "GetCoinTextureString", "GetCombatRatingBonus",
     "GetContainerItemID", "GetContainerItemInfo", "GetContainerItemLink", "GetContainerNumSlots",
     "GetCritChance", "GetCurrentKeyBoardFocus", "GetCurrentRegion", "GetCursorInfo",
-    "GetDetailedItemLevelInfo", "GetDifficultyInfo", "GetDodgeChance", "GetFactionInfo", "GetFactionInfoByID",
+    "GetDetailedItemLevelInfo", "GetDifficultyInfo", "GetDodgeChance", "GetExpertise", "GetHitModifier", "GetSpellHitModifier", "GetFactionInfo", "GetFactionInfoByID",
     "GetGuildBankItemInfo", "GetGuildBankItemLink", "GetGuildBankMoneyTransaction", "GetGuildBankTransaction",
     "GetGuildEventInfo", "GetGuildMemberRecipes", "GetGuildTradeSkillInfo", "GetHaste", "GetInboxHeaderInfo",
     "GetInboxInvoiceInfo", "GetInboxNumItems", "GetInstanceInfo", "GetInventoryItemCount",
